@@ -1,15 +1,17 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.ProP.H2CocycleExtensionSplitting
-import Nyll.GaloisCohomology.ProP.QuotientRestriction
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2EmbeddingProblem
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Ramification.Splitting.FinitePlace
-import Nyll.GaloisCohomology.ProP.H2CentralExtensionClass
-import Nyll.GaloisCohomology.ProP.H2CocycleExtension
+public import Nyll.GaloisCohomology.ProP.H2CocycleExtensionSplitting
+public import Nyll.GaloisCohomology.ProP.QuotientRestriction
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2EmbeddingProblem
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Ramification.Splitting.FinitePlace
+public import Nyll.GaloisCohomology.ProP.H2CentralExtensionClass
+public import Nyll.GaloisCohomology.ProP.H2CocycleExtension
 
 /-!
 # Finite-place splitting defects of arithmetic-stage H² embedding problems
@@ -19,6 +21,8 @@ decomposition group.  The restricted degree-two class is the local splitting
 defect: it vanishes exactly when the pulled-back central extension has a
 continuous section.
 -/
+
+@[expose] public section
 
 open CategoryTheory NumberField IsDedekindDomain
 open scoped NumberField Topology

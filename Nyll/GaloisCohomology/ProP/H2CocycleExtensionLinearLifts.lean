@@ -29,27 +29,9 @@ open ClassFieldTower.Cohomology FreeProPH2Cocycle
 
 universe u v
 
-variable {p : ℕ} [Fact p.Prime]
+variable {p : ℕ}
 variable {Q : Type u} [Group Q] [TopologicalSpace Q] [IsTopologicalGroup Q]
 variable {H : Type v} [Group H] [TopologicalSpace H]
-
-/-- The fixed representative section respects addition. -/
-theorem degreeTwoCocycleRepresentative_add
-    (x y : continuousCohomologyZModPLifted p Q 2) :
-    degreeTwoCocycleRepresentative (x + y) =
-      degreeTwoCocycleRepresentative x + degreeTwoCocycleRepresentative y :=
-  map_add (PresentationH2Aux.homologyRepresentativeSection (trivialZModPLifted p Q) 2) x y
-
-/-- The fixed representative section respects coefficient scalars. -/
-theorem degreeTwoCocycleRepresentative_smul
-    (c : ZMod p) (x : continuousCohomologyZModPLifted p Q 2) :
-    degreeTwoCocycleRepresentative (c • x) = c • degreeTwoCocycleRepresentative x :=
-  map_smul (PresentationH2Aux.homologyRepresentativeSection (trivialZModPLifted p Q) 2) c x
-
-/-- The fixed representative of zero is zero. -/
-theorem degreeTwoCocycleRepresentative_zero :
-    degreeTwoCocycleRepresentative (0 : continuousCohomologyZModPLifted p Q 2) = 0 :=
-  map_zero (PresentationH2Aux.homologyRepresentativeSection (trivialZModPLifted p Q) 2)
 
 /-- Normalizing a homogeneous cocycle is additive. -/
 theorem FreeProPH2Cocycle.normalizedCocycle_add
@@ -65,24 +47,6 @@ theorem FreeProPH2Cocycle.normalizedCocycle_add
     (((C.iCycles 2).hom z).1 1 g (g * h) - ((C.iCycles 2).hom z).1 1 1 1) +
       (((C.iCycles 2).hom w).1 1 g (g * h) - ((C.iCycles 2).hom w).1 1 1 1)
   abel
-
-/-- Normalizing a homogeneous cocycle respects coefficient scalars. -/
-theorem FreeProPH2Cocycle.normalizedCocycle_smul
-    (c : ZMod p) (z : trivialZModPCocyclesLifted p Q 2) (g h : Q) :
-    normalizedCocycle (c • z) g h = c • normalizedCocycle z g h := by
-  let C := trivialZModPCochainsLifted p Q
-  change ((C.iCycles 2).hom (c • z)).1 1 g (g * h) -
-      ((C.iCycles 2).hom (c • z)).1 1 1 1 = _
-  rw [map_smul]
-  exact (smul_sub c _ _).symm
-
-/-- The normalized zero cocycle is zero. -/
-theorem FreeProPH2Cocycle.normalizedCocycle_zero (g h : Q) :
-    normalizedCocycle (0 : trivialZModPCocyclesLifted p Q 2) g h = 0 := by
-  let C := trivialZModPCochainsLifted p Q
-  change ((C.iCycles 2).hom 0).1 1 g (g * h) - ((C.iCycles 2).hom 0).1 1 1 1 = 0
-  rw [map_zero]
-  exact sub_self _
 
 /-- Subtracting a continuous coefficient character corrects a lift's coefficient coordinate. -/
 def H2CocycleExtension.twistByCharacter
@@ -128,13 +92,12 @@ theorem H2CocycleExtension.twistByCharacter_projection
   ext h
   rfl
 
-/-- Add the coefficient coordinates of two lifts with the same base projection. -/
-def degreeTwoAddLift
-    (x y : continuousCohomologyZModPLifted p Q 2)
-    (s : H →ₜ* DegreeTwoCentralExtension x) (t : H →ₜ* DegreeTwoCentralExtension y)
-    (hst : (H2CocycleExtension.projection (degreeTwoCocycleRepresentative x)).comp s =
-      (H2CocycleExtension.projection (degreeTwoCocycleRepresentative y)).comp t) :
-    H →ₜ* DegreeTwoCentralExtension (x + y) where
+/-- Add the coefficient coordinates of lifts over the same base map. -/
+def H2CocycleExtension.addLift
+    (z w sum : trivialZModPCocyclesLifted p Q 2) (hSum : sum = z + w)
+    (s : H →ₜ* H2CocycleExtension z) (t : H →ₜ* H2CocycleExtension w)
+    (hst : (H2CocycleExtension.projection z).comp s =
+      (H2CocycleExtension.projection w).comp t) : H →ₜ* H2CocycleExtension sum where
   toFun h := ⟨(s h).left + (t h).left, (s h).right⟩
   map_one' := by
     apply H2CocycleExtension.ext
@@ -150,23 +113,79 @@ def degreeTwoAddLift
     apply H2CocycleExtension.ext
     · change (s (a * b)).left + (t (a * b)).left =
         ((s a).left + (t a).left) + ((s b).left + (t b).left) +
-          normalizedCocycle (degreeTwoCocycleRepresentative (x + y)) (s a).right (s b).right
-      rw [map_mul s, map_mul t, degreeTwoCocycleRepresentative_add, normalizedCocycle_add]
-      change ((s a).left + (s b).left +
-          normalizedCocycle (degreeTwoCocycleRepresentative x) (s a).right (s b).right) +
-        ((t a).left + (t b).left +
-          normalizedCocycle (degreeTwoCocycleRepresentative y) (t a).right (t b).right) = _
+          normalizedCocycle sum (s a).right (s b).right
+      rw [map_mul s, map_mul t, hSum, normalizedCocycle_add]
+      change ((s a).left + (s b).left + normalizedCocycle z (s a).right (s b).right) +
+        ((t a).left + (t b).left + normalizedCocycle w (t a).right (t b).right) = _
       rw [← ha, ← hb]
       abel
     · change (s (a * b)).right = (s a).right * (s b).right
-      exact congrArg (fun e : DegreeTwoCentralExtension x => e.right) (s.map_mul a b)
+      exact congrArg (fun e : H2CocycleExtension z => e.right) (s.map_mul a b)
   continuous_toFun := by
     rw [continuous_induced_rng]
-    have hs := (H2CocycleExtension.toProdHomeomorph
-      (degreeTwoCocycleRepresentative x)).continuous.comp s.continuous_toFun
-    have ht := (H2CocycleExtension.toProdHomeomorph
-      (degreeTwoCocycleRepresentative y)).continuous.comp t.continuous_toFun
+    have hs := (H2CocycleExtension.toProdHomeomorph z).continuous.comp s.continuous_toFun
+    have ht := (H2CocycleExtension.toProdHomeomorph w).continuous.comp t.continuous_toFun
     exact (hs.fst.add ht.fst).prodMk hs.snd
+
+/-- Addition of lifts keeps their common base projection. -/
+theorem H2CocycleExtension.addLift_projection
+    (z w sum : trivialZModPCocyclesLifted p Q 2) (hSum : sum = z + w)
+    (s : H →ₜ* H2CocycleExtension z) (t : H →ₜ* H2CocycleExtension w)
+    (hst : (H2CocycleExtension.projection z).comp s =
+      (H2CocycleExtension.projection w).comp t) :
+    (H2CocycleExtension.projection sum).comp (H2CocycleExtension.addLift z w sum hSum s t hst) =
+      (H2CocycleExtension.projection z).comp s := by
+  ext h
+  rfl
+
+variable [Fact p.Prime]
+
+/-- The fixed representative section respects addition. -/
+theorem degreeTwoCocycleRepresentative_add
+    (x y : continuousCohomologyZModPLifted p Q 2) :
+    degreeTwoCocycleRepresentative (x + y) =
+      degreeTwoCocycleRepresentative x + degreeTwoCocycleRepresentative y :=
+  map_add (PresentationH2Aux.homologyRepresentativeSection (trivialZModPLifted p Q) 2) x y
+
+/-- The fixed representative section respects coefficient scalars. -/
+theorem degreeTwoCocycleRepresentative_smul
+    (c : ZMod p) (x : continuousCohomologyZModPLifted p Q 2) :
+    degreeTwoCocycleRepresentative (c • x) = c • degreeTwoCocycleRepresentative x :=
+  map_smul (PresentationH2Aux.homologyRepresentativeSection (trivialZModPLifted p Q) 2) c x
+
+/-- The fixed representative of zero is zero. -/
+theorem degreeTwoCocycleRepresentative_zero :
+    degreeTwoCocycleRepresentative (0 : continuousCohomologyZModPLifted p Q 2) = 0 :=
+  map_zero (PresentationH2Aux.homologyRepresentativeSection (trivialZModPLifted p Q) 2)
+
+/-- Normalizing a homogeneous cocycle respects coefficient scalars. -/
+theorem FreeProPH2Cocycle.normalizedCocycle_smul
+    (c : ZMod p) (z : trivialZModPCocyclesLifted p Q 2) (g h : Q) :
+    normalizedCocycle (c • z) g h = c • normalizedCocycle z g h := by
+  let C := trivialZModPCochainsLifted p Q
+  change ((C.iCycles 2).hom (c • z)).1 1 g (g * h) -
+      ((C.iCycles 2).hom (c • z)).1 1 1 1 = _
+  rw [map_smul]
+  exact (smul_sub c _ _).symm
+
+/-- The normalized zero cocycle is zero. -/
+theorem FreeProPH2Cocycle.normalizedCocycle_zero (g h : Q) :
+    normalizedCocycle (0 : trivialZModPCocyclesLifted p Q 2) g h = 0 := by
+  let C := trivialZModPCochainsLifted p Q
+  change ((C.iCycles 2).hom 0).1 1 g (g * h) - ((C.iCycles 2).hom 0).1 1 1 1 = 0
+  rw [map_zero]
+  exact sub_self _
+
+/-- Add the coefficient coordinates of two lifts with the same base projection. -/
+def degreeTwoAddLift
+    (x y : continuousCohomologyZModPLifted p Q 2)
+    (s : H →ₜ* DegreeTwoCentralExtension x) (t : H →ₜ* DegreeTwoCentralExtension y)
+    (hst : (H2CocycleExtension.projection (degreeTwoCocycleRepresentative x)).comp s =
+      (H2CocycleExtension.projection (degreeTwoCocycleRepresentative y)).comp t) :
+    H →ₜ* DegreeTwoCentralExtension (x + y) :=
+  H2CocycleExtension.addLift (degreeTwoCocycleRepresentative x)
+    (degreeTwoCocycleRepresentative y) (degreeTwoCocycleRepresentative (x + y))
+    (degreeTwoCocycleRepresentative_add x y) s t hst
 
 /-- The added lift keeps the common base projection. -/
 theorem degreeTwoAddLift_projection

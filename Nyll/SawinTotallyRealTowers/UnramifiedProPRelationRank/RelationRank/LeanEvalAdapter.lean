@@ -1,3 +1,5 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -7,10 +9,10 @@ https://github.com/leanprover/lean-eval/blob/4ae7061fe4b0b70dcb7fe24fdee067b6863
 Lean Eval repository: Copyright 2026 Lean FRO, LLC; Apache 2.0.
 -/
 
-import Nyll.GaloisCohomology.ProP.SmallLiftedComparison
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField
-import Nyll.ProCGroups.ProP.FiniteGeneratorRankBridge
-import Nyll.ProCGroups.ProC.InverseLimits.Predicates
+public import Nyll.GaloisCohomology.ProP.SmallLiftedComparison
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField
+public import Nyll.ProCGroups.ProP.FiniteGeneratorRankBridge
+public import Nyll.ProCGroups.ProC.InverseLimits.Predicates
 
 /-!
 # Adapter infrastructure for the LeanEval Shafarevich statement
@@ -20,6 +22,8 @@ production theorem and the trusted benchmark statement: the explicit
 everywhere-unramified predicate, finite-set generator rank, and small versus
 universe-lifted trivial cohomology coefficients.
 -/
+
+@[expose] public section
 
 open scoped NumberField Topology
 

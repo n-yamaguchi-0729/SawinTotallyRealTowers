@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.ProP.CentralExtensionFrattiniKernel
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2EmbeddingProblem
+public import Nyll.GaloisCohomology.ProP.CentralExtensionFrattiniKernel
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2EmbeddingProblem
 
 /-!
 # The Frattini kernel of the arithmetic degree-two embedding problem
@@ -15,6 +17,8 @@ everywhere-unramified arithmetic stage does not change its kernel.  A nonzero
 stage class therefore has a cyclic kernel of order `p` contained in the
 Frattini subgroup of the extension group.
 -/
+
+public section
 
 open scoped NumberField Topology
 

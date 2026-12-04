@@ -1,13 +1,15 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.ProP.FiniteCyclicBarPeriodicH2Comparison
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicUnitsH2PeriodicEvaluation
-import Nyll.GaloisCohomology.Cyclic.NormKernelVanishing
-import Nyll.GaloisCohomology.Cyclic.TateH0.Invariants
+public import Nyll.GaloisCohomology.ProP.FiniteCyclicBarPeriodicH2Comparison
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicUnitsH2PeriodicEvaluation
+public import Nyll.GaloisCohomology.Cyclic.NormKernelVanishing
+public import Nyll.GaloisCohomology.Cyclic.TateH0.Invariants
 
 /-!
 # Base-unit carry classes in finite cyclic unit cohomology
@@ -16,6 +18,8 @@ This file evaluates the normalized carry cocycle whose coefficient is a unit
 from the base field.  Under the finite-cyclic `H²`--norm-quotient comparison,
 its class is exactly the corresponding norm class.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation
 

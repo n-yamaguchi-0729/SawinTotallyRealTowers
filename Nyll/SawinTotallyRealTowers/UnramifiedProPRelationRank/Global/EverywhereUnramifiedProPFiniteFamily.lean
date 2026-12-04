@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.EverywhereUnramifiedProPCompositum
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.EverywhereUnramifiedProPCompositum
 
 /-!
 # Finite families of everywhere-unramified pro-p extensions
@@ -13,6 +15,8 @@ For an odd prime `p`, every finite family of bundled finite Galois
 everywhere-unramified `p`-extensions has a bundled compositum. Its underlying
 field is the finite supremum of the fields in the family.
 -/
+
+@[expose] public section
 
 noncomputable section
 

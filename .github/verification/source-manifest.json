@@ -3,7 +3,7 @@
   "entryModule": "Nyll.SawinTotallyRealTowers.SawinTotallyRealTower",
   "entryDeclaration": "ClassFieldTower.Sawin.sawin_totally_real_tower",
   "sourceCommit": "6b3d98d9d0cde2c61ba3e34394a6ad6fe4c9c28d",
-  "synchronizedFromCommit": "30a178706c4828aa2c8e8d5c494c785be842af82",
+  "synchronizedFromCommit": "001f80ca479b16bbc0e6c16bb7e06cea2889fddc",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "mathlibRevision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "moduleCount": 1887,
@@ -23,7 +23,7 @@
     "Nyll": {
       "owner": "EntryPoint",
       "path": "Nyll.lean",
-      "sha256": "40e20cee2dcff2fc800bc7e972e7e8544111ace37b29352dee9992b39327a867",
+      "sha256": "d95fc32670574ab689f20f2c7d749bb77c17a06684032fa61b5a519cda0a4a6b",
       "imports": [
         "Nyll.All"
       ]
@@ -31,7 +31,7 @@
     "Nyll.All": {
       "owner": "EntryPoint",
       "path": "Nyll/All.lean",
-      "sha256": "75c146973d257c48a358820b3a6e8bb18ac39eccc94ff74ce4892743849e2294",
+      "sha256": "3b4a9a76bf7be4bd2f5ba988dcafd922710618d9d3ccaba80a4556257d9e7c61",
       "imports": [
         "Nyll.SawinTotallyRealTowers.All"
       ]
@@ -600,7 +600,7 @@
     "Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.Universal": {
       "owner": "ClassFieldTheory",
       "path": "Nyll/ClassFieldTheory/AbstractClassFieldTheory/Reciprocity/Construction/Universal.lean",
-      "sha256": "23481e6b0166d3001d6aa5c90e001eb00f9d542ce681d03833726bae8c644129",
+      "sha256": "2a1a049d911252ca2edcabded2ee3c33aa3a020605002956681010ab1a56d8aa",
       "imports": [
         "Nyll.GaloisCohomology.GroupTheory.RepresentationPowers",
         "Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.InfiniteUnitNormSubgroup",
@@ -11530,7 +11530,7 @@
     "Nyll.GaloisCohomology.ProP.H2CocycleExtensionLinearLifts": {
       "owner": "GaloisCohomology",
       "path": "Nyll/GaloisCohomology/ProP/H2CocycleExtensionLinearLifts.lean",
-      "sha256": "6de8ee80b2e232f751e1471e8cc786530f9c4a2c0658f9c18b9849119c885094",
+      "sha256": "57c7d995bd3920817b8f95e4950dce605cf78b70066e71dd14b3664d39cd5846",
       "imports": [
         "Nyll.GaloisCohomology.ProP.H2CentralExtensionClass"
       ]
@@ -11538,7 +11538,7 @@
     "Nyll.GaloisCohomology.ProP.H2CocycleExtensionPullback": {
       "owner": "GaloisCohomology",
       "path": "Nyll/GaloisCohomology/ProP/H2CocycleExtensionPullback.lean",
-      "sha256": "0104690d9b61480e0528ae05735588625b4505b6efb5d6a696083e880bfb335b",
+      "sha256": "9527948f55a732828922a244d7ea25001e38d64f89ae08cdc307a0bd9999db5e",
       "imports": [
         "Nyll.GaloisCohomology.ProP.H2CocycleExtensionSplitting"
       ]
@@ -13907,7 +13907,7 @@
     "Nyll.ProCGroups.Generation.QuotientGeneratorConvergingPairs": {
       "owner": "ProCGroups",
       "path": "Nyll/ProCGroups/Generation/QuotientGeneratorConvergingPairs.lean",
-      "sha256": "e33884363a56e44d0fa0bfd8468d70a40a7a011ccdece39051ecf5ce5449d815",
+      "sha256": "d84ed6b83d0e7e3364f1db40fc3c90359fca3fffbeab9cf44e5441468d9af00e",
       "imports": [
         "Nyll.ProCGroups.Generation.Convergence",
         "Nyll.ProCGroups.Generation.GeneratorConvergingPairs",
@@ -15257,7 +15257,7 @@
     "Nyll.SawinTotallyRealTowers.All": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/All.lean",
-      "sha256": "3c30a716f74a2dffc8f3b1c069c983bdcc1b5a1f93933e1297addaaee76e7c7f",
+      "sha256": "fd356651851253460856da52f5a887dbd50adbe1fd8386e73d9af01bee12444a",
       "imports": [
         "Nyll.SawinTotallyRealTowers.FinitePlaceDecompositionSplit",
         "Nyll.SawinTotallyRealTowers.FinitePlaceFrobenius",
@@ -16585,7 +16585,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.All": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/All.lean",
-      "sha256": "efece18a14edcfa0e6cbb2d86e0a083b765ec0d31461a0528b8a4437c95c34b8",
+      "sha256": "5a59429caeb0130c72b56b1ffce157bc8d2f8e56242250e2a4b1a08296951b7e",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.All",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.All",
@@ -16597,7 +16597,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.All": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Global/All.lean",
-      "sha256": "be676e5d0698066f3688981711acee9ce3ae4f6c5d45c2bca65567373f663055",
+      "sha256": "2deb04fcb0cb471db030ed1be29f640ccd763bd6881d6ec9beb2e9b78d9e8ed0",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.BinaryUnramifiedCompositum",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.EverywhereUnramifiedBridge",
@@ -16666,7 +16666,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.EverywhereUnramifiedProPFiniteFamily": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Global/EverywhereUnramifiedProPFiniteFamily.lean",
-      "sha256": "5625081d092dc353caf2665b52cde452bf8011ff1463c6eaf029e5cac4c6f7de",
+      "sha256": "624f5c2ba74b42d05d07b0fb8ceb610635b94aff71227425ef3bbaf606de98aa",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.EverywhereUnramifiedProPCompositum"
       ]
@@ -16674,7 +16674,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Global/FrattiniClassField.lean",
-      "sha256": "f5be4d29a7705c4fc68c9e55cca94ae5b64999ba948bde177cb96d469941c14c",
+      "sha256": "6dfcf8f88b7f25509b0de13744a370599de51d66cede7b26523ecf64ca95e917",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.HilbertElementaryLayerInMaximal",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.MaximalEverywhereUnramifiedProPGroup",
@@ -16711,7 +16711,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.HilbertElementaryLayer": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Global/HilbertElementaryLayer.lean",
-      "sha256": "6368981bb69992fd702524472d9cc3e6f3d2a8dec3a173b3980dac3c8e892856",
+      "sha256": "589dfcc6a82ebc8d244975e99988765c129b2f1675b0d0a4445403a3ca02bdd2",
       "imports": [
         "Nyll.ClassFieldTheory.AlgebraicNumberTheory.Galois.NormalFieldRange",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.EverywhereUnramifiedBridge",
@@ -16725,7 +16725,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.HilbertElementaryLayerInMaximal": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Global/HilbertElementaryLayerInMaximal.lean",
-      "sha256": "b462b1ae60a40b1cde6db903bf00003e965beeed55bf4ae4c5caaa433a371341",
+      "sha256": "44f6b2ab99bd17142aefa8726503e7f91bd39ac4b0f048c95de20a34b22c3417",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.HilbertElementaryLayer",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.MaximalEverywhereUnramifiedProP",
@@ -16779,7 +16779,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.MaximalEverywhereUnramifiedProPFiniteGeneration": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Global/MaximalEverywhereUnramifiedProPFiniteGeneration.lean",
-      "sha256": "50d0e7bfbf55df44c6c517735ea04a62f1607a4149baef833590ccd40ed0ce73",
+      "sha256": "a5ae8ebd8dcb0ecaf6325f709c654abcae76f2a656a448e96572af27713a6ecc",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField",
         "Nyll.ProCGroups.ProC.InverseLimits.Predicates"
@@ -16958,7 +16958,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.All": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Kummer/All.lean",
-      "sha256": "be6b51fcbaf4a700109fd21128d99535178081ef00a75c8f7f034bd25a2b00cb",
+      "sha256": "b78e9f04420f12b7f8cba5abd34011b760aae9e641c984b704829f1fabc63af3",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerSPlaceCardinality",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerSPlaceLocalization",
@@ -16999,7 +16999,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteCyclicKummerH2NormQuotient": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Kummer/FiniteCyclicKummerH2NormQuotient.lean",
-      "sha256": "912165712bef6d231b05896ecec8e555762e0d40037aeb9907e633bd0bc1fbcb",
+      "sha256": "3559414901e7cd42be4f46915bc628c86baea91b651b92f95fd09d0a1f245a16",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicLocalUnitsH2",
         "Nyll.GaloisCohomology.Kummer.FiniteKummerCoefficientH2",
@@ -17026,7 +17026,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerCyclicCarryInflation": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Kummer/FiniteKummerCyclicCarryInflation.lean",
-      "sha256": "4959da90724b92f45505a13552c84c7b20aedb90c448d008b7677baeb44dd807",
+      "sha256": "d27d41e27a2ab8a57f94bf537a69383fb7d3b3908e357d1e3e6fe3910ede4ea8",
       "imports": [
         "Nyll.GaloisCohomology.Kummer.FiniteKummerCyclicFactorSet",
         "Nyll.GaloisCohomology.Kummer.Concrete.FiniteKummerNormalizedGenerator"
@@ -17035,7 +17035,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerCyclicDescent": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Kummer/FiniteKummerCyclicDescent.lean",
-      "sha256": "27af402921953948e7d5cab0ba27fae67a4ed0a12f77ed0fc87607b06eb0557b",
+      "sha256": "f361172222cdf9846d620003184b67325fe253a812f1605869ee74b67f0506e2",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerCyclicCarryInflation"
       ]
@@ -17043,7 +17043,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerLocalHilbertCarry": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Kummer/FiniteKummerLocalHilbertCarry.lean",
-      "sha256": "c156a1d22b578c39d182ecd5ef54b2337bcd4c490d89ac930d766d5623d7e5b8",
+      "sha256": "e860f5d54cfb8481b69de2d63ae43b8b286a2b527895364776696125bfd77bda",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicBaseUnitCarry",
         "Nyll.ClassFieldTheory.LocalClassFieldTheory.Kummer.LocalHilbertSymbol",
@@ -17054,7 +17054,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerMuPCoefficients": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Kummer/FiniteKummerMuPCoefficients.lean",
-      "sha256": "17a34b129b56a1cca7dcf5d9edaa5158b29a90c92324bcaaf92a2160553aa8fd",
+      "sha256": "b3e3b54f7eeb6afc39b37ba7ca8d8c4aa486eec073777cd15aa78c89494499be",
       "imports": [
         "Nyll.GaloisCohomology.Kummer.FiniteKummerMuPCoefficients"
       ]
@@ -17062,7 +17062,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerNormalizedCoordinate": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Kummer/FiniteKummerNormalizedCoordinate.lean",
-      "sha256": "53e4c94aa9f98c811f1214871d96b11928ca2545fba8e7aaec30ce565f2a3a09",
+      "sha256": "e0cbf9f08c086902e2ca9c04000337b18a366db683ce23e720632c6dd2fd1eb3",
       "imports": [
         "Nyll.GaloisCohomology.ProP.FiniteCyclicCarryCocycle",
         "Nyll.GaloisCohomology.Kummer.Concrete.FiniteKummerNormalizedGenerator"
@@ -17162,7 +17162,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteUnitBoundaryMuPPrimitive": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Kummer/FiniteUnitBoundaryMuPPrimitive.lean",
-      "sha256": "d809bf25ddb82605774c0032eef02a81332a9c3cf3e7d2f5ad4d50099ede5848",
+      "sha256": "ff7a95b8577112b9a1620628096b394808ba55997a2be3257a85dfcc42827104",
       "imports": [
         "Nyll.GaloisCohomology.Kummer.FiniteUnitBoundaryMuPPrimitive"
       ]
@@ -17309,7 +17309,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.All": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Local/All.lean",
-      "sha256": "69de6eae4a0d98841567d31af04d62d35ef74fefa1e97bbbfee4fc5b60551fed",
+      "sha256": "67c2874a6d48c258ddd84661ec31350a4f609e3b09715b967bacceb58bb2688a",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.UnramifiedCommonExtension",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.SupportedSPlaceFactorsH2Localization",
@@ -17364,7 +17364,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicBaseUnitCarry": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Local/FiniteCyclicBaseUnitCarry.lean",
-      "sha256": "7779590f7f9267c978d1bbd09663dd11a18f3ea4dda96d01b6dd812b313e0317",
+      "sha256": "57835b6b30128b1bbd303b123fb1495227f7e6c2073a17805dcfa10345aba5f9",
       "imports": [
         "Nyll.GaloisCohomology.ProP.FiniteCyclicBarPeriodicH2Comparison",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicUnitsH2PeriodicEvaluation",
@@ -17408,7 +17408,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicUnitsH2HasseLocalization": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Local/FiniteCyclicUnitsH2HasseLocalization.lean",
-      "sha256": "6d8d24d010b6e407fd17000411942b62e5cd886bd99fccc75c063112c223a847",
+      "sha256": "0e4de39feec04dc76a3b1e7d258748614030909cbf9574a48ed041866faf6103",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicBaseUnitCarry",
         "Nyll.ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.HasseNormPrinciple",
@@ -17418,7 +17418,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicUnitsH2PeriodicEvaluation": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Local/FiniteCyclicUnitsH2PeriodicEvaluation.lean",
-      "sha256": "5b3958cbc6fe80d35917ac3b02f79b169a48560b538bf9f58a89f56525bf8447",
+      "sha256": "845bda696540b2fce725e17d4ee9ac43fa80b49248362423e367b94780fea182",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicLocalUnitsH2",
         "Nyll.GaloisCohomology.Cyclic.NormKernelVanishing",
@@ -17866,7 +17866,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.All": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Radical/All.lean",
-      "sha256": "71dca3d65ce0826e2ac9bd629ba7e31126311a6400e2da507256cd3a3fac6773",
+      "sha256": "3ffc49b0126b7ba1502eb30a7d8691e2b0757138d6566c7ebab3a53232d76cef",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.AbsoluteCharacterRadicalReciprocity",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.EmptySupportCohomologicalH1Cokernel",
@@ -18026,7 +18026,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.FinitePlaceCyclotomicLocalDuality": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Radical/FinitePlaceCyclotomicLocalDuality.lean",
-      "sha256": "d6f62ceb4b6fb6d27cc6e4f2c2e4f99d0e6950320e0513a1f272b2a8411b32f5",
+      "sha256": "61caeb5a4028284ea3633489f1861a31583c206bdd8e8c3d031fb523a59996ee",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.FinitePlaceCyclotomicKummerH1",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.LocalArtinKummerH1Duality",
@@ -18256,7 +18256,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealPowerRadicalRank": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Radical/IdealPowerRadicalRank.lean",
-      "sha256": "5fe875f57c7ce6435a7eabb5c5ff0ecdf20fc958c59aad8070b4c650870ca2b6",
+      "sha256": "15a7b51eba74691c544c646f797a6827b7adae37e595e142961edf15cccc74bb",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealPowerRadicalModule"
       ]
@@ -18285,7 +18285,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicDualDescent": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Radical/IdealRadicalCyclotomicDualDescent.lean",
-      "sha256": "41b2b818a571c8c5cb0544d047329206e337fb05f52e982c1a9b0bfd207e661a",
+      "sha256": "00c342d52d6cb8320fd96806365a36a67ee6fdbd5f8551d15eb75be1f85e95f3",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicModule"
       ]
@@ -18293,7 +18293,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicModule": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Radical/IdealRadicalCyclotomicModule.lean",
-      "sha256": "0c01d90e630c46f41d5b83e8f30c46a33e736ebd9c7a9634eb8c7a09119f25a9",
+      "sha256": "23e0956939d98fc59e5e6e087eec79c1906beacab4b7713f1790f7dce8e09620",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealPowerRadicalModule",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicBase"
@@ -18302,7 +18302,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalGoverningField": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Radical/IdealRadicalGoverningField.lean",
-      "sha256": "1c324db68dd020737451a5e0330298a6b6cf4a58df5d47fb070320f664e3644d",
+      "sha256": "0177f21c687a69d0eec7a37009b9fe13f340b2ae68511cdaf471305a49f0e156",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicBase",
         "Nyll.GaloisCohomology.Kummer.Concrete.KummerCorrespondenceFormula"
@@ -18311,7 +18311,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalGoverningFieldLinearDuality": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/Radical/IdealRadicalGoverningFieldLinearDuality.lean",
-      "sha256": "ae0812a3e3b56f188ebcc26c34a973bf2204ca7b4bcf780e17c1808cbf171351",
+      "sha256": "904b26b52c0a98bb6d1937b3f601bf5773848e9be2741ed0d152605ce7299d27",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalGoverningField",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicModule",
@@ -18466,7 +18466,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteUnramifiedFiniteStageTransgression": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/AbsoluteUnramifiedFiniteStageTransgression.lean",
-      "sha256": "42796e1fb790ff466544b53512fdcf2c922a6c9af438e6246c3a433dc5d07e96",
+      "sha256": "4bd9e7ad7f60c51c093f47c9033eea3af651721176bee9fb7cd4f9b0a195883e",
       "imports": [
         "Nyll.GaloisCohomology.Topology.AbsoluteGaloisMap",
         "Nyll.GaloisCohomology.ProP.FiniteStageTransgressionLinear",
@@ -18499,7 +18499,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteUnramifiedH2LocalizationKernel": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/AbsoluteUnramifiedH2LocalizationKernel.lean",
-      "sha256": "a12120f9c5050bf52ae09826d1be6e398e86cee96b51da93891e4b3899fb7ba2",
+      "sha256": "5597810ae924cbf0b4d0cede2c4a275ae1bea20e6c7727e9e1a341134d1c8995",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.FinitePlaceUnramifiedH2LocalizationVanishing"
       ]
@@ -18507,7 +18507,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteUnramifiedH2Quotient": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/AbsoluteUnramifiedH2Quotient.lean",
-      "sha256": "437dd7ac008e423f03f07ca913814df0e72fe68e2769ab1f74ce6296d0607f4e",
+      "sha256": "e34d52deb4bd604167eb02f1d400389bf383f26b08222b538f46a17d3084b20c",
       "imports": [
         "Nyll.GaloisCohomology.ProP.PresentationQuotientEquiv",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteUnramifiedGaloisSequence"
@@ -18528,7 +18528,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.All": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/All.lean",
-      "sha256": "32f8ecc0799add6fcb1854d06943ad2ed2b3c5bae8370352010c53d189e3bfdc",
+      "sha256": "03ff3547ddb6006f82667df94362ce4f3114465e94f172b5f5be51cbe9bdf937",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteDiscreteRamificationSupport",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteInertiaUnramifiedFactor",
@@ -18614,7 +18614,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2FinitePlaceDefect": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ArithmeticStageH2FinitePlaceDefect.lean",
-      "sha256": "6a08f095cdea449bf424274aff72d359b274f29f9c747cf6f77a1263be67b5ad",
+      "sha256": "17dc193f6f109624ebb4d74daae7dc5acbdcd23eedd68d22f803bc96054fe296",
       "imports": [
         "Nyll.GaloisCohomology.ProP.H2CocycleExtensionSplitting",
         "Nyll.GaloisCohomology.ProP.QuotientRestriction",
@@ -18627,7 +18627,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2FrattiniKernel": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ArithmeticStageH2FrattiniKernel.lean",
-      "sha256": "977a7f068d20193ef4f3a834bba30d682d737170d5e0545e000d37e96a6c1b9a",
+      "sha256": "3b7b44725f0917d244092c6303f86f78e64c430e129d1fc0cb6e9f4814b709f8",
       "imports": [
         "Nyll.GaloisCohomology.ProP.CentralExtensionFrattiniKernel",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2EmbeddingProblem"
@@ -18647,7 +18647,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2GoverningObstruction": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ArithmeticStageH2GoverningObstruction.lean",
-      "sha256": "f6a2b1972ccdf3e04d6e7410df19f58c163847fead258e8e8fa2bd981bd397a7",
+      "sha256": "7365051340bd98f302eadda07bc88c992dd2398f44cc5793e08169b23a6d322a",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2EmbeddingProblem",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalGoverningFieldLinearDuality"
@@ -18741,7 +18741,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageSupportedIdeleH2": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ArithmeticStageSupportedIdeleH2.lean",
-      "sha256": "f4b9b85c3613f87435acbbead3b0b26a45d6a1984b1b0338a58f7534a0a66d78",
+      "sha256": "1e5ea670cf2242f5e59506e14077aa7aa6f8996520d97f7b55951d887b0ed2ad",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageChosenUnramified",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.EverywhereUnramifiedSupportedIdeleH2"
@@ -18829,7 +18829,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.FinitePlaceMuPKummerRamificationFiniteSupport": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/FinitePlaceMuPKummerRamificationFiniteSupport.lean",
-      "sha256": "d580e5778d133fa69289d9edb1002ece34909020c0f124789980ad807f029f68",
+      "sha256": "0dcae5de574ca2f7f0c6af341ebd00c87f1ad5879e4c8ac286c05ba0c7018d71",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.FinitePlaceMuPKummerTameUnramified",
         "Nyll.ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.FiniteRadicalSupport"
@@ -18838,7 +18838,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.FinitePlaceMuPKummerTameUnramified": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/FinitePlaceMuPKummerTameUnramified.lean",
-      "sha256": "e2b07e52b2e608227721170834f84a09b5f829014b0b3074666ccc3101755bb8",
+      "sha256": "ffd6455ddb64c3fd27c8f69dc9e180b3bcc7b63c6f6f77dc9e8080519f8bcb73",
       "imports": [
         "Nyll.GaloisCohomology.ProP.ContinuousH1Bridge",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.FinitePlaceAbsoluteInertiaKernel",
@@ -18877,7 +18877,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.IdealPowerRadicalH2Bound": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/IdealPowerRadicalH2Bound.lean",
-      "sha256": "25a3cf8dca5f3c35930fae334ca3070031e8ea9b3e767fb5979ec7ee7d9bdb20",
+      "sha256": "d56d9e37b8257042834af408b4f21698e4d243e91470ed0d3cc53ab6ec0bd856",
       "imports": [
         "Nyll.GaloisCohomology.ProP.TrivialZModP",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField",
@@ -18887,7 +18887,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.LeanEvalAdapter": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/LeanEvalAdapter.lean",
-      "sha256": "56bdbe183cd60bd4589d6b4c83f0abaf5fb55c4edb3163a848de8ad135ced799",
+      "sha256": "7e318018157e47e60d8ba3295aaffc30daf4ecd569a6c6ee8c3a00f6ec75ac78",
       "imports": [
         "Nyll.GaloisCohomology.ProP.SmallLiftedComparison",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField",
@@ -18907,7 +18907,7 @@
     "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ShafarevichRelationRankBound": {
       "owner": "SawinTotallyRealTowers",
       "path": "Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ShafarevichRelationRankBound.lean",
-      "sha256": "c0033bac30ff0b6841de7748ae47108854d1cedeb7e5d2c22f3fe09ee6b27ae5",
+      "sha256": "bd006017b2a52814d08c3f560d7f41b34ff767070ecfacd7a50a11e198d2fe9d",
       "imports": [
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2RadicalEmbedding",
         "Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.IdealPowerRadicalH2Bound",
@@ -20840,7 +20840,7 @@
     "Nyll.ValuedFieldTheory.Ramification.HilbertRamification.DecompositionFieldLocalization": {
       "owner": "ValuedFieldTheory",
       "path": "Nyll/ValuedFieldTheory/Ramification/HilbertRamification/DecompositionFieldLocalization.lean",
-      "sha256": "3763c4ce25c685dd32b93e782865311c76bfdf594a97b708c5c02b0b434c56d1",
+      "sha256": "c046dfdac50cbab65cf72985d6404932cb8899b65ad564aec6515f7f8823d834",
       "imports": [
         "Nyll.ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicLocalization",
         "Nyll.ValuedFieldTheory.Ramification.HilbertRamification.AlgebraicLocalization",

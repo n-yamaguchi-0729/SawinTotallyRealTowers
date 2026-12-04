@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField
-import Nyll.ProCGroups.ProC.InverseLimits.Predicates
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField
+public import Nyll.ProCGroups.ProC.InverseLimits.Predicates
 
 /-!
 # Finite generation of the maximal everywhere-unramified pro-p Galois group
@@ -14,6 +16,8 @@ The power--commutator quotient of the maximal everywhere-unramified pro-`p`
 Galois group is the finite Galois group of the elementary Hilbert layer.  A
 finite set of lifts of that quotient topologically generates the full group.
 -/
+
+public section
 
 open scoped NumberField IsMulCommutative
 

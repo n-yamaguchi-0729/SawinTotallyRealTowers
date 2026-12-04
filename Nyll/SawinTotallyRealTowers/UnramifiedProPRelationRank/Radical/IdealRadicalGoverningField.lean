@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicBase
-import Nyll.GaloisCohomology.Kummer.Concrete.KummerCorrespondenceFormula
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicBase
+public import Nyll.GaloisCohomology.Kummer.Concrete.KummerCorrespondenceFormula
 
 /-!
 # The ideal-radical governing field
@@ -15,6 +17,8 @@ empty-support ideal radical after passing to `F(μ_p)`.  Kummer theory identifie
 the resulting finite abelian exponent-`p` Galois group with the character group
 of the restricted radical quotient.
 -/
+
+@[expose] public section
 
 open scoped NumberField
 
@@ -28,7 +32,8 @@ noncomputable section
 variable (F : Type*) [Field F] [NumberField F]
 variable (p : ℕ) (hp : p.Prime)
 
-private theorem idealRadicalCyclotomicBase_isSepClosure :
+/-- The algebraic closure of F is a separable closure of its ideal-radical cyclotomic base. -/
+theorem idealRadicalCyclotomicBase_isSepClosure :
     IsSepClosure (IdealRadicalCyclotomicBase F p hp) (AlgebraicClosure F) := by
   let _ : Algebra.IsSeparable (IdealRadicalCyclotomicBase F p hp)
       (AlgebraicClosure F) :=

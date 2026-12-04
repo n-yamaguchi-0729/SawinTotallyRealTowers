@@ -1,13 +1,15 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalGoverningField
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicModule
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.LocalHilbertKummerDual
-import Nyll.ProCGroups.ProP.ContinuousH1
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalGoverningField
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicModule
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.LocalHilbertKummerDual
+public import Nyll.ProCGroups.ProP.ContinuousH1
 
 /-!
 # Linear Kummer duality for the ideal-radical governing field
@@ -16,6 +18,8 @@ The Kummer character isomorphism for the governing extension is linearized
 over `ZMod p`.  Thus every governing automorphism gives a functional on the
 cyclotomic restricted ideal radical, and the resulting linear map is faithful.
 -/
+
+@[expose] public section
 
 open scoped NumberField IsMulCommutative
 
@@ -45,7 +49,8 @@ abbrev IdealRadicalCyclotomicRestrictedQuotient :=
   RestrictedRadicalQuotient (p.toPNat (Fact.out : p.Prime).pos)
     (idealRadicalCyclotomicKummerSubgroup F p Fact.out)
 
-private theorem idealRadicalGoverningField_primitiveRoots_nonempty :
+/-- The ideal-radical governing field contains a primitive p-th root of unity. -/
+theorem idealRadicalGoverningField_primitiveRoots_nonempty :
     (primitiveRoots p (IdealRadicalGoverningField F p Fact.out)).Nonempty := by
   let K := IdealRadicalCyclotomicBase F p Fact.out
   let E := IdealRadicalGoverningField F p Fact.out

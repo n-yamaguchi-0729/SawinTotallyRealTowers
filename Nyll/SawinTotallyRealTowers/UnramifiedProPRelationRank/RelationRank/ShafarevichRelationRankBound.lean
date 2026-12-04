@@ -1,3 +1,5 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -7,9 +9,9 @@ https://github.com/leanprover/lean-eval/blob/4ae7061fe4b0b70dcb7fe24fdee067b6863
 Lean Eval repository: Copyright 2026 Lean FRO, LLC; Apache 2.0.
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2RadicalEmbedding
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.IdealPowerRadicalH2Bound
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.LeanEvalAdapter
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2RadicalEmbedding
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.IdealPowerRadicalH2Bound
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.LeanEvalAdapter
 
 /-!
 # Shafarevich's relation-rank bound
@@ -20,6 +22,8 @@ the generator rank plus the unit rank and the roots-of-unity correction.
 All arithmetic input is supplied by the constructed finite-stage radical
 maps and their proved kernel bounds.
 -/
+
+public section
 
 open scoped NumberField Topology
 noncomputable section

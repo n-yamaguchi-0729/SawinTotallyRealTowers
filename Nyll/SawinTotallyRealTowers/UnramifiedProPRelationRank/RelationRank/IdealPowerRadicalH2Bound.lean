@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.ProP.TrivialZModP
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealPowerRadicalRank
+public import Nyll.GaloisCohomology.ProP.TrivialZModP
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.FrattiniClassField
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealPowerRadicalRank
 
 /-!
 # Numerical H² bounds from the ideal-power radical
@@ -16,6 +18,8 @@ and the numerical term in Shafarevich's relation-rank bound.  The final
 specialization replaces the `p`-class rank by the generator rank of the
 maximal everywhere-unramified pro-`p` Galois group.
 -/
+
+public section
 
 open scoped NumberField Topology
 

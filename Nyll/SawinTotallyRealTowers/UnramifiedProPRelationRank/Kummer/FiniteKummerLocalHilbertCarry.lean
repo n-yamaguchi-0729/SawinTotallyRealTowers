@@ -1,13 +1,15 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicBaseUnitCarry
-import Nyll.ClassFieldTheory.LocalClassFieldTheory.Kummer.LocalHilbertSymbol
-import Nyll.GaloisCohomology.Cyclic.NormKernelVanishing
-import Nyll.GaloisCohomology.Kummer.Concrete.SimpleExtension
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicBaseUnitCarry
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Kummer.LocalHilbertSymbol
+public import Nyll.GaloisCohomology.Cyclic.NormKernelVanishing
+public import Nyll.GaloisCohomology.Kummer.Concrete.SimpleExtension
 
 /-!
 # Finite Kummer carry classes and the local Hilbert symbol
@@ -16,6 +18,8 @@ For the chosen simple Kummer extension, the finite-cyclic carry class with a
 base-field unit coefficient evaluates through the norm quotient to the local
 Hilbert symbol of that unit.
 -/
+
+public section
 
 open CategoryTheory Representation
 

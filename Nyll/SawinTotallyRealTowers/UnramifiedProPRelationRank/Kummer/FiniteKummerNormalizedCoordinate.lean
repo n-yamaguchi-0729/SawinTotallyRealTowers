@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.ProP.FiniteCyclicCarryCocycle
-import Nyll.GaloisCohomology.Kummer.Concrete.FiniteKummerNormalizedGenerator
+public import Nyll.GaloisCohomology.ProP.FiniteCyclicCarryCocycle
+public import Nyll.GaloisCohomology.Kummer.Concrete.FiniteKummerNormalizedGenerator
 
 /-!
 # Coordinates for normalized simple Kummer generators
@@ -15,6 +17,8 @@ Galois generator coordinate is the negative of the chosen-root coordinate of
 the Kummer character.  The final section records the corresponding
 simplifications when the cyclic group is trivial.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open KummerTheory

@@ -30,7 +30,7 @@ noncomputable section
 
 universe u
 
-variable {p : ℕ} [Fact p.Prime]
+variable {p : ℕ}
 variable {G H : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
 
@@ -42,7 +42,6 @@ noncomputable def pulledBackH2Cocycle
     Cohomology.trivialZModPCocyclesLifted p H 2 :=
   (Cohomology.trivialZModPCocyclesMapLifted p f 2).hom z
 
-omit [Fact p.Prime] in
 /-- Restriction evaluates a homogeneous cocycle by applying the base
 homomorphism to each argument. -/
 theorem pulledBackH2Cocycle_cochain_apply
@@ -75,7 +74,6 @@ theorem pulledBackH2Cocycle_cochain_apply
     ContinuousCohomology.resolutionMap_zero]
   rfl
 
-omit [Fact p.Prime] in
 /-- Restriction commutes with the degree-two cocycle quotient map. -/
 theorem pulledBackH2Cocycle_π
     (f : H →ₜ* G)
@@ -89,7 +87,6 @@ theorem pulledBackH2Cocycle_π
     (Cohomology.trivialZModPLifted_π_naturality p f 2) z
   exact h.symm
 
-omit [Fact p.Prime] in
 /-- The normalized inhomogeneous cocycle also restricts pointwise. -/
 @[simp]
 theorem normalizedCocycle_pulledBackH2Cocycle
@@ -146,6 +143,8 @@ theorem H2CocycleExtension.projection_comp_pullbackToOriginal
         (H2CocycleExtension.pullbackToOriginal f z) =
       f.comp (H2CocycleExtension.projection (pulledBackH2Cocycle f z)) :=
   rfl
+
+variable [Fact p.Prime]
 
 /-- Vanishing of the pulled-back class produces an explicit continuous lift
 of the base homomorphism to the original cocycle extension. -/

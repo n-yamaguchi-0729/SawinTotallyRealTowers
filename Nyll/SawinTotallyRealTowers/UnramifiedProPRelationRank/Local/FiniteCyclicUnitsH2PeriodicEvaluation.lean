@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicLocalUnitsH2
-import Nyll.GaloisCohomology.Cyclic.NormKernelVanishing
-import Nyll.GaloisCohomology.Cyclic.TateComparison
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicLocalUnitsH2
+public import Nyll.GaloisCohomology.Cyclic.NormKernelVanishing
+public import Nyll.GaloisCohomology.Cyclic.TateComparison
 
 /-!
 # Evaluating the finite-cyclic periodic unit class
@@ -16,6 +18,8 @@ fixed by the whole Galois group.  This file evaluates its class in the
 periodic degree-two model through the existing comparison with degree-zero
 Tate cohomology and the field norm quotient.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation
 

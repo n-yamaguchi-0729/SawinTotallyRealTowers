@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicLocalUnitsH2
-import Nyll.GaloisCohomology.Kummer.FiniteKummerCoefficientH2
-import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.NormQuotient
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Local.FiniteCyclicLocalUnitsH2
+public import Nyll.GaloisCohomology.Kummer.FiniteKummerCoefficientH2
+public import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.NormQuotient
 
 /-!
 # Finite cyclic Kummer H² and the norm quotient
@@ -19,6 +21,8 @@ result in the field norm quotient.
 No assertion is made here that a particular cup class maps to a prescribed
 norm class or Hilbert symbol.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

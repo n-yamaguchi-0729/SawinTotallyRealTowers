@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerCyclicCarryInflation
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FiniteKummerCyclicCarryInflation
 
 /-!
 # Finite Kummer cup descent to a cyclic carry class
@@ -14,6 +16,8 @@ naturality.  Thus the coefficient-changed cup class on an arbitrary common
 finite Galois stage is the image of the normalized carry class on its cyclic
 Kummer quotient.
 -/
+
+public section
 
 open CategoryTheory
 open ClassFieldTower.ProP

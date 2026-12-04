@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.Topology.AbsoluteGaloisMap
-import Nyll.GaloisCohomology.ProP.FiniteStageTransgressionLinear
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteUnramifiedH2Quotient
+public import Nyll.GaloisCohomology.Topology.AbsoluteGaloisMap
+public import Nyll.GaloisCohomology.ProP.FiniteStageTransgressionLinear
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteUnramifiedH2Quotient
 
 /-!
 # Finite-stage transgression for the absolute unramified quotient
@@ -16,6 +18,8 @@ lands in the degree-two cohomology of the absolute group modulo its unramified k
 topological quotient equivalence then transports that class back to the degree-two cohomology of
 the maximal everywhere-unramified pro-`p` Galois group.
 -/
+
+@[expose] public section
 
 open scoped NumberField
 

@@ -523,14 +523,14 @@ theorem universalNormDescent_mem_finiteUnitNormRange
             (fixedFieldInclusion A S E hSE ySraw))) :=
         sub_eq_iff_eq_add.mp h
       _ = _ := add_comm _ _
-  have hlemma53 := (D.frobeniusNormIdentities A KR L hLK φ σ hφ ySraw).1
+  have hFrobeniusNormIdentity := (D.frobeniusNormIdentities A KR L hLK φ σ hφ ySraw).1
   have hbaseRelation :
       aK.1 = relativeNorm A K.field S hSK ySraw + n • zK.1 := by
     apply Subtype.ext
     have haKval := congrArg Subtype.val haK
     have hzKval := congrArg Subtype.val hzK
     have hrelVal := congrArg Subtype.val hnormRelationE
-    have h53 := hlemma53
+    have h53 := hFrobeniusNormIdentity
     have h53' :
         (N (D.frobeniusPowerSum A K.field L hLK φ.1 n
           (fixedFieldInclusion A S E hSE ySraw))).1 =

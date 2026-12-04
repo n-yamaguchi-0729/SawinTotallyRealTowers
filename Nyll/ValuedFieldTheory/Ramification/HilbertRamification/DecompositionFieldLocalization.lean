@@ -46,20 +46,20 @@ variable [IsGalois K L]
 variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
   (w : AbsoluteValueExtension vK L)
 
-local instance proposition98CompletionBaseAlgebra : Algebra K w.1.Completion :=
+local instance extensionCompletionBaseAlgebra : Algebra K w.1.Completion :=
   AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
 
-local instance proposition98CompletionBaseSMul : SMul K w.1.Completion :=
+local instance extensionCompletionBaseSMul : SMul K w.1.Completion :=
   (AbsoluteValue.extensionCompletionAlgebra (K := K) w.1).toSMul
 
-local instance proposition98CompletionAlgebra : Algebra vK.Completion w.1.Completion :=
+local instance extensionCompletionAlgebra : Algebra vK.Completion w.1.Completion :=
   AbsoluteValue.completionAlgebra vK w.1 w.2
 
-local instance proposition98LocalizationBaseAlgebra : Algebra K (localization vK w) :=
+local instance localizationBaseAlgebra : Algebra K (localization vK w) :=
   ((algebraMap vK.Completion (localization vK w)).comp
     (algebraMap K vK.Completion)).toAlgebra
 
-local instance proposition98LocalizationScalarTower :
+local instance localizationScalarTower :
     IsScalarTower K vK.Completion (localization vK w) :=
   IsScalarTower.of_algebraMap_eq' (by
     ext x

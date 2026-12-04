@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2EmbeddingProblem
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalGoverningFieldLinearDuality
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2EmbeddingProblem
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalGoverningFieldLinearDuality
 
 /-!
 # Arithmetic-stage central obstructions and the governing field
@@ -21,6 +23,8 @@ assert that an arbitrary degree-two class supplies such a radical character;
 constructing that character from local splittings and global reciprocity is
 the remaining arithmetic duality step.
 -/
+
+@[expose] public section
 
 open scoped NumberField IsMulCommutative Topology
 
@@ -97,7 +101,9 @@ abbrev ArithmeticStageH2RadicalObstructionCharacter
   IdealRadicalCyclotomicRestrictedQuotient F p →*
     (arithmeticStageH2Projection F p hpOdd U xU).ker
 
-private noncomputable def liftedCoefficientMulEquivZMod :
+/-- The lifted degree-two coefficient group in multiplicative form is equivalent to
+Multiplicative (ZMod p). -/
+noncomputable def liftedCoefficientMulEquivZMod :
     Multiplicative (FreeProPH2Cocycle.A p) ≃*
       Multiplicative (ZMod p) :=
   AddEquiv.toMultiplicative

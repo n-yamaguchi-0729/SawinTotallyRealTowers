@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicModule
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Radical.IdealRadicalCyclotomicModule
 
 /-!
 # Descent from the cyclotomic ideal-radical dual
@@ -19,6 +21,8 @@ descended without changing its kernel.  Thus injectivity at the cyclotomic
 stage is exactly injectivity after descent to the target used in the final
 Shafarevich bound.
 -/
+
+@[expose] public section
 
 open scoped NumberField
 

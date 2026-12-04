@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.Kummer.FiniteKummerCyclicFactorSet
-import Nyll.GaloisCohomology.Kummer.Concrete.FiniteKummerNormalizedGenerator
+public import Nyll.GaloisCohomology.Kummer.FiniteKummerCyclicFactorSet
+public import Nyll.GaloisCohomology.Kummer.Concrete.FiniteKummerNormalizedGenerator
 
 /-!
 # Inflation and naturality of finite cyclic carry cocycles
@@ -15,6 +17,8 @@ cocycles after restriction along a group homomorphism.  Mapping coefficients
 commutes with inflation and the degree-two cohomology map; the unit
 representation and intermediate-field unit inclusion give the Kummer cases.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open RamificationTheory

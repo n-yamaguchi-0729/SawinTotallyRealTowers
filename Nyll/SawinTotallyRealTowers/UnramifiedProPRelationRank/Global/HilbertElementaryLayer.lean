@@ -1,16 +1,18 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Galois.NormalFieldRange
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.EverywhereUnramifiedBridge
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.PClassGroup
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldReciprocity.SmallOriginal
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SmallHilbertClassFieldMaximalSubextension
-import Nyll.ProCGroups.Topologies.QuotientMaps
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.EverywhereUnramifiedTower
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Galois.NormalFieldRange
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.EverywhereUnramifiedBridge
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.PClassGroup
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldReciprocity.SmallOriginal
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SmallHilbertClassFieldMaximalSubextension
+public import Nyll.ProCGroups.Topologies.QuotientMaps
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.EverywhereUnramifiedTower
 
 /-!
 # The elementary Hilbert class-field layer
@@ -20,6 +22,8 @@ identifies its Galois group with the ordinary class group modulo `p`th powers.
 It also realizes that layer in the canonical algebraic closure and records its
 maximality among finite abelian everywhere-unramified exponent-`p` extensions.
 -/
+
+@[expose] public section
 
 open scoped NumberField IsMulCommutative
 

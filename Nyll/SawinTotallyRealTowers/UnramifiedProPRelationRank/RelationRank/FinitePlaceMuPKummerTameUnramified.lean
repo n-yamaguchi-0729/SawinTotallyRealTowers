@@ -1,15 +1,17 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.ProP.ContinuousH1Bridge
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.FinitePlaceAbsoluteInertiaKernel
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FinitePlaceMuPH1RamificationLocalization
-import Nyll.ClassFieldTheory.KummerTheory.Concrete.SUnitKummerUnramified
-import Nyll.ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.Basic
-import Nyll.ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.CompositumUnramified
+public import Nyll.GaloisCohomology.ProP.ContinuousH1Bridge
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.FinitePlaceAbsoluteInertiaKernel
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Kummer.FinitePlaceMuPH1RamificationLocalization
+public import Nyll.ClassFieldTheory.KummerTheory.Concrete.SUnitKummerUnramified
+public import Nyll.ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.Basic
+public import Nyll.ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.CompositumUnramified
 
 /-!
 # Tame unramifiedness of finite-place natural `mu_p` Kummer classes
@@ -20,6 +22,8 @@ that arithmetic statement to the chosen algebraic-closure root defining the
 natural-`mu_p` Kummer cocycle.  Absolute inertia therefore fixes the root, so
 the inertia-restricted cocycle, and hence its continuous `H¹` class, vanish.
 -/
+
+public section
 
 open CategoryTheory NumberField IsDedekindDomain
 open scoped NumberField

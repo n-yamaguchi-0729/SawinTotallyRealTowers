@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.GaloisCohomology.ProP.PresentationQuotientEquiv
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteUnramifiedGaloisSequence
+public import Nyll.GaloisCohomology.ProP.PresentationQuotientEquiv
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.AbsoluteUnramifiedGaloisSequence
 
 /-!
 # Degree-two cohomology of the absolute unramified quotient
@@ -14,6 +16,8 @@ The topological first-isomorphism equivalence for absolute restriction identifie
 continuous cohomology of the maximal everywhere-unramified pro-`p` Galois group with that of the
 corresponding quotient of the absolute Galois group.
 -/
+
+@[expose] public section
 
 open scoped NumberField
 

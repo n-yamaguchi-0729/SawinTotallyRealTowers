@@ -1,15 +1,17 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.HilbertElementaryLayerInMaximal
-import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.MaximalEverywhereUnramifiedProPGroup
-import Nyll.ProCGroups.ProP.GeneratorRank
-import Nyll.ProCGroups.ProP.PowerCommutatorUniversal
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.EverywhereUnramifiedTower
-import Nyll.ProCGroups.ProC.InverseLimits.Predicates
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.HilbertElementaryLayerInMaximal
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.MaximalEverywhereUnramifiedProPGroup
+public import Nyll.ProCGroups.ProP.GeneratorRank
+public import Nyll.ProCGroups.ProP.PowerCommutatorUniversal
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.EverywhereUnramifiedTower
+public import Nyll.ProCGroups.ProC.InverseLimits.Predicates
 
 /-!
 # The Frattini quotient and the elementary Hilbert class field
@@ -19,6 +21,8 @@ unramified pro-`p` Galois group with the elementary Hilbert class-field layer.
 For odd `p`, it then identifies the topological generator rank with the
 `p`-class rank.
 -/
+
+@[expose] public section
 
 open scoped NumberField IsMulCommutative
 
@@ -36,9 +40,12 @@ open ProCGroups.FiniteGeneration
 variable (F : Type) [Field F] [NumberField F]
 variable (p : ℕ) [Fact p.Prime]
 
-private abbrev M := maximalEverywhereUnramifiedProP F p
+/-- The maximal everywhere-unramified pro-p extension of the base number field. -/
+abbrev M : IntermediateField F (AlgebraicClosure F) := maximalEverywhereUnramifiedProP F p
 
-private abbrev H := hilbertElementaryLayerInMaximal F p
+/-- The elementary Hilbert class-field layer inside the maximal everywhere-unramified pro-p
+extension. -/
+abbrev H : IntermediateField F (M F p) := hilbertElementaryLayerInMaximal F p
 
 local instance :
     (closedPowerCommutator p
@@ -70,7 +77,9 @@ theorem maxPowerCommutatorToHilbert_surjective :
   change (AlgEquiv.restrictNormalHom (H F p)) σ = τ
   exact hσ
 
-private abbrev powerCommutatorClosed : ClosedSubgroup
+/-- The closed power-commutator subgroup of the maximal everywhere-unramified pro-p Galois
+group. -/
+abbrev powerCommutatorClosed : ClosedSubgroup
     Gal((M F p) / F) where
   toSubgroup := closedPowerCommutator p Gal((M F p) / F)
   isClosed' := isClosed_closedPowerCommutator p Gal((M F p) / F)
@@ -80,7 +89,9 @@ local instance : (powerCommutatorClosed F p :
   change (closedPowerCommutator p Gal((M F p) / F)).Normal
   exact closedPowerCommutator_normal p Gal((M F p) / F)
 
-private abbrev powerCommutatorFixedField : IntermediateField F (M F p) :=
+/-- The fixed field of the closed power-commutator subgroup of the maximal unramified pro-p
+Galois group. -/
+abbrev powerCommutatorFixedField : IntermediateField F (M F p) :=
   IntermediateField.fixedField (powerCommutatorClosed F p).toSubgroup
 
 local instance : IsGalois F (powerCommutatorFixedField F p) :=
@@ -115,7 +126,9 @@ private theorem powerCommutatorFixedField_galois_pow_eq_one
       Gal((M F p) / F) (e.symm σ)
     _ = e.symm 1 := (map_one e.symm).symm
 
-private abbrev liftedPowerCommutatorFixedField :
+/-- The power-commutator fixed field viewed inside the algebraic closure of the base number
+field. -/
+abbrev liftedPowerCommutatorFixedField :
     IntermediateField F (AlgebraicClosure F) :=
   IntermediateField.lift (powerCommutatorFixedField F p)
 
