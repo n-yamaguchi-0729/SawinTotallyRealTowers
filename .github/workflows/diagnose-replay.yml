@@ -1,0 +1,101 @@
+name: Diagnose kernel replay
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: diagnose-parameter-congruence
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '68b7bd83409343645c1030d9ef8137618770311a'
+          persist-credentials: false
+      - name: Prepare the pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '68b7bd83409343645c1030d9ef8137618770311a'
+          if (( $(sysctl -n vm.max_map_count) < 1048576 )); then sudo sysctl -w vm.max_map_count=1048576; fi
+          echo "MATHLIB_CACHE_DIR=$RUNNER_TEMP/mathlib-downloads" >> "$GITHUB_ENV"
+      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Load the verified public objects without building the library
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+          python3 .github/scripts/publication/verification/check_release.py packages
+          curl --proto '=https' -fsSL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/objects.tar.zst" 'https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/releases/download/cache-d6b485dd6557b4d7df8e847999fc89ab8985fba2-linux-x86_64/objects.tar.zst'
+          echo "5d7250b497a3afdc5429dd194840d9bc26fea5917302d468b65aa6f693a4741b  $RUNNER_TEMP/objects.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/objects.tar.zst"
+          test -s .lake/build/lib/lean/Nyll/ClassFieldTheory/LubinTate/FiniteLevel/ParameterCongruence.olean
+      - name: Time each theorem independently of the release checks
+        run: |
+          set -euo pipefail
+          ulimit -s 65536
+          cat > "$RUNNER_TEMP/Probe.lean" <<'LEAN'
+          import Lean
+          import Lean.Replay
+          import Lean.Util.ShareCommon
+
+          open Lean
+
+          private def progress (s : String) : IO Unit := do
+            IO.println s
+            (← IO.getStdout).flush
+
+          -- Diagnostic only. This does not create a verification receipt.
+          unsafe def main (args : List String) : IO UInt32 := do
+            initSearchPath (← findSysroot)
+            let src := "Nyll.ClassFieldTheory.LubinTate.FiniteLevel.ParameterCongruence".toName
+            let parent := "Nyll.ClassFieldTheory.LubinTate.FiniteLevel.DivisionPolynomial".toName
+            let level := if args.contains "public" then OLeanLevel.exported else OLeanLevel.private
+            let order := #[
+              "LubinTate.standardLubinTatePolynomial_map_eq_of_parameter_eq",
+              "LubinTate.standardLubinTatePolynomialIterate_map_eq_of_parameter_eq",
+              "LubinTate.standardLubinTatePrimitivePolynomial_map_eq_of_parameter_eq",
+              "LubinTate.standardLubinTatePrimitivePolynomial_eval₂_eq_of_parameter_eq",
+              "LubinTate.standardLubinTatePrimitivePolynomial_eval₂_sub_mem_of_parameter_sub_mem"]
+            let inputs ← importModules #[{module := src}] {} (trustLevel := 0)
+            let deps ← importModules #[{module := parent}] {} (trustLevel := 0) (level := level)
+            let mut checked := deps.toKernelEnv
+            for label in order do
+              let n := label.toName
+              let some (.thmInfo t) := inputs.constants.map₁[n]?
+                | throw <| IO.userError s!"No theorem {n}"
+              if (checked.find? n).isSome then throw <| IO.userError s!"Duplicate {n}"
+              let original := ConstantInfo.thmInfo t
+              let data := if args.contains "shared" then ShareCommon.shareCommon' original else original
+              unless original == data do throw <| IO.userError s!"Mismatch {n}"
+              let .thmInfo candidate := data | throw <| IO.userError "Theorem expected"
+              unless t.value == candidate.value do throw <| IO.userError "Proof changed"
+              progress s!"BEGIN {args} {n}"
+              let start ← IO.monoMsNow
+              match checked.addDeclCore 30000000 0 (.thmDecl candidate) none with
+              | .ok env => checked := env
+              | .error err =>
+                progress s!"ERROR {n} after {(← IO.monoMsNow) - start} ms"
+                progress ((← (err.toMessageData {} |>.toString)).take 500 |>.toString)
+                return 1
+              progress s!"END {n} {(← IO.monoMsNow) - start} ms"
+            return 0
+          LEAN
+          for mode in private shared public; do
+            echo "Probe $mode"
+            free -m
+            /usr/bin/time -v timeout --kill-after=10s 150s lake env lean -j1 -s65536 -DautoImplicit=false --run "$RUNNER_TEMP/Probe.lean" "$mode" || echo "Diagnostic exit $?"
+          done
+          echo 'Diagnostic only. No verification receipt issued.'
