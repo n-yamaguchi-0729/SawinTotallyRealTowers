@@ -7,44 +7,7 @@ This distribution is part of NYLL. It uses Lean, Mathlib and Stacks as
 external dependencies. Their licenses and attribution apply separately.
 https://github.com/leanprover/lean4
 https://github.com/leanprover-community/mathlib4
-https://github.com/n-yamaguchi-0729/Stacks
-
-The following credits preserve source history from the public NYLL snapshot
-https://github.com/n-yamaguchi-0729/NYLL/blob/62bbd45d58434d117905b0afd54fd487db8dd101/NOTICE
-Current proofs and imports may differ. Credits for files that moved or
-left the distribution are marked as historical. Retaining these records
-does not reassign ownership or certify the current build.
-
-Anthropic FLT: SchemeTheory
----------------------------
-
-Copyright 2026 Anthropic, PBC.
-License: Apache License, Version 2.0.
-Included-file source mapping: Nyll/SchemeTheory/ANTHROPIC_FLT_SOURCE.md
-Preserved upstream NOTICE: Nyll/SchemeTheory/ANTHROPIC_FLT_NOTICE
-Preserved earlier-source attribution: Nyll/SchemeTheory/ANTHROPIC_FLT_ATTRIBUTION.md
-Earlier copyright holders and authors are not replaced by Anthropic.
-
-Current paths with earlier attribution
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Nyll/SchemeTheory/RingTheory/Localization/InertiaDegree.lean
-
-Anthropic FLT: ValuedFieldTheory
---------------------------------
-
-Copyright 2026 Anthropic, PBC.
-License: Apache License, Version 2.0.
-Included-file source mapping: Nyll/ValuedFieldTheory/ANTHROPIC_FLT_SOURCE.md
-Preserved upstream NOTICE: Nyll/ValuedFieldTheory/ANTHROPIC_FLT_NOTICE
-Preserved earlier-source attribution: Nyll/ValuedFieldTheory/ANTHROPIC_FLT_ATTRIBUTION.md
-Earlier copyright holders and authors are not replaced by Anthropic.
-
-Current paths with earlier attribution
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Nyll/ValuedFieldTheory/Valuation/Completion/LaurentBaseChange.lean
-Nyll/ValuedFieldTheory/Valuation/Subring/Discrete/EqValuationSubringAtPrime.lean
+https://github.com/n-yamaguchi-0729/Stacks/tree/eb0a4de82637b391b4d9847df34c25de628507db
 
 Additional source-specific credits
 ----------------------------------
