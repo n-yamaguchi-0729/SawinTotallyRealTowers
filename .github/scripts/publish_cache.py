@@ -47,6 +47,18 @@ def guard():
     src = info['head_sha']
     check(re.fullmatch('[0-9a-f]{40}', src), 'Invalid build revision')
     check(cmd('git', 'rev-parse', 'HEAD') == rev, 'Checkout mismatch')
+    if src != rev and sys.argv[1:] == ['locate']:
+        # A late completion event may arrive after a tooling-only follow-up.
+        # Never republish a build whose own release is already complete.
+        for item in api('/releases?per_page=100'):
+            if item['draft'] or item['prerelease'] or not item['published_at']:
+                continue
+            body = item.get('body') or ''
+            if ('https://github.com/' + repo + '/actions/runs/' + run + ')' in body
+                    and src in body and {'SHA256SUMS', 'cache-manifest.json', 'objects.tar.zst'}
+                    <= {a['name'] for a in item['assets'] if a['state'] == 'uploaded' and a['size'] > 0}):
+                print('Original build already published:', item['html_url'])
+                sys.exit(0)
     if src != rev:
         sp.run(['git', 'merge-base', '--is-ancestor', src, rev], check=True)
         sp.run(['git', 'diff', '--exit-code', '--quiet', src, rev, '--',
