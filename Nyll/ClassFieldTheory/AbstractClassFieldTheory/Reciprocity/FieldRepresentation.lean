@@ -42,14 +42,14 @@ def extensionFixedRepresentationEquiv
     (hnormal : (extensionSubgroup K L hLK).Normal) :
     (extensionFixedRepresentation A K L hLK hnormal).V ≃+
       ambientFixedAddSubgroup A L where
-  toFun x := ⟨x.1, by
+  toFun x := ⟨x.val, by
     intro l
-    exact x.2 ⟨⟨l.1, hLK l.2⟩, l.2⟩⟩
-  invFun a := ⟨a.1, by
+    exact x.property ⟨⟨l.val, hLK l.property⟩, l.property⟩⟩
+  invFun a := ⟨a.val, by
     intro s
-    let l : L.toSubgroup := ⟨s.1.1, s.2⟩
-    change A.ρ s.1.1 a.1 = a.1
-    exact a.2 l⟩
+    let l : L.toSubgroup := ⟨s.val.val, s.property⟩
+    change A.ρ s.val.val a.val = a.val
+    exact a.property l⟩
   left_inv x := by
     apply Subtype.ext
     rfl
@@ -71,7 +71,7 @@ theorem extensionFixedRepresentationEquiv_apply_coe
     (hnormal : (extensionSubgroup K L hLK).Normal)
     (a : (extensionFixedRepresentation A K L hLK hnormal).V) :
     ((extensionFixedRepresentationEquiv A K L hLK hnormal a :
-        ambientFixedAddSubgroup A L) : A.V) = a.1 :=
+        ambientFixedAddSubgroup A L) : A.V) = a.val :=
   rfl
 
 /--
@@ -83,7 +83,7 @@ theorem extensionFixedRepresentationEquiv_symm_apply_coe
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     (hnormal : (extensionSubgroup K L hLK).Normal)
     (a : ambientFixedAddSubgroup A L) :
-    ((extensionFixedRepresentationEquiv A K L hLK hnormal).symm a).1 = a.1 :=
+    ((extensionFixedRepresentationEquiv A K L hLK hnormal).symm a).val = a.val :=
   rfl
 
 /-- The quotient action on `A_L` is the same coset action used by the
@@ -94,11 +94,11 @@ theorem extensionFixedRepresentation_action_coe
     (hnormal : (extensionSubgroup K L hLK).Normal)
     (q : K.toSubgroup ⧸ extensionSubgroup K L hLK)
     (a : (extensionFixedRepresentation A K L hLK hnormal).V) :
-    ((extensionFixedRepresentation A K L hLK hnormal).ρ q a).1 =
+    ((extensionFixedRepresentation A K L hLK hnormal).ρ q a).val =
       relativeCosetAction A K L hLK
         (extensionFixedRepresentationEquiv A K L hLK hnormal a) q := by
   let := hnormal
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro k
   rw [relativeCosetAction_mk]
   rfl
@@ -114,7 +114,7 @@ theorem extensionFixedRepresentation_norm_coe
     let := hnormal
     let := Fintype.ofFinite
       (K.toSubgroup ⧸ extensionSubgroup K L hLK)
-    ((extensionFixedRepresentation A K L hLK hnormal).norm.asHom.hom a).1 =
+    ((extensionFixedRepresentation A K L hLK hnormal).norm.asHom.hom a).val =
       ((relativeNorm A K L hLK
         (extensionFixedRepresentationEquiv A K L hLK hnormal a) :
           ambientFixedAddSubgroup A K) : A.V) := by
@@ -122,13 +122,13 @@ theorem extensionFixedRepresentation_norm_coe
   rw [relativeNorm_apply_coe]
   let M := extensionFixedRepresentation A K L hLK hnormal
   let : Module ℤ M.V := M.hV2
-  change ((∑ q, M.ρ q) a).1 =
+  change ((∑ q, M.ρ q) a).val =
     ∑ q, relativeCosetAction A K L hLK
       (extensionFixedRepresentationEquiv A K L hLK hnormal a) q
   rw [LinearMap.sum_apply]
   let coeToAmbient :
       (extensionFixedRepresentation A K L hLK hnormal).V →+ A.V :=
-    { toFun := fun x => x.1
+    { toFun := fun x => x.val
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
   change coeToAmbient (∑ q, M.ρ q a) =

@@ -126,7 +126,7 @@ theorem monoidHom_toMultiplicative_ext_of_agree_principalUnits_and_uniformizer
     monoidHom_toMultiplicative_residueRoot_eq_one (K := K) F ψ ζ
   have hϖm : φ (ϖ ^ m) = ψ (ϖ ^ m) := by
     rw [map_zpow, map_zpow, huniformizer]
-  simp [hζφ, hζψ, hprincipal p, hϖm]
+  simp only [map_mul, hζφ, hprincipal p, one_mul, hϖm, map_zpow, toAdd_mul, toAdd_zpow, hζψ]
 
 end MultiplicativeIntegerValuation
 end LocalFieldTheory.DiscreteValuationField

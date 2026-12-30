@@ -182,8 +182,7 @@ theorem valuation_mk'_eq_exp_neg_count
   rw [v.valuation_of_mk', v.intValuation_if_neg hn,
     v.intValuation_if_neg (nonZeroDivisors.coe_ne_zero d), hcount]
   rw [div_eq_mul_inv, ← WithZero.exp_neg, ← WithZero.exp_add]
-  congr
-  simp [sub_eq_add_neg, add_comm]
+  rw [neg_neg, neg_sub, sub_eq_add_neg, add_comm]
 
 /-- The adic valuation of a field unit is the exponential of the
 negative exponent of its principal fractional ideal. -/
@@ -245,7 +244,8 @@ theorem divisorCoordinate_mul
 
 theorem divisorCoordinate_one (v : S) :
     divisorCoordinate (K := K) S 1 v = 0 := by
-  simp [divisorCoordinate, FractionalIdeal.count_one]
+  simp only [divisorCoordinate, OneMemClass.coe_one, Units.val_one, map_one,
+    FractionalIdeal.count_one]
 
 /-- The additive principal-divisor map on `S`-units. -/
 noncomputable def divisor :
@@ -399,7 +399,7 @@ private theorem span_primePowerGenerator (v : S) :
       NumberField.classNumber K
   let : I.IsPrincipal :=
     primeIdealPower_classNumber_isPrincipal (K := K) S v
-  simp [primePowerGenerator]
+  simp only [primePowerGenerator, Ideal.span_singleton_generator]
 
 private theorem primePowerGenerator_ne_zero (v : S) :
     primePowerGenerator (K := K) S v ≠ 0 := by
@@ -499,13 +499,16 @@ private noncomputable def divisorRangeVector (v : S) :
 private theorem divisorRangeVector_linearIndependent :
     LinearIndependent ℤ (divisorRangeVector (K := K) S) := by
   classical
-  rw [Fintype.linearIndependent_iff]
-  intro g hg v
-  have hv := congrArg
-    (fun z : LinearMap.range (divisorLinearMap (K := K) S) =>
-      ((z : S → ℤ) v)) hg
-  simp [divisorRangeVector, classNumberBasisVector] at hv
-  exact hv.resolve_right (NumberField.classNumber_ne_zero K)
+  apply LinearIndependent.of_comp (LinearMap.range (divisorLinearMap (K := K) S)).subtype
+  change LinearIndependent ℤ (classNumberBasisVector (K := K) S)
+  have h : classNumberBasisVector (K := K) S =
+      fun v : S => Pi.single v (NumberField.classNumber K : ℤ) := by
+    funext v w
+    exact (Pi.single_apply v (NumberField.classNumber K : ℤ) w).symm
+  rw [h]
+  exact Pi.linearIndependent_single_of_ne_zero
+    (v := fun _ : S => (NumberField.classNumber K : ℤ))
+    (fun _ => Nat.cast_ne_zero.mpr (NumberField.classNumber_ne_zero K))
 
 /-- The divisor-map range on `S`-units has rank equal to the number of
 places in `S`. -/

@@ -46,17 +46,11 @@ theorem finitePlaceAdicCompletionCongrHom_mapsToIntegers
     rfl
   let W' : {W : HeightOneSpectrum (𝓞 M) //
       finitePlaceBelow (K := K) W = w} := ⟨W, hKM⟩
-  let : W.asIdeal.LiesOver w.asIdeal := by
-    constructor
-    exact congrArg HeightOneSpectrum.asIdeal hKM.symm
-  have he : w.asIdeal.ramificationIdx' W.asIdeal ≠ 0 :=
-    Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver
-      W.asIdeal w.ne_bot
   change finitePlaceAdicCompletionMap K M w W' x ∈
     W.adicCompletionIntegers M
   change Valued.v x ≤ 1 at hx
   change Valued.v (finitePlaceAdicCompletionMap K M w W' x) ≤ 1
   rw [finitePlaceAdicCompletionMap_valued K M w W' x]
-  exact (pow_le_one_iff he).mpr hx
+  exact pow_le_one₀ zero_le hx
 
 end

@@ -37,11 +37,7 @@ open AlgebraicNumberTheory.Valuations LocalClassFieldTheory LocalFieldTheory
 
 private theorem fieldAlgebraTorsionFree
     (K L : Type*) [Field K] [Field L] [Algebra K L] : Module.IsTorsionFree K L :=
-  Module.IsTorsionFree.of_smul_eq_zero fun r x h => by
-    rw [Algebra.smul_def] at h
-    rcases mul_eq_zero.mp h with hr | hx
-    · exact Or.inl ((algebraMap K L).injective (by simpa using hr))
-    · exact Or.inr hx
+  Module.isTorsionFree_iff_algebraMap_injective.mpr (algebraMap K L).injective
 
 private def finiteFieldSeparableEmbedding
     (K L : Type) [Field K] [CharZero K] [Field L] [Algebra K L]
@@ -84,7 +80,7 @@ local notation "wM" => chosenFinitePlaceExtension (L := M) v
 chosen local extension to be unramified. -/
 theorem chosenFinitePlaceIsUnramified_of_absoluteInertiaFixes
     (hM : ∀ tau : finitePlaceAbsoluteInertiaSubgroup F v,
-      ∀ x : M, (tau.1.1 : Gal(AlgebraicClosure F/F)) (x : AlgebraicClosure F) = x) :
+      ∀ x : M, (tau.val.val : Gal(AlgebraicClosure F/F)) (x : AlgebraicClosure F) = x) :
     ChosenFinitePlaceIsUnramified (K := F) (L := M) v := by
   let _ : CharZero Kv := charZero_of_injective_algebraMap (algebraMap F Kv).injective
   let : Algebra F (SeparableClosure Kv) := finitePlaceSeparableEmbeddingBaseAlgebra F v
@@ -92,10 +88,11 @@ theorem chosenFinitePlaceIsUnramified_of_absoluteInertiaFixes
   let f : Loc →ₐ[Kv] SeparableClosure Kv := finiteFieldSeparableEmbedding Kv Loc
   let fM : M →ₐ[F] SeparableClosure Kv :=
     { toRingHom := f.toRingHom.comp
-        (AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv F v) wM.1 wM.2)
+        (AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv F v)
+          (wM).val (wM).property)
       commutes' x := by
         change f (AbsoluteValue.toAlgebraicLocalization
-          (HeightOneSpectrum.adicAbv F v) wM.1 wM.2 (algebraMap F M x)) = _
+          (HeightOneSpectrum.adicAbv F v) (wM).val (wM).property (algebraMap F M x)) = _
         rw [AbsoluteValue.toAlgebraicLocalization_algebraMap]
         exact f.commutes (algebraMap F Kv x) }
   let jM := (finitePlaceSeparableEmbedding F v).comp M.val
@@ -128,7 +125,7 @@ finite prime of that field is unramified over the base. -/
 theorem finitePlacesUnramified_of_absoluteInertiaFixes
     (hM : ∀ v : HeightOneSpectrum (𝓞 F),
       ∀ tau : finitePlaceAbsoluteInertiaSubgroup F v,
-      ∀ x : M, (tau.1.1 : Gal(AlgebraicClosure F/F)) (x : AlgebraicClosure F) = x)
+      ∀ x : M, (tau.val.val : Gal(AlgebraicClosure F/F)) (x : AlgebraicClosure F) = x)
     (P : HeightOneSpectrum (𝓞 M)) : Algebra.IsUnramifiedAt (𝓞 F) P.asIdeal :=
   isUnramifiedAt_at_finitePlaceAbove_of_chosenFinitePlaceIsUnramified
     (finitePlaceBelow (K := F) P) P rfl

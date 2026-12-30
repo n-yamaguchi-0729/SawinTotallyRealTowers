@@ -189,7 +189,7 @@ theorem equalCharacteristicSemilinearUnit_coeff
     (u : k⟦X⟧) (hu : PowerSeries.coeff 0 u ≠ 0) (n : ℕ) :
     PowerSeries.coeff n (equalCharacteristicSemilinearUnit u hu) =
       chosenEqualCharacteristicSemilinearCoefficient u hu n := by
-  simp [equalCharacteristicSemilinearUnit]
+  simp only [equalCharacteristicSemilinearUnit, PowerSeries.coeff_mk]
 
 /-- The semilinear unit has nonzero constant coefficient. -/
 theorem equalCharacteristicSemilinearUnit_constantCoeff_ne_zero
@@ -271,7 +271,8 @@ theorem equalCharacteristicThetaGamma_constantCoeff
   have hq : 1 < Nat.card k := Finite.one_lt_card
   have hpow : 0 < Nat.card k ^ j - 1 :=
     Nat.sub_pos_of_lt (Nat.one_lt_pow hj.ne' hq)
-  simp [equalCharacteristicThetaGamma, hpow.ne']
+  rw [equalCharacteristicThetaGamma, PowerSeries.coeff_mul_X_pow',
+    ite_eq_right (not_le.mpr hpow)]
 
 /-- Multiplying theta gamma by `X` gives the corresponding source-uniformizer power. -/
 theorem equalCharacteristicThetaGamma_mul_X

@@ -232,7 +232,7 @@ theorem completionResidueMap_surjective
   obtain ⟨y, rfl⟩ := IsLocalRing.residue_surjective z
   let vId : AbsoluteValueExtension a K := ⟨a, fun _ => rfl⟩
   obtain ⟨x, hx⟩ :=
-    (AbsoluteValue.denseRange_toCompletion vId.1).exists_dist_lt
+    (AbsoluteValue.denseRange_toCompletion vId.val).exists_dist_lt
       (y : a.Completion) zero_lt_one
   have hclose : aC (algebraMap K a.Completion x - (y : a.Completion)) < 1 := by
     change ‖algebraMap K a.Completion x - (y : a.Completion)‖ < 1
@@ -306,13 +306,13 @@ theorem absoluteValueExtension_nonarchimedean
 theorem completionAbsoluteValue_extends_base
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (a : AbsoluteValue K ℝ) (w : AbsoluteValueExtension a L) :
-    let := AbsoluteValue.completionAlgebra a w.1 w.2
+    let := AbsoluteValue.completionAlgebra a w.val w.property
     AbsoluteValue.Extends
       (AbsoluteValue.completionAbsoluteValue a)
-      (AbsoluteValue.completionAbsoluteValue w.1) := by
+      (AbsoluteValue.completionAbsoluteValue w.val) := by
   intro sharedOwner1 x
-  change ‖algebraMap a.Completion w.1.Completion x‖ = ‖x‖
-  exact (AbsoluteValue.completionMap_isometry a w.1 w.2).norm_map_of_map_zero
+  change ‖algebraMap a.Completion w.val.Completion x‖ = ‖x‖
+  exact (AbsoluteValue.completionMap_isometry a w.val w.property).norm_map_of_map_zero
     (map_zero _) x
 
 theorem completionExponentialValuation_discrete
@@ -433,19 +433,19 @@ theorem completionExtension_isSeparable
     [FiniteDimensional K L] [Algebra.IsSeparable K L]
     (a : AbsoluteValue K ℝ) (ha : a.IsNontrivial)
     (w : AbsoluteValueExtension a L) :
-    letI := AbsoluteValue.completionAlgebra a w.1 w.2
-    Algebra.IsSeparable a.Completion w.1.Completion := by
+    letI := AbsoluteValue.completionAlgebra a w.val w.property
+    Algebra.IsSeparable a.Completion w.val.Completion := by
   let pb := completionTensorDecomposition_powerBasis K L
   let α : L := pb.gen
   let hα : IsIntegral K α := pb.isIntegral_gen
   let hgen : Algebra.adjoin K ({α} : Set L) = ⊤ := pb.adjoin_gen_eq_top
   let τ := absoluteValueExtension_embeddingOfExtension a w
   let hτ := absoluteValueExtension_extension_eq_pullback_embeddingOfExtension a ha w
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra a w.1 w.2
-  let : IsScalarTower K a.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower a w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra a w.val w.property
+  let : IsScalarTower K a.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower a w.val w.property
   have hsepMapped :
       ((minpoly K α).map (algebraMap K a.Completion)).Separable :=
     Polynomial.Separable.map
@@ -482,27 +482,27 @@ theorem completionExtensionInvariants_local_identity
     (hdisc : LubinTate.Valuations.DiscreteExponentialValuation
       (absoluteValueExponentialValuation a ha))
     (w : AbsoluteValueExtension a L) :
-    let hb := absoluteValueExtension_nonarchimedean a w.1 ha w.2
+    let hb := absoluteValueExtension_nonarchimedean a w.val ha w.property
     let v := absoluteValueExponentialValuation a ha
-    let wv := absoluteValueExponentialValuation w.1 hb
+    let wv := absoluteValueExponentialValuation w.val hb
     let hvw := absoluteValueExponentialValuation_extends
-      a w.1 ha hb w.2
-    letI := AbsoluteValue.completionAlgebra a w.1 w.2
-    Module.finrank a.Completion w.1.Completion =
+      a w.val ha hb w.property
+    letI := AbsoluteValue.completionAlgebra a w.val w.property
+    Module.finrank a.Completion w.val.Completion =
       exponentialRamificationIndex v wv * exponentialResidueDegree v wv hvw := by
   intro hb v wv hvw
   let aC := AbsoluteValue.completionAbsoluteValue a
-  let bC := AbsoluteValue.completionAbsoluteValue w.1
+  let bC := AbsoluteValue.completionAbsoluteValue w.val
   let haC := completionNonarchimedean a ha
-  let hbC := completionNonarchimedean w.1 hb
+  let hbC := completionNonarchimedean w.val hb
   let vC := absoluteValueExponentialValuation aC haC
   let wC := absoluteValueExponentialValuation bC hbC
-  let := AbsoluteValue.completionAlgebra a w.1 w.2
+  let := AbsoluteValue.completionAlgebra a w.val w.property
   let hvwC := absoluteValueExponentialValuation_extends
     aC bC haC hbC (completionAbsoluteValue_extends_base a w)
-  let : Module.Finite a.Completion w.1.Completion :=
+  let : Module.Finite a.Completion w.val.Completion :=
     completionModuleFinite a ha0 w
-  let : Algebra.IsSeparable a.Completion w.1.Completion :=
+  let : Algebra.IsSeparable a.Completion w.val.Completion :=
     completionExtension_isSeparable a ha0 w
   have hhensC : ValuationTheory.DiscreteValuationField.HenselianValuationByFactorization
       (LubinTate.Valuations.exponentialValuationSubringAsValuationSubring vC).valuation := by
@@ -517,11 +517,11 @@ theorem completionExtensionInvariants_local_identity
     ramificationInvariants_fundamental_identity_of_discrete_of_separable
       vC wC hvwC (completionExponentialValuation_discrete a ha hdisc) hhensC
   calc
-    Module.finrank a.Completion w.1.Completion =
+    Module.finrank a.Completion w.val.Completion =
         exponentialRamificationIndex vC wC * exponentialResidueDegree vC wC hvwC := hlocal
     _ = exponentialRamificationIndex v wv * exponentialResidueDegree v wv hvw := by
-      rw [completionRamificationIndex_eq a w.1 ha hb,
-        ← completionResidueDegree_eq a w.1 ha hb w.2]
+      rw [completionRamificationIndex_eq a w.val ha hb,
+        ← completionResidueDegree_eq a w.val ha hb w.property]
 
 theorem absoluteValue_isNontrivial_of_discrete
     {K : Type u} [Field K] (a : AbsoluteValue K ℝ)
@@ -557,11 +557,11 @@ theorem completionExtensionInvariants
     let ha0 := absoluteValue_isNontrivial_of_discrete a ha hdisc
     let := completionTensorDecomposition_extensionFintype (K := K) (L := L) a ha0
     (∑ w : AbsoluteValueExtension a L,
-      let hw := absoluteValueExtension_nonarchimedean a w.1 ha w.2
+      let hw := absoluteValueExtension_nonarchimedean a w.val ha w.property
       let va := absoluteValueExponentialValuation a ha
-      let vw := absoluteValueExponentialValuation w.1 hw
+      let vw := absoluteValueExponentialValuation w.val hw
       let hvw := absoluteValueExponentialValuation_extends
-        a w.1 ha hw w.2
+        a w.val ha hw w.property
       exponentialRamificationIndex va vw * exponentialResidueDegree va vw hvw) =
         Module.finrank K L := by
   intro ha0 sharedOwner2

@@ -64,11 +64,11 @@ theorem H2CocycleExtension.π_eq_zero_of_restriction_of_index_not_dvd
   let EH : OpenSubgroup E := H.comap (H2CocycleExtension.projection z).toMonoidHom
     (H2CocycleExtension.projection z).continuous_toFun
   let q : EH →ₜ* H :=
-    { toFun := fun e => ⟨e.1.right, e.property⟩
+    { toFun := fun e => ⟨e.val.right, e.property⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       continuous_toFun := Continuous.subtype_mk
-        ((H2CocycleExtension.projection z).continuous_toFun.comp continuous_subtype_val) _ }
+        ((H2CocycleExtension.projection z).continuous_toFun.comp continuous_subtypeVal) _ }
   let i : EH →ₜ* E := ProCGroups.ContinuousMonoidHom.subtype EH.toSubgroup
   have hst : (H2CocycleExtension.projection z).comp i =
       (H2CocycleExtension.projection z).comp (s.comp q) := by

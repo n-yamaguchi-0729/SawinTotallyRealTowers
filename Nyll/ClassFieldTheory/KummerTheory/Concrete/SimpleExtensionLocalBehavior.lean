@@ -139,10 +139,10 @@ theorem
     RayClass.adicAbv_isNontrivial v
   let hvKna : IsNonarchimedean (vK : K → ℝ) :=
     HeightOneSpectrum.isNonarchimedean_adicAbv K v
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let := localizedCompletionGlobalAlgebra vK w
   let := localizedCompletionIsScalarTower vK w
   let C := vK.Completion
@@ -179,15 +179,15 @@ theorem
     { toIsValuativeTopology := inferInstance
       toLocallyCompactSpace := inferInstance
       toIsNontrivial := inferInstance }
-  let : FiniteDimensional C w.1.Completion :=
+  let : FiniteDimensional C w.val.Completion :=
     completionModuleFinite vK hvK w
-  let : ContinuousSMul C w.1.Completion :=
+  let : ContinuousSMul C w.val.Completion :=
     continuousSMul_of_algebraMap _ _
-      (AbsoluteValue.completionMap_isometry vK w.1 w.2).continuous
-  let : LocallyCompactSpace w.1.Completion :=
+      (AbsoluteValue.completionMap_isometry vK w.val w.property).continuous
+  let : LocallyCompactSpace w.val.Completion :=
     LocallyCompactSpace.of_finiteDimensional_of_complete
-      C w.1.Completion
-  let eCompletion : F ≃ᵢ w.1.Completion :=
+      C w.val.Completion
+  let eCompletion : F ≃ᵢ w.val.Completion :=
     { toEquiv :=
         (localizedCompletionEquivCompletion
           vK hvK w).toEquiv
@@ -263,7 +263,7 @@ theorem
     (ValuativeRel.isEquiv vCNorm vC).eq_one_iff_eq_one.mp hnCNorm
   let betaL : L := (beta : L)
   let betaF : F :=
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 betaL
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property betaL
   have hbetaLpow :
       betaL ^ (n : ℕ) = algebraMap K L (b : K) :=
     congrArg Units.val hbeta
@@ -272,24 +272,24 @@ theorem
         algebraMap C F (algebraMap K C (b : K)) := by
     have hmap :=
       congrArg
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2)
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property)
         hbetaLpow
     simpa only [betaF, map_pow,
       AbsoluteValue.toAlgebraicLocalization_algebraMap] using hmap
-  have hbetaWpow : (w.1 betaL) ^ (n : ℕ) = 1 := by
+  have hbetaWpow : (w.val betaL) ^ (n : ℕ) = 1 := by
     calc
-      (w.1 betaL) ^ (n : ℕ) = w.1 (betaL ^ (n : ℕ)) := by
+      (w.val betaL) ^ (n : ℕ) = w.val (betaL ^ (n : ℕ)) := by
         rw [map_pow]
-      _ = w.1 (algebraMap K L (b : K)) := by rw [hbetaLpow]
-      _ = vK (b : K) := w.2 (b : K)
+      _ = w.val (algebraMap K L (b : K)) := by rw [hbetaLpow]
+      _ = vK (b : K) := w.property (b : K)
       _ = 1 := hbAbv
-  have hbetaW : w.1 betaL = 1 :=
-    (pow_eq_one_iff_of_nonneg (w.1.nonneg betaL) n.ne_zero).mp
+  have hbetaW : w.val betaL = 1 :=
+    (pow_eq_one_iff_of_nonneg (w.val.nonneg betaL) n.ne_zero).mp
       hbetaWpow
   have hbetaNorm : ‖betaF‖ = 1 := by
     change
       AbsoluteValue.algebraicLocalizationAbsoluteValue
-          vK w.1 w.2 betaF = 1
+          vK w.val w.property betaF = 1
     rw [
       AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization,
       hbetaW]
@@ -422,7 +422,7 @@ theorem
     exact chosenSimpleKummerRootUnit_pow K n hnK b
   let D : Subgroup (E ≃ₐ[K] E) :=
     absoluteValueDecompositionGroup K
-      (chosenFinitePlaceExtension (L := E) v).1
+      (chosenFinitePlaceExtension (L := E) v).val
   have hfixed :
       (beta : E) ∈
         IntermediateField.fixedField D := by
@@ -471,19 +471,19 @@ private theorem simpleKummer_localTensorNormSubgroup_eq_top
       chosenSimpleKummerExtension_finiteDimensional K n hnK b
     let : IsAbelianGalois K E :=
       chosenSimpleKummerExtension_isAbelianGalois K n hnK hmu b
-    localTensorNormSubgroup (K := K) (L := E) w.1 = ⊤ := by
+    localTensorNormSubgroup (K := K) (L := E) w.val = ⊤ := by
   intro E sharedOwner2 sharedOwner3
-  let vK : AbsoluteValue K ℝ := w.1
+  let vK : AbsoluteValue K ℝ := w.val
   let hvK : vK.IsNontrivial := w.isNontrivial
   let u : AbsoluteValueExtension vK E :=
     pullbackAbsoluteValueExtension
       vK hvK IsAlgClosed.lift
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) u.1
-  let : SMul K u.1.Completion := hK.toSMul
-  let : Algebra vK.Completion u.1.Completion :=
-    AbsoluteValue.completionAlgebra vK u.1 u.2
+      (K := K) u.val
+  let : SMul K u.val.Completion := hK.toSMul
+  let : Algebra vK.Completion u.val.Completion :=
+    AbsoluteValue.completionAlgebra vK u.val u.property
   let := localizedCompletionGlobalAlgebra vK u
   let := localizedCompletionIsScalarTower vK u
   let C := vK.Completion
@@ -531,20 +531,20 @@ private theorem simpleKummer_localTensorNormSubgroup_eq_top
         change
           (infinitePlaceCompletionAlgEquiv (K := K) w)
               (algebraMap K w.Completion (b : K)) =
-            algebraMap K w.1.Completion (b : K)
+            algebraMap K w.val.Completion (b : K)
         exact
           (infinitePlaceCompletionAlgEquiv
             (K := K) w).commutes (b : K)
   have hfixed :
       (beta : E) ∈
         IntermediateField.fixedField
-          (absoluteValueDecompositionGroup K u.1) := by
+          (absoluteValueDecompositionGroup K u.val) := by
     apply
       kummerRadicand_root_mem_decompositionFixedField_of_mem_nthPowerSubgroup
         (K := K) (L := E) vK hvK u n hmu b beta hbeta
     exact hbC
   let D : Subgroup (E ≃ₐ[K] E) :=
-    absoluteValueDecompositionGroup K u.1
+    absoluteValueDecompositionGroup K u.val
   have hgen :
       IntermediateField.adjoin K ({(beta : E)} : Set E) = ⊤ := by
     simpa only [E, beta] using
@@ -560,7 +560,7 @@ private theorem simpleKummer_localTensorNormSubgroup_eq_top
     change
       (beta : E) ∈
         IntermediateField.fixedField
-          (absoluteValueDecompositionGroup K u.1)
+          (absoluteValueDecompositionGroup K u.val)
     exact hfixed
   have htop :
       IntermediateField.fixedField D = ⊤ := by
@@ -629,7 +629,7 @@ theorem
     infiniteTensorNormSubgroup
       (K := K) (L := E) w = ⊤ := by
   intro E sharedOwner2 sharedOwner3
-  let vK : AbsoluteValue K ℝ := w.1
+  let vK : AbsoluteValue K ℝ := w.val
   let C := vK.Completion
   let eK : w.Completion ≃+* C :=
     (infinitePlaceCompletionAlgEquiv

@@ -70,8 +70,8 @@ equivalence of `M`-algebras. -/
 noncomputable def intermediateRelativeAdeleBaseChangeAlgEquiv :
     RelativeAdeleRing K M ≃ₐ[M]
       NumberField.AdeleRing (𝓞 M) M :=
-  AlgEquiv.ofRingEquiv
-    (f := relativeAdeleBaseChangeRingEquiv
+  AlgEquiv.ofCommutes
+    (e := relativeAdeleBaseChangeRingEquiv
       (K := K) (L := M))
     (by
       intro m
@@ -118,11 +118,10 @@ theorem towerActualRelativeAdeleRingEquiv_unflatten_conjugation
           (towerRelativeAdeleUnflatten K M L z)) := by
   induction z using TensorProduct.inductionOn with
   | tmul a x =>
-      simp [RelativeIdeleGroup.conjugation_tmul,
-        towerRelativeAdeleUnflatten_tmul,
-        bottomAdeleToTower_apply, topFieldToTower_apply,
-        towerActualRelativeAdeleRingEquiv_tmul,
-        Algebra.TensorProduct.tmul_mul_tmul]
+      simp only [RelativeIdeleGroup.conjugation_tmul, AlgEquiv.coe_restrictScalars,
+        towerRelativeAdeleUnflatten_tmul, bottomAdeleToTower_apply, topFieldToTower_apply,
+        Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul,
+        towerActualRelativeAdeleRingEquiv_tmul]
   | add x y hx hy =>
       simp only [map_add, hx, hy]
 
@@ -302,46 +301,46 @@ private theorem relativeAdeleBaseChangeRingEquiv_tower_infiniteComponent
           have hcomponent
               (v' : InfinitePlace K)
               (hv' : v' = v)
-              [hVv : V.1.LiesOver v'.1]
-              [hWV : W.1.LiesOver V.1]
-              [hWv : W.1.LiesOver v.1] :
+              [hVv : V.val.LiesOver v'.val]
+              [hWV : W.val.LiesOver V.val]
+              [hWv : W.val.LiesOver v.val] :
               AbsoluteValue.Completion.map
-                    V.1 W.1
+                    V.val W.val
                     (AbsoluteValue.Completion.map
-                        v'.1 V.1 (a.1 v') *
+                        v'.val V.val (a.1 v') *
                       algebraMap M V.Completion m) *
                   algebraMap L W.Completion x =
                 AbsoluteValue.Completion.map
-                    v.1 W.1 (a.1 v) *
+                    v.val W.val (a.1 v) *
                   algebraMap L W.Completion
                     (algebraMap M L m * x) := by
             subst v'
             have hm :
                 AbsoluteValue.Completion.map
-                    V.1 W.1
+                    V.val W.val
                     (algebraMap M V.Completion m) =
                   algebraMap L W.Completion
                     (algebraMap M L m) := by
               simpa only [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
                 Algebra.algebraMap_self_apply, WithAbs.map_apply, WithAbs.ofAbs_toAbs] using
-                (AbsoluteValue.Completion.map_coe V.1 W.1 (WithAbs.toAbs V.1 m))
+                (AbsoluteValue.Completion.map_coe V.val W.val (WithAbs.toAbs V.val m))
             rw [map_mul,
               infinitePlaceCompletionMap_comp_apply
                 (K := K) (M := M) (L := L) W,
               hm,
               map_mul, mul_assoc]
-          let : V.1.LiesOver v.1 :=
-            ⟨congrArg (fun q : InfinitePlace K => q.1)
+          let : V.val.LiesOver v.val :=
+            ⟨congrArg (fun q : InfinitePlace K => q.val)
               hv⟩
-          let : W.1.LiesOver V.1 := ⟨rfl⟩
-          let : W.1.LiesOver v.1 := ⟨rfl⟩
+          let : W.val.LiesOver V.val := ⟨rfl⟩
+          let : W.val.LiesOver v.val := ⟨rfl⟩
           rw [towerActualRelativeAdeleRingEquiv_tmul, hflatten]
           rw [
             relativeAdeleBaseChangeRingEquiv_infiniteComponent_tmul
               (K := M) (L := L)]
           change
             AbsoluteValue.Completion.map
-                V.1 W.1
+                V.val W.val
                 ((relativeAdeleBaseChangeRingEquiv
                   (K := K) (L := M) (a ⊗ₜ[K] m)).1 V) *
               algebraMap L W.Completion x =
@@ -679,8 +678,7 @@ theorem towerRelativeIdeleBaseChangeMulEquiv_finiteComponent
       TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul b x =>
-      simp [towerActualRelativeAdeleRingEquiv_tmul,
-        relativeAdeleFiniteComponent_tmul]
+      rfl
 
 omit [NumberField L] [Algebra K L] [IsScalarTower K M L]
     [FiniteDimensional M L] in
@@ -710,8 +708,7 @@ theorem towerRelativeIdeleBaseChangeMulEquiv_infiniteComponent
       TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul b x =>
-      simp [towerActualRelativeAdeleRingEquiv_tmul,
-        relativeAdeleInfiniteComponent_tmul]
+      rfl
 
 /-- Evaluation of the fixed-bottom relative adele ring at one exact
 finite extension of a place of `K`, as an `M`-algebra map. -/
@@ -719,8 +716,8 @@ noncomputable def towerIntermediateFiniteComponentAlgHom
     (w : HeightOneSpectrum (𝓞 K))
     (uM : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K w) M) :
-    RelativeAdeleRing K M →ₐ[M] uM.1.Completion := by
-  let f : RelativeAdeleRing K M →+* uM.1.Completion :=
+    RelativeAdeleRing K M →ₐ[M] uM.val.Completion := by
+  let f : RelativeAdeleRing K M →+* uM.val.Completion :=
     (finitePlaceLocalTensorDecompositionComponentRingHom
       (K := K) (L := M) w uM).comp
         (relativeAdeleFiniteComponent
@@ -735,7 +732,7 @@ noncomputable def towerIntermediateFiniteComponentAlgHom
               (relativeAdeleFiniteComponent
                 (K := K) (L := M) w
                 ((1 : NumberField.AdeleRing (𝓞 K) K) ⊗ₜ[K] m)) =
-            algebraMap M uM.1.Completion m
+            algebraMap M uM.val.Completion m
         rw [relativeAdeleFiniteComponent_tmul,
           finitePlaceLocalTensorDecompositionComponent_tmul]
         have hOne :
@@ -751,7 +748,7 @@ noncomputable def towerIntermediateFiniteComponent
     (uM : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K w) M) :
     TowerRelativeIdeleGroup K M L →*
-      (uM.1.Completion ⊗[M] L)ˣ :=
+      (uM.val.Completion ⊗[M] L)ˣ :=
   Units.map
     (Algebra.TensorProduct.map
       (towerIntermediateFiniteComponentAlgHom K M w uM)
@@ -763,7 +760,7 @@ noncomputable def intermediateFiniteComponent
     (w : HeightOneSpectrum (𝓞 K))
     (uM : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K w) M) :
-    RelativeIdeleGroup K M →* uM.1.Completionˣ :=
+    RelativeIdeleGroup K M →* uM.val.Completionˣ :=
   Units.map
     (towerIntermediateFiniteComponentAlgHom K M w uM).toRingHom
 
@@ -777,7 +774,7 @@ theorem towerIntermediateFiniteComponent_norm
     (a : TowerRelativeIdeleGroup K M L) :
     intermediateFiniteComponent K M w uM
         (TowerRelativeIdeleGroup.norm K M L a) =
-      Units.map (Algebra.norm uM.1.Completion)
+      Units.map (Algebra.norm uM.val.Completion)
         (towerIntermediateFiniteComponent K M L w uM a) := by
   apply Units.ext
   exact

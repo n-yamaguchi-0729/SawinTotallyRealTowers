@@ -116,9 +116,9 @@ noncomputable def rationalCyclotomicPrincipalPrimeLocalizedRoot
 /-- The residue unit obtained from the rational principal unit. -/
 noncomputable def rationalCyclotomicPrincipalPrimeResidueUnit
     (p : Nat.Primes) (n : ℕ) (x : ℚˣ) :
-    (ZMod (p.1 ^ (n + 1)))ˣ :=
+    (ZMod (p.val ^ (n + 1)))ˣ :=
   Units.map
-    (PadicInt.toZModPow (p := p.1) (n + 1)).toMonoidHom
+    (PadicInt.toZModPow (p := p.val) (n + 1)).toMonoidHom
     (padicIntUnitOfRat p
       (rationalPrimeUnit x p : ℚ)
       (rationalPrimeUnit x p).ne_zero
@@ -131,7 +131,7 @@ private theorem rationalCyclotomicPrincipalPrime_localizedBase_commutes
         (algebraMap (rationalCyclotomicArtinBaseAbv p).Completion
           (rationalCyclotomicArtinLocalizedField
             (rationalCyclotomicPrincipalPrimeModulus p n) p) y) =
-      algebraMap ℚ_[p.1]
+      algebraMap ℚ_[p.val]
         (RationalCyclotomicPrincipalPrimePadicLevel p n)
         (rationalFinitePlaceCompletionRingEquivPadic p y) := by
   let m := rationalCyclotomicPrincipalPrimeModulus p n
@@ -139,7 +139,7 @@ private theorem rationalCyclotomicPrincipalPrime_localizedBase_commutes
   let eL := rationalCyclotomicLocalizedCompletionPadicAlgEquiv p n
   have hy :
       algebraMap (rationalCyclotomicArtinBaseAbv p).Completion E y =
-        algebraMap ℚ_[p.1] E
+        algebraMap ℚ_[p.val] E
           (rationalFinitePlaceCompletionRingEquivPadic p y) := by
     change
       algebraMap (rationalCyclotomicArtinBaseAbv p).Completion E y =
@@ -152,10 +152,10 @@ private theorem rationalCyclotomicPrincipalPrime_localizedBase_commutes
         ((rationalFinitePlaceCompletionRingEquivPadic p).symm_apply_apply y)).symm
   calc
     eL (algebraMap (rationalCyclotomicArtinBaseAbv p).Completion E y) =
-        eL (algebraMap ℚ_[p.1] E
+        eL (algebraMap ℚ_[p.val] E
           (rationalFinitePlaceCompletionRingEquivPadic p y)) :=
       congrArg eL hy
-    _ = algebraMap ℚ_[p.1]
+    _ = algebraMap ℚ_[p.val]
         (RationalCyclotomicPrincipalPrimePadicLevel p n)
         (rationalFinitePlaceCompletionRingEquivPadic p y) :=
       eL.commutes (rationalFinitePlaceCompletionRingEquivPadic p y)
@@ -168,7 +168,7 @@ theorem
     (p : Nat.Primes) (n : ℕ)
     (x : ((RayClass.rationalPrime p).adicCompletion ℚ)ˣ)
     (htrivial :
-      abelianLocalArtinMonoidHom ℚ_[p.1]
+      abelianLocalArtinMonoidHom ℚ_[p.val]
           (RationalCyclotomicPrincipalPrimePadicLevel p n)
           (Units.map
             (rationalFinitePlaceCompletionRingEquivPadic p).toMonoidHom
@@ -186,7 +186,7 @@ theorem
       (K := ℚ)
       (L := KummerTheory.rationalCyclotomicLevel
         (rationalCyclotomicPrincipalPrimeModulus p n))
-      (K' := ℚ_[p.1])
+      (K' := ℚ_[p.val])
       (L' := RationalCyclotomicPrincipalPrimePadicLevel p n)
       (RayClass.rationalPrime p)
       (rationalCyclotomicChosenFinitePlaceExtension
@@ -202,43 +202,43 @@ private theorem
     padicMultiplicativePrimitiveRoot_rationalPrimeUnitParameterGaloisAction
     (p : Nat.Primes) (n : ℕ) (x : ℚˣ) :
     standardLubinTateUnitParameterEquivGal
-        (padicLocalField p.1)
-        (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n
+        (padicLocalField p.val)
+        (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n
         (standardLubinTateUnitParameterClass
-          (padicLocalField p.1) n
+          (padicLocalField p.val) n
           (rationalPrimeUnitValuationSubringUnit x p))
-        (padicMultiplicativePrimitiveRoot p.1 n) =
-      padicMultiplicativePrimitiveRoot p.1 n ^
-        (PadicInt.toZModPow (p := p.1) (n + 1)
+        (padicMultiplicativePrimitiveRoot p.val n) =
+      padicMultiplicativePrimitiveRoot p.val n ^
+        (PadicInt.toZModPow (p := p.val) (n + 1)
           (padicIntUnitOfRat p
             (rationalPrimeUnit x p : ℚ)
             (rationalPrimeUnit x p).ne_zero
-            (padicValRat_rationalPrimeUnit x p) : ℤ_[p.1])).val := by
-  let uZ : ℤ_[p.1]ˣ :=
+            (padicValRat_rationalPrimeUnit x p) : ℤ_[p.val])).val := by
+  let uZ : ℤ_[p.val]ˣ :=
     padicIntUnitOfRat p
       (rationalPrimeUnit x p : ℚ)
       (rationalPrimeUnit x p).ne_zero
       (padicValRat_rationalPrimeUnit x p)
-  let u : (padicLocalField p.1).valuationSubringˣ :=
-    Units.map (padicIntEquivValuationSubring p.1).toMonoidHom uZ
+  let u : (padicLocalField p.val).valuationSubringˣ :=
+    Units.map (padicIntEquivValuationSubring p.val).toMonoidHom uZ
   have huRational :
       rationalPrimeUnitValuationSubringUnit x p = u := by
     rfl
   have huPreimage :
-      (padicIntEquivValuationSubring p.1).symm
-          ((u : (padicLocalField p.1).valuationSubringˣ) :
-            (padicLocalField p.1).valuationSubring) =
-        (uZ : ℤ_[p.1]) := by
+      (padicIntEquivValuationSubring p.val).symm
+          ((u : (padicLocalField p.val).valuationSubringˣ) :
+            (padicLocalField p.val).valuationSubring) =
+        (uZ : ℤ_[p.val]) := by
     change
-      (padicIntEquivValuationSubring p.1).symm
-          (padicIntEquivValuationSubring p.1 (uZ : ℤ_[p.1])) =
-        (uZ : ℤ_[p.1])
+      (padicIntEquivValuationSubring p.val).symm
+          (padicIntEquivValuationSubring p.val (uZ : ℤ_[p.val])) =
+        (uZ : ℤ_[p.val])
     exact
-      (padicIntEquivValuationSubring p.1).symm_apply_apply
-        (uZ : ℤ_[p.1])
+      (padicIntEquivValuationSubring p.val).symm_apply_apply
+        (uZ : ℤ_[p.val])
   have hAction :=
     padicMultiplicativePrimitiveRoot_unitParameterGaloisAction
-      p.1 n u
+      p.val n u
   rw [huPreimage] at hAction
   rw [huRational]
   exact hAction
@@ -246,21 +246,21 @@ private theorem
 /-- The standard p-adic local Artin value used in the ramified comparison. -/
 noncomputable def rationalCyclotomicPrincipalPrimePadicTargetArtin
     (p : Nat.Primes) (n : ℕ) (x : ℚˣ) :
-    Gal(RationalCyclotomicPrincipalPrimePadicLevel p n / ℚ_[p.1]) :=
+    Gal(RationalCyclotomicPrincipalPrimePadicLevel p n / ℚ_[p.val]) :=
   @LocalClassFieldTheory.abelianLocalArtinMonoidHom
-    ℚ_[p.1] (RationalCyclotomicPrincipalPrimePadicLevel p n)
-    (inferInstance : Field ℚ_[p.1])
+    ℚ_[p.val] (RationalCyclotomicPrincipalPrimePadicLevel p n)
+    (inferInstance : Field ℚ_[p.val])
     (inferInstance : Field
       (RationalCyclotomicPrincipalPrimePadicLevel p n))
-    (inferInstance : Algebra ℚ_[p.1]
+    (inferInstance : Algebra ℚ_[p.val]
       (RationalCyclotomicPrincipalPrimePadicLevel p n))
-    (inferInstance : ValuativeRel ℚ_[p.1])
-    (inferInstance : TopologicalSpace ℚ_[p.1])
-    (inferInstance : IsNonarchimedeanLocalField ℚ_[p.1])
+    (inferInstance : ValuativeRel ℚ_[p.val])
+    (inferInstance : TopologicalSpace ℚ_[p.val])
+    (inferInstance : IsNonarchimedeanLocalField ℚ_[p.val])
     (rationalCyclotomicPrincipalPrimePadicLevelFiniteDimensional p n)
     (standardLubinTateLevelField_isAbelianGalois
-      (padicLocalField p.1)
-      (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n)
+      (padicLocalField p.val)
+      (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n)
     (Units.map
       (rationalFinitePlaceCompletionRingEquivPadic p).toMonoidHom
       (rationalPrincipalFinitePlaceInput x p))
@@ -268,12 +268,12 @@ noncomputable def rationalCyclotomicPrincipalPrimePadicTargetArtin
 /-- The canonical cyclotomic local value used in the Artin comparison. -/
 noncomputable def rationalCyclotomicPrincipalPrimePadicUnitParameterArtin
     (p : Nat.Primes) (n : ℕ) (x : ℚˣ) :
-    Gal(RationalCyclotomicPrincipalPrimePadicLevel p n / ℚ_[p.1]) :=
+    Gal(RationalCyclotomicPrincipalPrimePadicLevel p n / ℚ_[p.val]) :=
   standardLubinTateUnitParameterEquivGal
-    (padicLocalField p.1)
-    (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n
+    (padicLocalField p.val)
+    (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n
     (standardLubinTateUnitParameterClass
-      (padicLocalField p.1) n
+      (padicLocalField p.val) n
       (rationalPrimeUnitValuationSubringUnit x p))
 
 private theorem
@@ -283,26 +283,26 @@ private theorem
       rationalCyclotomicPrincipalPrimePadicUnitParameterArtin p n x := by
   let T := RationalCyclotomicPrincipalPrimePadicLevel p n
   let eK := rationalFinitePlaceCompletionRingEquivPadic p
-  let : FiniteDimensional ℚ_[p.1] T :=
+  let : FiniteDimensional ℚ_[p.val] T :=
     rationalCyclotomicPrincipalPrimePadicLevelFiniteDimensional p n
-  let hpi := padicMultiplicativeLubinTateSeries_isUniformizer p.1
-  let : IsAbelianGalois ℚ_[p.1] T :=
+  let hpi := padicMultiplicativeLubinTateSeries_isUniformizer p.val
+  let : IsAbelianGalois ℚ_[p.val] T :=
     standardLubinTateLevelField_isAbelianGalois
-      (padicLocalField p.1) hpi n
+      (padicLocalField p.val) hpi n
   have hsource :
       Units.map eK.toMonoidHom (rationalPrincipalFinitePlaceInput x p) =
-        Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom x := by
+        Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom x := by
     rw [rationalPrincipalFinitePlaceInput_eq_algebraMap]
     apply Units.ext
     exact rationalFinitePlaceCompletionRingEquivPadic_algebraMap p (x : ℚ)
   change
-    LocalClassFieldTheory.abelianLocalArtinMonoidHom ℚ_[p.1] T
+    LocalClassFieldTheory.abelianLocalArtinMonoidHom ℚ_[p.val] T
         (Units.map eK.toMonoidHom
           (rationalPrincipalFinitePlaceInput x p)) =
       standardLubinTateUnitParameterEquivGal
-        (padicLocalField p.1) hpi n
+        (padicLocalField p.val) hpi n
         (standardLubinTateUnitParameterClass
-          (padicLocalField p.1) n
+          (padicLocalField p.val) n
           (rationalPrimeUnitValuationSubringUnit x p))
   rw [hsource]
   rw [
@@ -314,19 +314,19 @@ private theorem
     rationalCyclotomicPrincipalPrime_padicArtin_action_eq_unitParameter
     (p : Nat.Primes) (n : ℕ) (x : ℚˣ) :
     (@LocalClassFieldTheory.abelianLocalArtinMonoidHom
-      ℚ_[p.1] (RationalCyclotomicPrincipalPrimePadicLevel p n)
-      (inferInstance : Field ℚ_[p.1])
+      ℚ_[p.val] (RationalCyclotomicPrincipalPrimePadicLevel p n)
+      (inferInstance : Field ℚ_[p.val])
       (inferInstance : Field
         (RationalCyclotomicPrincipalPrimePadicLevel p n))
-      (inferInstance : Algebra ℚ_[p.1]
+      (inferInstance : Algebra ℚ_[p.val]
         (RationalCyclotomicPrincipalPrimePadicLevel p n))
-      (inferInstance : ValuativeRel ℚ_[p.1])
-      (inferInstance : TopologicalSpace ℚ_[p.1])
-      (inferInstance : IsNonarchimedeanLocalField ℚ_[p.1])
+      (inferInstance : ValuativeRel ℚ_[p.val])
+      (inferInstance : TopologicalSpace ℚ_[p.val])
+      (inferInstance : IsNonarchimedeanLocalField ℚ_[p.val])
       (rationalCyclotomicPrincipalPrimePadicLevelFiniteDimensional p n)
       (standardLubinTateLevelField_isAbelianGalois
-        (padicLocalField p.1)
-        (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n)
+        (padicLocalField p.val)
+        (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n)
       (Units.map
         (rationalFinitePlaceCompletionRingEquivPadic p).toMonoidHom
         (finitePlaceLocalArtinInput
@@ -365,19 +365,19 @@ private theorem
       exact congrArg
         (fun uQp =>
           (@LocalClassFieldTheory.abelianLocalArtinMonoidHom
-            ℚ_[p.1] (RationalCyclotomicPrincipalPrimePadicLevel p n)
-            (inferInstance : Field ℚ_[p.1])
+            ℚ_[p.val] (RationalCyclotomicPrincipalPrimePadicLevel p n)
+            (inferInstance : Field ℚ_[p.val])
             (inferInstance : Field
               (RationalCyclotomicPrincipalPrimePadicLevel p n))
-            (inferInstance : Algebra ℚ_[p.1]
+            (inferInstance : Algebra ℚ_[p.val]
               (RationalCyclotomicPrincipalPrimePadicLevel p n))
-            (inferInstance : ValuativeRel ℚ_[p.1])
-            (inferInstance : TopologicalSpace ℚ_[p.1])
-            (inferInstance : IsNonarchimedeanLocalField ℚ_[p.1])
+            (inferInstance : ValuativeRel ℚ_[p.val])
+            (inferInstance : TopologicalSpace ℚ_[p.val])
+            (inferInstance : IsNonarchimedeanLocalField ℚ_[p.val])
             (rationalCyclotomicPrincipalPrimePadicLevelFiniteDimensional p n)
             (standardLubinTateLevelField_isAbelianGalois
-              (padicLocalField p.1)
-              (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n)
+              (padicLocalField p.val)
+              (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n)
             uQp)
               (rationalCyclotomicLocalizedCompletionPadicAlgEquiv p n
                 (rationalCyclotomicPrincipalPrimeLocalizedRoot p n)))
@@ -404,14 +404,14 @@ private theorem
   let m := rationalCyclotomicPrincipalPrimeModulus p n
   let E := rationalCyclotomicArtinLocalizedField m p
   let T := RationalCyclotomicPrincipalPrimePadicLevel p n
-  let eL : E ≃ₐ[ℚ_[p.1]] T :=
+  let eL : E ≃ₐ[ℚ_[p.val]] T :=
     rationalCyclotomicLocalizedCompletionPadicAlgEquiv p n
   let zetaE : E := rationalCyclotomicPrincipalPrimeLocalizedRoot p n
-  let tau : Gal(T / ℚ_[p.1]) :=
+  let tau : Gal(T / ℚ_[p.val]) :=
     rationalCyclotomicPrincipalPrimePadicUnitParameterArtin p n x
   let a := rationalCyclotomicPrincipalPrimeResidueUnit p n x
-  let zetaT : T := padicMultiplicativePrimitiveRoot p.1 n
-  have hzetaE : IsPrimitiveRoot zetaE (p.1 ^ (n + 1)) := by
+  let zetaT : T := padicMultiplicativePrimitiveRoot p.val n
+  have hzetaE : IsPrimitiveRoot zetaE (p.val ^ (n + 1)) := by
     change
       IsPrimitiveRoot
         (rationalCyclotomicLocalizedPrimitiveRoot m
@@ -419,17 +419,17 @@ private theorem
     exact
       rationalCyclotomicLocalizedPrimitiveRoot_isPrimitiveRoot
         m (RayClass.rationalPrime p)
-  have hrho : IsPrimitiveRoot (eL zetaE) (p.1 ^ (n + 1)) :=
+  have hrho : IsPrimitiveRoot (eL zetaE) (p.val ^ (n + 1)) :=
     hzetaE.map_of_injective eL.injective
-  have hzetaT : IsPrimitiveRoot zetaT (p.1 ^ (n + 1)) :=
-    padicMultiplicativePrimitiveRoot_isPrimitiveRoot p.1 n
+  have hzetaT : IsPrimitiveRoot zetaT (p.val ^ (n + 1)) :=
+    padicMultiplicativePrimitiveRoot_isPrimitiveRoot p.val n
   have htauZetaT : tau zetaT = zetaT ^ a.val.val :=
     padicMultiplicativePrimitiveRoot_rationalPrimeUnitParameterGaloisAction
       p n x
   exact
     map_primitiveRoot_eq_pow_of_eq_pow
       tau.toMonoidHom zetaT (eL zetaE)
-      (p.1 ^ (n + 1)) a.val.val hzetaT hrho htauZetaT
+      (p.val ^ (n + 1)) a.val.val hzetaT hrho htauZetaT
 
 /-- The local Artin automorphism acts on the chosen root by the residue unit. -/
 theorem rationalCyclotomicPrincipalPrime_localArtin_action
@@ -456,7 +456,7 @@ theorem rationalCyclotomicPrincipalPrime_localArtin_action
         (K := ℚ)
         (L := KummerTheory.rationalCyclotomicLevel
           (rationalCyclotomicPrincipalPrimeModulus p n))
-        (K' := ℚ_[p.1])
+        (K' := ℚ_[p.val])
         (L' := RationalCyclotomicPrincipalPrimePadicLevel p n)
         (RayClass.rationalPrime p)
         (rationalCyclotomicChosenFinitePlaceExtension
@@ -490,7 +490,7 @@ theorem rationalCyclotomicPrincipalPrime_root_localization
     let v := RayClass.rationalPrime p
     let w := rationalCyclotomicChosenFinitePlaceExtension m v
     AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv ℚ v)
-        w.1 w.2 (rationalCyclotomicLevelPrimitiveRoot m) =
+        w.val w.property (rationalCyclotomicLevelPrimitiveRoot m) =
       rationalCyclotomicPrincipalPrimeLocalizedRoot p n := rfl
 
 /-- The finite-place Artin automorphism together with its action on the
@@ -535,14 +535,14 @@ noncomputable def rationalCyclotomicPrincipalPrimeChosenArtin
         (rationalCyclotomicPrincipalPrimeModulus p n) ≃ₐ[ℚ]
       KummerTheory.rationalCyclotomicLevel
         (rationalCyclotomicPrincipalPrimeModulus p n) :=
-  (rationalCyclotomicPrincipalPrimeArtinWithAction p n x).1
+  (rationalCyclotomicPrincipalPrimeArtinWithAction p n x).val
 
 /-- At the ramified prime, the cyclotomic character of the chosen finite-place
 Artin symbol is the direct reduction of the rational `p`-adic unit. -/
 theorem galEquivZMod_chosenFinitePlaceArtinMonoidHom_principal_at_prime
     (p : Nat.Primes) (n : ℕ) (x : ℚˣ) :
     IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ (n + 1))
+        (p.val ^ (n + 1))
         (KummerTheory.rationalCyclotomicLevel
           (rationalCyclotomicPrincipalPrimeModulus p n))
         (hK :=
@@ -550,14 +550,14 @@ theorem galEquivZMod_chosenFinitePlaceArtinMonoidHom_principal_at_prime
             (rationalCyclotomicPrincipalPrimeModulus p n))
         (rationalCyclotomicPrincipalPrimeChosenArtin p n x) =
       Units.map
-        (PadicInt.toZModPow (p := p.1) (n + 1)).toMonoidHom
+        (PadicInt.toZModPow (p := p.val) (n + 1)).toMonoidHom
         (padicIntUnitOfRat p
           (rationalPrimeUnit x p : ℚ)
           (rationalPrimeUnit x p).ne_zero
           (padicValRat_rationalPrimeUnit x p)) := by
   change _ = rationalCyclotomicPrincipalPrimeResidueUnit p n x
   apply rationalCyclotomicPrincipalPrime_galEquivZMod_eq_of_action p n
-  exact (rationalCyclotomicPrincipalPrimeArtinWithAction p n x).2
+  exact (rationalCyclotomicPrincipalPrimeArtinWithAction p n x).property
 
 /-- The chosen finite-place Artin value acts on the ramified root by the residue unit. -/
 theorem rationalCyclotomicPrincipalPrime_chosenArtin_action

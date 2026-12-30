@@ -95,8 +95,8 @@ theorem ideleClassPositiveArchimedeanSectionContinuous_apply
 /-- A positive real number, viewed as a nonnegative-real unit. -/
 private def positiveRealNNRealUnit
     (x : Set.Ioi (0 : ℝ)) : ℝ≥0ˣ :=
-  Units.mk0 (Real.toNNReal x.1)
-    (Real.toNNReal_pos.mpr x.2).ne'
+  Units.mk0 (Real.toNNReal x.val)
+    (Real.toNNReal_pos.mpr x.property).ne'
 
 /-- The parametrization of nonnegative-real units by positive reals is
 continuous. -/
@@ -105,14 +105,14 @@ private theorem continuous_positiveRealNNRealUnit :
   apply Units.continuous_iff.mpr
   constructor
   · change Continuous
-      (fun x : Set.Ioi (0 : ℝ) ↦ Real.toNNReal x.1)
-    exact continuous_real_toNNReal.comp continuous_subtype_val
+      (fun x : Set.Ioi (0 : ℝ) ↦ Real.toNNReal x.val)
+    exact continuous_real_toNNReal.comp continuous_subtypeVal
   · change Continuous
       (fun x : Set.Ioi (0 : ℝ) ↦
-        (Real.toNNReal x.1)⁻¹)
+        (Real.toNNReal x.val)⁻¹)
     exact
-      (continuous_real_toNNReal.comp continuous_subtype_val).inv₀
-        (fun x ↦ (Real.toNNReal_pos.mpr x.2).ne')
+      (continuous_real_toNNReal.comp continuous_subtypeVal).inv₀
+        (fun x ↦ (Real.toNNReal_pos.mpr x.property).ne')
 
 /-- The multiplicative group of positive nonnegative reals is connected. -/
 private theorem nnrealUnits_connectedSpace :
@@ -128,7 +128,7 @@ private theorem nnrealUnits_connectedSpace :
           (pos_iff_ne_zero.mpr r.ne_zero)⟩
     refine ⟨x, ?_⟩
     apply Units.ext
-    simp [positiveRealNNRealUnit, x]
+    simp only [positiveRealNNRealUnit, Real.toNNReal_coe, Units.mk0_val, x]
   · exact continuous_positiveRealNNRealUnit
 
 /-- Every value of the positive archimedean class section lies in the
@@ -207,7 +207,7 @@ noncomputable def ideleClassNormOneToComponentQuotient :
     (QuotientGroup.mk' (ideleClassIdentityComponent K)).comp
       (IdeleClassGroup.normOneSubgroup (K := K)).subtype
   continuous_toFun :=
-    QuotientGroup.continuous_mk.comp continuous_subtype_val
+    QuotientGroup.continuous_mk.comp continuous_subtypeVal
 
 /-- Every connected-component class has a norm-one representative. -/
 theorem ideleClassNormOneToComponentQuotient_surjective :

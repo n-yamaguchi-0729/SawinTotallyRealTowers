@@ -65,9 +65,9 @@ theorem inertiaGroup_eq_bot_of_restrictNormal_of_sup_eq_top
           algebraMap (𝓞 A) (𝓞 M) (rA σ • x) =
             σ • algebraMap (𝓞 A) (𝓞 M) x := by
         apply RingOfIntegers.coe_injective
-        change algebraMap A M (σ.restrictNormal A x.1) =
-          σ (algebraMap A M x.1)
-        exact AlgEquiv.restrictNormal_commutes σ A x.1
+        change algebraMap A M (σ.restrictNormal A x.val) =
+          σ (algebraMap A M x.val)
+        exact AlgEquiv.restrictNormal_commutes σ A x.val
       rw [hcompat]
       exact (mem_inertiaGroup_iff.mp hσ)
         (algebraMap (𝓞 A) (𝓞 M) x)
@@ -81,9 +81,9 @@ theorem inertiaGroup_eq_bot_of_restrictNormal_of_sup_eq_top
           algebraMap (𝓞 B) (𝓞 M) (rB σ • x) =
             σ • algebraMap (𝓞 B) (𝓞 M) x := by
         apply RingOfIntegers.coe_injective
-        change algebraMap B M (σ.restrictNormal B x.1) =
-          σ (algebraMap B M x.1)
-        exact AlgEquiv.restrictNormal_commutes σ B x.1
+        change algebraMap B M (σ.restrictNormal B x.val) =
+          σ (algebraMap B M x.val)
+        exact AlgEquiv.restrictNormal_commutes σ B x.val
       rw [hcompat]
       exact (mem_inertiaGroup_iff.mp hσ)
         (algebraMap (𝓞 B) (𝓞 M) x)
@@ -171,10 +171,10 @@ theorem inertiaGroup_eq_bot_of_finset_adjoin_eq_top
           apply RingOfIntegers.coe_injective
           change
             algebraMap B M
-                (sigma.restrictNormal B y.1) =
-              sigma (algebraMap B M y.1)
+                (sigma.restrictNormal B y.val) =
+              sigma (algebraMap B M y.val)
           exact
-            AlgEquiv.restrictNormal_commutes sigma B y.1
+            AlgEquiv.restrictNormal_commutes sigma B y.val
         rw [hcompat]
         exact
           (mem_inertiaGroup_iff.mp hsigma)

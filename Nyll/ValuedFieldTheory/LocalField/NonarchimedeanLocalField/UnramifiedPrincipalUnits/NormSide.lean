@@ -48,8 +48,8 @@ noncomputable def principalUnitsNormExtensionSideOfIsIntegralClosure (K : Type u
     [IsIntegralClosure 𝒪[L] 𝒪[K] L] [LocalFieldTheory.ValuativeExtension K L] (n : Nat) :
     principalUnits L n →* principalUnits L n where
   toFun u :=
-    ⟨integerUnitsMapOfValuationExtension K L (normIntegerUnits K L u.1),
-      LocalFieldTheory.integerUnitsMap_normIntegerUnits_mem_principalUnits K L u.2⟩
+    ⟨integerUnitsMapOfValuationExtension K L (normIntegerUnits K L u.val),
+      LocalFieldTheory.integerUnitsMap_normIntegerUnits_mem_principalUnits K L u.property⟩
   map_one' := by
     apply Subtype.ext
     change integerUnitsMapOfValuationExtension K L (normIntegerUnits K L 1) = 1
@@ -57,9 +57,9 @@ noncomputable def principalUnitsNormExtensionSideOfIsIntegralClosure (K : Type u
   map_mul' := by
     intro u v
     apply Subtype.ext
-    change integerUnitsMapOfValuationExtension K L (normIntegerUnits K L (u.1 * v.1)) =
-      integerUnitsMapOfValuationExtension K L (normIntegerUnits K L u.1) *
-        integerUnitsMapOfValuationExtension K L (normIntegerUnits K L v.1)
+    change integerUnitsMapOfValuationExtension K L (normIntegerUnits K L (u.val * v.val)) =
+      integerUnitsMapOfValuationExtension K L (normIntegerUnits K L u.val) *
+        integerUnitsMapOfValuationExtension K L (normIntegerUnits K L v.val)
     rw [map_mul, map_mul]
 
 /-- States the theorem `principalUnitsNormExtensionSideOfIsIntegralClosure_apply`. -/
@@ -73,7 +73,7 @@ theorem principalUnitsNormExtensionSideOfIsIntegralClosure_apply (K : Type u) (L
     (n : Nat) (u : principalUnits L n) :
     ((principalUnitsNormExtensionSideOfIsIntegralClosure K L n u :
         principalUnits L n) : 𝒪[L]ˣ) =
-      integerUnitsMapOfValuationExtension K L (normIntegerUnits K L u.1) :=
+      integerUnitsMapOfValuationExtension K L (normIntegerUnits K L u.val) :=
   rfl
 
 /-- Actual integral-closure version: the base-extended norm on `U_L^n` is the
@@ -92,7 +92,7 @@ theorem principalUnitsNormExtensionSideOfIsIntegralClosure_eq_galoisGroup_prod
   apply Subtype.ext
   simpa [principalUnitsNormExtensionSideOfIsIntegralClosure_apply,
     galoisGroupPrincipalUnitsMapEquivOfIsIntegralClosure_apply] using
-    LocalFieldTheory.integerUnitsMap_normIntegerUnits_eq_prod_gal K L u.1
+    LocalFieldTheory.integerUnitsMap_normIntegerUnits_eq_prod_gal K L u.val
 
 /-- Actual integral-closure version of the first-order norm-product
 calculation before residue trace identification. -/
@@ -106,14 +106,14 @@ theorem
     [IsIntegralClosure 𝒪[L] 𝒪[K] L] [LocalFieldTheory.ValuativeExtension K L]
     (n : Nat) (hn : 1 ≤ n) (a : (𝓂[L] ^ n : Ideal 𝒪[L])) :
     (((principalUnitsNormExtensionSideOfIsIntegralClosure K L n
-          (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2) :
+          (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property) :
         principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L]) - 1 -
       (Finset.univ.sum fun σ : Gal(L / K) =>
         galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ (a : 𝒪[L])) ∈
         (𝓂[L] ^ (n + 1) : Ideal 𝒪[L]) := by
   classical
   rw [principalUnitsNormExtensionSideOfIsIntegralClosure_eq_galoisGroup_prod K L n
-    (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2)]
+    (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property)]
   simpa [galoisGroupPrincipalUnitsMapEquivOfIsIntegralClosure,
     principalUnitsMapEquivOfIntegerRingEquiv,
     principalUnitOneAddOfMemPowSubgroup, principalUnitOneAddOfMemPow_val]

@@ -75,18 +75,18 @@ theorem mem_absoluteValueDecompositionGroup_iff_extensionConjugate_eq
     {K₀ : Type u} {L₀ : Type w} [Field K₀] [Field L₀] [Algebra K₀ L₀]
     (vK : AbsoluteValue K₀ ℝ) (hvK : vK.IsNontrivial)
     (vL : AbsoluteValueExtension vK L₀) (σ : L₀ ≃ₐ[K₀] L₀) :
-    σ ∈ absoluteValueDecompositionGroup K₀ vL.1 ↔
+    σ ∈ absoluteValueDecompositionGroup K₀ vL.val ↔
       absoluteValueExtensionConjugate vK vL σ = vL := by
   rw [mem_absoluteValueDecompositionGroup_iff_equivalent]
   change
     LubinTate.Valuations.EquivalentAbsoluteValues
-        (absoluteValueExtensionConjugate vK vL σ).1 vL.1 ↔ _
+        (absoluteValueExtensionConjugate vK vL σ).val vL.val ↔ _
   constructor
   · exact equivalent_exactExtensions_eq vK hvK
       (absoluteValueExtensionConjugate vK vL σ) vL
   · intro h
     rw [h]
-    exact LubinTate.Valuations.equivalentAbsoluteValues_refl vL.1
+    exact LubinTate.Valuations.equivalentAbsoluteValues_refl vL.val
 
 section IntermediateField
 

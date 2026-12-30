@@ -80,8 +80,9 @@ private theorem equalCharacteristicDirectCompletedTargetUniformizer_frobenius
     equalCharacteristicPowerSeriesFrobenius k
         (equalCharacteristicDirectCompletedTargetUniformizer u) =
       equalCharacteristicDirectCompletedTargetUniformizer u := by
-  simp [equalCharacteristicDirectCompletedTargetUniformizer,
-    equalCharacteristicPowerSeriesFrobenius_map_algebraMap]
+  simp only [equalCharacteristicDirectCompletedTargetUniformizer, map_mul,
+    equalCharacteristicPowerSeriesFrobenius_map_algebraMap,
+    equalCharacteristicPowerSeriesFrobenius_X]
 
 private theorem equalCharacteristicDirectCompletedLubinTateSeries_map_frobenius
     {k : Type*} [Field k] [Finite k]
@@ -90,7 +91,8 @@ private theorem equalCharacteristicDirectCompletedLubinTateSeries_map_frobenius
         (equalCharacteristicCompletedLubinTateSeries (k := k) pi) =
       equalCharacteristicCompletedLubinTateSeries (k := k)
         (equalCharacteristicPowerSeriesFrobenius k pi) := by
-  simp [equalCharacteristicCompletedLubinTateSeries]
+  simp only [equalCharacteristicCompletedLubinTateSeries, map_add, map_pow, PowerSeries.map_X,
+    map_mul, PowerSeries.map_C]
 
 private theorem equalCharacteristicDirectSourceLubinTateSeries_frobenius
     {k : Type*} [Field k] [Finite k] :

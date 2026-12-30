@@ -48,7 +48,7 @@ private theorem H2_subsingleton_of_isMulCoboundary₂
   | h c =>
     apply (H2π_eq_zero_iff c).2
     exact (coboundariesOfIsMulCoboundary₂
-      (h _ (isMulCocycle₂_of_mem_cocycles₂ _ c.2))).2
+      (h _ (isMulCocycle₂_of_mem_cocycles₂ _ c.property))).property
 
 section Pi
 

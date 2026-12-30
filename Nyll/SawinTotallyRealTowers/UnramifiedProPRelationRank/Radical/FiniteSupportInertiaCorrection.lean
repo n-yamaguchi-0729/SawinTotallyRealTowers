@@ -83,19 +83,19 @@ private theorem localReciprocityUnitCharacter_sub_eq_one
 actual inertia by one global character, unramified outside that family. -/
 theorem exists_absoluteCharacter_of_finiteSupport_radical_annihilator
     (S : Finset (HeightOneSpectrum (𝓞 F)))
-    (chi : ∀ v : ↥S, finitePlaceAbsoluteDecompositionGroup F v.1 →ₜ*
+    (chi : ∀ v : ↥S, finitePlaceAbsoluteDecompositionGroup F v.val →ₜ*
       Multiplicative (ZMod (n : ℕ)))
     (hchi : absolutePowerClassDualRestriction F (n : ℕ)
       (finiteSupportLocalReciprocityPowerClassFunctional F (n : ℕ) S
-        (fun v => finitePlaceDecompositionH1ToAdic F (n : ℕ) v.1
+        (fun v => finitePlaceDecompositionH1ToAdic F (n : ℕ) v.val
           (h1OfCharacter (chi v)))) = 0) :
     ∃ gamma : Field.absoluteGaloisGroup F →ₜ* Multiplicative (ZMod (n : ℕ)),
-      (∀ (v : ↥S) (sigma : finitePlaceAbsoluteInertiaSubgroup F v.1),
-        chi v sigma.1 = gamma (finitePlaceAbsoluteDecompositionInclusion F v.1 sigma.1)) ∧
+      (∀ (v : ↥S) (sigma : finitePlaceAbsoluteInertiaSubgroup F v.val),
+        chi v sigma.val = gamma (finitePlaceAbsoluteDecompositionInclusion F v.val sigma.val)) ∧
       (∀ (v : HeightOneSpectrum (𝓞 F)), v ∉ S →
         ∀ sigma : finitePlaceAbsoluteInertiaSubgroup F v,
-          gamma (finitePlaceAbsoluteDecompositionInclusion F v sigma.1) = 1) := by
-  let family := fun v : ↥S => finitePlaceDecompositionH1ToAdic F (n : ℕ) v.1
+          gamma (finitePlaceAbsoluteDecompositionInclusion F v sigma.val) = 1) := by
+  let family := fun v : ↥S => finitePlaceDecompositionH1ToAdic F (n : ℕ) v.val
     (h1OfCharacter (chi v))
   obtain ⟨psi, hpsi⟩ :=
     exists_maximalAbelianCharacter_of_finiteSupport_radical_annihilator F (n : ℕ) S family hchi
@@ -110,16 +110,16 @@ theorem exists_absoluteCharacter_of_finiteSupport_radical_annihilator
       (hpsi v a ha)
   refine ⟨gamma, ?_, ?_⟩
   · intro v sigma
-    have hunram : finitePlaceDecompositionH1ToAdic F (n : ℕ) v.1
+    have hunram : finitePlaceDecompositionH1ToAdic F (n : ℕ) v.val
         (h1OfCharacter (chi v) -
-          finitePlaceAbsoluteH1DecompositionRestriction F (n : ℕ) v.1
-            (Additive.ofMul gamma)) ∈ localStandardUnramifiedH1 (v.1.adicCompletion F) n := by
+          finitePlaceAbsoluteH1DecompositionRestriction F (n : ℕ) v.val
+            (Additive.ofMul gamma)) ∈ localStandardUnramifiedH1 (v.val.adicCompletion F) n := by
       apply (finitePlaceLocalReciprocityUnitCharacter_integralUnits_iff_unramified
-        F n v.1 _).1
+        F n v.val _).1
       intro a ha
       rw [map_sub]
-      apply localReciprocityUnitCharacter_sub_eq_one F n v.1
-      exact ((hvalue v.1 a ha).trans
+      apply localReciprocityUnitCharacter_sub_eq_one F n v.val
+      exact ((hvalue v.val a ha).trans
         (finiteSupportLocalReciprocityIdeleCharacter_finitePlace_mem
           F (n : ℕ) S family v a)).symm
     rw [finitePlaceDecompositionH1ToAdic_mem_unramified_iff,

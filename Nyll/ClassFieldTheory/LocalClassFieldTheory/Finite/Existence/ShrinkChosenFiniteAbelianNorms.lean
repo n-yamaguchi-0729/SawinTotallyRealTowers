@@ -41,13 +41,13 @@ theorem shrinkChosenFiniteAbelian_normSubgroup_map
   intro sharedOwner1
   let : Algebra (Shrink.{0} K) (SeparableClosure K) :=
     shrinkSeparableClosureAlgebra K
-  let M := shrinkIntermediateField K E.1
+  let M := shrinkIntermediateField K E.val
   let c := shrinkSeparableClosureEquiv K
   let : FiniteDimensional (Shrink.{0} K) M :=
     shrinkIntermediateField_finiteDimensional K E
   let : FiniteDimensional (Shrink.{0} K) (M.map c.symm.toAlgHom) :=
     ClassFieldTheory.finiteDimensional_intermediateField_map_algEquiv c.symm M
-  change (localNormSubgroup K E.1).map
+  change (localNormSubgroup K E.val).map
       (Units.mapEquiv (Shrink.ringEquiv K).symm.toMulEquiv).toMonoidHom =
     localNormSubgroup (Shrink.{0} K)
       (M.map c.symm.toAlgHom)

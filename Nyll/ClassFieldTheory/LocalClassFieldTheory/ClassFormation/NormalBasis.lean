@@ -59,7 +59,8 @@ noncomputable def chosenNormalBasisIntegerLatticeBasis :
 theorem chosenNormalBasisIntegerLatticeBasis_apply (σ : Gal(L/K)) :
     ((chosenNormalBasisIntegerLatticeBasis K L σ :
       chosenNormalBasisIntegerLattice K L) : L) = IsGalois.normalBasis K L σ := by
-  simp [chosenNormalBasisIntegerLatticeBasis, LinearEquiv.coe_ofEq_apply]
+  simp only [chosenNormalBasisIntegerLatticeBasis, Module.Basis.map_apply,
+    LinearEquiv.coe_ofEq_apply, Module.Basis.restrictScalars_apply]
 
 section GradedCoordinates
 
@@ -74,7 +75,7 @@ def chosenNormalBasisIntegerLatticeMulPowLinearMap (n : Nat) :
     ⟨algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ n) * (x : L),
       (mem_chosenBaseUniformizerPowSubmodule_iff
         (K := K) (L := L) n (chosenNormalBasisIntegerLattice K L) _).2
-        ⟨x, x.2, rfl⟩⟩
+        ⟨x, x.property, rfl⟩⟩
   map_add' := by
     intro x y
     ext
@@ -82,7 +83,8 @@ def chosenNormalBasisIntegerLatticeMulPowLinearMap (n : Nat) :
   map_smul' := by
     intro a x
     ext
-    simp [Algebra.smul_def, mul_assoc, mul_comm, mul_left_comm]
+    simp only [map_pow, SetLike.val_smul, Algebra.smul_def, mul_comm, mul_assoc, RingHom.id_apply,
+      SetLike.mk_smul_mk, mul_left_comm]
 
 /-- Uniformizer-power scaling bijects the integral lattice with its scaled copy. -/
 theorem chosenNormalBasisIntegerLatticeMulPowLinearMap_bijective (n : Nat) :
@@ -104,7 +106,7 @@ theorem chosenNormalBasisIntegerLatticeMulPowLinearMap_bijective (n : Nat) :
     exact mul_left_cancel₀ hπL hxy'
   · intro x
     rcases (mem_chosenBaseUniformizerPowSubmodule_iff
-      (K := K) (L := L) n (chosenNormalBasisIntegerLattice K L) (x : L)).1 x.2 with
+      (K := K) (L := L) n (chosenNormalBasisIntegerLattice K L) (x : L)).1 x.property with
       ⟨y, hy, hxy⟩
     refine ⟨⟨y, hy⟩, ?_⟩
     apply Subtype.ext
@@ -183,7 +185,7 @@ theorem chosenNormalBasisIntegerLatticeUniformizerSubmodule_map_mulPow
       refine (mem_chosenBaseUniformizerPowSubmodule_iff
         (K := K) (L := L) 1 (chosenNormalBasisIntegerLattice K L) (y : L)).2
         ⟨z, hz, ?_⟩
-      simp [y]
+      simp only [pow_one, y]
     refine ⟨y, hy, ?_⟩
     apply Subtype.ext
     change algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ n) * (y : L) =
@@ -242,8 +244,8 @@ omit [FiniteDimensional K L] [IsGalois K L] in
 theorem mem_chosenNormalBasisCoordinateMaximalSubmodule_iff
     (f : Gal(L/K) → 𝒪[K]) :
     f ∈ chosenNormalBasisCoordinateMaximalSubmodule K L ↔
-      ∀ σ : Gal(L / K), f σ ∈ (𝓂[K] : Ideal 𝒪[K]) := by
-  simp [chosenNormalBasisCoordinateMaximalSubmodule]
+      ∀ σ : Gal(L / K), f σ ∈ (𝓂[K] : Ideal 𝒪[K]) :=
+  ⟨fun hf σ => hf σ (Set.mem_univ σ), fun hf σ _ => hf σ⟩
 
 /-- Normal-basis coordinates identify the uniformizer submodule with pointwise maximal-ideal
 values. -/
@@ -268,7 +270,7 @@ theorem chosenNormalBasisIntegerLatticeUniformizerSubmodule_map_equivFun :
       Ideal.mem_span_singleton']
     refine ⟨(chosenNormalBasisIntegerLatticeBasis K L).equivFun zM σ, ?_⟩
     rw [hx_eq]
-    rw [map_smul, Pi.smul_apply, smul_eq_mul, mul_comm, LinearEquiv.coe_coe]
+    rw [map_smul, Pi.smul_apply, smul_eq_mul, mul_comm, LinearEquiv.coe_toLinearMap]
   · intro hf
     have hf' : ∀ σ : Gal(L / K),
         ∃ c : 𝒪[K], c * chosenIntegerRingUniformizer K = f σ := by
@@ -277,10 +279,7 @@ theorem chosenNormalBasisIntegerLatticeUniformizerSubmodule_map_equivFun :
       rw [chosenIntegerRingUniformizer_maximalIdeal_eq,
         Ideal.mem_span_singleton'] at hσ
       exact hσ
-    let c : Gal(L / K) → 𝒪[K] := fun σ => Classical.choose (hf' σ)
-    have hc (σ : Gal(L / K)) :
-        c σ * chosenIntegerRingUniformizer K = f σ :=
-      Classical.choose_spec (hf' σ)
+    obtain ⟨c, hc⟩ := Classical.axiomOfChoice hf'
     let z : chosenNormalBasisIntegerLattice K L :=
       (chosenNormalBasisIntegerLatticeBasis K L).equivFun.symm c
     let x : chosenNormalBasisIntegerLattice K L :=
@@ -288,8 +287,8 @@ theorem chosenNormalBasisIntegerLatticeUniformizerSubmodule_map_equivFun :
     have hx : x ∈ chosenNormalBasisIntegerLatticeUniformizerSubmodule K L := by
       refine (mem_chosenBaseUniformizerPowSubmodule_iff
         (K := K) (L := L) 1 (chosenNormalBasisIntegerLattice K L) (x : L)).2
-        ⟨z, z.2, ?_⟩
-      simp [x, Algebra.smul_def]
+        ⟨z, z.property, ?_⟩
+      simp only [pow_one, SetLike.val_smul, Algebra.smul_def, x]
     refine ⟨x, hx, ?_⟩
     funext σ
     have hzcoord :
@@ -299,7 +298,7 @@ theorem chosenNormalBasisIntegerLatticeUniformizerSubmodule_map_equivFun :
       (chosenNormalBasisIntegerLatticeBasis K L).equivFun x σ =
           chosenIntegerRingUniformizer K *
             (chosenNormalBasisIntegerLatticeBasis K L).equivFun z σ := by
-        simp [x]
+        simp only [map_smul, Module.Basis.equivFun_apply, Pi.smul_apply, smul_eq_mul, x]
       _ = chosenIntegerRingUniformizer K * c σ := by rw [hzcoord]
       _ = f σ := by rw [mul_comm, hc]
 
@@ -406,9 +405,9 @@ def galoisGroupChosenNormalBasisIntegerLatticeLinearEquiv (τ : Gal(L/K)) :
     chosenNormalBasisIntegerLattice K L ≃ₗ[𝒪[K]]
       chosenNormalBasisIntegerLattice K L where
   toFun x := ⟨τ (x : L),
-    galoisGroup_apply_mem_chosenNormalBasisIntegerLattice (K := K) (L := L) τ x.2⟩
+    galoisGroup_apply_mem_chosenNormalBasisIntegerLattice (K := K) (L := L) τ x.property⟩
   invFun x := ⟨τ⁻¹ (x : L),
-    galoisGroup_apply_mem_chosenNormalBasisIntegerLattice (K := K) (L := L) τ⁻¹ x.2⟩
+    galoisGroup_apply_mem_chosenNormalBasisIntegerLattice (K := K) (L := L) τ⁻¹ x.property⟩
   left_inv x := by
     apply Subtype.ext
     exact τ.symm_apply_apply (x : L)
@@ -425,7 +424,7 @@ def galoisGroupChosenNormalBasisIntegerLatticeLinearEquiv (τ : Gal(L/K)) :
       exact τ.commutes (a : K)
     change τ (((a • x : chosenNormalBasisIntegerLattice K L) : L)) =
       ((a • (⟨τ (x : L), galoisGroup_apply_mem_chosenNormalBasisIntegerLattice
-        (K := K) (L := L) τ x.2⟩ : chosenNormalBasisIntegerLattice K L) :
+        (K := K) (L := L) τ x.property⟩ : chosenNormalBasisIntegerLattice K L) :
           chosenNormalBasisIntegerLattice K L) : L)
     rw [Submodule.coe_smul, Submodule.coe_smul]
     rw [Algebra.smul_def, Algebra.smul_def]
@@ -493,7 +492,8 @@ theorem chosenNormalBasisIntegerLatticeBasis_equivFun_galoisGroup
       _ = (b.map f).equivFun (f x) ρ := by rw [hbmap]
       _ = b.equivFun x ρ := by
         rw [Module.Basis.map_equivFun]
-        simp [f]
+        simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
+          Module.Basis.equivFun_apply, f]
   simpa using hcoord (τ⁻¹ * σ)
 
 /-- The lattice uniformizer submodule is stable under every Galois automorphism. -/

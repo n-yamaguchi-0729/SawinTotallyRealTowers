@@ -46,8 +46,8 @@ noncomputable def padicCompletedChangedUniformizerFrobeniusAlgEquiv
     (u : (padicLocalField p).valuationSubringˣ) (n : ℕ) :
     padicCompletedLevelField p n ≃ₐ[ℚ_[p]]
       padicCompletedLevelField p n :=
-  AlgEquiv.ofRingEquiv
-    (f := padicCompletedUnitFrobeniusLiftEquiv p n u⁻¹) (by
+  AlgEquiv.ofCommutes
+    (e := padicCompletedUnitFrobeniusLiftEquiv p n u⁻¹) (by
     intro b
     change
       padicCompletedUnitFrobeniusLiftEquiv p n u⁻¹
@@ -268,7 +268,7 @@ theorem padicCompletedChangedUniformizerFrobenius_fixed_mem_adjoin_theta
     have hi := congrArg (fun c ↦ c i) hrepr
     simp only [map_sum, map_smul, Module.Basis.repr_self,
       Finsupp.smul_single', mul_one] at hi
-    rw [Finsupp.finsetSum_apply] at hi
+    rw [sum_apply] at hi
     rw [Finset.sum_eq_single i] at hi
     · simpa only [Finsupp.single_eq_same] using hi
     · intro j hj hji

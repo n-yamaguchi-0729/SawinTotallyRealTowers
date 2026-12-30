@@ -73,7 +73,7 @@ theorem absoluteMuN_moduleFinite [NeZero n] : Module.Finite (ZMod n) (AbsoluteMu
 def absoluteMuNActionAddHom (sigma : Field.absoluteGaloisGroup K) :
     AbsoluteMuN K n →+ AbsoluteMuN K n where
   toFun x := Additive.ofMul
-    ⟨absoluteGaloisGroupContinuousMulEquiv K sigma • x.toMul.1,
+    ⟨absoluteGaloisGroupContinuousMulEquiv K sigma • x.toMul.val,
       smul_mem_nthRootsSubgroup (AlgebraicClosure K) n
         (absoluteGaloisGroupContinuousMulEquiv K sigma) x.toMul.property⟩
   map_zero' := by
@@ -86,16 +86,16 @@ def absoluteMuNActionAddHom (sigma : Field.absoluteGaloisGroup K) :
     apply Additive.toMul.injective
     apply Subtype.ext
     change (absoluteGaloisGroupContinuousMulEquiv K sigma) •
-      (x.toMul.1 * y.toMul.1) =
-        ((absoluteGaloisGroupContinuousMulEquiv K sigma) • x.toMul.1) *
-          ((absoluteGaloisGroupContinuousMulEquiv K sigma) • y.toMul.1)
+      (x.toMul.val * y.toMul.val) =
+        ((absoluteGaloisGroupContinuousMulEquiv K sigma) • x.toMul.val) *
+          ((absoluteGaloisGroupContinuousMulEquiv K sigma) • y.toMul.val)
     exact smul_mul' _ _ _
 
 @[simp]
 theorem absoluteMuNActionAddHom_apply_coe
     (sigma : Field.absoluteGaloisGroup K) (x : AbsoluteMuN K n) :
-    (absoluteMuNActionAddHom K n sigma x).toMul.1 =
-    (absoluteGaloisGroupContinuousMulEquiv K sigma) • x.toMul.1 :=
+    (absoluteMuNActionAddHom K n sigma x).toMul.val =
+    (absoluteGaloisGroupContinuousMulEquiv K sigma) • x.toMul.val :=
   rfl
 
 /-- The natural Galois action on `mu_n`; the scalar action of `ZMod n` is intrinsic, so every
@@ -124,7 +124,7 @@ def absoluteMuNContRepresentation :
       intro x
       apply Additive.toMul.injective
       apply Subtype.ext
-      change (absoluteGaloisGroupContinuousMulEquiv K 1) • x.toMul.1 = x.toMul.1
+      change (absoluteGaloisGroupContinuousMulEquiv K 1) • x.toMul.val = x.toMul.val
       rw [map_one, one_smul]
     map_mul' := by
       intro sigma tau
@@ -132,9 +132,9 @@ def absoluteMuNContRepresentation :
       intro x
       apply Additive.toMul.injective
       apply Subtype.ext
-      change (absoluteGaloisGroupContinuousMulEquiv K (sigma * tau)) • x.toMul.1 =
+      change (absoluteGaloisGroupContinuousMulEquiv K (sigma * tau)) • x.toMul.val =
         (absoluteGaloisGroupContinuousMulEquiv K sigma) •
-          ((absoluteGaloisGroupContinuousMulEquiv K tau) • x.toMul.1)
+          ((absoluteGaloisGroupContinuousMulEquiv K tau) • x.toMul.val)
       rw [map_mul, mul_smul] }
 
 /-- The natural Tate-dual coefficient object `mu_n` in `TopRep`. -/
@@ -146,7 +146,7 @@ def absoluteMuNTopRep :
 theorem absoluteMuNAction_isLocallyConstant (x : AbsoluteMuN K n) :
     IsLocallyConstant (fun sigma => absoluteMuNActionAddHom K n sigma x) := by
   have horbit := (GaloisCohomology.isLocallyConstant_galois_units
-    (K := K) x.toMul.1).comp_continuous
+    (K := K) x.toMul.val).comp_continuous
       (absoluteGaloisGroupContinuousMulEquiv K).continuous
   apply (IsLocallyConstant.iff_exists_open _).mpr
   intro sigma
@@ -200,7 +200,7 @@ def absoluteKummerMuNRootCocycle (a : Kˣ)
 @[simp]
 theorem absoluteKummerMuNRootCocycle_apply_coe
     (a : Kˣ) (sigma : Field.absoluteGaloisGroup K) :
-    (absoluteKummerMuNRootCocycle K n a sigma).toMul.1 =
+    (absoluteKummerMuNRootCocycle K n a sigma).toMul.val =
       absoluteGaloisGroupContinuousMulEquiv K sigma •
           absoluteKummerMuNChosenRoot K n a /
         absoluteKummerMuNChosenRoot K n a :=
@@ -285,7 +285,7 @@ def absoluteKummerMuNHomogeneousOneCochain (a : Kˣ) :
 @[simp]
 theorem absoluteKummerMuNHomogeneousOneCochain_apply
     (a : Kˣ) (g h : Field.absoluteGaloisGroup K) :
-    (absoluteKummerMuNHomogeneousOneCochain K n a).1 g h =
+    (absoluteKummerMuNHomogeneousOneCochain K n a).val g h =
       absoluteKummerMuNRootCocycle K n a h -
         absoluteKummerMuNRootCocycle K n a g :=
   rfl
@@ -294,7 +294,7 @@ theorem absoluteKummerMuNHomogeneousOneCochain_apply
 `g • c(g⁻¹h)`. -/
 theorem absoluteKummerMuNHomogeneousOneCochain_eq_action
     (a : Kˣ) (g h : Field.absoluteGaloisGroup K) :
-    (absoluteKummerMuNHomogeneousOneCochain K n a).1 g h =
+    (absoluteKummerMuNHomogeneousOneCochain K n a).val g h =
       absoluteMuNActionContinuousLinearMap K n g
         (absoluteKummerMuNRootCocycle K n a (g⁻¹ * h)) := by
   rw [absoluteKummerMuNHomogeneousOneCochain_apply]
@@ -316,7 +316,7 @@ theorem absoluteKummerMuNHomogeneousOneCochain_mem_cycles (a : Kˣ) :
       (absoluteKummerMuNHomogeneousOneCochain K n a)
   have hdh := congrArg (fun tau ↦ tau g h k) hd
   rw [hdh]
-  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, ContinuousMap.zero_apply]
+  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, zero_apply]
   change (absoluteKummerMuNRootCocycle K n a k -
       absoluteKummerMuNRootCocycle K n a h) -
     ((absoluteKummerMuNRootCocycle K n a k -

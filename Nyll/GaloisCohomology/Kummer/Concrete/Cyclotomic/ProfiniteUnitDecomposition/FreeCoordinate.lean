@@ -35,12 +35,12 @@ theorem zHatUnitsDecomposition_freeCoordinate
         (Multiplicative.toAdd
           (zHatUnitsDecomposition u).1) =
       Multiplicative.toAdd
-        (((padicUnitDecomposition p.1).symm
+        (((padicUnitDecomposition p.val).symm
           (zHatUnitsContinuousMulEquivPrimeProduct u p)).2) := by
   let y : ProfiniteIntegerPrimeProduct :=
     fun q =>
       Multiplicative.toAdd
-        (((padicUnitDecomposition q.1).symm
+        (((padicUnitDecomposition q.val).symm
           (zHatUnitsContinuousMulEquivPrimeProduct u q)).2)
   change
     zHatToPadicInt p

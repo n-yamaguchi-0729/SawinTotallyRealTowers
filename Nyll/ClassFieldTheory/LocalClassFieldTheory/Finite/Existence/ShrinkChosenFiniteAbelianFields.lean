@@ -52,7 +52,7 @@ def shrinkChosenFiniteAbelianField
   intro sharedOwner1
   let : Algebra (Shrink.{0} K) (SeparableClosure K) :=
     shrinkSeparableClosureAlgebra K
-  let M := shrinkIntermediateField K E.1
+  let M := shrinkIntermediateField K E.val
   let c := shrinkSeparableClosureEquiv K
   let : FiniteDimensional (Shrink.{0} K) M :=
     shrinkIntermediateField_finiteDimensional K E
@@ -72,13 +72,13 @@ def unshrinkChosenFiniteAbelianField :
     shrinkSeparableClosureAlgebra K
   intro F
   let c := shrinkSeparableClosureEquiv K
-  let M := F.1.map c.toAlgHom
-  let : FiniteDimensional (Shrink.{0} K) F.1 := F.2.1
-  let : IsAbelianGalois (Shrink.{0} K) F.1 := F.2.2
+  let M := F.val.map c.toAlgHom
+  let : FiniteDimensional (Shrink.{0} K) F.val := F.property.1
+  let : IsAbelianGalois (Shrink.{0} K) F.val := F.property.2
   let : FiniteDimensional (Shrink.{0} K) M :=
-    ClassFieldTheory.finiteDimensional_intermediateField_map_algEquiv c F.1
+    ClassFieldTheory.finiteDimensional_intermediateField_map_algEquiv c F.val
   let : IsAbelianGalois (Shrink.{0} K) M :=
-    ClassFieldTheory.isAbelianGalois_intermediateField_map_algEquiv c F.1
+    ClassFieldTheory.isAbelianGalois_intermediateField_map_algEquiv c F.val
   exact ⟨unshrinkIntermediateField K M,
     unshrinkIntermediateField_finiteDimensional K M inferInstance,
     unshrinkIntermediateField_isAbelianGalois K M inferInstance⟩
@@ -97,11 +97,11 @@ def shrinkChosenFiniteAbelianOrderIso :
       left_inv := by
         intro E
         apply Subtype.ext
-        exact (shrinkChosenIntermediateFieldOrderIso K).symm_apply_apply E.1
+        exact (shrinkChosenIntermediateFieldOrderIso K).symm_apply_apply E.val
       right_inv := by
         intro E
         apply Subtype.ext
-        exact (shrinkChosenIntermediateFieldOrderIso K).apply_symm_apply E.1
+        exact (shrinkChosenIntermediateFieldOrderIso K).apply_symm_apply E.val
     }
     map_rel_iff' := by
       intro E F

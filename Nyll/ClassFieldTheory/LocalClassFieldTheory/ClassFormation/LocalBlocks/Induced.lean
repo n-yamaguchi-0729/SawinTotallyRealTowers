@@ -50,7 +50,7 @@ noncomputable def decompositionGroupLocalUnitsAction
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
     MulDistribMulAction
-      (absoluteValueDecompositionGroup K w.1)
+      (absoluteValueDecompositionGroup K w.val)
       (LocalizedCompletion vK w)ˣ :=
   MulDistribMulAction.compHom
     (LocalizedCompletion vK w)ˣ
@@ -62,10 +62,10 @@ omit [FiniteDimensional K L] in
 theorem decompositionGroup_smul_localUnit_coe
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
-    (σ : absoluteValueDecompositionGroup K w.1)
+    (σ : absoluteValueDecompositionGroup K w.val)
     (x : (LocalizedCompletion vK w)ˣ) :
     let _ : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1) (LocalizedCompletion vK w)ˣ :=
+        (absoluteValueDecompositionGroup K w.val) (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
     ((σ • x : (LocalizedCompletion vK w)ˣ) :
         LocalizedCompletion vK w) =
@@ -82,10 +82,10 @@ abbrev LocalPlaceBlock
     (w : AbsoluteValueExtension vK L) :
     Subgroup ((L ≃ₐ[K] L) → (LocalizedCompletion vK w)ˣ) :=
   let _ : MulDistribMulAction
-      (absoluteValueDecompositionGroup K w.1) (LocalizedCompletion vK w)ˣ :=
+      (absoluteValueDecompositionGroup K w.val) (LocalizedCompletion vK w)ˣ :=
     decompositionGroupLocalUnitsAction vK hvK w
   InducedModule (B := (LocalizedCompletion vK w)ˣ)
-    (absoluteValueDecompositionGroup K w.1)
+    (absoluteValueDecompositionGroup K w.val)
 
 /-- In cyclic coordinates, the local block is a finite product
 of conjugate copies of the chosen completion. -/
@@ -96,15 +96,15 @@ noncomputable def localPlaceBlockEquivProduct
     (hgen : ∀ τ : L ≃ₐ[K] L,
       τ ∈ Subgroup.zpowers σ) :
     let _ : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1) (LocalizedCompletion vK w)ˣ :=
+        (absoluteValueDecompositionGroup K w.val) (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
     LocalPlaceBlock vK hvK w ≃*
-      (Fin (absoluteValueDecompositionGroup K w.1).index →
+      (Fin (absoluteValueDecompositionGroup K w.val).index →
         (LocalizedCompletion vK w)ˣ) :=
   by
     intro hAction
     exact inducedCoordinatesOfFiniteCyclic
-      (absoluteValueDecompositionGroup K w.1) σ hgen
+      (absoluteValueDecompositionGroup K w.val) σ hgen
 
 /-- Degree-zero cohomology for one local block. -/
 noncomputable def localPlaceBlockHerbrandH0Equiv
@@ -114,18 +114,18 @@ noncomputable def localPlaceBlockHerbrandH0Equiv
     (hgen : ∀ τ : L ≃ₐ[K] L,
       τ ∈ Subgroup.zpowers σ) :
     let _ : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1) (LocalizedCompletion vK w)ˣ :=
+        (absoluteValueDecompositionGroup K w.val) (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let _ : Fintype (absoluteValueDecompositionGroup K w.1) :=
-      Fintype.ofFinite (absoluteValueDecompositionGroup K w.1)
+    let _ : Fintype (absoluteValueDecompositionGroup K w.val) :=
+      Fintype.ofFinite (absoluteValueDecompositionGroup K w.val)
     HerbrandH0 (L ≃ₐ[K] L)
         (LocalPlaceBlock vK hvK w) ≃*
-      HerbrandH0 (absoluteValueDecompositionGroup K w.1)
+      HerbrandH0 (absoluteValueDecompositionGroup K w.val)
         (LocalizedCompletion vK w)ˣ :=
   by
     intro hAction hFintype
     exact inducedHerbrandH0EquivOfFiniteCyclic
-      (absoluteValueDecompositionGroup K w.1) σ hgen
+      (absoluteValueDecompositionGroup K w.val) σ hgen
 
 /-- Degree-minus-one cohomology for one local block. -/
 noncomputable def localPlaceBlockHerbrandHMinusOneEquiv
@@ -135,20 +135,20 @@ noncomputable def localPlaceBlockHerbrandHMinusOneEquiv
     (hgen : ∀ τ : L ≃ₐ[K] L,
       τ ∈ Subgroup.zpowers σ) :
     let _ : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1) (LocalizedCompletion vK w)ˣ :=
+        (absoluteValueDecompositionGroup K w.val) (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let _ : Fintype (absoluteValueDecompositionGroup K w.1) :=
-      Fintype.ofFinite (absoluteValueDecompositionGroup K w.1)
+    let _ : Fintype (absoluteValueDecompositionGroup K w.val) :=
+      Fintype.ofFinite (absoluteValueDecompositionGroup K w.val)
     HerbrandHMinusOne (L ≃ₐ[K] L)
         (LocalPlaceBlock vK hvK w) σ ≃*
       HerbrandHMinusOne
-        (absoluteValueDecompositionGroup K w.1)
+        (absoluteValueDecompositionGroup K w.val)
         (LocalizedCompletion vK w)ˣ
         (subgroupGeneratorOfGenerator
-          (absoluteValueDecompositionGroup K w.1) σ hgen) :=
+          (absoluteValueDecompositionGroup K w.val) σ hgen) :=
   by
     intro hAction hFintype
     exact inducedHerbrandHMinusOneEquivOfFiniteCyclic
-      (absoluteValueDecompositionGroup K w.1) σ hgen
+      (absoluteValueDecompositionGroup K w.val) σ hgen
 
 end LocalClassFieldTheory

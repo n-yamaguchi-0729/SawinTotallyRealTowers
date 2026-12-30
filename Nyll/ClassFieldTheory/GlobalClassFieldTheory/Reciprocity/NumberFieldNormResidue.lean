@@ -298,7 +298,7 @@ noncomputable def standardNumberFieldArtinContinuousMonoidHom
     (L : Type v) [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L] [IsAbelianGalois K L] :
     NumberField.IdeleClassGroup (𝓞 K) K →ₜ* Gal(L/K) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (standardNumberFieldNormResidueContinuousMulEquiv K L)).comp
       { QuotientGroup.mk' (NumberField.IdeleClassGroup.norm K L).range with
         continuous_toFun := QuotientGroup.continuous_mk }

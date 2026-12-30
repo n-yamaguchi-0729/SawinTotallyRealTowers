@@ -48,7 +48,7 @@ theorem finiteExtensionAbsoluteH2Restriction_injective
   let H : OpenSubgroup (Field.absoluteGaloisGroup F) := openSubgroupOfFiniteExtension F i
   let e : Field.absoluteGaloisGroup L ≃ₜ* H.toSubgroup :=
     equivOpenSubgroupOfFiniteExtensionContinuousMulEquiv F i
-  let k : H.toSubgroup →ₜ* Field.absoluteGaloisGroup L := e.symm
+  let k : H.toSubgroup →ₜ* Field.absoluteGaloisGroup L := e.symm.toContinuousMonoidHom
   let j := ofFiniteExtensionAbsoluteContinuous F i
   have hinj := continuousH2Restriction_injective_of_index_not_dvd (p := p) H
     (by
@@ -57,7 +57,7 @@ theorem finiteExtensionAbsoluteH2Restriction_injective
       exact hdegree)
   have hj : j.comp k = ProCGroups.ContinuousMonoidHom.subtype H.toSubgroup := by
     ext sigma
-    change (e (e.symm sigma) : Field.absoluteGaloisGroup F) = sigma.1
+    change (e (e.symm sigma) : Field.absoluteGaloisGroup F) = sigma.val
     rw [e.apply_symm_apply]
   have hmap := continuousCohomologyZModPMapLifted_comp p j k 2
   rw [hj] at hmap

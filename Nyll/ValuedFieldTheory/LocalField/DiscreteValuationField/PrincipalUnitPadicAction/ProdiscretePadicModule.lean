@@ -51,20 +51,20 @@ noncomputable instance Internal.principalUnitInverseLimitCarrierPadicSMul
       (Additive (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF)) where
   smul a x := Additive.ofMul
     ⟨fun n => Additive.toMul
-        (a • Additive.ofMul ((Additive.toMul x).1 n)), by
+        (a • Additive.ofMul ((Additive.toMul x).val n)), by
       intro m n hmn
       apply Additive.ofMul.injective
       change
         principalUnitQuotientCarrierTransitionAdd F.toCompleteDVF hmn
-            (a • Additive.ofMul ((Additive.toMul x).1 n)) =
-          a • Additive.ofMul ((Additive.toMul x).1 m)
+            (a • Additive.ofMul ((Additive.toMul x).val n)) =
+          a • Additive.ofMul ((Additive.toMul x).val m)
       rw [principalUnitQuotientCarrierTransitionAdd_map_smul]
       change
         a • Additive.ofMul
             (principalUnitQuotientCarrierTransition F.toCompleteDVF hmn
-              ((Additive.toMul x).1 n)) =
-          a • Additive.ofMul ((Additive.toMul x).1 m)
-      rw [(Additive.toMul x).2 hmn]⟩
+              ((Additive.toMul x).val n)) =
+          a • Additive.ofMul ((Additive.toMul x).val m)
+      rw [(Additive.toMul x).property hmn]⟩
 
 /--
 The defining evaluation formula for `Internal.principalUnitInverseLimitCarrierPadic_smul` is
@@ -105,13 +105,13 @@ noncomputable instance Internal.principalUnitInverseLimitCarrierPadicModule
         principalUnitQuotientCarrierPadicModule F n
       apply Additive.ofMul.injective
       change
-        a • (Additive.ofMul ((Additive.toMul x).1 n) +
-          Additive.ofMul ((Additive.toMul y).1 n)) =
-        a • Additive.ofMul ((Additive.toMul x).1 n) +
-          a • Additive.ofMul ((Additive.toMul y).1 n)
+        a • (Additive.ofMul ((Additive.toMul x).val n) +
+          Additive.ofMul ((Additive.toMul y).val n)) =
+        a • Additive.ofMul ((Additive.toMul x).val n) +
+          a • Additive.ofMul ((Additive.toMul y).val n)
       exact (principalUnitQuotientCarrierPadicModule F n).smul_add a
-        (Additive.ofMul ((Additive.toMul x).1 n))
-        (Additive.ofMul ((Additive.toMul y).1 n)))
+        (Additive.ofMul ((Additive.toMul x).val n))
+        (Additive.ofMul ((Additive.toMul y).val n)))
     (fun (a b : ℤ_[F.residueCharacteristic])
         (x : Additive
           (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF)) => by
@@ -123,11 +123,11 @@ noncomputable instance Internal.principalUnitInverseLimitCarrierPadicModule
         principalUnitQuotientCarrierPadicModule F n
       apply Additive.ofMul.injective
       change
-        (a + b) • Additive.ofMul ((Additive.toMul x).1 n) =
-          a • Additive.ofMul ((Additive.toMul x).1 n) +
-            b • Additive.ofMul ((Additive.toMul x).1 n)
+        (a + b) • Additive.ofMul ((Additive.toMul x).val n) =
+          a • Additive.ofMul ((Additive.toMul x).val n) +
+            b • Additive.ofMul ((Additive.toMul x).val n)
       exact (principalUnitQuotientCarrierPadicModule F n).add_smul a b
-        (Additive.ofMul ((Additive.toMul x).1 n)))
+        (Additive.ofMul ((Additive.toMul x).val n)))
     (fun (a b : ℤ_[F.residueCharacteristic])
         (x : Additive
           (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF)) => by
@@ -139,10 +139,10 @@ noncomputable instance Internal.principalUnitInverseLimitCarrierPadicModule
         principalUnitQuotientCarrierPadicModule F n
       apply Additive.ofMul.injective
       change
-        (a * b) • Additive.ofMul ((Additive.toMul x).1 n) =
-          a • b • Additive.ofMul ((Additive.toMul x).1 n)
+        (a * b) • Additive.ofMul ((Additive.toMul x).val n) =
+          a • b • Additive.ofMul ((Additive.toMul x).val n)
       exact (principalUnitQuotientCarrierPadicModule F n).mul_smul a b
-        (Additive.ofMul ((Additive.toMul x).1 n)))
+        (Additive.ofMul ((Additive.toMul x).val n)))
     (fun (x : Additive
         (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF)) => by
       apply Additive.toMul.injective
@@ -154,10 +154,10 @@ noncomputable instance Internal.principalUnitInverseLimitCarrierPadicModule
       apply Additive.ofMul.injective
       change
         (1 : ℤ_[F.residueCharacteristic]) •
-            Additive.ofMul ((Additive.toMul x).1 n) =
-          Additive.ofMul ((Additive.toMul x).1 n)
+            Additive.ofMul ((Additive.toMul x).val n) =
+          Additive.ofMul ((Additive.toMul x).val n)
       exact (principalUnitQuotientCarrierPadicModule F n).one_smul
-        (Additive.ofMul ((Additive.toMul x).1 n)))
+        (Additive.ofMul ((Additive.toMul x).val n)))
 
 /--
 Equips the target in `Module ℤ_[F.residueCharacteristic] (PrincipalUnitProdiscreteLimit
@@ -234,11 +234,11 @@ theorem Internal.continuous_principalUnitInverseLimitCarrierPadic_smul
       (continuous_pi fun n => by
         have hlimval : Continuous fun x : Additive
             (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) =>
-            (Additive.toMul x).1 :=
-          continuous_subtype_val
+            (Additive.toMul x).val :=
+          continuous_subtypeVal
         have hcoord : Continuous fun z : ℤ_[F.residueCharacteristic] ×
             Additive (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) =>
-            Additive.ofMul ((Additive.toMul z.2).1 n) :=
+            Additive.ofMul ((Additive.toMul z.2).val n) :=
           ((continuous_apply n).comp hlimval).comp continuous_snd
         have hs := (Internal.continuous_principalUnitQuotientCarrierPadicScalar F n).comp
           (continuous_fst.prodMk hcoord)
@@ -246,12 +246,12 @@ theorem Internal.continuous_principalUnitInverseLimitCarrierPadic_smul
             Additive (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) =>
           Additive.toMul
             (principalUnitQuotientCarrierPadicScalar F n z.1
-              (Additive.ofMul ((Additive.toMul z.2).1 n)))
+              (Additive.ofMul ((Additive.toMul z.2).val n)))
         exact hs)
       (fun z : ℤ_[F.residueCharacteristic] ×
           Additive (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) => by
         intro i j hij
-        exact (Additive.toMul (z.1 • z.2)).2 hij)
+        exact (Additive.toMul (z.1 • z.2)).property hij)
   exact hmul
 
 /--
@@ -313,15 +313,15 @@ noncomputable instance principalUnitProdiscreteLimitContinuousAdd
     have hx : Continuous fun z :
         Additive (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) ×
           Additive (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) =>
-        (Additive.toMul z.1).1 n :=
+        (Additive.toMul z.1).val n :=
       (continuous_apply n).comp
-        (continuous_subtype_val.comp continuous_fst)
+        (continuous_subtypeVal.comp continuous_fst)
     have hy : Continuous fun z :
         Additive (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) ×
           Additive (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) =>
-        (Additive.toMul z.2).1 n :=
+        (Additive.toMul z.2).val n :=
       (continuous_apply n).comp
-        (continuous_subtype_val.comp continuous_snd)
+        (continuous_subtypeVal.comp continuous_snd)
     exact (continuous_of_discreteTopology : Continuous fun z :
       Internal.principalUnitQuotientCarrier F.toCompleteDVF n ×
         Internal.principalUnitQuotientCarrier F.toCompleteDVF n => z.1 * z.2).comp

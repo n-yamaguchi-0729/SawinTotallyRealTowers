@@ -31,8 +31,7 @@ noncomputable section
 namespace GlobalClassFieldTheory
 namespace Reciprocity
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+attribute [local instance] characterPrimeFact
 
 /-- If all prime-power character reductions of the full cyclotomic
 global Artin symbol have square one, then the corresponding Artin symbol
@@ -85,7 +84,7 @@ theorem
     (pow_left_injective
       (M := Multiplicative ZHat)
       (n := 2) (by norm_num))
-        (by simpa using hValue)
+        (hValue.trans (one_pow 2).symm)
 
 end Reciprocity
 end GlobalClassFieldTheory

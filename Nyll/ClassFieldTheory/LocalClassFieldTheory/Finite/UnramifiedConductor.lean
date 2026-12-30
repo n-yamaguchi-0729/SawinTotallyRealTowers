@@ -223,73 +223,15 @@ theorem isFiniteUnramifiedValuationExtension_of_localConductorIdeal_eq_one
   let hequiv :=
     chosenNormQuotientEquivZModResidueFinrank_of_fieldPrincipalUnits_zero_le
       K L hU
-  let : Finite (NormQuotient K L) :=
-    normQuotientFiniteOfIsAbelianGalois K L
-  have hcardResidue :
-      Nat.card (NormQuotient K L) =
-        @Module.finrank 𝓀[K] 𝓀[L] _ _
-          (IsLocalRing.ResidueField.instModule
-            (R := 𝒪[K])
-            (S := 𝒪[L])) := by
+  have hresidue : Nat.card (NormQuotient K L) = Module.finrank 𝓀[K] 𝓀[L] := by
     rw [Nat.card_congr hequiv.toEquiv]
-    exact Nat.card_zmod
-      (@Module.finrank 𝓀[K] 𝓀[L] _ _
-        (IsLocalRing.ResidueField.instModule
-          (R := 𝒪[K])
-          (S := 𝒪[L])))
-  have hcardDegree :
-      Nat.card (NormQuotient K L) = Module.finrank K L :=
+    exact Nat.card_zmod _
+  have hcard : Nat.card (NormQuotient K L) = Module.finrank K L :=
     card_normQuotient_eq_finrank_of_isAbelianGalois K L
-  have hDegreeEqResidue :
-      Module.finrank K L =
-        @Module.finrank 𝓀[K] 𝓀[L] _ _
-          (IsLocalRing.ResidueField.instModule
-            (R := 𝒪[K])
-            (S := 𝒪[L])) :=
-    hcardDegree.symm.trans hcardResidue
-  have hdegree :=
-    maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank_of_isIntegralClosure
-      K L
-  have hp : (𝓂[K] : Ideal 𝒪[K]) ≠ ⊥ :=
-    Ring.ne_bot_of_isMaximal_of_not_isField
-      (IsLocalRing.maximalIdeal.isMaximal 𝒪[K])
-      (IsDiscreteValuationRing.not_isField 𝒪[K])
-  have hdegreeNew :
-      (𝓂[L] : Ideal 𝒪[L]).ramificationIdx 𝒪[K] *
-          @Module.finrank 𝓀[K] 𝓀[L] _ _
-            (IsLocalRing.ResidueField.instModule
-              (R := 𝒪[K])
-              (S := 𝒪[L])) =
-        Module.finrank K L := by
-    rw [← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hp]
-    exact hdegree
-  have hfpos :
-      0 < @Module.finrank 𝓀[K] 𝓀[L] _ _
-        (IsLocalRing.ResidueField.instModule
-          (R := 𝒪[K])
-          (S := 𝒪[L])) :=
-    Module.finrank_pos
-  have hcancel :
-      (𝓂[L] : Ideal 𝒪[L]).ramificationIdx 𝒪[K] *
-        @Module.finrank 𝓀[K] 𝓀[L] _ _
-          (IsLocalRing.ResidueField.instModule
-            (R := 𝒪[K])
-            (S := 𝒪[L])) =
-          1 * @Module.finrank 𝓀[K] 𝓀[L] _ _
-            (IsLocalRing.ResidueField.instModule
-              (R := 𝒪[K])
-              (S := 𝒪[L])) := by
-    calc
-      _ = Module.finrank K L := hdegreeNew
-      _ = @Module.finrank 𝓀[K] 𝓀[L] _ _
-          (IsLocalRing.ResidueField.instModule
-            (R := 𝒪[K])
-            (S := 𝒪[L])) := hDegreeEqResidue
-      _ = 1 * @Module.finrank 𝓀[K] 𝓀[L] _ _
-          (IsLocalRing.ResidueField.instModule
-            (R := 𝒪[K])
-            (S := 𝒪[L])) := (one_mul _).symm
-  exact ⟨Nat.eq_of_mul_eq_mul_right hfpos hcancel⟩
+  have hfpos : 0 < Module.finrank 𝓀[K] 𝓀[L] := Module.finrank_pos
+  refine ⟨Nat.eq_of_mul_eq_mul_right hfpos ?_⟩
+  rw [maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank K L, one_mul]
+  exact hcard.symm.trans hresidue
 
 /-- A finite abelian extension is unramified if and only if its conductor
 ideal is `1`. -/

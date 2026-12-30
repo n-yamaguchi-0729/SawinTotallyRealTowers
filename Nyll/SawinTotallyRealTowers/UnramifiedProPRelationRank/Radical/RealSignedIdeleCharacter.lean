@@ -40,6 +40,8 @@ namespace ClassFieldTower.Martinet.Shafarevich
 
 variable (F : Type) [Field F] [NumberField F]
 
+local instance : Fact (Nat.Prime ((2 : ℕ+) : ℕ)) := ⟨Nat.prime_two⟩
+
 private theorem ideleCharacter_two_positive_eq_one
     (chi : IdeleGroup F →* Multiplicative (ZMod 2))
     (v : InfinitePlace F) (a : v.Completionˣ)
@@ -152,12 +154,12 @@ theorem ideleCharacter_two_principal_radical_eq_one_of_integral_local
       chi (IdeleGroup.infinitePlaceIdele v (-1)) = 1)
     (hfinite : ∀ (v : HeightOneSpectrum (𝓞 F)) (a : (v.adicCompletion F)ˣ),
       a ∈ (v.adicCompletionIntegers F).units → chi (IdeleGroup.finitePlaceIdele v a) = 1)
-    (a : (idealNthPowerRadicalKummerSubgroup F (2 : ℕ+)).1) :
-    chi (IdeleGroup.principalIdele F a.1) = 1 := by
+    (a : (idealNthPowerRadicalKummerSubgroup F (2 : ℕ+)).val) :
+    chi (IdeleGroup.principalIdele F a.val) = 1 := by
   obtain ⟨b, hb⟩ := IdeleGroup.fractionalIdeal_surjective (K := F)
     (idealNthRoot F (2 : ℕ+) a)
   have hroot := idealNthRoot_pow F (2 : ℕ+) a
-  have hint : IdeleGroup.principalIdele F a.1 / b ^ 2 ∈
+  have hint : IdeleGroup.principalIdele F a.val / b ^ 2 ∈
       IdeleGroup.integralAtFinitePlaces (K := F) := by
     rw [← IdeleGroup.fractionalIdeal_ker, MonoidHom.mem_ker, map_div, map_pow,
       IdeleGroup.fractionalIdeal_principalIdele, hb]

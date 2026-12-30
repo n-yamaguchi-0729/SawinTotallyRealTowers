@@ -76,7 +76,7 @@ noncomputable def principalUnitExpSeriesHomOfMaximalIdealPowOfWithZeroValuationS
         exact expSeriesField_zero_ofWithZeroValuation v hnK
       map_mul' := by
         intro a b
-        simpa using
+        simpa only [toAdd_mul] using
           principalUnitExpSeries_maximalIdealPow_add_eq_mul_ofWithZeroValuationScaled
             (v := v) (p := p) e n (π := π) hπ hπval hn hlevel
             hnK hnval hcomplete a.toAdd b.toAdd }
@@ -164,7 +164,7 @@ theorem continuousAt_zero_principalUnitExpSeries_maximalIdealPow_fieldVal_ofWith
   have hcoe : Continuous
       (fun a : (F.maximalIdeal ^ n : Ideal F.valuationSubring) =>
         ((a : F.valuationSubring) : K)) :=
-    continuous_subtype_val.comp continuous_subtype_val
+    continuous_subtypeVal.comp continuous_subtypeVal
   have hEzero : ((((E 0 :
     LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F n) :
       F.valuationSubringˣ) : F.valuationSubring) : K) = 1 := by
@@ -176,38 +176,38 @@ theorem continuousAt_zero_principalUnitExpSeries_maximalIdealPow_fieldVal_ofWith
   rw [hEzero, Valued.mem_nhds] at hs
   obtain ⟨γ, hγ⟩ := hs
   have hball : {x : K |
-      v x < MonoidWithZeroHom.ValueGroup₀.embedding γ.1} ∈
+      v x < MonoidWithZeroHom.ValueGroup₀.embedding γ.val} ∈
       𝓝 (0 : K) := by
     apply Valued.mem_nhds_zero.mpr
     exact ⟨γ, by
       intro x hx
-      change v.restrict x < γ.1 at hx
+      change v.restrict x < γ.val at hx
       rw [Valuation.restrict_lt_iff_lt_embedding] at hx
       exact hx⟩
   have hpre :
       {a : (F.maximalIdeal ^ n : Ideal F.valuationSubring) |
         v (((a : F.valuationSubring) : K)) <
-          MonoidWithZeroHom.ValueGroup₀.embedding γ.1} ∈ 𝓝 0 := by
+          MonoidWithZeroHom.ValueGroup₀.embedding γ.val} ∈ 𝓝 0 := by
     have ht := (hcoe.tendsto
       (0 : (F.maximalIdeal ^ n : Ideal F.valuationSubring))) hball
-    simpa using ht
+    simpa only [mem_map, Set.preimage_ofPred_eq] using ht
   refine Filter.mem_of_superset hpre ?_
   intro a ha
   change v (((a : F.valuationSubring) : K)) <
-    MonoidWithZeroHom.ValueGroup₀.embedding γ.1 at ha
+    MonoidWithZeroHom.ValueGroup₀.embedding γ.val at ha
   apply hγ
   change v.restrict
     (((((E a : LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F n) :
-      F.valuationSubringˣ) : F.valuationSubring) : K) - 1) < γ.1
+      F.valuationSubringˣ) : F.valuationSubring) : K) - 1) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding]
   let x : K := ((a : F.valuationSubring) : K)
   by_cases hx : x = 0
-  · simpa [E, principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled,
-      x, hx] using
+  · simpa only [E, x, principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled, hx,
+      expSeriesField_zero_ofWithZeroValuation, sub_self, map_zero, gt_iff_lt] using
         (MonoidWithZeroHom.ValueGroup₀.embedding_unit_pos γ)
   · have hge :
         (n : ℤ) ≤ (ofWithZeroValuation v).val (Units.mk0 x hx) := by
-      simpa [F, x] using
+      simpa only [F, x, ofWithZeroValuation_val, Units.val_mk0] using
         ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
           (v := v) (π := π) hπ hπval n
           (a := (a : F.valuationSubring)) a.property hx
@@ -220,7 +220,7 @@ theorem continuousAt_zero_principalUnitExpSeries_maximalIdealPow_fieldVal_ofWith
         (v := v) (p := p) e (x := x) hx hnK hnval hthreshold hcomplete
     rw [principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled,
       hv]
-    simpa [x] using ha
+    simpa only [x, gt_iff_lt] using ha
 
 /-- The field value of the endpoint exponential is continuous everywhere.
 Translation in `m^n`, exponential additivity, and continuity of multiplication
@@ -269,7 +269,7 @@ theorem continuous_principalUnitExpSeries_maximalIdealPow_fieldVal_ofWithZeroVal
       LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F n) :
       F.valuationSubringˣ) : F.valuationSubring) : K)
   have hzero : ContinuousAt f 0 := by
-    simpa [F, E, f] using
+    simpa only [F, E, f, principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled] using
       continuousAt_zero_principalUnitExpSeries_maximalIdealPow_fieldVal_ofWithZeroValuationScaled
         (v := v) (p := p) e n (π := π) hπval hn hlevel
         hnK hnval hcomplete
@@ -280,7 +280,7 @@ theorem continuous_principalUnitExpSeries_maximalIdealPow_fieldVal_ofWithZeroVal
     apply Continuous.subtype_mk
     apply Continuous.subtype_mk
     exact
-      (continuous_subtype_val.comp continuous_subtype_val).sub
+      (continuous_subtypeVal.comp continuous_subtypeVal).sub
         continuous_const
   have hshift : ContinuousAt
       (fun b : (F.maximalIdeal ^ n : Ideal F.valuationSubring) => b - a) a :=
@@ -298,7 +298,9 @@ theorem continuous_principalUnitExpSeries_maximalIdealPow_fieldVal_ofWithZeroVal
   have hfield := congrArg
     (fun u : LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F n =>
       ((((u : F.valuationSubringˣ) : F.valuationSubring) : K))) hadd
-  simpa [f, E, add_sub_cancel_right] using hfield
+  simpa only [f, E, principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled,
+    AddSubgroupClass.coe_sub, add_sub_cancel, Subgroup.coe_mul, Units.val_mul, MulMemClass.coe_mul]
+    using hfield
 
 /-- The exponential endpoint `m^n → U^n` of the deep exponential–logarithm equivalence is
 continuous.
@@ -339,7 +341,8 @@ theorem continuous_principalUnitExpSeriesHomOfMaximalIdealPowOfWithZeroValuation
         LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F n) :
           F.valuationSubringˣ) :
         F.valuationSubring) : K)) := by
-    simpa [F, I, H] using
+    simpa only [F, I, H, principalUnitExpSeriesHomOfMaximalIdealPow_apply, toAdd_ofAdd,
+      principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled] using
       continuous_principalUnitExpSeries_maximalIdealPow_fieldVal_ofWithZeroValuationScaled
         (v := v) (p := p) e n (π := π) hπval hn hlevel
         hnK hnval hcomplete
@@ -359,7 +362,7 @@ theorem continuous_principalUnitExpSeriesHomOfMaximalIdealPowOfWithZeroValuation
   have hNegI : Continuous (fun a : I => -a) := by
     apply Continuous.subtype_mk
     apply Continuous.subtype_mk
-    exact (continuous_subtype_val.comp continuous_subtype_val).neg
+    exact (continuous_subtypeVal.comp continuous_subtypeVal).neg
   have hNeg : Continuous (fun a : Multiplicative I => -(a.toAdd)) :=
     hNegI.comp continuous_toAdd
   let Hinv : Multiplicative I → F.valuationSubringˣ :=
@@ -369,7 +372,7 @@ theorem continuous_principalUnitExpSeriesHomOfMaximalIdealPowOfWithZeroValuation
     have hnegexp := hFieldAdd.comp hNeg
     convert hnegexp using 1
     funext a
-    simp [Hinv]
+    simp only [Function.comp_apply, ofAdd_neg, ofAdd_toAdd, map_inv, InvMemClass.coe_inv, Hinv]
   have hInvVal : Continuous
       (fun a : Multiplicative I => (Hinv a : F.valuationSubring)) := by
     apply Continuous.subtype_mk
@@ -379,7 +382,7 @@ theorem continuous_principalUnitExpSeriesHomOfMaximalIdealPowOfWithZeroValuation
         ((H a : LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F
           n) : F.valuationSubringˣ)) := by
     rw [Units.continuous_iff]
-    exact ⟨hVal, by simpa [Hinv] using hInvVal⟩
+    exact ⟨hVal, hInvVal⟩
   change Continuous H
   apply Continuous.subtype_mk
   exact hUnits
@@ -422,15 +425,14 @@ theorem continuous_principalUnitLogSeriesOfHigherPrincipalUnitGroupOfWithZeroVal
         u.property⟩
   have hι : Continuous ι := by
     apply Continuous.subtype_mk
-    exact continuous_subtype_val
+    exact continuous_subtypeVal
   let L : LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F 1 →*
     Multiplicative K :=
     principalUnitLogSeriesHomOfWithZeroValuationScaled
       (v := v) (p := p) e hnK hnval hcomplete
-  have hL : Continuous L := by
-    simpa [F, L] using
-      continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
-        (v := v) (p := p) e hnK hnval hcomplete
+  have hL : Continuous L :=
+    continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
+      (v := v) (p := p) e hnK hnval hcomplete
   have hfield : Continuous
       (fun u : LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F n
         => (L (ι u)).toAdd) :=

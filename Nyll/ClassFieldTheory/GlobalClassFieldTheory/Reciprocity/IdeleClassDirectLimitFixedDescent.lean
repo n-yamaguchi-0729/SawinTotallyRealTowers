@@ -115,7 +115,7 @@ def intermediateIdeleClassToFixed
         refine (KummerTheory.mem_ambientFixedAddSubgroup_iff _ _ _).mpr ?_
         intro σ
         exact congrArg Additive.ofMul
-          (intermediateIdeleClassToDirectLimit_fixed K F σ.1 σ.2 (Additive.toMul c)))
+          (intermediateIdeleClassToDirectLimit_fixed K F σ.val σ.property (Additive.toMul c)))
 
 /-- Injectivity of the actual finite-level inclusion remains injectivity in
 the corresponding fixed part. -/
@@ -125,25 +125,25 @@ theorem intermediateIdeleClassToFixed_injective
   intro a b h
   apply Additive.toMul.injective
   apply intermediateIdeleClassToDirectLimit_injective K F
-  exact congrArg (fun x => Additive.toMul x.1) h
+  exact congrArg (fun x => Additive.toMul x.val) h
 
 /-- Actual finite descent supplies every element of the fixed part. -/
 theorem intermediateIdeleClassToFixed_surjective
     (F : IntermediateField K (SeparableClosure K)) [FiniteDimensional K F] :
     Function.Surjective (intermediateIdeleClassToFixed K F) := by
   intro x
-  let z : ideleClassDirectLimit K := Additive.toMul x.1
+  let z : ideleClassDirectLimit K := Additive.toMul x.val
   have hz_fixed (σ : SeparableClosure K ≃ₐ[K] SeparableClosure K)
       (hσ : σ ∈ F.fixingSubgroup) : σ • z = z := by
-    have hfixed := x.2 ⟨σ, hσ⟩
+    have hfixed := x.property ⟨σ, hσ⟩
     change Additive.ofMul (σ • z) = Additive.ofMul z at hfixed
     exact Additive.ofMul.injective hfixed
   obtain ⟨c, hc⟩ := directLimit_fixed_exists_ideleClass K F z hz_fixed
   refine ⟨Additive.ofMul c, ?_⟩
   apply Subtype.ext
-  change Additive.ofMul (intermediateIdeleClassToDirectLimit K F c) = x.1
+  change Additive.ofMul (intermediateIdeleClassToDirectLimit K F c) = x.val
   rw [hc]
-  exact ofMul_toMul x.1
+  exact ofMul_toMul x.val
 
 /-- The fixed part over any finite intermediate field is its actual standard
 idele class group, through the canonical inclusion into the same limit. -/

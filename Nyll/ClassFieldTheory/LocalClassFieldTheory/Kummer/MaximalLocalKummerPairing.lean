@@ -40,7 +40,7 @@ the local field. -/
 abbrev maximalLocalKummerExtension (n : ℕ+) :=
   kummerRadicalExtension
     (K := K) (Omega := SeparableClosure K) n
-      (maximalKummerSubgroup K n).1
+      (maximalKummerSubgroup K n).val
 
 /-- The local Artin homomorphism valued in the maximal exponent-`n` Kummer
 extension. -/
@@ -54,7 +54,7 @@ noncomputable def maximalLocalKummerNormResidueAutomorphism
     maximalKummerRadicalExtension_finiteDimensional K n hnK hmu
   letI : IsAbelianGalois K E :=
     kummerRadicalExtension_isAbelianGalois
-      (K := K) (Omega := SeparableClosure K) n hmu Delta.1
+      (K := K) (Omega := SeparableClosure K) n hmu Delta.val
   exact abelianLocalArtinMonoidHom K E
 
 /-- Evaluate the maximal Kummer character at a local Artin automorphism. -/
@@ -64,11 +64,11 @@ noncomputable def maximalLocalKummerPairingSource
     Kˣ →* nthRootsSubgroup (maximalLocalKummerExtension K n) (n : ℕ) := by
   let Delta := maximalKummerSubgroup K n
   let E := maximalLocalKummerExtension K n
-  let hDelta : Delta.1 ≤
+  let hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := E) n :=
-    le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hnK Delta.1
-  let incl : Kˣ →* Delta.1 :=
-    { toFun := fun b => ⟨b, by simp [Delta, maximalKummerSubgroup]⟩
+    le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hnK Delta.val
+  let incl : Kˣ →* Delta.val :=
+    { toFun := fun b => ⟨b, by simp only [maximalKummerSubgroup, Subgroup.mem_top, Delta]⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   let sigma : Gal(E/K) :=
@@ -123,11 +123,11 @@ theorem maximalLocalKummerPairingRightHom_map_eq_rootQuotient_of_pow
             (K := K) (L := maximalLocalKummerExtension K n) tau b⟩ := by
   let Delta := maximalKummerSubgroup K n
   let E := maximalLocalKummerExtension K n
-  let hDelta : Delta.1 ≤
+  let hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := E) n :=
-    le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hnK Delta.1
-  let incl : Kˣ →* Delta.1 :=
-    { toFun := fun c => ⟨c, by simp [Delta, maximalKummerSubgroup]⟩
+    le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hnK Delta.val
+  let incl : Kˣ →* Delta.val :=
+    { toFun := fun c => ⟨c, by simp only [maximalKummerSubgroup, Subgroup.mem_top, Delta]⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   let sigma : Gal(E/K) :=
@@ -139,7 +139,7 @@ theorem maximalLocalKummerPairingRightHom_map_eq_rootQuotient_of_pow
     restrictedKummerFixed (K := K) (L := E) n hmu
   have hbeta' :
       beta ^ (n : ℕ) =
-        Units.map (algebraMap K E).toMonoidHom delta.1 := by
+        Units.map (algebraMap K E).toMonoidHom delta.val := by
     change beta ^ (n : ℕ) =
       Units.map (algebraMap K E).toMonoidHom b
     exact hbeta

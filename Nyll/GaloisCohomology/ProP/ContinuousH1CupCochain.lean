@@ -78,7 +78,7 @@ def continuousH1CupHomogeneousTwoCochainLifted
 @[simp]
 theorem continuousH1CupHomogeneousTwoCochainLifted_apply
     (χ ψ : ContinuousH1ZMod (p := p) (G := G)) (g h k : G) :
-    (continuousH1CupHomogeneousTwoCochainLifted χ ψ).1 g h k =
+    (continuousH1CupHomogeneousTwoCochainLifted χ ψ).val g h k =
       ULift.up
         (χ (Additive.ofMul (g⁻¹ * h)) *
           ψ (Additive.ofMul (h⁻¹ * k))) :=
@@ -99,7 +99,7 @@ theorem continuousH1CupHomogeneousTwoCochainLifted_mem_cycles
       (continuousH1CupHomogeneousTwoCochainLifted χ ψ)
   have hdh := congrArg (fun τ ↦ τ g h k l) hd
   rw [hdh]
-  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, ContinuousMap.zero_apply]
+  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, zero_apply]
   change
     ULift.up
           (χ (Additive.ofMul (h⁻¹ * k)) *

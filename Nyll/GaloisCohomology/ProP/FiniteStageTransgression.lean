@@ -40,7 +40,7 @@ def finiteStageTargetTopology
     (R : ClosedSubgroup F)
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F) :
     TopologicalSpace
-      ((F ⧸ (U.1 : Subgroup F)) ⧸ finiteStageImage R U) := ⊥
+      ((F ⧸ (U.val : Subgroup F)) ⧸ finiteStageImage R U) := ⊥
 
 attribute [local instance] finiteStageTargetTopology
 
@@ -49,7 +49,7 @@ theorem finiteStageTargetDiscrete
     (R : ClosedSubgroup F)
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F) :
     DiscreteTopology
-      ((F ⧸ (U.1 : Subgroup F)) ⧸ finiteStageImage R U) :=
+      ((F ⧸ (U.val : Subgroup F)) ⧸ finiteStageImage R U) :=
   discreteTopology_bot _
 
 attribute [local instance] finiteStageTargetDiscrete
@@ -61,21 +61,21 @@ def finiteStageQuotientMap
     (R : ClosedSubgroup F) [R.Normal]
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F) :
     F ⧸ (R : Subgroup F) →ₜ*
-      (F ⧸ (U.1 : Subgroup F)) ⧸ finiteStageImage R U where
+      (F ⧸ (U.val : Subgroup F)) ⧸ finiteStageImage R U where
   toMonoidHom := QuotientGroup.lift (R : Subgroup F)
     ((QuotientGroup.mk' (finiteStageImage R U)).comp
-      (QuotientGroup.mk' (U.1 : Subgroup F))) (by
+      (QuotientGroup.mk' (U.val : Subgroup F))) (by
         intro r hr
         apply (QuotientGroup.eq_one_iff
           (N := finiteStageImage R U)
-          (QuotientGroup.mk' (U.1 : Subgroup F) r)).2
+          (QuotientGroup.mk' (U.val : Subgroup F) r)).2
         exact ⟨r, hr, rfl⟩)
   continuous_toFun := by
     apply Continuous.quotient_lift
     exact (continuous_of_discreteTopology : Continuous
-      (fun q : F ⧸ (U.1 : Subgroup F) ↦
+      (fun q : F ⧸ (U.val : Subgroup F) ↦
         QuotientGroup.mk' (finiteStageImage R U) q)).comp
-          (OpenNormalSubgroup.quotientProj U.1).continuous
+          (OpenNormalSubgroup.quotientProj U.val).continuous
 
 omit [CompactSpace F] [T2Space F] [TotallyDisconnectedSpace F] in
 @[simp]
@@ -85,7 +85,7 @@ theorem finiteStageQuotientMap_mk
     (f : F) :
     finiteStageQuotientMap R U (QuotientGroup.mk' (R : Subgroup F) f) =
       QuotientGroup.mk' (finiteStageImage R U)
-        (QuotientGroup.mk' (U.1 : Subgroup F) f) :=
+        (QuotientGroup.mk' (U.val : Subgroup F) f) :=
   rfl
 
 /-- Inflate a finite factor-set transgression class to the original quotient `F/R`. -/
@@ -93,7 +93,7 @@ noncomputable def inflatedFiniteTransgressionClass
     (R : ClosedSubgroup F) [R.Normal]
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F)
     (χbar : MonoidHom (finiteStageImage R U) (Multiplicative (ZMod p)))
-    (hχbar : ∀ (g : F ⧸ (U.1 : Subgroup F)) (n : finiteStageImage R U),
+    (hχbar : ∀ (g : F ⧸ (U.val : Subgroup F)) (n : finiteStageImage R U),
       χbar (MulAut.conjNormal g n) = χbar n) :
     ClassFieldTower.Cohomology.continuousCohomologyZModPLifted p
       (F ⧸ (R : Subgroup F)) 2 :=

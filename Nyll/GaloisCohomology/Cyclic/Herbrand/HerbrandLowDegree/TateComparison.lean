@@ -227,7 +227,7 @@ noncomputable def tateH0IsoHerbrandH0 :
           Additive.toMul
               ((Representation.ofMulDistribMulAction G A).norm
                 (Additive.ofMul a)) =
-            x.toMul.1 :=
+            x.toMul.val :=
         (Representation.norm_ofMulDistribMulAction_eq
           (G := G) (M := A) (Additive.ofMul a)).trans <| by
             rw [show Additive.toMul (Additive.ofMul a) = a by rfl]
@@ -251,20 +251,20 @@ def normKernelCyclesAddEquiv {G : Type u} {A : Type w} [Group G] [Fintype G] [Co
         (Rep.ofMulDistribMulAction G A).norm.asHom.toModuleCatHom.hom ≃+
       Additive (normKernelSubgroup G A) where
   toFun x :=
-    let a : Additive A := x.1
+    let a : Additive A := x.val
     Additive.ofMul
       ⟨a.toMul, by
         change tateNorm G A a.toMul = 1
-        have hx := x.2
+        have hx := x.property
         change (Rep.ofMulDistribMulAction G A).ρ.norm a = 0 at hx
         exact (repNorm_toMul (G := G) (A := A) a).symm.trans <| by
           rw [hx]
           rfl⟩
   invFun x :=
-    let a : Additive A := Additive.ofMul x.toMul.1
+    let a : Additive A := Additive.ofMul x.toMul.val
     ⟨a, by
-      have hx0 := x.toMul.2
-      change tateNorm G A x.toMul.1 = 1 at hx0
+      have hx0 := x.toMul.property
+      change tateNorm G A x.toMul.val = 1 at hx0
       have hx : tateNorm G A a.toMul = 1 := hx0
       change (Rep.ofMulDistribMulAction G A).ρ.norm a = 0
       unfold Rep.ofMulDistribMulAction
@@ -307,7 +307,7 @@ noncomputable def tateHMinusOneIsoHerbrandHMinusOne_of_commGroup
       ((normKernelCyclesAddEquiv (G := G) (A := A)).toIntLinearEquiv
         (modM := inferInstance) (modM₂ := inferInstance)).toModuleIso).toLinearEquiv
   have eK_boundary_value (a : Additive A) :
-      ((eK (S.moduleCatToCycles a)).toMul : normKernelSubgroup G A).1 =
+      ((eK (S.moduleCatToCycles a)).toMul : normKernelSubgroup G A).val =
         sigmaMinusOne G A σ a.toMul := by
     change Additive.toMul
         ((Rep.toAdditive (M := G) (G := A))

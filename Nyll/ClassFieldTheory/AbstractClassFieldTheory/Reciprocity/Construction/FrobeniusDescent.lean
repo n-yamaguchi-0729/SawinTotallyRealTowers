@@ -60,7 +60,7 @@ theorem extensionImageInInertiaQuotient_isClosed
         ((fun x : K.field.toSubgroup => (x : G)) ⁻¹' (L : Set G)) := by
       rfl
     rw [hcarrier]
-    exact L.isClosed'.preimage continuous_subtype_val
+    exact L.isClosed'.preimage continuous_subtypeVal
   let : E.FiniteIndex :=
     @Subgroup.finiteIndex_of_finite_quotient K.field.toSubgroup _ E hLfinite
   have hEopen : IsOpen (E : Set K.field.toSubgroup) :=
@@ -90,7 +90,7 @@ theorem frobeniusFixedField_le_of_inertia_le_of_lift_mem
     (s : K.field.toSubgroup)
     (hsM : s ∈ (M.toSubgroup.subgroupOf K.field.toSubgroup))
     (hsσ : (QuotientGroup.mk s :
-      K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = σ.1) :
+      K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = σ.val) :
     (D.frobeniusFixedField K L hLK σ).toSubgroup ≤
       M.toSubgroup := by
   let H := D.extensionInertiaWithin K.field L hLK
@@ -104,7 +104,7 @@ theorem frobeniusFixedField_le_of_inertia_le_of_lift_mem
         ((fun x : K.field.toSubgroup => (x : G)) ⁻¹' (M : Set G)) := by
       rfl
     rw [hcarrier]
-    exact M.isClosed'.preimage continuous_subtype_val
+    exact M.isClosed'.preimage continuous_subtypeVal
   let : E.FiniteIndex :=
     @Subgroup.finiteIndex_of_finite_quotient K.field.toSubgroup _ E hMfinite
   have hEopen : IsOpen (E : Set K.field.toSubgroup) :=
@@ -114,11 +114,11 @@ theorem frobeniusFixedField_le_of_inertia_le_of_lift_mem
     exact J.isClosed_of_isOpen
       (QuotientGroup.isOpenMap_coe (N := H)
         (E : Set K.field.toSubgroup) hEopen)
-  have hσJ : σ.1 ∈ J := ⟨s, hsM, hsσ⟩
+  have hσJ : σ.val ∈ J := ⟨s, hsM, hsσ⟩
   have hClosureJ :
       (D.frobeniusClosure K L hLK σ).toSubgroup ≤ J := by
     change (Subgroup.closure
-      (Set.range (fun _ : Unit => σ.1))).topologicalClosure ≤ J
+      (Set.range (fun _ : Unit => σ.val))).topologicalClosure ≤ J
     apply Subgroup.topologicalClosure_minimal
     · rw [Subgroup.closure_le]
       rintro q ⟨u, rfl⟩
@@ -152,9 +152,9 @@ theorem frobeniusFixedField_le_of_restriction_eq_one
   let E := (L.toSubgroup.subgroupOf K.field.toSubgroup)
   let Q := K.field.toSubgroup ⧸ H
   let J : Subgroup Q := D.extensionImageInInertiaQuotient K.field L hLK
-  have hσJ : σ.1 ∈ J := by
-    let k : K.field.toSubgroup := Quotient.out σ.1
-    have hkq : QuotientGroup.mk k = σ.1 := Quotient.out_eq' σ.1
+  have hσJ : σ.val ∈ J := by
+    let k : K.field.toSubgroup := Quotient.out σ.val
+    have hkq : QuotientGroup.mk k = σ.val := Quotient.out_eq' σ.val
     have hkE : k ∈ E := by
       have hq : (QuotientGroup.mk k :
           K.field.toSubgroup ⧸ (L.toSubgroup.subgroupOf K.field.toSubgroup)) = 1 := by
@@ -166,7 +166,7 @@ theorem frobeniusFixedField_le_of_restriction_eq_one
     exact ⟨k, hkE, hkq⟩
   have hClosureJ :
       (D.frobeniusClosure K L hLK σ).toSubgroup ≤ J := by
-    change (Subgroup.closure (Set.range (fun _ : Unit => σ.1))).topologicalClosure ≤ J
+    change (Subgroup.closure (Set.range (fun _ : Unit => σ.val))).topologicalClosure ≤ J
     apply Subgroup.topologicalClosure_minimal
     · rw [Subgroup.closure_le]
       rintro q ⟨u, rfl⟩
@@ -195,7 +195,7 @@ theorem extensionRestriction_normalizedDegree_joint_injective
       (D.extensionRestriction K.field L hLK q,
         D.extensionNormalizedDegree K L hLK q)) := by
   intro q r hqr
-  refine Quotient.inductionOn₂' q r ?_ hqr
+  refine Quotient.inductionOn₂ q r ?_ hqr
   intro a b hab
   apply QuotientGroup.eq.mpr
   have hRestriction : QuotientGroup.mk a =
@@ -225,9 +225,9 @@ theorem frobeniusRestriction_mul (D : DegreeData G)
     D.frobeniusRestriction K L hLK (σ * τ) =
       D.frobeniusRestriction K L hLK σ *
         D.frobeniusRestriction K L hLK τ := by
-  change D.extensionRestriction K.field L hLK (σ.1 * τ.1) =
-    D.extensionRestriction K.field L hLK σ.1 *
-      D.extensionRestriction K.field L hLK τ.1
+  change D.extensionRestriction K.field L hLK (σ.val * τ.val) =
+    D.extensionRestriction K.field L hLK σ.val *
+      D.extensionRestriction K.field L hLK τ.val
   exact map_mul _ _ _
 
 /-- Frobenius elements with equal restriction and equal normalized degree
@@ -242,8 +242,8 @@ theorem frobenius_eq_of_restriction_eq_of_degree_eq
       D.frobeniusRestriction K L hLK σ =
         D.frobeniusRestriction K L hLK τ)
     (hDegree :
-      D.extensionNormalizedDegree K L hLK σ.1 =
-        D.extensionNormalizedDegree K L hLK τ.1) :
+      D.extensionNormalizedDegree K L hLK σ.val =
+        D.extensionNormalizedDegree K L hLK τ.val) :
     σ = τ := by
   apply Subtype.ext
   apply D.extensionRestriction_normalizedDegree_joint_injective

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -146,13 +146,13 @@ theorem finiteCyclicNormPrefixCochain_d₁₂_of_coefficient_norm
     (A B : Rep R G) (g : G) (hg : ∀ x : G, x ∈ Subgroup.zpowers g)
     (φ : A ⟶ B)
     (a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap)
-    (b : B) (hb : B.norm.asHom.hom b = φ.hom a.1) :
+    (b : B) (hb : B.norm.asHom.hom b = φ.hom a.val) :
     groupCohomology.d₁₂ B (finiteCyclicNormPrefixCochain B g hg b) =
       (groupCohomology.mapCocycles₂ (MonoidHom.id G) φ
         (finiteCyclicCarryTwoCocycle A g hg a) : G × G → B) := by
   funext xy
   change groupCohomology.d₁₂ B (finiteCyclicNormPrefixCochain B g hg b) (xy.1, xy.2) =
-    φ.hom (finiteCyclicCarry g hg xy.1 xy.2 • a.1)
+    φ.hom (finiteCyclicCarry g hg xy.1 xy.2 • a.val)
   rw [finiteCyclicNormPrefixCochain_d₁₂_apply, hb, map_nsmul]
 
 end Cohomology

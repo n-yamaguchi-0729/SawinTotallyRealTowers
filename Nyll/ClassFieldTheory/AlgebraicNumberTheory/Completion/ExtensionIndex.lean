@@ -65,8 +65,8 @@ theorem finitePlaceExtension_nonarchimedean
     (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L) :
-    LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1 :=
-  (AbsoluteValue.isNonarchimedean_iff_bounded_nat w.1).1
+    LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val :=
+  (AbsoluteValue.isNonarchimedean_iff_bounded_nat w.val).1
     (absoluteValueExtension_isNonarchimedean
       (HeightOneSpectrum.adicAbv K v)
       (HeightOneSpectrum.isNonarchimedean_adicAbv K v) w)
@@ -78,7 +78,7 @@ noncomputable def finitePlaceExtensionValuationSubring
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L) :
     ValuationSubring L :=
-  absoluteValueValuationSubring w.1
+  absoluteValueValuationSubring w.val
     (finitePlaceExtension_nonarchimedean
       (K := K) (L := L) v w)
 
@@ -96,7 +96,7 @@ theorem ringOfIntegers_mem_finitePlaceExtensionValuationSubring
   rw [finitePlaceExtensionValuationSubring,
     mem_absoluteValueValuationSubring_iff]
   exact
-    absoluteValue_le_one_of_isIntegral w.1
+    absoluteValue_le_one_of_isIntegral w.val
       (absoluteValueExtension_isNonarchimedean
         (HeightOneSpectrum.adicAbv K v)
         (HeightOneSpectrum.isNonarchimedean_adicAbv K v) w)
@@ -152,7 +152,7 @@ theorem mem_finitePlaceExtensionCentreIdeal_iff
     (x : 𝓞 L) :
     x ∈ finitePlaceExtensionCentreIdeal
         (K := K) (L := L) v w ↔
-      w.1 (x : L) < 1 := by
+      w.val (x : L) < 1 := by
   let A :=
     finitePlaceExtensionValuationSubring
       (K := K) (L := L) v w
@@ -161,16 +161,16 @@ theorem mem_finitePlaceExtensionCentreIdeal_iff
       (K := K) (L := L) v w
   change
     f x ∈ IsLocalRing.maximalIdeal A ↔
-      w.1 (((f x : A) : L)) < 1
+      w.val (((f x : A) : L)) < 1
   rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
   exact
     not_isUnit_iff_abs_lt_one_of_mem_iff_le_one
-      w.1 A
+      w.val A
       (fun y => by
         change
           y ∈ finitePlaceExtensionValuationSubring
               (K := K) (L := L) v w ↔
-            w.1 y ≤ 1
+            w.val y ≤ 1
         rw [finitePlaceExtensionValuationSubring,
           mem_absoluteValueValuationSubring_iff])
       (f x)
@@ -205,7 +205,7 @@ theorem finitePlaceExtensionCentreIdeal_under
       ((algebraMap (𝓞 K) (𝓞 L) x : 𝓞 L) : L) =
         algebraMap K L (x : K) := by
     rfl
-  rw [hcoe, w.2]
+  rw [hcoe, w.property]
   rw [← FinitePlace.norm_embedding]
   exact FinitePlace.norm_lt_one_iff_mem (K := K) v x
 
@@ -311,27 +311,27 @@ theorem finitePlaceExtensionValuationSubring_eq_localization
     have hsA : (s : L) ∈ A :=
       ringOfIntegers_mem_finitePlaceExtensionValuationSubring
         (K := K) (L := L) v w s
-    have haLe : w.1 (a : L) ≤ 1 := by
+    have haLe : w.val (a : L) ≤ 1 := by
       change (a : L) ∈
         finitePlaceExtensionValuationSubring
           (K := K) (L := L) v w at haA
       rw [finitePlaceExtensionValuationSubring,
         mem_absoluteValueValuationSubring_iff] at haA
       exact haA
-    have hsLe : w.1 (s : L) ≤ 1 := by
+    have hsLe : w.val (s : L) ≤ 1 := by
       change (s : L) ∈
         finitePlaceExtensionValuationSubring
           (K := K) (L := L) v w at hsA
       rw [finitePlaceExtensionValuationSubring,
         mem_absoluteValueValuationSubring_iff] at hsA
       exact hsA
-    have hsNotLt : ¬ w.1 (s : L) < 1 := by
+    have hsNotLt : ¬ w.val (s : L) < 1 := by
       intro hlt
       apply hs
       exact
         (mem_finitePlaceExtensionCentreIdeal_iff
           (K := K) (L := L) v w s).2 hlt
-    have hsEq : w.1 (s : L) = 1 :=
+    have hsEq : w.val (s : L) = 1 :=
       le_antisymm hsLe (not_lt.mp hsNotLt)
     change
       (a : L) * (s : L)⁻¹ ∈
@@ -350,11 +350,11 @@ theorem finitePlaceExtensionValuationSubring_eq_localization
       change algebraMap K L x ≠ 0
       simpa only [map_zero] using
         (algebraMap K L).injective.ne hx0
-    have hy1 : w.1 y ≠ 1 := by
-      change w.1 (algebraMap K L x) ≠ 1
-      rw [w.2]
+    have hy1 : w.val y ≠ 1 := by
+      change w.val (algebraMap K L x) ≠ 1
+      rw [w.property]
       exact hx1
-    have hle (z : L) : w.1 z ≤ 1 := by
+    have hle (z : L) : w.val z ≤ 1 := by
       have hzA : z ∈ A := by
         rw [htop]
         trivial
@@ -364,13 +364,13 @@ theorem finitePlaceExtensionValuationSubring_eq_localization
       rw [finitePlaceExtensionValuationSubring,
         mem_absoluteValueValuationSubring_iff] at hzA
       exact hzA
-    have honeLe : 1 ≤ w.1 y := by
+    have honeLe : 1 ≤ w.val y := by
       calc
-        1 = w.1 y * w.1 y⁻¹ := by
+        1 = w.val y * w.val y⁻¹ := by
           rw [← map_mul, mul_inv_cancel₀ hy0, map_one]
-        _ ≤ w.1 y * 1 :=
-          mul_le_mul_of_nonneg_left (hle y⁻¹) (w.1.nonneg y)
-        _ = w.1 y := mul_one _
+        _ ≤ w.val y * 1 :=
+          mul_le_mul_of_nonneg_left (hle y⁻¹) (w.val.nonneg y)
+        _ = w.val y := mul_one _
     exact hy1 (le_antisymm (hle y) honeLe)
   exact (V.eq_of_le_of_ne_top hVA hAne).symm
 
@@ -399,7 +399,7 @@ theorem finitePlaceExtensions_isEquiv_of_centres_eq
           (K := F) (L := L) vF wF =
         finitePlaceExtensionCentre
           (K := M) (L := L) vM wM) :
-    wF.1.IsEquiv wM.1 := by
+    wF.val.IsEquiv wM.val := by
   have hsubring :
       finitePlaceExtensionValuationSubring
           (K := F) (L := L) vF wF =
@@ -409,7 +409,7 @@ theorem finitePlaceExtensions_isEquiv_of_centres_eq
       finitePlaceExtensionValuationSubring_eq_localization,
       hcentre]
   have hle (x : L) :
-      wF.1 x ≤ 1 ↔ wM.1 x ≤ 1 := by
+      wF.val x ≤ 1 ↔ wM.val x ≤ 1 := by
     change
       x ∈
           finitePlaceExtensionValuationSubring
@@ -424,18 +424,18 @@ theorem finitePlaceExtensions_isEquiv_of_centres_eq
   · subst x
     rw [map_zero, map_zero]
   calc
-    wF.1 x < 1 ↔ 1 < (wF.1 x)⁻¹ :=
-      (one_lt_inv₀ (wF.1.pos hx)).symm
-    _ ↔ 1 < wF.1 x⁻¹ := by
+    wF.val x < 1 ↔ 1 < (wF.val x)⁻¹ :=
+      (one_lt_inv₀ (wF.val.pos hx)).symm
+    _ ↔ 1 < wF.val x⁻¹ := by
       rw [map_inv₀]
-    _ ↔ ¬ wF.1 x⁻¹ ≤ 1 := not_le.symm
-    _ ↔ ¬ wM.1 x⁻¹ ≤ 1 :=
+    _ ↔ ¬ wF.val x⁻¹ ≤ 1 := not_le.symm
+    _ ↔ ¬ wM.val x⁻¹ ≤ 1 :=
       not_congr (hle x⁻¹)
-    _ ↔ 1 < wM.1 x⁻¹ := not_le
-    _ ↔ 1 < (wM.1 x)⁻¹ := by
+    _ ↔ 1 < wM.val x⁻¹ := not_le
+    _ ↔ 1 < (wM.val x)⁻¹ := by
       rw [map_inv₀]
-    _ ↔ wM.1 x < 1 :=
-      one_lt_inv₀ (wM.1.pos hx)
+    _ ↔ wM.val x < 1 :=
+      one_lt_inv₀ (wM.val.pos hx)
 
 end CrossBaseEquivalence
 
@@ -448,7 +448,7 @@ theorem finitePlaceExtensionCentre_injective
       (finitePlaceExtensionCentre
         (K := K) (L := L) v) := by
   intro w w' hcentre
-  have hequiv : w.1.IsEquiv w'.1 :=
+  have hequiv : w.val.IsEquiv w'.val :=
     finitePlaceExtensions_isEquiv_of_centres_eq
       (F := K) (M := K) v v w w' hcentre
   exact
@@ -456,7 +456,7 @@ theorem finitePlaceExtensionCentre_injective
       (HeightOneSpectrum.adicAbv K v)
       (RayClass.adicAbv_isNontrivial v) w w'
       ((LubinTate.Valuations.equivalentAbsoluteValues_iff_isEquiv
-        w.1 w'.1).2 hequiv)
+        w.val w'.val).2 hequiv)
 
 omit [NumberField L] [FiniteDimensional K L] in
 /-- Pulling an exact extension back by `σ` carries its centre by the
@@ -549,14 +549,14 @@ private theorem
   let : W₀.asIdeal.LiesOver v.asIdeal :=
     ⟨(finitePlaceExtensionCentreIdeal_under
       (K := K) (L := L) v w₀).symm⟩
-  let : W.1.asIdeal.LiesOver v.asIdeal := ⟨by
-    have h := congrArg HeightOneSpectrum.asIdeal W.2
+  let : W.val.asIdeal.LiesOver v.asIdeal := ⟨by
+    have h := congrArg HeightOneSpectrum.asIdeal W.property
     simpa only [finitePlaceBelow_asIdeal] using h.symm⟩
   obtain ⟨σ, hσ⟩ :=
     HilbertRamification.Dedekind.exists_smul_eq_of_isGaloisGroup
-      v.asIdeal W₀.asIdeal W.1.asIdeal (L ≃ₐ[K] L)
+      v.asIdeal W₀.asIdeal W.val.asIdeal (L ≃ₐ[K] L)
   have hplace :
-      finitePlaceEquiv K L σ W₀ = W.1 := by
+      finitePlaceEquiv K L σ W₀ = W.val := by
     apply HeightOneSpectrum.ext
     rw [finitePlaceEquiv_asIdeal]
     exact hσ
@@ -587,7 +587,7 @@ theorem finitePlaceExtensionCentreInFibre_surjective
     FiniteDimensional.right K L M
   obtain ⟨Q, hQmax, hQover⟩ :=
     Ideal.exists_maximal_ideal_liesOver_of_isIntegral
-      (S := 𝓞 M) W.1.asIdeal
+      (S := 𝓞 M) W.val.asIdeal
   let : Q.IsMaximal :=
     hQmax
   let U : HeightOneSpectrum (𝓞 M) :=
@@ -596,7 +596,7 @@ theorem finitePlaceExtensionCentreInFibre_surjective
       ne_bot :=
         Ideal.IsMaximal.ne_bot_of_isIntegral_int Q }
   have hUbelowL :
-      finitePlaceBelow (K := L) U = W.1 := by
+      finitePlaceBelow (K := L) U = W.val := by
     apply HeightOneSpectrum.ext
     exact hQover.over.symm
   have hUbelowK :
@@ -609,7 +609,7 @@ theorem finitePlaceExtensionCentreInFibre_surjective
       exact
         Ideal.under_under
           (A := 𝓞 K) (B := 𝓞 L) (C := 𝓞 M) Q
-    rw [← htrans, hUbelowL, W.2]
+    rw [← htrans, hUbelowL, W.property]
   let Uv :
       {U : HeightOneSpectrum (𝓞 M) //
         finitePlaceBelow (K := K) U = v} :=
@@ -630,17 +630,17 @@ theorem finitePlaceExtensionCentreInFibre_surjective
       AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K v) L :=
     { val :=
-        uM.1.comp (f := algebraMap L M)
+        uM.val.comp (f := algebraMap L M)
           (algebraMap L M).injective
       property := by
         intro x
         change
-          uM.1
+          uM.val
               (algebraMap L M
                 (algebraMap K L x)) =
             HeightOneSpectrum.adicAbv K v x
         rw [← IsScalarTower.algebraMap_apply K L M]
-        exact uM.2 x }
+        exact uM.property x }
   refine ⟨uL, ?_⟩
   apply Subtype.ext
   apply HeightOneSpectrum.ext
@@ -648,11 +648,11 @@ theorem finitePlaceExtensionCentreInFibre_surjective
   change
     x ∈ finitePlaceExtensionCentreIdeal
         (K := K) (L := L) v uL ↔
-      x ∈ W.1.asIdeal
+      x ∈ W.val.asIdeal
   rw [mem_finitePlaceExtensionCentreIdeal_iff]
   change
-    uM.1 (algebraMap L M (x : L)) < 1 ↔
-      x ∈ W.1.asIdeal
+    uM.val (algebraMap L M (x : L)) < 1 ↔
+      x ∈ W.val.asIdeal
   have hmap :
       ((algebraMap (𝓞 L) (𝓞 M) x : 𝓞 M) : M) =
         algebraMap L M (x : L) :=

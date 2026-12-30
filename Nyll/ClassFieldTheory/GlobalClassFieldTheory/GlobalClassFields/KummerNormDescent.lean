@@ -84,22 +84,22 @@ theorem ideleNorm_mem_powerLocalUnitSubgroup_of_supports_above
   · intro w
     let : ∀ W : {W : InfinitePlace L //
         _root_.infinitePlaceBelow (K := K) W = w},
-        W.1.1.LiesOver w.1 :=
+        W.val.val.LiesOver w.val :=
       fun W =>
-        ⟨congrArg (fun q : InfinitePlace K => q.1) W.2⟩
+        ⟨congrArg (fun q : InfinitePlace K => q.val) W.property⟩
     rw [IdeleGroup.infiniteComponent_norm_eq_prod]
     apply Subgroup.prod_mem
     intro W _
     obtain ⟨x, hx⟩ :=
       (MonoidHom.mem_range
-        (G := W.1.Completionˣ)).mp
-        (haInfinite W.1)
+        (G := W.val.Completionˣ)).mp
+        (haInfinite W.val)
     apply
       (MonoidHom.mem_range
         (G := w.Completionˣ)).mpr
     refine
       ⟨LocalFieldTheory.normUnits
-          w.Completion W.1.Completion x, ?_⟩
+          w.Completion W.val.Completion x, ?_⟩
     rw [powMonoidHom_apply] at hx ⊢
     rw [← hx, map_pow]
   · intro v₀ hv₀
@@ -117,24 +117,24 @@ theorem ideleNorm_mem_powerLocalUnitSubgroup_of_supports_above
       Fintype.ofEquiv (AbsoluteValueExtension vK L) eAbove
     let : ∀ W : {W : HeightOneSpectrum (𝓞 L) //
         _root_.finitePlaceBelow (K := K) W = v₀},
-        Algebra (v₀.adicCompletion K) (W.1.adicCompletion L) :=
+        Algebra (v₀.adicCompletion K) (W.val.adicCompletion L) :=
       fun W =>
         (finitePlaceAdicCompletionMap K L v₀ W).toAlgebra
     rw [IdeleGroup.finiteComponent_norm_eq_prod]
     apply Subgroup.prod_mem
     intro W _
-    have hWS : W.1 ∈ S' :=
-      (hS W.1).2 (by simpa only [W.2] using hv₀)
+    have hWS : W.val ∈ S' :=
+      (hS W.val).2 (by simpa only [W.property] using hv₀)
     obtain ⟨x, hx⟩ :=
       (MonoidHom.mem_range
-        (G := (W.1.adicCompletion L)ˣ)).mp
-        (haSupported W.1 hWS)
+        (G := (W.val.adicCompletion L)ˣ)).mp
+        (haSupported W.val hWS)
     apply
       (MonoidHom.mem_range
         (G := (v₀.adicCompletion K)ˣ)).mpr
     refine
       ⟨LocalFieldTheory.normUnits
-          (v₀.adicCompletion K) (W.1.adicCompletion L) x, ?_⟩
+          (v₀.adicCompletion K) (W.val.adicCompletion L) x, ?_⟩
     rw [powMonoidHom_apply] at hx ⊢
     rw [← hx, map_pow]
   · intro v₀ hv₀
@@ -153,23 +153,23 @@ theorem ideleNorm_mem_powerLocalUnitSubgroup_of_supports_above
       Fintype.ofEquiv (AbsoluteValueExtension vK L) eAbove
     let : ∀ W : {W : HeightOneSpectrum (𝓞 L) //
         _root_.finitePlaceBelow (K := K) W = v₀},
-        Algebra (v₀.adicCompletion K) (W.1.adicCompletion L) :=
+        Algebra (v₀.adicCompletion K) (W.val.adicCompletion L) :=
       fun W =>
         (finitePlaceAdicCompletionMap K L v₀ W).toAlgebra
     rw [IdeleGroup.finiteComponent_norm_eq_prod]
     apply Subgroup.prod_mem
     intro W _
-    have hWaway : W.1 ∉ S' := by
+    have hWaway : W.val ∉ S' := by
       intro hWS
-      have hbelow := (hS W.1).1 hWS
-      exact hv₀ (by simpa only [W.2] using hbelow)
+      have hbelow := (hS W.val).1 hWS
+      exact hv₀ (by simpa only [W.property] using hbelow)
     have hWunit :
-        IdeleGroup.finiteComponent W.1 a ∈
-          (W.1.adicCompletionIntegers L).units :=
-      haAway W.1 (by
+        IdeleGroup.finiteComponent W.val a ∈
+          (W.val.adicCompletionIntegers L).units :=
+      haAway W.val (by
         simpa only [Finset.union_empty] using hWaway)
-    let z : (W.1.adicCompletionIntegers L).units :=
-      ⟨IdeleGroup.finiteComponent W.1 a, hWunit⟩
+    let z : (W.val.adicCompletionIntegers L).units :=
+      ⟨IdeleGroup.finiteComponent W.val a, hWunit⟩
     simpa only [z, Subgroup.coe_subtype] using
       IdeleGroup.finitePlace_normUnits_mem_integerUnits
         (K := K) (L := L) v₀ W z

@@ -66,11 +66,11 @@ theorem conjugateExtensionCompletionRingEquiv_norm_eq
     (σ : L ≃ₐ[K] L)
     (x :
       (absoluteValueExtensionConjugate
-        vK wL σ).1.Completion) :
+        vK wL σ).val.Completion) :
     ‖conjugateExtensionCompletionRingEquiv vK wL σ x‖ =
       ‖x‖ := by
-  change ‖conjugateCompletionRingEquiv wL.1 σ x‖ = ‖x‖
-  let w := wL.1
+  change ‖conjugateCompletionRingEquiv wL.val σ x‖ = ‖x‖
+  let w := wL.val
   have h := (AbsoluteValue.Completion.isometry_ofCompletion w).comp
     ((UniformSpace.Completion.isometry_mapRingHom (conjugateWithAbsRingEquiv_isometry w σ)).comp
       (AbsoluteValue.Completion.isometry_toCompletion (absoluteValueConjugate w σ)))
@@ -97,15 +97,15 @@ theorem
     (σ : L ≃ₐ[K] L)
     (x :
       (absoluteValueExtensionConjugate
-        vK wL σ).1.Completion) :
+        vK wL σ).val.Completion) :
     conjugateExtensionCompletionRingEquiv vK wL σ x ∈
-        absoluteValueCompletionIntegers wL.1
+        absoluteValueCompletionIntegers wL.val
           (absoluteValueExtension_isNonarchimedean
             vK hvK wL) ↔
       x ∈
         absoluteValueCompletionIntegers
           (absoluteValueExtensionConjugate
-            vK wL σ).1
+            vK wL σ).val
           (absoluteValueExtension_isNonarchimedean
             vK hvK
             (absoluteValueExtensionConjugate
@@ -139,9 +139,9 @@ theorem finitePlaceLocalTensorDecompositionComponent_scalarTensorConjugation
   let hvK : vK.IsNontrivial :=
     RayClass.adicAbv_isNontrivial w
   let : ∀ u : AbsoluteValueExtension vK L,
-      Algebra vK.Completion u.1.Completion :=
+      Algebra vK.Completion u.val.Completion :=
     fun u =>
-      AbsoluteValue.completionAlgebra vK u.1 u.2
+      AbsoluteValue.completionAlgebra vK u.val u.property
   induction x using TensorProduct.inductionOn with
   | add x y hx hy =>
       rw [map_add, finitePlaceLocalTensorDecompositionComponent_add,
@@ -152,20 +152,20 @@ theorem finitePlaceLocalTensorDecompositionComponent_scalarTensorConjugation
         finitePlaceLocalTensorDecompositionComponent_tmul,
         map_mul]
       change
-        algebraMap vK.Completion wL.1.Completion
+        algebraMap vK.Completion wL.val.Completion
               ((finitePlaceCompletionAlgEquiv
                 (K := K) w).symm a) *
-            AbsoluteValue.toCompletion wL.1 (σ b) =
+            AbsoluteValue.toCompletion wL.val (σ b) =
           conjugateExtensionCompletionRingEquiv vK wL σ
                 (algebraMap vK.Completion
                   (absoluteValueExtensionConjugate
-                    vK wL σ).1.Completion
+                    vK wL σ).val.Completion
                   ((finitePlaceCompletionAlgEquiv
                     (K := K) w).symm a)) *
             conjugateExtensionCompletionRingEquiv vK wL σ
               (AbsoluteValue.toCompletion
                 (absoluteValueExtensionConjugate
-                  vK wL σ).1 b)
+                  vK wL σ).val b)
       rw [conjugateExtensionCompletionRingEquiv_algebraMap,
         conjugateExtensionCompletionRingEquiv_toCompletion]
 

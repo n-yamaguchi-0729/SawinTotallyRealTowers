@@ -93,10 +93,10 @@ private theorem
     RayClass.adicAbv_isNontrivial v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let :=
     LocalClassFieldTheory.localizedCompletionGlobalAlgebra vK w
   let :=
@@ -140,7 +140,7 @@ private theorem
       toLocallyCompactSpace := inferInstance
       toIsNontrivial := inferInstance }
   let eLocal :
-      absoluteValueDecompositionGroup K w.1 ≃*
+      absoluteValueDecompositionGroup K w.val ≃*
         (E ≃ₐ[vK.Completion] E) :=
     decompositionGroupEquivAlgebraicLocalizationAut
       vK hvK w
@@ -151,7 +151,7 @@ private theorem
     apply eLocal.symm.injective
     rw [map_pow, map_one]
     apply Subtype.ext
-    exact hGlobal (eLocal.symm tau).1
+    exact hGlobal (eLocal.symm tau).val
   let : IsAbelianGalois vK.Completion E :=
     { is_comm.comm := fun sigma tau => eLocal.symm.injective (by
         rw [map_mul, map_mul]

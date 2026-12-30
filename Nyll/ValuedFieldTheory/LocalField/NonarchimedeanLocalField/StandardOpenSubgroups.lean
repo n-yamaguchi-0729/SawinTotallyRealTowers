@@ -59,7 +59,7 @@ theorem exists_fieldPrincipalUnits_subset_of_mem_nhds
   let s : Set 𝒪[K] := {a | (((a : 𝒪[K]) : K) + 1) ∈ V}
   have hs : s ∈ nhds (0 : 𝒪[K]) := by
     have hsOpen : IsOpen s := by
-      exact hVopen.preimage (continuous_subtype_val.add continuous_const)
+      exact hVopen.preimage (continuous_subtypeVal.add continuous_const)
     apply hsOpen.mem_nhds
     change ((0 : K) + 1) ∈ V
     rw [zero_add]

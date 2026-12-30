@@ -48,9 +48,9 @@ theorem continuous_infiniteMixedEmbedding :
   rw [show infiniteMixedEmbedding (K := K) = fun a =>
       (fun v : {w : InfinitePlace K // w.IsReal} =>
           NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal
-            v.2 ((infinitePart a : NumberField.InfiniteAdeleRing K) v),
+            v.property ((infinitePart a : NumberField.InfiniteAdeleRing K) v),
        fun v : {w : InfinitePlace K // w.IsComplex} =>
-          NumberField.InfinitePlace.Completion.extensionEmbedding v.1
+          NumberField.InfinitePlace.Completion.extensionEmbedding v.val
             ((infinitePart a : NumberField.InfiniteAdeleRing K) v)) by
     funext a
     exact NumberField.InfiniteAdeleRing.ringEquiv_mixedSpace_apply K _]
@@ -67,7 +67,7 @@ theorem continuous_infiniteMixedEmbedding :
             (v : InfinitePlace K)).continuous
     exact
       (NumberField.InfinitePlace.Completion.isometry_extensionEmbeddingOfIsReal
-        v.2).continuous.comp hcomponent
+        v.property).continuous.comp hcomponent
   · apply continuous_pi
     intro v
     have hcomponent :
@@ -80,7 +80,7 @@ theorem continuous_infiniteMixedEmbedding :
             (v : InfinitePlace K)).continuous
     exact
       (NumberField.InfinitePlace.Completion.isometry_extensionEmbedding
-        v.1).continuous.comp hcomponent
+        v.val).continuous.comp hcomponent
 
 @[simp]
 theorem infiniteMixedEmbedding_principal (x : Kˣ) :
@@ -173,7 +173,7 @@ instance principalSubgroupDiscreteTopology :
       IsOpen
         (Subtype.val ⁻¹' V :
           Set (principalSubgroup K)) :=
-    hVOpen.preimage continuous_subtype_val
+    hVOpen.preimage continuous_subtypeVal
   have hpre :
       (Subtype.val ⁻¹' V :
           Set (principalSubgroup K)) = {1} := by

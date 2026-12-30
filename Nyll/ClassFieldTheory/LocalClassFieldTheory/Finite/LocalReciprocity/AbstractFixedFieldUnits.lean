@@ -53,22 +53,22 @@ def abstractFixedFieldUnitsEquivGaloisFixed
     apply Units.ext
     exact (IntermediateField.mem_fixedField_iff H.toSubgroup
       ((Additive.toMul x : (abstractFixedField k Ω H)ˣ) : Ω)).1
-        (Additive.toMul x : (abstractFixedField k Ω H)ˣ).1.property σ.1 σ.2⟩
+        (Additive.toMul x : (abstractFixedField k Ω H)ˣ).val.property σ.val σ.property⟩
   invFun a := by
-    have ha : ((Additive.toMul a.1 : Ωˣ) : Ω) ∈
+    have ha : ((Additive.toMul a.val : Ωˣ) : Ω) ∈
         abstractFixedField k Ω H := by
       rw [IntermediateField.mem_fixedField_iff]
       intro σ hσ
-      have hfixed := a.2 ⟨σ, hσ⟩
+      have hfixed := a.property ⟨σ, hσ⟩
       exact congrArg
         (fun z : Additive Ωˣ => ((Additive.toMul z : Ωˣ) : Ω)) hfixed
     let y₀ : abstractFixedField k Ω H :=
-      ⟨((Additive.toMul a.1 : Ωˣ) : Ω), ha⟩
+      ⟨((Additive.toMul a.val : Ωˣ) : Ω), ha⟩
     have hy₀ : y₀ ≠ 0 := by
       intro h
-      have h' : ((Additive.toMul a.1 : Ωˣ) : Ω) = 0 :=
+      have h' : ((Additive.toMul a.val : Ωˣ) : Ω) = 0 :=
         congrArg (abstractFixedField k Ω H).val h
-      exact (Additive.toMul a.1 : Ωˣ).ne_zero h'
+      exact (Additive.toMul a.val : Ωˣ).ne_zero h'
     exact Additive.ofMul (Units.mk0 y₀ hy₀)
   left_inv x := by
     apply Additive.ext
@@ -89,7 +89,7 @@ omit [IsGalois k Ω] in
 theorem abstractFixedFieldUnitsEquivGaloisFixed_coe
     (H : ClosedSubgroup (Gal(Ω/k)))
     (x : Additive (abstractFixedField k Ω H)ˣ) :
-    ((abstractFixedFieldUnitsEquivGaloisFixed k Ω H x).1 :
+    ((abstractFixedFieldUnitsEquivGaloisFixed k Ω H x).val :
         Additive Ωˣ) =
       intermediateFieldUnitsToGaloisAmbient k Ω
         (abstractFixedField k Ω H) x :=
@@ -113,7 +113,7 @@ theorem abstractRelativeFixedFieldUnitsEquivGaloisFixed_coe
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     (x : Additive (abstractRelativeFixedField k Ω hLK)ˣ) :
     ((abstractRelativeFixedFieldUnitsEquivGaloisFixed
-        k Ω K L hLK x).1 : Additive Ωˣ) =
+        k Ω K L hLK x).val : Additive Ωˣ) =
       intermediateFieldUnitsToGaloisAmbient k Ω
         (abstractFixedField k Ω L) x :=
   rfl
@@ -173,10 +173,10 @@ theorem relativeCosetAction_abstractRelativeFixedFieldUnit_val
           (abstractRelativeFixedField k Ω hLK)ˣ) :
         abstractRelativeFixedField k Ω hLK) : Ω) := by
   intro sharedOwner1
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   rw [relativeCosetAction_mk]
-  change σ.1 ((Additive.toMul x :
+  change σ.val ((Additive.toMul x :
       (abstractRelativeFixedField k Ω hLK)ˣ) : Ω) = _
   exact abstractExtensionQuotientEquivGaloisGroup_mk_apply_val
     k Ω K L hLK hnormal σ
@@ -214,7 +214,7 @@ theorem abstractExtensionFixedRepresentationUnitsEquiv_action
   change
     ((Additive.toMul
       ((extensionFixedRepresentation (galoisAmbientUnitsRep k Ω)
-        K L hLK hnormal).ρ q x).1 : Ωˣ) : Ω) = _
+        K L hLK hnormal).ρ q x).val : Ωˣ) : Ω) = _
   rw [haction]
   rw [← abstractRelativeUnitsEquiv_extensionUnitsEquiv
     k Ω K L hLK hnormal x]

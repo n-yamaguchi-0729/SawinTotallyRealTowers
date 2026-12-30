@@ -77,10 +77,10 @@ private noncomputable def equalCharacteristicCompletedIntegerFrobeniusLift
       exact_mod_cast x.property)⟩
   map_one' := Subtype.ext (map_one (equalCharacteristicCompletedFrobeniusLiftEquiv F n u⁻¹))
   map_mul' x y := Subtype.ext
-    (map_mul (equalCharacteristicCompletedFrobeniusLiftEquiv F n u⁻¹) x.1 y.1)
+    (map_mul (equalCharacteristicCompletedFrobeniusLiftEquiv F n u⁻¹) x.val y.val)
   map_zero' := Subtype.ext (map_zero (equalCharacteristicCompletedFrobeniusLiftEquiv F n u⁻¹))
   map_add' x y := Subtype.ext
-    (map_add (equalCharacteristicCompletedFrobeniusLiftEquiv F n u⁻¹) x.1 y.1)
+    (map_add (equalCharacteristicCompletedFrobeniusLiftEquiv F n u⁻¹) x.val y.val)
 
 @[simp]
 private theorem equalCharacteristicCompletedIntegerFrobeniusLift_coe
@@ -102,7 +102,7 @@ private theorem equalCharacteristicCompletedIntegerFrobeniusLift_continuous
     Continuous (equalCharacteristicCompletedIntegerFrobeniusLift F u n) := by
   exact
     ((equalCharacteristicCompletedFrobeniusLift_continuous F u n).comp
-      continuous_subtype_val).subtype_mk _
+      continuous_subtypeVal).subtype_mk _
 
 private theorem
     equalCharacteristicCompletedIntegerFrobeniusLift_coefficientHom

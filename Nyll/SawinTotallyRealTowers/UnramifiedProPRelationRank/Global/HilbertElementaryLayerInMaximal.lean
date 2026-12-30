@@ -64,7 +64,7 @@ theorem hilbertElementaryLayerInAlgebraicClosure_le_maximal
       _ = 1 := map_one eAut
   have hP : IsPGroup p Gal(EΩ / K) := by
     intro τ
-    exact ⟨1, by simpa using hExp τ⟩
+    exact ⟨1, by rw [pow_one]; exact hExp τ⟩
   exact le_maximalEverywhereUnramifiedProP K p EΩ hP hUnramified
 
 /-- The elementary Hilbert layer, viewed inside the maximal extension. -/

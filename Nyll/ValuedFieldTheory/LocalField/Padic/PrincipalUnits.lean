@@ -110,11 +110,9 @@ theorem principalUnits_map_eq_higherPrincipalUnitGroup (n : ℕ) :
   · rintro ⟨v, hv, rfl⟩
     exact (unitsMapEquiv_mem_higherPrincipalUnitGroup_iff p n v).2 hv
   · intro hu
-    refine ⟨E.symm u, ?_, ?_⟩
-    · exact (unitsMapEquiv_mem_higherPrincipalUnitGroup_iff p n (E.symm u)).1
-        (by simpa [E] using hu)
-    · change E (E.symm u) = u
-      exact E.apply_symm_apply u
+    refine ⟨E.symm u, ?_, E.apply_symm_apply u⟩
+    apply (unitsMapEquiv_mem_higherPrincipalUnitGroup_iff p n (E.symm u)).1
+    simpa only [E, MulEquiv.apply_symm_apply] using hu
 
 /-- The quotient of p-adic integer units by principal units is equivalent to
 the corresponding quotient in the bundled complete-DVF model. -/
@@ -172,7 +170,7 @@ theorem nat_card_integerUnitsPrincipalQuot_padic_succ (k : ℕ) :
       rw [← Fintype.card_eq_nat_card, ZMod.card_units_eq_totient]
     _ = (p - 1) * p ^ k := by
       rw [Nat.totient_prime_pow (Fact.out : Nat.Prime p) (Nat.succ_pos k)]
-      simp [Nat.mul_comm]
+      simp only [Nat.succ_eq_add_one, add_tsub_cancel_right, Nat.mul_comm]
 
 /-- The rational prime `p`, regarded as a unit of the field `ℚ_p`. -/
 noncomputable def padicPrimeUnit : ℚ_[p]ˣ :=
@@ -199,7 +197,7 @@ field-unit convention used by local class field theory. -/
 theorem valuationMap_padicPrimeUnit :
     LocalFieldTheory.IsNonarchimedeanLocalField.valuationMap ℚ_[p]
         (Additive.ofMul (padicPrimeUnit p)) = -1 := by
-  simpa [LocalFieldTheory.IsNonarchimedeanLocalField.valuationMap_apply] using
+  simpa only [valuationMap_apply, v_apply, toMul_ofMul, Int.reduceNeg] using
     (v_integerRingIrreducibleFieldUnit ℚ_[p]
       (padicPrimeInteger p) (padicPrimeInteger_irreducible p)
       (padicPrimeUnit p) rfl)
@@ -265,20 +263,18 @@ theorem padicInt_exists_degree_root_of_mem_maximalIdeal_pow_succ
   refine ⟨b, ?_, ?_⟩
   · rw [PadicInt.maximalIdeal_eq_span_p, Ideal.mem_span_singleton]
     refine ⟨c * (↑(u⁻¹) : ℤ_[p]), ?_⟩
-    simp [b, mul_left_comm, mul_assoc]
+    simp only [mul_assoc, mul_left_comm, b]
   · simp only [nsmul_eq_mul, Nat.cast_mul, Nat.cast_sub hpone,
       Nat.cast_one, Nat.cast_pow]
     rw [← hu]
-    simp [b, pow_succ, mul_comm, mul_left_comm, mul_assoc]
+    simp only [mul_comm, mul_assoc, mul_left_comm, Units.mul_inv, mul_one, pow_succ, b]
 
 /-- The residue field of the canonical p-adic discrete valuation is finite. -/
 noncomputable instance padicDVR_residueField_finite :
     Finite (IsLocalRing.ResidueField
       (DiscreteValuationField.Examples.Qp.padicDVRValuation p).valuationSubring) := by
-  simpa [LocalFieldTheory.DiscreteValuationField.Examples.Qp.padicCompleteDVF,
-    ValuationTheory.DiscreteValuationField.CompleteDVF.residueField,
-    ValuationTheory.DiscreteValuationField.CompleteDVF.valuationSubring,
-    ValuationTheory.DiscreteValuationField.CompleteDVF.toDVF] using
+  simpa only [DiscreteValuationField.CompleteDVF.residueField,
+    DiscreteValuationField.Examples.Qp.padicCompleteDVF] using
       LocalFieldTheory.DiscreteValuationField.Examples.Qp.padicCompleteDVF_residueField_finite p
 
 /-- The residue characteristic of the canonical p-adic discrete valuation
@@ -308,7 +304,7 @@ theorem padicDVR_valuation_p :
     (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation ℚ_[p]
         (((p : ℤ_[p]) : ℚ_[p])) =
         (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).intValuation (p : ℤ_[p]) := by
-      simpa using
+      simpa only [PadicInt.coe_natCast, map_natCast] using
         (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation_of_algebraMap
           (K := ℚ_[p]) (p : ℤ_[p])
     _ = WithZero.exp (-1 : ℤ) :=
@@ -382,7 +378,7 @@ theorem padicDVR_higherPrincipalUnit_degree_is_power_odd
   let E1 := expLogMulEquivOfWithZeroValuation v hv 1
     (padicDVR_logExp_level_one_of_odd p hp2)
   let En := expLogMulEquivOfWithZeroValuation v hv (k + 1) (by
-        simpa [Nat.cast_add, Nat.cast_one] using
+        simpa only [Nat.cast_add, Nat.cast_one] using
           padicDVR_logExp_level_succ_of_odd p hp2 k)
   let eO : ℤ_[p] ≃+* F.valuationSubring :=
     LocalFieldTheory.DiscreteValuationField.Examples.Qp.padicIntEquivValuationSubring p
@@ -392,17 +388,14 @@ theorem padicDVR_higherPrincipalUnit_degree_is_power_odd
   let z : ℤ_[p] := eO.symm (a.toAdd : F.valuationSubring)
   have hz : z ∈ IsLocalRing.maximalIdeal ℤ_[p] ^ (k + 1) := by
     apply (ringEquiv_mem_maximalIdeal_pow_iff eO (k + 1) z).1
-    simp [z]
+    simp only [RingEquiv.apply_symm_apply, SetLike.coe_mem, z]
   obtain ⟨b, hb, hdb⟩ :=
     padicInt_exists_degree_root_of_mem_maximalIdeal_pow_succ p k z hz
-  have hbO : eO b ∈ F.maximalIdeal := by
-    rw [← pow_one F.maximalIdeal]
-    exact (ringEquiv_mem_maximalIdeal_pow_iff eO 1 b).2 (by simpa using hb)
   let b1 : (F.maximalIdeal ^ 1 : Ideal F.valuationSubring) :=
-    ⟨eO b, by simpa using hbO⟩
+    ⟨eO b, (ringEquiv_mem_maximalIdeal_pow_iff eO 1 b).2 (by rwa [pow_one])⟩
   have hdbO : ((p - 1) * p ^ k) • (eO b) = (a.toAdd : F.valuationSubring) := by
     rw [← map_nsmul eO ((p - 1) * p ^ k) b, hdb]
-    simp [z]
+    simp only [RingEquiv.apply_symm_apply, z]
   let r : DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F 1 := E1
     (Multiplicative.ofAdd b1)
   refine ⟨r, ?_⟩
@@ -424,7 +417,7 @@ theorem padicDVR_higherPrincipalUnit_degree_is_power_odd
     ((Multiplicative.ofAdd b1) ^ ((p - 1) * p ^ k))
   have hright := expLogMulEquivOfWithZeroValuation_fieldVal v hv (k + 1)
     (by
-      simpa [Nat.cast_add, Nat.cast_one] using
+      simpa only [Nat.cast_add, Nat.cast_one] using
         padicDVR_logExp_level_succ_of_odd p hp2 k) a
   have hleft' :
       ((((E1 ((Multiplicative.ofAdd b1) ^ ((p - 1) * p ^ k)) :

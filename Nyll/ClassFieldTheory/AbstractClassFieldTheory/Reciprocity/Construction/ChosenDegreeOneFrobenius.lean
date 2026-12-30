@@ -62,7 +62,7 @@ theorem frobeniusExponent_chosenDegreeOneFrobeniusElement (D : DegreeData G)
         D.frobeniusExponent K L hLK
           (D.chosenDegreeOneFrobeniusElement K L hLK) =
       D.extensionNormalizedDegree K L hLK
-        (D.chosenDegreeOneFrobeniusElement K L hLK).1 :=
+        (D.chosenDegreeOneFrobeniusElement K L hLK).val :=
       (D.extensionNormalizedDegree_frobenius_eq_pow K L hLK
         (D.chosenDegreeOneFrobeniusElement K L hLK)).symm
     _ = Multiplicative.ofAdd (1 : ZHat) := by

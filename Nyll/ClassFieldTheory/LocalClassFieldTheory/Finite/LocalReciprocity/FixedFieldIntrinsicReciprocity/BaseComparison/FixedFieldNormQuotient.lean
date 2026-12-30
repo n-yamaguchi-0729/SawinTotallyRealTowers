@@ -446,8 +446,9 @@ theorem fixedFieldQuotientEquiv_mk_compatibility
     [hJfinite : Finite
       (H.field.toSubgroup ⧸ extensionSubgroup H.field J hJH)] :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K)
       (τ : (intrinsicAbstractBase F).toSubgroup),
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
@@ -467,10 +468,10 @@ theorem fixedFieldQuotientEquiv_mk_compatibility
           K (SeparableClosure K) H.field).symm
     abstractExtensionQuotientEquivGaloisGroup
           K (SeparableClosure K) H.field J hJH hJnormal
-          (QuotientGroup.mk (φ τ.1)) =
+          (QuotientGroup.mk (φ τ.val)) =
       finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding
           F E i (QuotientGroup.mk τ) := by
-  intro F reusedStructure2 e τ
+  intro F reusedStructure2 smulF e τ
   let E := abstractRelativeFixedField K (SeparableClosure K) hJH
   let : FiniteDimensional F E :=
     abstractRelativeFixedField_finiteDimensional
@@ -497,31 +498,31 @@ theorem fixedFieldQuotientEquiv_mk_compatibility
   apply E.val.injective
   have hφ :
       abstractSubgroupEquivGaloisGroup
-          K (SeparableClosure K) H.field (φ τ.1) =
-        AlgEquiv.autCongr e τ.1 :=
+          K (SeparableClosure K) H.field (φ τ.val) =
+        AlgEquiv.autCongr e τ.val :=
     by
       let A :=
         abstractSubgroupEquivGaloisGroup
           K (SeparableClosure K) H.field
-      change A (A.symm (AlgEquiv.autCongr e τ.1)) =
-        AlgEquiv.autCongr e τ.1
-      exact A.apply_symm_apply (AlgEquiv.autCongr e τ.1)
+      change A (A.symm (AlgEquiv.autCongr e τ.val)) =
+        AlgEquiv.autCongr e τ.val
+      exact A.apply_symm_apply (AlgEquiv.autCongr e τ.val)
   calc
-    E.val (qH (QuotientGroup.mk (φ τ.1)) x) =
-        (φ τ.1).1 (E.val x) :=
+    E.val (qH (QuotientGroup.mk (φ τ.val)) x) =
+        (φ τ.val).val (E.val x) :=
       (abstractExtensionQuotientEquivGaloisGroup_mk_apply_val
         K (SeparableClosure K) H.field J hJH hJnormal
-        (φ τ.1) x).symm
+        (φ τ.val) x).symm
     _ =
         abstractSubgroupEquivGaloisGroup
-          K (SeparableClosure K) H.field (φ τ.1) (E.val x) := by
+          K (SeparableClosure K) H.field (φ τ.val) (E.val x) := by
       exact
         (abstractSubgroupEquivGaloisGroup_apply
-          K (SeparableClosure K) H.field (φ τ.1) (E.val x)).symm
-    _ = (AlgEquiv.autCongr e τ.1) (E.val x) := by
+          K (SeparableClosure K) H.field (φ τ.val) (E.val x)).symm
+    _ = (AlgEquiv.autCongr e τ.val) (E.val x) := by
       exact DFunLike.congr_fun hφ (E.val x)
-    _ = e (τ.1 (e.symm (E.val x))) := rfl
-    _ = e (τ.1 (i x)) := rfl
+    _ = e (τ.val (e.symm (E.val x))) := rfl
+    _ = e (τ.val (i x)) := rfl
     _ = e (i (qF (QuotientGroup.mk τ) x)) := by
       exact congrArg e
         (finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding_mk_apply

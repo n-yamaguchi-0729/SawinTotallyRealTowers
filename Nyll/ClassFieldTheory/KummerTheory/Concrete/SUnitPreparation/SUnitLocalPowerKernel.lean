@@ -46,8 +46,8 @@ noncomputable def sUnitLocalPowerMap
       (K := K) T
       (fun v =>
         (powMonoidHom (n : ℕ) :
-          (v.1.adicCompletion K)ˣ →*
-            (v.1.adicCompletion K)ˣ).range)).comp
+          (v.val.adicCompletion K)ˣ →*
+            (v.val.adicCompletion K)ˣ).range)).comp
     (SUnitGroup (K := K) S).subtype
 
 /-- The subgroup `Δ` of `S`-units which are local `n`-th powers at every
@@ -148,7 +148,7 @@ theorem sUnitLocalPowerKernelQuotientMap_injective
       | _ y =>
           apply (QuotientGroup.eq_iff_div_mem).2
           change
-            (x.1 / y.1) ∈
+            (x.val / y.val) ∈
               (powMonoidHom (n : ℕ) :
                 SUnitGroup (K := K) S →*
                   SUnitGroup (K := K) S).range
@@ -202,7 +202,7 @@ theorem mem_sUnitLocalPowerRadical_iff
           sUnitLocalPowerKernel (K := K) n S T := by
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
+    exact ⟨y.property, hy⟩
   · rintro ⟨hx, hlocal⟩
     exact ⟨⟨x, hx⟩, hlocal, rfl⟩
 

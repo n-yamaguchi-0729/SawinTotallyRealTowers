@@ -74,7 +74,7 @@ private noncomputable def ordinaryNormOpenSubgroup
 private theorem ordinaryNormOpenSubgroup_val
     (H : Subgroup (IdeleClassGroup K))
     (hLH : (_root_.ideleClassNorm K L).range ≤ H) :
-    (ordinaryNormOpenSubgroup K L H hLH).1 =
+    (ordinaryNormOpenSubgroup K L H hLH).val =
       H.toAddSubgroup.map
         (numberFieldTowerIdeleClassEquivAmbientFixed K L).toAddMonoidHom :=
   rfl
@@ -153,10 +153,10 @@ private theorem numberFieldTowerBaseTransport_isOpen_of_normRange_le_core
   let N : AddSubgroup
       (KummerTheory.ambientFixedAddSubgroup
         (ideleClassRepresentation ℚ) B) :=
-    (ordinaryNormOpenSubgroup K L H hLH).1
+    (ordinaryNormOpenSubgroup K L H hLH).val
   have hN :
       IsNormOpen (ideleClassRepresentation ℚ) B N :=
-    (ordinaryNormOpenSubgroup K L H hLH).2
+    (ordinaryNormOpenSubgroup K L H hLH).property
   have hopen :=
     rationalNormOpenSubgroup_isOpen B N hN
   have hcomp :

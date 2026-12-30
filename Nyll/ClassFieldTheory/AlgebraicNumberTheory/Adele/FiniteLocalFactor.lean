@@ -45,15 +45,15 @@ noncomputable def finitePlaceLocalTensorDecompositionComponent
     (wL : AbsoluteValueExtension
       (NumberField.HeightOneSpectrum.adicAbv K w) L)
     (x : w.adicCompletion K ⊗[K] L) :
-    wL.1.Completion := by
+    wL.val.Completion := by
   let vK :=
     NumberField.HeightOneSpectrum.adicAbv K w
   let hvK : vK.IsNontrivial :=
     RayClass.adicAbv_isNontrivial w
   letI : ∀ u : AbsoluteValueExtension vK L,
-      Algebra vK.Completion u.1.Completion :=
+      Algebra vK.Completion u.val.Completion :=
     fun u =>
-      AbsoluteValue.completionAlgebra vK u.1 u.2
+      AbsoluteValue.completionAlgebra vK u.val u.property
   exact
     completionTensorDecomposition_left
       (K := K) (L := L) vK hvK
@@ -69,7 +69,7 @@ def RelativeLocalTensorDecompositionIntegralAt
       (NumberField.HeightOneSpectrum.adicAbv K w) L,
     finitePlaceLocalTensorDecompositionComponent
         (K := K) (L := L) w wL x ∈
-      absoluteValueCompletionIntegers wL.1
+      absoluteValueCompletionIntegers wL.val
         (absoluteValueExtension_isNonarchimedean
           (NumberField.HeightOneSpectrum.adicAbv K w)
           (NumberField.HeightOneSpectrum.isNonarchimedean_adicAbv
@@ -101,9 +101,9 @@ theorem finitePlaceLocalTensorDecompositionComponent_tmul
         (K := K) (L := L) w wL (a ⊗ₜ[K] b) =
       AbsoluteValue.completionMap
           (NumberField.HeightOneSpectrum.adicAbv K w)
-          wL.1 wL.2
+          wL.val wL.property
           ((finitePlaceCompletionAlgEquiv w).symm a) *
-        AbsoluteValue.toCompletion wL.1 b := by
+        AbsoluteValue.toCompletion wL.val b := by
   change
     completionTensorDecomposition_left
         (K := K) (L := L)
@@ -119,18 +119,18 @@ noncomputable def finitePlaceLocalTensorDecompositionComponentRingHom
     (w : HeightOneSpectrum (𝓞 K))
     (wL : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K w) L) :
-    (w.adicCompletion K ⊗[K] L) →+* wL.1.Completion := by
+    (w.adicCompletion K ⊗[K] L) →+* wL.val.Completion := by
   let vK := HeightOneSpectrum.adicAbv K w
   let hvK : vK.IsNontrivial :=
     RayClass.adicAbv_isNontrivial w
   letI : ∀ u : AbsoluteValueExtension vK L,
-      Algebra vK.Completion u.1.Completion :=
+      Algebra vK.Completion u.val.Completion :=
     fun u =>
-      AbsoluteValue.completionAlgebra vK u.1 u.2
+      AbsoluteValue.completionAlgebra vK u.val u.property
   exact
     (Pi.evalRingHom
       (fun u : AbsoluteValueExtension vK L =>
-        u.1.Completion) wL).comp
+        u.val.Completion) wL).comp
       ((completionTensorDecomposition_left
         (K := K) (L := L) vK hvK).toRingEquiv.toRingHom.comp
         (finitePlaceLocalTensorAlgEquiv
@@ -188,7 +188,7 @@ noncomputable def finitePlaceLocalTensorDecompositionUnitsComponent
     (wL : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K w) L) :
     (w.adicCompletion K ⊗[K] L)ˣ →*
-      wL.1.Completionˣ :=
+      wL.val.Completionˣ :=
   Units.map
     (finitePlaceLocalTensorDecompositionComponentRingHom
       (K := K) (L := L) w wL)
@@ -200,14 +200,14 @@ noncomputable def finitePlaceLocalTensorDecompositionUnitsEquiv
     (w.adicCompletion K ⊗[K] L)ˣ ≃*
       ∀ wL : AbsoluteValueExtension
           (HeightOneSpectrum.adicAbv K w) L,
-        wL.1.Completionˣ := by
+        wL.val.Completionˣ := by
   let vK := HeightOneSpectrum.adicAbv K w
   let hvK : vK.IsNontrivial :=
     RayClass.adicAbv_isNontrivial w
   letI : ∀ u : AbsoluteValueExtension vK L,
-      Algebra vK.Completion u.1.Completion :=
+      Algebra vK.Completion u.val.Completion :=
     fun u =>
-      AbsoluteValue.completionAlgebra vK u.1 u.2
+      AbsoluteValue.completionAlgebra vK u.val u.property
   exact
     (Units.mapEquiv
       (((finitePlaceLocalTensorAlgEquiv
@@ -242,8 +242,8 @@ theorem finitePlaceLocalTensorDecompositionUnitsComponent_coe
     (x : (w.adicCompletion K ⊗[K] L)ˣ) :
     ((finitePlaceLocalTensorDecompositionUnitsComponent
         (K := K) (L := L) w wL x :
-          wL.1.Completionˣ) :
-        wL.1.Completion) =
+          wL.val.Completionˣ) :
+        wL.val.Completion) =
       finitePlaceLocalTensorDecompositionComponent
         (K := K) (L := L) w wL
         (x : w.adicCompletion K ⊗[K] L) :=
@@ -261,7 +261,7 @@ theorem relativeLocalTensorDecompositionIntegralUnitAt_iff
           (HeightOneSpectrum.adicAbv K w) L,
         finitePlaceLocalTensorDecompositionUnitsComponent
             (K := K) (L := L) w wL x ∈
-          (absoluteValueCompletionIntegers wL.1
+          (absoluteValueCompletionIntegers wL.val
             (absoluteValueExtension_isNonarchimedean
               (HeightOneSpectrum.adicAbv K w)
               (HeightOneSpectrum.isNonarchimedean_adicAbv K w)
@@ -274,7 +274,7 @@ theorem relativeLocalTensorDecompositionIntegralUnitAt_iff
             (K := K) (L := L) w wL
             (↑(x⁻¹) :
               w.adicCompletion K ⊗[K] L) ∈
-          absoluteValueCompletionIntegers wL.1
+          absoluteValueCompletionIntegers wL.val
             (absoluteValueExtension_isNonarchimedean
               (HeightOneSpectrum.adicAbv K w)
               (HeightOneSpectrum.isNonarchimedean_adicAbv K w)
@@ -338,7 +338,7 @@ abbrev FinitePlaceLocalTensorDecompositionIntegralUnitProduct
   Subgroup.pi Set.univ fun
       wL : AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K w) L =>
-    (absoluteValueCompletionIntegers wL.1
+    (absoluteValueCompletionIntegers wL.val
       (absoluteValueExtension_isNonarchimedean
         (HeightOneSpectrum.adicAbv K w)
         (HeightOneSpectrum.isNonarchimedean_adicAbv K w)
@@ -353,17 +353,17 @@ noncomputable def
         (K := K) (L := L) w ≃*
       ∀ wL : AbsoluteValueExtension
           (HeightOneSpectrum.adicAbv K w) L,
-        (absoluteValueCompletionIntegers wL.1
+        (absoluteValueCompletionIntegers wL.val
           (absoluteValueExtension_isNonarchimedean
             (HeightOneSpectrum.adicAbv K w)
             (HeightOneSpectrum.isNonarchimedean_adicAbv K w)
             wL)).units where
   toFun x wL :=
-    ⟨x.1 wL, x.2 wL (Set.mem_univ wL)⟩
+    ⟨x.val wL, x.property wL (Set.mem_univ wL)⟩
   invFun x :=
     ⟨fun wL => x wL, by
       intro wL hwL
-      exact (x wL).2⟩
+      exact (x wL).property⟩
   left_inv x := by
     apply Subtype.ext
     rfl
@@ -385,7 +385,7 @@ noncomputable def
         (K := K) (L := L) w ≃*
       ∀ wL : AbsoluteValueExtension
           (HeightOneSpectrum.adicAbv K w) L,
-        (absoluteValueCompletionIntegers wL.1
+        (absoluteValueCompletionIntegers wL.val
           (absoluteValueExtension_isNonarchimedean
             (HeightOneSpectrum.adicAbv K w)
             (HeightOneSpectrum.isNonarchimedean_adicAbv K w)
@@ -393,7 +393,7 @@ noncomputable def
   (finitePlaceLocalTensorDecompositionIntegralUnitProductEquivPi
     (K := K) (L := L) w).trans
       (MulEquiv.piCongrRight fun wL =>
-        (absoluteValueCompletionIntegers wL.1
+        (absoluteValueCompletionIntegers wL.val
           (absoluteValueExtension_isNonarchimedean
             (HeightOneSpectrum.adicAbv K w)
             (HeightOneSpectrum.isNonarchimedean_adicAbv K w)
@@ -440,7 +440,7 @@ noncomputable def
             (K := K) (L := L) w
             ((finitePlaceLocalTensorDecompositionUnitsEquiv
               (K := K) (L := L) w).symm y) wL ∈
-          (absoluteValueCompletionIntegers wL.1
+          (absoluteValueCompletionIntegers wL.val
             (absoluteValueExtension_isNonarchimedean
               (HeightOneSpectrum.adicAbv K w)
               (HeightOneSpectrum.isNonarchimedean_adicAbv K w)
@@ -474,7 +474,7 @@ noncomputable def
         (K := K) (L := L) w ≃*
       ∀ wL : AbsoluteValueExtension
           (HeightOneSpectrum.adicAbv K w) L,
-        (absoluteValueCompletionIntegers wL.1
+        (absoluteValueCompletionIntegers wL.val
           (absoluteValueExtension_isNonarchimedean
             (HeightOneSpectrum.adicAbv K w)
             (HeightOneSpectrum.isNonarchimedean_adicAbv K w)

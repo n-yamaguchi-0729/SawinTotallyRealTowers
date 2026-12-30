@@ -68,17 +68,17 @@ def cyclicFixedCycleEquiv
     let aM : M.V :=
       (extensionFixedRepresentationEquiv A K L hLK hnormal).symm aL
     refine ⟨aM, sub_eq_zero.mpr ?_⟩
-    refine Quotient.inductionOn' g ?_
+    refine Quotient.inductionOn g ?_
     intro k
     apply Subtype.ext
-    change A.ρ k.1 a.1 = a.1
-    exact a.2 k
+    change A.ρ k.val a.val = a.val
+    exact a.property k
   let fromCycle : T.moduleCatLeftHomologyData.K →
       ambientFixedAddSubgroup A K := fun x => by
-    let aM : M.V := x.1
+    let aM : M.V := x.val
     let aL : ambientFixedAddSubgroup A L :=
       extensionFixedRepresentationEquiv A K L hLK hnormal aM
-    have hxzero : T.g.hom aM = 0 := x.2
+    have hxzero : T.g.hom aM = 0 := x.property
     have hxg : M.ρ g aM = aM := by
       apply sub_eq_zero.mp
       exact hxzero
@@ -86,7 +86,7 @@ def cyclicFixedCycleEquiv
       let : Module ℤ M := M.hV2
       exact (Representation.mem_invariants_iff_of_forall_mem_zpowers
         M.ρ g hg aM).2 hxg
-    refine ⟨aL.1, ?_⟩
+    refine ⟨aL.val, ?_⟩
     intro k
     have hk := hxall
       ((QuotientGroup.mk' (extensionSubgroup K L hLK)) k)
@@ -95,13 +95,13 @@ def cyclicFixedCycleEquiv
       ((QuotientGroup.mk' (extensionSubgroup K L hLK)) k) aM
     have haction' :
         (M.ρ ((QuotientGroup.mk'
-          (extensionSubgroup K L hLK)) k) aM).1 =
-          A.ρ k.1 aL.1 := by
+          (extensionSubgroup K L hLK)) k) aM).val =
+          A.ρ k.val aL.val := by
       calc
         _ = relativeCosetAction A K L hLK aL
               ((QuotientGroup.mk'
                 (extensionSubgroup K L hLK)) k) := haction
-        _ = A.ρ k.1 aL.1 :=
+        _ = A.ρ k.val aL.val :=
           relativeCosetAction_mk A K L hLK aL k
     exact haction'.symm.trans ((congrArg Subtype.val hk).trans rfl)
   exact
@@ -249,12 +249,12 @@ theorem cyclicNormClassHom_ker
     refine ⟨b, ?_⟩
     apply Subtype.ext
     calc
-      (relativeNorm A K L hLK b).1 = (M.norm.asHom.hom y).1 :=
+      (relativeNorm A K L hLK b).val = (M.norm.asHom.hom y).val :=
         (extensionFixedRepresentation_norm_coe
           A K L hLK hnormal y).symm
-      _ = ea.1.1 :=
+      _ = ea.val.val :=
         congrArg Subtype.val (congrArg Subtype.val hy)
-      _ = a.1 := rfl
+      _ = a.val := rfl
   · intro ha
     change a ∈ (relativeNorm A K L hLK).range at ha
     obtain ⟨b, rfl⟩ := ha

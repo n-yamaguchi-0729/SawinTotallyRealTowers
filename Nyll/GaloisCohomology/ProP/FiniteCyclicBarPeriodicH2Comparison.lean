@@ -47,8 +47,8 @@ noncomputable def cyclicPeriodicH2ScIso (A : Rep R G) (g : G) :
       Rep.FiniteCyclicGroup.normHomCompSub A g :=
   HomologicalComplex.alternatingConstScIsoEven
     (ModuleCat.of R A.V)
-    (by ext; simp [Rep.sub_hom])
-    (by ext; simp [Rep.sub_hom])
+    (Rep.FiniteCyclicGroup.subCompNormHom A g).zero
+    (Rep.FiniteCyclicGroup.normHomCompSub A g).zero
     (fun _ _ => ComplexShape.up_nat_odd_add)
     (by
       rw [CochainComplex.prev_nat_succ]
@@ -209,7 +209,7 @@ theorem cyclicPeriodicH2CyclesMap_iCycles_apply
     (a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap) :
     (((Rep.FiniteCyclicGroup.resolution R g hg).complex.linearYonedaObj R A).iCycles 2).hom
         ((cyclicPeriodicH2CyclesMap A g hg).hom a) =
-      ((Rep.FiniteCyclicGroup.homResolutionIso A g hg).inv.f 2).hom a.1 := by
+      ((Rep.FiniteCyclicGroup.homResolutionIso A g hg).inv.f 2).hom a.val := by
   exact congrArg (fun f ↦ f.hom a)
     (cyclicPeriodicH2CyclesMap_iCycles A g hg)
 
@@ -395,19 +395,19 @@ theorem finiteCyclicBarPeriodicCochainMap_two_carry
     Rep.freeLiftLEquiv R G (Fin 2 → G) A
         (((finiteCyclicBarPeriodicCochainMap A g hg).f 2).hom
           (((Rep.FiniteCyclicGroup.homResolutionIso A g hg).inv.f 2).hom
-            a.1)) =
+            a.val)) =
       (groupCohomology.cochainsIso₂ A).inv
         (finiteCyclicCarryTwoCocycle A g hg a) := by
   funext x
   change
     ((finiteCyclicBarToPeriodicTwo (R := R) g hg ≫
-        Rep.leftRegularHom A a.1).hom
+        Rep.leftRegularHom A a.val).hom
       (Finsupp.single x (MonoidAlgebra.single 1 1))) =
-        finiteCyclicCarry g hg (x 0) (x 1) • a.1
+        finiteCyclicCarry g hg (x 0) (x 1) • a.val
   rw [Rep.hom_comp]
   simp only [Representation.IntertwiningMap.comp_apply]
   rw [finiteCyclicBarToPeriodicTwo_generator]
-  simp [Nat.cast_smul_eq_nsmul]
+  rw [map_nsmul, Rep.leftRegularHom_hom_single, one_smul, map_one, one_apply_eq_self]
 
 /-- The bar-complex cycle represented by the normalized finite-cyclic carry cocycle. -/
 noncomputable def finiteCyclicBarCarryCycle

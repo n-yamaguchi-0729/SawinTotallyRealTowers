@@ -115,7 +115,7 @@ noncomputable def infiniteGlobalArtinLimitPoint
           (K := K) (L := E.unop) a
       property := by
         intro E F f
-        algebraize [Subsemiring.inclusion <| leOfHom f.1]
+        algebraize [Subsemiring.inclusion <| leOfHom f.unop]
         have : IsScalarTower K F.unop E.unop :=
           IsScalarTower.of_algebraMap_eq (congrFun rfl)
         change
@@ -207,7 +207,7 @@ noncomputable def infiniteGlobalArtinMonoidHom
     (K : Type u) (Ω : Type v) [Field K] [NumberField K]
     [Field Ω] [Algebra K Ω] [IsAbelianGalois K Ω] :
     IdeleGroup K →ₜ* (Ω ≃ₐ[K] Ω) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (InfiniteGalois.continuousMulEquivToLimit
       K Ω).symm).comp
     (infiniteGlobalArtinToLimit K Ω)
@@ -672,7 +672,7 @@ theorem infiniteGlobalArtinMonoidHom_denseRange
     hU.preimage (Homeomorph.mulLeft σ).continuous
   have hVone : (1 : Ω ≃ₐ[K] Ω) ∈ V := by
     change σ * 1 ∈ U
-    simpa using hσU
+    rwa [mul_one]
   have hVnhds :
       V ∈ 𝓝 (1 : Ω ≃ₐ[K] Ω) :=
     hVopen.mem_nhds hVone
@@ -700,7 +700,8 @@ theorem infiniteGlobalArtinMonoidHom_denseRange
   refine
     ⟨infiniteGlobalArtinMonoidHom K Ω a, ?_,
       ⟨a, rfl⟩⟩
-  simpa [V, mul_assoc] using hmemV
+  change σ * (σ⁻¹ * infiniteGlobalArtinMonoidHom K Ω a) ∈ U at hmemV
+  rwa [mul_inv_cancel_left] at hmemV
 
 /-- The actual continuous global Artin homomorphism from rational ideles
 to the Galois group of the `ZHat`-extension of `ℚ`. -/
@@ -793,13 +794,13 @@ noncomputable def
           (IdeleGroup.norm ℚ K a) :=
     rfl
   exact
-    ⟨(relativeData.1,
+    ⟨(relativeData.val,
         ((globalArtinMonoidHom (K := ℚ) (L := E)).comp
           (IdeleGroup.norm ℚ K)) a,
         AlgEquiv.restrictNormalHom E
           (rationalCyclotomicZHatGlobalArtin
             (IdeleGroup.norm ℚ K a))),
-      relativeData.2,
+      relativeData.property,
       hcomp.trans
         (restrictNormalHom_rationalCyclotomicZHatGlobalArtin_of_structures
           (IdeleGroup.norm ℚ K a) E hE hAbelian).symm⟩

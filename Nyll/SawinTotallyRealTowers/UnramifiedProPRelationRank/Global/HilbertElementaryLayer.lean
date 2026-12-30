@@ -82,7 +82,7 @@ noncomputable def hilbertElementaryGaloisEquivPClassGroup (p : ℕ) :
     ProCGroups.QuotientGroup.mapMulEquivOfSurjective e.toMonoidHom e.surjective
       (powerSubgroup_map_mulEquiv p e) (by
         intro x hx
-        have hx1 : x = 1 := e.injective (by simpa using hx)
+        have hx1 : x = 1 := e.injective (hx.trans (map_one e).symm)
         subst x
         exact Subgroup.one_mem _)
   exact (IsGalois.normalAutEquivQuotient (hilbertPSubgroup K p)).symm.trans q

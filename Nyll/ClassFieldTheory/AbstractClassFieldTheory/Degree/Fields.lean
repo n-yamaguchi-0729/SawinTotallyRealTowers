@@ -83,12 +83,12 @@ theorem mem_inertia_iff (D : DegreeData G) (g : G) :
 def restrictedDegree (D : DegreeData G) (K : ClosedSubgroup G) :
     K.toSubgroup →ₜ* ZHatMul where
   toMonoidHom := D.degree.toMonoidHom.comp K.toSubgroup.subtype
-  continuous_toFun := D.degree.continuous_toFun.comp continuous_subtype_val
+  continuous_toFun := D.degree.continuous_toFun.comp continuous_subtypeVal
 
 /-- The restricted degree map evaluates through the underlying ambient element. -/
 @[simp]
 theorem restrictedDegree_apply (D : DegreeData G) (K : ClosedSubgroup G)
-    (k : K.toSubgroup) : D.restrictedDegree K k = D.degree k.1 :=
+    (k : K.toSubgroup) : D.restrictedDegree K k = D.degree k.val :=
   rfl
 
 /-- The image `d(G_K)` in `ℤ̂`. -/
@@ -101,7 +101,7 @@ theorem fieldImage_eq_map (D : DegreeData G) (K : ClosedSubgroup G) :
   ext z
   constructor
   · rintro ⟨k, rfl⟩
-    exact ⟨k.1, k.2, rfl⟩
+    exact ⟨k.val, k.property, rfl⟩
   · rintro ⟨g, hg, rfl⟩
     exact ⟨⟨g, hg⟩, rfl⟩
 
@@ -129,7 +129,7 @@ instance fieldInertiaWithin_normal (D : DegreeData G) (K : ClosedSubgroup G) :
 /-- Membership in internal field inertia is equivalent to having ambient degree one. -/
 @[simp]
 theorem mem_fieldInertiaWithin_iff (D : DegreeData G) (K : ClosedSubgroup G)
-    (k : K.toSubgroup) : k ∈ D.fieldInertiaWithin K ↔ D.degree k.1 = 1 :=
+    (k : K.toSubgroup) : k ∈ D.fieldInertiaWithin K ↔ D.degree k.val = 1 :=
   Iff.rfl
 
 /-- The absolute residue degree as the cardinality of the actual quotient of
@@ -530,7 +530,7 @@ protected theorem extensionQuotient_inductionOn
     (q : L.extensionQuotient)
     (mk : ∀ k : K.toSubgroup, motive (L.extensionQuotientMk k)) :
     motive q := by
-  exact @Quotient.inductionOn' K.toSubgroup
+  exact @Quotient.inductionOn K.toSubgroup
     (QuotientGroup.leftRel (L.field.toSubgroup.subgroupOf K.toSubgroup))
     motive q mk
 
@@ -657,7 +657,7 @@ private theorem degreeCardinal_lt_aleph0 :
   change Cardinal.mk
       (E.base.toSubgroup ⧸ (E.field.toSubgroup.subgroupOf E.base.toSubgroup)) <
     Cardinal.aleph0
-  exact Cardinal.lt_aleph0_of_finite _
+  exact Cardinal.mk_lt_aleph0 _
 
 private theorem relativeDegreeCardinals_lt_aleph0 (D : DegreeData G) :
     Cardinal.lift.{u}
@@ -707,7 +707,7 @@ noncomputable instance residueQuotientFinite (D : DegreeData G) :
       (↥(E.base.toSubgroup.map D.degree.toMonoidHom) ⧸
         (E.field.toSubgroup.map D.degree.toMonoidHom).subgroupOf
           (E.base.toSubgroup.map D.degree.toMonoidHom)) := by
-  apply Cardinal.lt_aleph0_iff_finite.mp
+  apply Cardinal.mk_lt_aleph0_iff.mp
   simpa [AbstractExtension.relativeResidueDegreeCardinal,
     relativeIndexCardinal, intersectionIndexCardinal] using
       E.relativeResidueDegreeCardinal_lt_aleph0 D
@@ -719,7 +719,7 @@ noncomputable instance ramificationQuotientFinite (D : DegreeData G) :
       (↥(E.base.toSubgroup ⊓ D.degree.toMonoidHom.ker) ⧸
         (E.field.toSubgroup ⊓ D.degree.toMonoidHom.ker).subgroupOf
           (E.base.toSubgroup ⊓ D.degree.toMonoidHom.ker)) := by
-  apply Cardinal.lt_aleph0_iff_finite.mp
+  apply Cardinal.mk_lt_aleph0_iff.mp
   simpa [AbstractExtension.relativeRamificationIndexCardinal,
     relativeIndexCardinal, intersectionIndexCardinal] using
       E.relativeRamificationIndexCardinal_lt_aleph0 D
@@ -965,7 +965,7 @@ noncomputable def ofRelativeInclusion (D : DegreeData G)
     FiniteResidueAbstractField D where
   field := field
   finiteResidueQuotient := by
-    apply Cardinal.lt_aleph0_iff_finite.mp
+    apply Cardinal.mk_lt_aleph0_iff.mp
     rw [← D.residueDegreeCardinal_eq_mk_residueQuotient]
     let E : AbstractExtension G := {
       field := field
@@ -980,9 +980,9 @@ noncomputable def ofRelativeInclusion (D : DegreeData G)
             (field.toSubgroup.map D.degree.toMonoidHom).subgroupOf
               (base.field.toSubgroup.map D.degree.toMonoidHom)) <
         Cardinal.aleph0
-      exact Cardinal.lt_aleph0_of_finite _, by
+      exact Cardinal.mk_lt_aleph0 _, by
       rw [D.residueDegreeCardinal_eq_mk_residueQuotient]
-      exact Cardinal.lt_aleph0_of_finite _⟩)
+      exact Cardinal.mk_lt_aleph0 _⟩)
 
 end FiniteResidueAbstractField
 
@@ -1020,7 +1020,7 @@ noncomputable def ofInclusion (D : DegreeData G)
   field := {
     field := field
     finiteResidueQuotient := by
-      apply Cardinal.lt_aleph0_iff_finite.mp
+      apply Cardinal.mk_lt_aleph0_iff.mp
       rw [← D.residueDegreeCardinal_eq_mk_residueQuotient]
       let E : FiniteAbstractExtension G := {
         field := field
@@ -1032,7 +1032,7 @@ noncomputable def ofInclusion (D : DegreeData G)
       apply Cardinal.mul_lt_aleph0_iff.mpr
       exact Or.inr (Or.inr ⟨E.relativeResidueDegreeCardinal_lt_aleph0 D, by
         rw [D.residueDegreeCardinal_eq_mk_residueQuotient]
-        exact Cardinal.lt_aleph0_of_finite (D.residueQuotient base.field)⟩) }
+        exact Cardinal.mk_lt_aleph0 (D.residueQuotient base.field)⟩) }
   base := base
   below := below
   finiteQuotient := finiteQuotient
@@ -1126,7 +1126,7 @@ noncomputable def base (G : Type u) [Group G] [TopologicalSpace G] :
           ((baseField G).toSubgroup.subgroupOf (baseField G).toSubgroup)) := by
       constructor
       intro x y
-      refine Quotient.inductionOn₂' x y ?_
+      refine Quotient.inductionOn₂ x y ?_
       intro a b
       apply QuotientGroup.eq_iff_div_mem.mpr
       exact Subgroup.mem_top _
@@ -1156,7 +1156,7 @@ noncomputable def toFiniteResidueAbstractField
     DegreeData.FiniteResidueAbstractField D where
   field := K.field
   finiteResidueQuotient := by
-    apply Cardinal.lt_aleph0_iff_finite.mp
+    apply Cardinal.mk_lt_aleph0_iff.mp
     change
       intersectionIndexCardinal (D.fieldImage K.field)
         (⊤ : Subgroup ZHatMul) < Cardinal.aleph0
@@ -1227,7 +1227,7 @@ noncomputable def ofInclusion (field : ClosedSubgroup G)
   field := {
     field := field
     finite := by
-      apply Cardinal.lt_aleph0_iff_finite.mp
+      apply Cardinal.mk_lt_aleph0_iff.mp
       let T : DegreeData.AbstractExtension.Tower G := {
         top := field
         middle := base.field
@@ -1240,11 +1240,11 @@ noncomputable def ofInclusion (field : ClosedSubgroup G)
       · change Cardinal.mk
           (base.field.toSubgroup ⧸
             (field.toSubgroup.subgroupOf base.field.toSubgroup)) < Cardinal.aleph0
-        exact Cardinal.lt_aleph0_of_finite _
+        exact Cardinal.mk_lt_aleph0 _
       · change Cardinal.mk
           ((baseField G).toSubgroup ⧸
             (base.field.toSubgroup.subgroupOf (baseField G).toSubgroup)) < Cardinal.aleph0
-        exact Cardinal.lt_aleph0_of_finite _ }
+        exact Cardinal.mk_lt_aleph0 _ }
   base := base
   below := below
   finiteQuotient := finiteQuotient

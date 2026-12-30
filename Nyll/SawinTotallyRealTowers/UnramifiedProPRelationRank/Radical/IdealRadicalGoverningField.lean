@@ -49,7 +49,7 @@ noncomputable def IdealRadicalGoverningField :
   kummerRadicalExtension
     (K := IdealRadicalCyclotomicBase F p hp)
     (Omega := AlgebraicClosure F) (p.toPNat hp.pos)
-    (idealRadicalCyclotomicKummerSubgroup F p hp).1
+    (idealRadicalCyclotomicKummerSubgroup F p hp).val
 
 /-- The governing extension is Galois over the cyclotomic base. -/
 theorem idealRadicalGoverningField_isGalois :
@@ -59,7 +59,7 @@ theorem idealRadicalGoverningField_isGalois :
       (AlgebraicClosure F) :=
     idealRadicalCyclotomicBase_isSepClosure F p hp
   exact kummerRadicalExtension_isGalois (p.toPNat hp.pos)
-    (idealRadicalCyclotomicKummerSubgroup F p hp).1
+    (idealRadicalCyclotomicKummerSubgroup F p hp).val
 
 /-- The canonical Kummer character duality for the ideal-radical governing
 extension. -/
@@ -120,7 +120,7 @@ theorem idealRadicalGoverningField_isAbelianGalois :
     idealRadicalCyclotomicBase_isSepClosure F p hp
   exact kummerRadicalExtension_isAbelianGalois (p.toPNat hp.pos)
     (idealRadicalCyclotomicBase_primitiveRoots_nonempty F p hp)
-    (idealRadicalCyclotomicKummerSubgroup F p hp).1
+    (idealRadicalCyclotomicKummerSubgroup F p hp).val
 
 /-- Every automorphism of the governing extension has exponent dividing `p`. -/
 theorem idealRadicalGoverningField_galois_pow_eq_one
@@ -132,12 +132,12 @@ theorem idealRadicalGoverningField_galois_pow_eq_one
     idealRadicalCyclotomicBase_isSepClosure F p hp
   exact kummerRadicalExtension_galois_pow_eq_one (p.toPNat hp.pos)
     (idealRadicalCyclotomicBase_primitiveRoots_nonempty F p hp)
-    (idealRadicalCyclotomicKummerSubgroup F p hp).1 sigma
+    (idealRadicalCyclotomicKummerSubgroup F p hp).val sigma
 
 /-- The chosen cyclotomic Kummer subgroup lies in the radical of its
 governing extension. -/
 theorem idealRadicalCyclotomicKummerSubgroup_le_governingRadical :
-    (idealRadicalCyclotomicKummerSubgroup F p hp).1 ≤
+    (idealRadicalCyclotomicKummerSubgroup F p hp).val ≤
       finiteKummerRadicalSubgroup
         (K := IdealRadicalCyclotomicBase F p hp)
         (L := IdealRadicalGoverningField F p hp) (p.toPNat hp.pos) := by
@@ -150,7 +150,7 @@ theorem idealRadicalCyclotomicKummerSubgroup_le_governingRadical :
 /-- In particular, every element of the base-field ideal radical maps into
 the Kummer radical of the governing extension. -/
 theorem idealRadicalToCyclotomicBase_mem_governingRadical
-    (a : (idealNthPowerRadicalKummerSubgroup F (p.toPNat hp.pos)).1) :
+    (a : (idealNthPowerRadicalKummerSubgroup F (p.toPNat hp.pos)).val) :
     idealRadicalToCyclotomicBase F p hp a ∈
       finiteKummerRadicalSubgroup
         (K := IdealRadicalCyclotomicBase F p hp)
@@ -158,7 +158,7 @@ theorem idealRadicalToCyclotomicBase_mem_governingRadical
   apply idealRadicalCyclotomicKummerSubgroup_le_governingRadical F p hp
   exact (le_sup_left : MonoidHom.range
     (idealRadicalToCyclotomicBase F p hp) ≤
-      (idealRadicalCyclotomicKummerSubgroup F p hp).1) ⟨a, rfl⟩
+      (idealRadicalCyclotomicKummerSubgroup F p hp).val) ⟨a, rfl⟩
 
 end
 

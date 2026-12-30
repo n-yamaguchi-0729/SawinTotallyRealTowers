@@ -13,14 +13,11 @@ public import Mathlib.RingTheory.Trace.Basic
 public import Mathlib.RingTheory.TensorProduct.Basic
 
 /-!
-# Norm and trace under scalar extension
+# Trace under scalar extension
 
-Norm and trace formulas compare multiplication by an element of `L` before and after
-extending scalars from `K` to `K_v`.  These lemmas state that comparison
-directly for the canonical element `1 ⊗ₜ x`.
+Compare the multiplication endomorphism of an element of `L` with its scalar
+extension to evaluate the trace of `1 ⊗ₜ x`.
 -/
-
-
 
 @[expose] public section
 
@@ -32,17 +29,6 @@ namespace Completion
 universe u v w
 
 open scoped TensorProduct
-
-/-- Algebra norm commutes with scalar extension. -/
-theorem algebra_norm_baseChange_tmul
-    {K A L : Type*} [Field K] [Field A] [CommRing L]
-    [Algebra K A] [Algebra K L]
-    [Module.Free K L] [Module.Finite K L]
-    (x : L) :
-    Algebra.norm A (1 ⊗ₜ[K] x : A ⊗[K] L) =
-      algebraMap K A (Algebra.norm K x) := by
-  rw [Algebra.norm_apply, ← Algebra.baseChange_lmul,
-    LinearMap.det_baseChange, ← Algebra.norm_apply]
 
 /-- Algebra trace commutes with scalar extension. -/
 theorem algebra_trace_baseChange_tmul

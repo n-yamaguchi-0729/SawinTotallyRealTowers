@@ -35,7 +35,7 @@ namespace FiniteAbelianExtension
 
 instance {K : Type u} [Field K] :
     CoeSort (FiniteAbelianExtension K) (Type u) where
-  coe E := E.1
+  coe E := E.val
 
 instance {K : Type u} [Field K]
     (E : FiniteAbelianExtension K) : Field E :=
@@ -43,7 +43,7 @@ instance {K : Type u} [Field K]
 
 instance {K : Type u} [Field K]
     (E : FiniteAbelianExtension K) : FiniteDimensional K E :=
-  E.2.1
+  E.property.1
 
 instance {K : Type u} [Field K]
     (E : FiniteAbelianExtension K) : Algebra K E :=
@@ -51,7 +51,7 @@ instance {K : Type u} [Field K]
 
 instance {K : Type u} [Field K]
     (E : FiniteAbelianExtension K) : IsAbelianGalois K E :=
-  E.2.2
+  E.property.2
 
 end FiniteAbelianExtension
 

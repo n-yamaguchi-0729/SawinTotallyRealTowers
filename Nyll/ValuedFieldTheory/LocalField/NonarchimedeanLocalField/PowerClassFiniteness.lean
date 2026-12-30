@@ -55,7 +55,7 @@ theorem finite_nthPowerQuotient_of_natCast_ne_zero
   have hn : n ≠ 0 := by
     intro hn
     apply hnK
-    simp [hn]
+    simp only [hn, Nat.cast_zero]
   let : NeZero n := ⟨hn⟩
   let v := localIntegerValuation K
   let F : LocalFieldTheory.DiscreteValuationField.LocalField K :=
@@ -84,11 +84,7 @@ theorem finite_nthPowerQuotient_of_natCast_ne_zero
     let : Finite (U1 ⧸ (powMonoidHom n : U1 →* U1).range) :=
       LocalFieldTheory.finite_nthPowerQuotient_of_mulEquiv U1 (Multiplicative A) n
         emul
-    let hex := F.toCompleteDVF.exists_uniformizer
-    let π := Classical.choose hex
-    have hπ :
-        F.toCompleteDVF.valuation.IsUniformizer (π : K) :=
-      Classical.choose_spec hex
+    obtain ⟨π, hπ⟩ := F.toCompleteDVF.exists_uniformizer
     exact
       finite_fieldUnits_nthPowerQuotient_of_finite_principalUnits
         F.toCompleteDVF hπ n
@@ -121,11 +117,7 @@ theorem finite_nthPowerQuotient_of_natCast_ne_zero
     let : Finite (U1 ⧸ (powMonoidHom n : U1 →* U1).range) :=
       LocalFieldTheory.finite_nthPowerQuotient_of_mulEquiv U1 (Multiplicative A) n
         emul
-    let hex := F.toCompleteDVF.exists_uniformizer
-    let π := Classical.choose hex
-    have hπ :
-        F.toCompleteDVF.valuation.IsUniformizer (π : K) :=
-      Classical.choose_spec hex
+    obtain ⟨π, hπ⟩ := F.toCompleteDVF.exists_uniformizer
     exact
       finite_fieldUnits_nthPowerQuotient_of_finite_principalUnits
         F.toCompleteDVF hπ n

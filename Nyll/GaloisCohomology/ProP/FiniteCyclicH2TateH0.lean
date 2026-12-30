@@ -74,13 +74,10 @@ theorem finiteCyclicGroupH2IsoTateHZero_groupCohomologyπEven
         ((Rep.FiniteCyclicGroup.normHomCompSub A g).homologyπ
           ((Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatCyclesIso.inv
             a)) := by
-  let e := Rep.FiniteCyclicGroup.groupCohomologyIsoEven A g hg 2 (by decide)
-  let z := (Rep.FiniteCyclicGroup.normHomCompSub A g).homologyπ
-    ((Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatCyclesIso.inv a)
-  change (TateCohomology.isoFiniteCyclicZero A g hg).inv (e.hom (e.inv z)) =
-    (TateCohomology.isoFiniteCyclicZero A g hg).inv z
-  exact congrArg (fun x => (TateCohomology.isoFiniteCyclicZero A g hg).inv x)
-    (CategoryTheory.Iso.inv_hom_id_apply e z)
+  simp only [finiteCyclicGroupH2IsoTateHZero,
+    Rep.FiniteCyclicGroup.groupCohomologyπEven, CategoryTheory.Iso.trans_hom,
+    CategoryTheory.Iso.symm_hom, CategoryTheory.ConcreteCategory.comp_apply,
+    CategoryTheory.Iso.inv_hom_id_apply]
 
 end
 

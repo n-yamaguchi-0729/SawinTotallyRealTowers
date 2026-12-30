@@ -93,16 +93,16 @@ noncomputable def
       (K := K))
     (smallHilbertClassFieldQuotientEquivClassGroup
       (K := K))
-  refine ⟨d.1, ?_⟩
+  refine ⟨d.val, ?_⟩
   intro c
-  exact d.2 c
+  exact d.property c
 
 /-- The direct reciprocity equivalence for the small Hilbert class field,
 using the original number field as the scalar base. -/
 noncomputable def smallHilbertClassFieldGaloisEquivClassGroupOverOriginal :
     Gal((smallHilbertClassField K) / K) ≃*
       ClassGroup (𝓞 K) :=
-  (smallHilbertClassFieldReciprocityOverOriginalData (K := K)).1
+  (smallHilbertClassFieldReciprocityOverOriginalData (K := K)).val
 
 /-- The direct small-Hilbert reciprocity equivalence sends the genuine
 global norm-residue symbol to its ordinary ideal class. -/
@@ -119,7 +119,7 @@ theorem
         (QuotientGroup.mk'
           (smallHilbertClassFieldNormSubgroup (K := K)) c) := by
   exact
-    (smallHilbertClassFieldReciprocityOverOriginalData (K := K)).2 c
+    (smallHilbertClassFieldReciprocityOverOriginalData (K := K)).property c
 
 /-- On an actual idèle, direct small-Hilbert reciprocity is its
 ordinary ideal class. -/
@@ -133,7 +133,7 @@ theorem smallHilbertClassFieldGaloisEquivClassGroupOverOriginal_idele
           (IdeleGroup.toStandardClass K a)) =
       IdeleGroup.idealClass a := by
   exact
-    ((smallHilbertClassFieldReciprocityOverOriginalData (K := K)).2
+    ((smallHilbertClassFieldReciprocityOverOriginalData (K := K)).property
       (IdeleGroup.toStandardClass K a)).trans
       (smallHilbertClassFieldQuotientEquivClassGroup_mk
         (K := K) a)

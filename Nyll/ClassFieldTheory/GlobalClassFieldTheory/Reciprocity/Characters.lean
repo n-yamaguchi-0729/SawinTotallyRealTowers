@@ -38,7 +38,7 @@ noncomputable def mathlibIdeleClassCharacterLift
   (ProCGroups.QuotientGroup.liftₜ
     (Subgroup.connectedComponentOfOne (NumberField.IdeleClassGroup (𝓞 K) K))
     χ χ.connectedComponentOfOne_le_ker).comp
-      (ContinuousMonoidHom.toContinuousMonoidHom
+      (ContinuousMonoidHom.ofClass
         (mathlibIdeleClassConnectedQuotientEquivAbelianization K).symm)
 
 /-- The lifted character recovers its original value under geometric Artin. -/

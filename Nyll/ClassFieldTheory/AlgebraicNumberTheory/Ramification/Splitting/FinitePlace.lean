@@ -57,7 +57,7 @@ noncomputable def finitePlaceDecompositionGroup
     (v : HeightOneSpectrum (𝓞 K)) :
     Subgroup (L ≃ₐ[K] L) :=
   absoluteValueDecompositionGroup K
-    (chosenFinitePlaceExtension (L := L) v).1
+    (chosenFinitePlaceExtension (L := L) v).val
 
 /-- A finite place splits completely when its chosen decomposition
 subgroup is trivial.  Conjugacy of extensions makes this independent
@@ -97,10 +97,10 @@ noncomputable def finitePlaceLocalDegree
     chosenFinitePlaceExtension (L := L) v
   letI hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  letI : SMul K w.1.Completion := hK.toSMul
-  letI : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  letI : SMul K w.val.Completion := hK.toSMul
+  letI : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   exact
     Module.finrank vK.Completion
       (LocalizedCompletion vK w)
@@ -123,10 +123,10 @@ theorem finitePlaceDecompositionGroup_card_eq_localDegree
     chosenFinitePlaceExtension (L := L) v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let :=
     localizedCompletionGlobalAlgebra vK w
   let :=
@@ -199,9 +199,9 @@ theorem finitePlace_not_splitsCompletely_iff_exists_nontrivial_stabilizer
     obtain ⟨σ, hσ⟩ :=
       Subgroup.ne_bot_iff_exists_ne_one.mp hne
     refine
-      ⟨σ.1,
+      ⟨σ.val,
         (mem_finitePlaceDecompositionGroup_iff
-          (K := K) (L := L) v σ.1).mp σ.2,
+          (K := K) (L := L) v σ.val).mp σ.property,
         ?_⟩
     intro hσOne
     apply hσ
@@ -292,7 +292,7 @@ theorem absoluteValueDecompositionGroup_eq_bot_over_intermediate
         (K := K) (M := M) (L := L))).mp
   rw [decompositionGroupRestriction_absoluteValueDecompositionGroup_range_eq_inf
       (K := K) (M := M) w]
-  simp [hsplit]
+  simp only [hsplit, bot_le, inf_of_le_left]
 
 end IntermediateField
 

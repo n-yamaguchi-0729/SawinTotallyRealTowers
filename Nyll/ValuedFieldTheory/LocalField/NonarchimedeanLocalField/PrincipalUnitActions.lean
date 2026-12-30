@@ -82,9 +82,9 @@ def maximalIdealPowMapEquivOfIntegerRingEquiv
     (n : Nat) (e : 𝒪[K] ≃+* 𝒪[K]) :
     ((𝓂[K] ^ n : Ideal 𝒪[K]) : Type u) ≃+
       ((𝓂[K] ^ n : Ideal 𝒪[K]) : Type u) where
-  toFun a := ⟨e (a : 𝒪[K]), (integerRingEquiv_mem_maximalIdeal_pow K e n a).2 a.2⟩
+  toFun a := ⟨e (a : 𝒪[K]), (integerRingEquiv_mem_maximalIdeal_pow K e n a).2 a.property⟩
   invFun a :=
-    ⟨e.symm (a : 𝒪[K]), (integerRingEquiv_mem_maximalIdeal_pow K e.symm n a).2 a.2⟩
+    ⟨e.symm (a : 𝒪[K]), (integerRingEquiv_mem_maximalIdeal_pow K e.symm n a).2 a.property⟩
   left_inv a := Subtype.ext (e.symm_apply_apply (a : 𝒪[K]))
   right_inv a := Subtype.ext (e.apply_symm_apply (a : 𝒪[K]))
   map_add' a b := Subtype.ext (map_add e (a : 𝒪[K]) (b : 𝒪[K]))
@@ -227,14 +227,14 @@ def principalUnitsMapEquivOfIntegerRingEquiv
     (n : Nat) (e : 𝒪[K] ≃+* 𝒪[K]) :
     principalUnits K n ≃* principalUnits K n where
   toFun u :=
-    ⟨Units.mapEquiv e.toMulEquiv u.1,
-      principalUnits_integerRingEquiv_mem_self K n e u.1 u.2⟩
+    ⟨Units.mapEquiv e.toMulEquiv u.val,
+      principalUnits_integerRingEquiv_mem_self K n e u.val u.property⟩
   invFun u :=
-    ⟨Units.mapEquiv e.symm.toMulEquiv u.1,
-      principalUnits_integerRingEquiv_mem_self K n e.symm u.1 u.2⟩
-  left_inv u := Subtype.ext ((Units.mapEquiv e.toMulEquiv).symm_apply_apply u.1)
-  right_inv u := Subtype.ext ((Units.mapEquiv e.toMulEquiv).apply_symm_apply u.1)
-  map_mul' a b := Subtype.ext (map_mul (Units.mapEquiv e.toMulEquiv) a.1 b.1)
+    ⟨Units.mapEquiv e.symm.toMulEquiv u.val,
+      principalUnits_integerRingEquiv_mem_self K n e.symm u.val u.property⟩
+  left_inv u := Subtype.ext ((Units.mapEquiv e.toMulEquiv).symm_apply_apply u.val)
+  right_inv u := Subtype.ext ((Units.mapEquiv e.toMulEquiv).apply_symm_apply u.val)
+  map_mul' a b := Subtype.ext (map_mul (Units.mapEquiv e.toMulEquiv) a.val b.val)
 
 /-- An integer-ring equivalence transports principal units by applying it to their underlying units.
 An integer-ring equivalence transports principal units by applying it to their underlying units. -/
@@ -242,8 +242,8 @@ theorem principalUnitsMapEquivOfIntegerRingEquiv_apply
     (K : Type u) [Field K] [ValuativeRel K]
     (n : Nat) (e : 𝒪[K] ≃+* 𝒪[K]) (u : principalUnits K n) :
     principalUnitsMapEquivOfIntegerRingEquiv K n e u =
-      ⟨Units.mapEquiv e.toMulEquiv u.1,
-        principalUnits_integerRingEquiv_mem_self K n e u.1 u.2⟩ :=
+      ⟨Units.mapEquiv e.toMulEquiv u.val,
+        principalUnits_integerRingEquiv_mem_self K n e u.val u.property⟩ :=
   rfl
 
 /-- Transport of a principal unit of the form `1 + x` is the principal unit formed from the
@@ -253,12 +253,14 @@ theorem principalUnitsMapEquivOfIntegerRingEquiv_oneAdd
     (n : Nat) (hn : 1 ≤ n) (e : 𝒪[K] ≃+* 𝒪[K])
     (a : (𝓂[K] ^ n : Ideal 𝒪[K])) :
     principalUnitsMapEquivOfIntegerRingEquiv K n e
-        (principalUnitOneAddOfMemPowSubgroup K hn (a : 𝒪[K]) a.2) =
+        (principalUnitOneAddOfMemPowSubgroup K hn (a : 𝒪[K]) a.property) =
       principalUnitOneAddOfMemPowSubgroup K hn
-        (e (a : 𝒪[K])) ((integerRingEquiv_mem_maximalIdeal_pow K e n a).2 a.2) := by
-  ext
-  simp [principalUnitsMapEquivOfIntegerRingEquiv,
-    principalUnitOneAddOfMemPowSubgroup, principalUnitOneAddOfMemPow_val]
+        (e (a : 𝒪[K])) ((integerRingEquiv_mem_maximalIdeal_pow K e n a).2 a.property) := by
+  rw [principalUnitsMapEquivOfIntegerRingEquiv_apply]
+  apply Subtype.ext
+  apply Units.ext
+  change e (1 + (a : 𝒪[K])) = 1 + e (a : 𝒪[K])
+  rw [map_add, map_one]
 
 /-- The induced homomorphism on the successive principal-unit quotient. -/
 def principalUnitsSuccQuotMapOfIntegerRingEquiv
@@ -272,7 +274,7 @@ def principalUnitsSuccQuotMapOfIntegerRingEquiv
       intro u hu
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply,
         principalUnitsSuccQuotMk_eq_one_iff]
-      exact principalUnits_integerRingEquiv_mem_self K (n + 1) e u.1 hu)
+      exact principalUnits_integerRingEquiv_mem_self K (n + 1) e u.val hu)
 
 /-- The map on successive principal-unit quotients sends each class to the class of its transported
 representative. -/

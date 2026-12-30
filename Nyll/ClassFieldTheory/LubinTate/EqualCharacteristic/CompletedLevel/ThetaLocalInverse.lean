@@ -39,15 +39,8 @@ private theorem norm_finset_sum_le_of_norm_le
     [SeminormedAddCommGroup E] [IsUltrametricDist E]
     {f : ι → E} (t : Finset ι) {C : ℝ}
     (hC : 0 ≤ C) (hf : ∀ i ∈ t, ‖f i‖ ≤ C) :
-    ‖∑ i ∈ t, f i‖ ≤ C := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simpa using hC
-  | @insert a t ha ih =>
-      rw [Finset.sum_insert ha]
-      exact (IsUltrametricDist.norm_add_le_max (f a) (∑ i ∈ t, f i)).trans
-        (max_le (hf a (Finset.mem_insert_self a t))
-          (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)))
+    ‖∑ i ∈ t, f i‖ ≤ C :=
+  IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg hC hf
 
 /-- A convergent series in an ultrametric group has norm bounded by any
 common bound for all its terms. -/
@@ -55,16 +48,8 @@ theorem norm_le_of_hasSum_of_norm_le
     [SeminormedAddCommGroup E] [IsUltrametricDist E]
     {f : ι → E} {s : E} {C : ℝ}
     (hC : 0 ≤ C) (hf : ∀ i, ‖f i‖ ≤ C) (hs : HasSum f s) :
-    ‖s‖ ≤ C := by
-  classical
-  have hpartial : ∀ t : Finset ι, ‖∑ i ∈ t, f i‖ ≤ C := by
-    intro t
-    exact norm_finset_sum_le_of_norm_le t hC (fun i _ ↦ hf i)
-  have hsClosed : s ∈ Metric.closedBall (0 : E) C :=
-    Metric.isClosed_closedBall.mem_of_tendsto hs
-      (Filter.Eventually.of_forall fun t ↦ by
-        simpa [Metric.mem_closedBall] using hpartial t)
-  simpa [Metric.mem_closedBall] using hsClosed
+    ‖s‖ ≤ C :=
+  le_of_tendsto' hs.norm fun t ↦ norm_finset_sum_le_of_norm_le t hC (fun i _ ↦ hf i)
 
 /-- The two-variable geometric factor in `x^n-y^n` is bounded by the
 larger of `‖x‖` and `‖y‖` on the open unit ball, once `n ≥ 2`. -/
@@ -169,7 +154,7 @@ theorem integralPowerSeriesEvaluation_norm_sub
     rw [norm_mul,
       (Valued.integer.isUnit_iff_norm_eq_one.mp hc₁), one_mul]
   have hdecomp : fx - fy = linear + remainder := by
-    simp [remainder]
+    simp only [add_sub_cancel, remainder]
   rw [hdecomp]
   calc
     ‖linear + remainder‖ = max ‖linear‖ ‖remainder‖ :=
@@ -228,15 +213,10 @@ theorem equalCharacteristicThetaCompletedCoefficientOne_isUnit
   rw [equalCharacteristicThetaSeries_coeff_one,
     PowerSeries.isUnit_iff_constantCoeff]
   apply isUnit_iff_ne_zero.mpr
-  simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply] using
-    (equalCharacteristicSemilinearUnit_constantCoeff_ne_zero
-      (u : F.residueField⟦X⟧)
-      (by
-        intro hzero
-        have hunit := PowerSeries.isUnit_constantCoeff
-          (u : F.residueField⟦X⟧) u.isUnit
-        apply hunit.ne_zero
-        simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply] using hzero))
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  exact equalCharacteristicSemilinearUnit_constantCoeff_ne_zero (u : F.residueField⟦X⟧) (by
+    rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]
+    exact (PowerSeries.isUnit_constantCoeff _ u.isUnit).ne_zero)
 
 /-- Theta evaluated at an arbitrary point of the completed-level maximal
 ideal. -/

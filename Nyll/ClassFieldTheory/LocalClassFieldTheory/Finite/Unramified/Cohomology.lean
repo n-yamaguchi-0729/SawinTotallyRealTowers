@@ -135,7 +135,7 @@ private theorem principalUnitsIntegerUnits_shortExact
       exact ⟨⟨a, ha'⟩, rfl⟩
     · rintro ⟨v, rfl⟩
       exact (integerUnitsPrincipalQuotMk_eq_one_iff L n
-        (v : 𝒪[L]ˣ)).2 v.2
+        (v : 𝒪[L]ˣ)).2 v.property
 
 /-- A Galois-fixed actual integer unit descends to a base integer unit.  This
 is valuation-ring descent, not an assumed comparison of fixed parts. -/
@@ -361,7 +361,7 @@ private theorem unramified_principalUnits_herbrand_subsingleton
       ⟨b, hb⟩
     have hbmem : b ∈ principalUnits K n :=
       principalUnits_of_integerUnitsMap_mem_principalUnits_of_unramifiedValuation
-        K L n (by rw [hb]; exact a.2)
+        K L n (by rw [hb]; exact a.property)
     let bP : principalUnits K n := ⟨b, hbmem⟩
     rcases principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_surjective
         K L n hn bP with ⟨z, hz⟩

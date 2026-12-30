@@ -42,14 +42,14 @@ theorem exists_finite_nonsplit_extension_of_degree_two_ne_zero
     (hx : x ≠ 0) :
     ∃ U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) G,
       ∃ xU : continuousCohomologyZModPLifted p
-          (G ⧸ (U.1 : Subgroup G)) 2,
+          (G ⧸ (U.val : Subgroup G)) 2,
         continuousCohomologyZModPMapLifted p
             (OpenNormalSubgroupInClass.quotientProj U) 2 xU = x ∧
-          ¬ ∃ s : (G ⧸ (U.1 : Subgroup G)) →ₜ*
+          ¬ ∃ s : (G ⧸ (U.val : Subgroup G)) →ₜ*
               ProP.DegreeTwoCentralExtension xU,
             (ProP.H2CocycleExtension.projection
               (ProP.degreeTwoCocycleRepresentative xU)).comp s =
-                ContinuousMonoidHom.id (G ⧸ (U.1 : Subgroup G)) := by
+                ContinuousMonoidHom.id (G ⧸ (U.val : Subgroup G)) := by
   obtain ⟨U, xU, hxUinflates⟩ :=
     exists_openNormalSubgroupInClass_inflation_eq_degree_two hG x
   have hxU : xU ≠ 0 := by

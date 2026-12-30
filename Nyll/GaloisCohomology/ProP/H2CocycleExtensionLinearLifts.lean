@@ -38,14 +38,14 @@ theorem FreeProPH2Cocycle.normalizedCocycle_add
     (z w : trivialZModPCocyclesLifted p Q 2) (g h : Q) :
     normalizedCocycle (z + w) g h = normalizedCocycle z g h + normalizedCocycle w g h := by
   let C := trivialZModPCochainsLifted p Q
-  change ((C.iCycles 2).hom (z + w)).1 1 g (g * h) -
-      ((C.iCycles 2).hom (z + w)).1 1 1 1 = _
+  change ((C.iCycles 2).hom (z + w)).val 1 g (g * h) -
+      ((C.iCycles 2).hom (z + w)).val 1 1 1 = _
   rw [map_add]
-  change (((C.iCycles 2).hom z).1 1 g (g * h) +
-      ((C.iCycles 2).hom w).1 1 g (g * h)) -
-      (((C.iCycles 2).hom z).1 1 1 1 + ((C.iCycles 2).hom w).1 1 1 1) =
-    (((C.iCycles 2).hom z).1 1 g (g * h) - ((C.iCycles 2).hom z).1 1 1 1) +
-      (((C.iCycles 2).hom w).1 1 g (g * h) - ((C.iCycles 2).hom w).1 1 1 1)
+  change (((C.iCycles 2).hom z).val 1 g (g * h) +
+      ((C.iCycles 2).hom w).val 1 g (g * h)) -
+      (((C.iCycles 2).hom z).val 1 1 1 + ((C.iCycles 2).hom w).val 1 1 1) =
+    (((C.iCycles 2).hom z).val 1 g (g * h) - ((C.iCycles 2).hom z).val 1 1 1) +
+      (((C.iCycles 2).hom w).val 1 g (g * h) - ((C.iCycles 2).hom w).val 1 1 1)
   abel
 
 /-- Subtracting a continuous coefficient character corrects a lift's coefficient coordinate. -/
@@ -163,8 +163,8 @@ theorem FreeProPH2Cocycle.normalizedCocycle_smul
     (c : ZMod p) (z : trivialZModPCocyclesLifted p Q 2) (g h : Q) :
     normalizedCocycle (c • z) g h = c • normalizedCocycle z g h := by
   let C := trivialZModPCochainsLifted p Q
-  change ((C.iCycles 2).hom (c • z)).1 1 g (g * h) -
-      ((C.iCycles 2).hom (c • z)).1 1 1 1 = _
+  change ((C.iCycles 2).hom (c • z)).val 1 g (g * h) -
+      ((C.iCycles 2).hom (c • z)).val 1 1 1 = _
   rw [map_smul]
   exact (smul_sub c _ _).symm
 
@@ -172,7 +172,7 @@ theorem FreeProPH2Cocycle.normalizedCocycle_smul
 theorem FreeProPH2Cocycle.normalizedCocycle_zero (g h : Q) :
     normalizedCocycle (0 : trivialZModPCocyclesLifted p Q 2) g h = 0 := by
   let C := trivialZModPCochainsLifted p Q
-  change ((C.iCycles 2).hom 0).1 1 g (g * h) - ((C.iCycles 2).hom 0).1 1 1 1 = 0
+  change ((C.iCycles 2).hom 0).val 1 g (g * h) - ((C.iCycles 2).hom 0).val 1 1 1 = 0
   rw [map_zero]
   exact sub_self _
 

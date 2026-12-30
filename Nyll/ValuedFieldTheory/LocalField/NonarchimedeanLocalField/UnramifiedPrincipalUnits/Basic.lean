@@ -57,11 +57,11 @@ noncomputable def principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure
     [LocalFieldTheory.IsNonarchimedeanLocalField.IsUnramifiedValuedExtension K L] (n : Nat) :
     principalUnits L n →* principalUnits K n where
   toFun u :=
-    ⟨normIntegerUnits K L u.1,
+    ⟨normIntegerUnits K L u.val,
       normIntegerUnits_mem_principalUnits_of_unramifiedValuation_of_isIntegralClosure
-        K L n u.1 u.2⟩
+        K L n u.val u.property⟩
   map_one' := Subtype.ext (map_one (normIntegerUnits K L))
-  map_mul' u v := Subtype.ext (map_mul (normIntegerUnits K L) u.1 v.1)
+  map_mul' u v := Subtype.ext (map_mul (normIntegerUnits K L) u.val v.val)
 
 /-- States the theorem `principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_apply`. -/
 @[simp]
@@ -77,7 +77,7 @@ theorem principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_apply
     (u : principalUnits L n) :
     ((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure K L n u :
         principalUnits K n) : 𝒪[K]ˣ) =
-      normIntegerUnits K L u.1 :=
+      normIntegerUnits K L u.val :=
   rfl
 
 /-- Base-extending the integral-closure unramified
@@ -115,13 +115,13 @@ theorem norm_oneAdd_sub_galoisSum_mem_next
     (n : Nat) (hn : 1 ≤ n) (a : (𝓂[L] ^ n : Ideal 𝒪[L])) :
     (((principalUnitsMapOfUnramifiedValuation K L n
           (principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure K L n
-            (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2)) :
+            (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property)) :
         principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L]) - 1 -
       (Finset.univ.sum fun σ : Gal(L / K) =>
         galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ (a : 𝒪[L])) ∈
         (𝓂[L] ^ (n + 1) : Ideal 𝒪[L]) := by
   rw [principalUnitsMap_normOfUnramifiedValuationOfIsIntegralClosure_eq_normExtensionSide
-    K L n (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2)]
+    K L n (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property)]
   exact
       (
  principalUnitsNormExtensionSideOfIsIntegralClosure_oneAdd_sub_one_sub_sum_mem_maximalIdeal_pow_succ
@@ -154,7 +154,7 @@ noncomputable def principalUnitsSuccQuotNormOfUnramifiedValuationOfIsIntegralClo
       simpa [principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_apply]
         using
           normIntegerUnits_mem_principalUnits_of_unramifiedValuation_of_isIntegralClosure
-            K L (n + 1) u.1 hu)
+            K L (n + 1) u.val hu)
 
 /-- States the theorem `principalUnitsSuccQuotNormOfUnramifiedValuationOfIsIntegralClosure_mk`. -/
 @[simp]
@@ -194,11 +194,11 @@ theorem principalUnitsSuccQuotMap_normOfUnramifiedValuationOfIsIntegralClosure_o
           exact Ideal.sum_mem _ fun σ _ =>
             (integerRingEquiv_mem_maximalIdeal_pow L
               (galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ) n
-              (a : 𝒪[L])).2 a.2⟩
+              (a : 𝒪[L])).2 a.property⟩
     principalUnitsSuccQuotMapOfUnramifiedValuation K L n
         (principalUnitsSuccQuotNormOfUnramifiedValuationOfIsIntegralClosure K L n
           (principalUnitsSuccQuotMk L n
-            (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2))) =
+            (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property))) =
       principalUnitsSuccQuotOfIdealPow L n hn b := by
   classical
   intro b
@@ -207,7 +207,7 @@ theorem principalUnitsSuccQuotMap_normOfUnramifiedValuationOfIsIntegralClosure_o
   exact principalUnitsSuccQuotMk_eq_oneAdd_of_sub_one_sub_mem_succ L n hn
     (principalUnitsMapOfUnramifiedValuation K L n
       (principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure K L n
-        (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2)))
+        (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property)))
     b
     (by
       simpa [b] using

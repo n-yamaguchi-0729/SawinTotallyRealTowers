@@ -37,7 +37,7 @@ private theorem rationalRingUnit_eq_one_or_neg_one (u : (𝓞 ℚ)ˣ) :
     u = 1 ∨ u = -1 := by
   let e : (𝓞 ℚ)ˣ ≃* ℤˣ := Units.mapEquiv Rat.ringOfIntegersEquiv.toMulEquiv
   rcases Int.units_eq_one_or (e u) with h | h
-  · exact Or.inl (e.injective (h.trans (map_one e).symm))
+  · exact Or.inl ((_root_.map_eq_one_iff e e.injective).mp h)
   · right
     apply e.injective
     have hNeg : e (-1) = -1 := by

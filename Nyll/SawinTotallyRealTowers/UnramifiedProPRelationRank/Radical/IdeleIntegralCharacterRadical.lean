@@ -108,21 +108,21 @@ theorem ideleCharacter_integralFinite_eq_one
   have hf1 : ∀ v, f (Pi.mulSingle v (a v)) = 1 := by
     intro v
     have he : integralFiniteIdeleContinuousHom F (Pi.mulSingle v (a v)) =
-        IdeleGroup.finitePlaceIdele v (a v).1 := by
+        IdeleGroup.finitePlaceIdele v (a v).val := by
       apply IdeleGroup.ext_parts
       · apply ContinuousMulEquiv.piUnits.injective
         funext w
         change IdeleGroup.infiniteComponent w
             (IdeleGroup.ofComponents 1
               (FiniteIdeleGroup.integralStructureMap (Pi.mulSingle v (a v)))) =
-          IdeleGroup.infiniteComponent w (IdeleGroup.finitePlaceIdele v (a v).1)
+          IdeleGroup.infiniteComponent w (IdeleGroup.finitePlaceIdele v (a v).val)
         rw [IdeleGroup.finitePlaceIdele_infiniteComponent, IdeleGroup.infiniteComponent_apply,
           IdeleGroup.infinitePart_ofComponents, map_one, Pi.one_apply]
       apply RestrictedProduct.ext
       intro w
       change ((Pi.mulSingle v (a v) :
-        ∀ w : HeightOneSpectrum (𝓞 F), (w.adicCompletionIntegers F).units) w).1 =
-        IdeleGroup.finiteCoordinates (IdeleGroup.finitePlaceIdele v (a v).1) w
+        ∀ w : HeightOneSpectrum (𝓞 F), (w.adicCompletionIntegers F).units) w).val =
+        IdeleGroup.finiteCoordinates (IdeleGroup.finitePlaceIdele v (a v).val) w
       rw [← IdeleGroup.finiteComponent_apply]
       by_cases h : w = v
       · subst w
@@ -131,7 +131,7 @@ theorem ideleCharacter_integralFinite_eq_one
         rfl
     change chi (integralFiniteIdeleContinuousHom F _) = 1
     rw [he]
-    exact hchi v (a v).1 (a v).2
+    exact hchi v (a v).val (a v).property
   change HasProd (fun v => f (Pi.mulSingle v (a v))) (f a) at hf
   simp only [hf1] at hf
   exact hf.unique hasProd_one
@@ -191,11 +191,11 @@ theorem ideleCharacter_principal_radical_eq_one_of_integral_local
     (chi : IdeleGroup F →ₜ* Multiplicative (ZMod (n : ℕ)))
     (hchi : ∀ (v : HeightOneSpectrum (𝓞 F)) (a : (v.adicCompletion F)ˣ),
       a ∈ (v.adicCompletionIntegers F).units → chi (IdeleGroup.finitePlaceIdele v a) = 1)
-    (a : (idealNthPowerRadicalKummerSubgroup F n).1) :
-    chi (IdeleGroup.principalIdele F a.1) = 1 := by
+    (a : (idealNthPowerRadicalKummerSubgroup F n).val) :
+    chi (IdeleGroup.principalIdele F a.val) = 1 := by
   obtain ⟨b, hb⟩ := IdeleGroup.fractionalIdeal_surjective (K := F)
     (idealNthRoot F n a)
-  have hint : IdeleGroup.principalIdele F a.1 / b ^ (n : ℕ) ∈
+  have hint : IdeleGroup.principalIdele F a.val / b ^ (n : ℕ) ∈
       IdeleGroup.integralAtFinitePlaces (K := F) := by
     rw [← IdeleGroup.fractionalIdeal_ker, MonoidHom.mem_ker, map_div, map_pow,
       IdeleGroup.fractionalIdeal_principalIdele, hb, idealNthRoot_pow, div_self']

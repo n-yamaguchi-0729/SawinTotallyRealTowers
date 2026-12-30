@@ -40,11 +40,11 @@ theorem finiteStageQuotientMap_out
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F)
     (q : F ⧸ (R : Subgroup F)) :
     QuotientGroup.mk' (finiteStageImage R U)
-        (OpenNormalSubgroup.quotientProj U.1 (Quotient.out q)) =
+        (OpenNormalSubgroup.quotientProj U.val (Quotient.out q)) =
       finiteStageQuotientMap R U q := by
   calc
     QuotientGroup.mk' (finiteStageImage R U)
-        (OpenNormalSubgroup.quotientProj U.1 (Quotient.out q)) =
+        (OpenNormalSubgroup.quotientProj U.val (Quotient.out q)) =
         finiteStageQuotientMap R U
           (QuotientGroup.mk' (R : Subgroup F) (Quotient.out q)) := rfl
     _ = finiteStageQuotientMap R U q :=
@@ -57,18 +57,18 @@ noncomputable def finiteStageSectionResidueValue
     (χbar : MonoidHom (finiteStageImage R U) (Multiplicative (ZMod p)))
     (q : F ⧸ (R : Subgroup F)) : ZMod p :=
   (χbar (quotientSectionResidue (finiteStageImage R U)
-    (OpenNormalSubgroup.quotientProj U.1 (Quotient.out q)))).toAdd
+    (OpenNormalSubgroup.quotientProj U.val (Quotient.out q)))).toAdd
 
 theorem quotientSectionResidue_finiteStage_out_mul
     (R : ClosedSubgroup F) [R.Normal]
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F)
     (q r : F ⧸ (R : Subgroup F)) :
     quotientSectionResidue (finiteStageImage R U)
-        (OpenNormalSubgroup.quotientProj U.1 (Quotient.out q) *
-          OpenNormalSubgroup.quotientProj U.1 (Quotient.out r)) =
+        (OpenNormalSubgroup.quotientProj U.val (Quotient.out q) *
+          OpenNormalSubgroup.quotientProj U.val (Quotient.out r)) =
       finiteStageImageMap R U (quotientSectionFactor (R : Subgroup F) q r) *
         quotientSectionResidue (finiteStageImage R U)
-          (OpenNormalSubgroup.quotientProj U.1 (Quotient.out (q * r))) := by
+          (OpenNormalSubgroup.quotientProj U.val (Quotient.out (q * r))) := by
   apply Subtype.ext
   simp only [quotientSectionResidue_apply, map_mul, finiteStageImageMap,
     quotientSectionFactor_apply, Subgroup.coe_mul, MonoidHom.coe_mk,
@@ -82,17 +82,17 @@ theorem quotientSectionResidue_finiteStage_decomposition
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F)
     (g : F) :
     quotientSectionResidue (finiteStageImage R U)
-        (OpenNormalSubgroup.quotientProj U.1 g) =
+        (OpenNormalSubgroup.quotientProj U.val g) =
       finiteStageImageMap R U
           (quotientSectionResidue (R : Subgroup F) g) *
         quotientSectionResidue (finiteStageImage R U)
-          (OpenNormalSubgroup.quotientProj U.1
+          (OpenNormalSubgroup.quotientProj U.val
             (Quotient.out (QuotientGroup.mk' (R : Subgroup F) g))) := by
   apply Subtype.ext
   simp only [quotientSectionResidue_apply, finiteStageImageMap,
     Subgroup.coe_mul, MonoidHom.coe_mk, OneHom.coe_mk, map_mul, map_inv]
   rw [show QuotientGroup.mk' (finiteStageImage R U)
-      (OpenNormalSubgroup.quotientProj U.1 g) =
+      (OpenNormalSubgroup.quotientProj U.val g) =
         finiteStageQuotientMap R U
           (QuotientGroup.mk' (R : Subgroup F) g) by rfl]
   rw [finiteStageQuotientMap_out]
@@ -102,7 +102,7 @@ theorem transgressionFactor_eq_inflated_add_residue_boundary
     (R : ClosedSubgroup F) [R.Normal]
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F)
     (χbar : MonoidHom (finiteStageImage R U) (Multiplicative (ZMod p)))
-    (hχbar : ∀ (g : F ⧸ (U.1 : Subgroup F)) (n : finiteStageImage R U),
+    (hχbar : ∀ (g : F ⧸ (U.val : Subgroup F)) (n : finiteStageImage R U),
       χbar (MulAut.conjNormal g n) = χbar n)
     (χ : R →ₜ* Multiplicative (ZMod p))
     (hpull : χbar.comp (finiteStageImageMap R U) = χ.toMonoidHom)
@@ -113,8 +113,8 @@ theorem transgressionFactor_eq_inflated_add_residue_boundary
         (finiteStageSectionResidueValue R U χbar r -
           finiteStageSectionResidueValue R U χbar (q * r) +
             finiteStageSectionResidueValue R U χbar q) := by
-  let gq := OpenNormalSubgroup.quotientProj U.1 (Quotient.out q)
-  let gr := OpenNormalSubgroup.quotientProj U.1 (Quotient.out r)
+  let gq := OpenNormalSubgroup.quotientProj U.val (Quotient.out q)
+  let gr := OpenNormalSubgroup.quotientProj U.val (Quotient.out r)
   have hstage := character_quotientSectionResidue_mul
     (finiteStageImage R U) χbar hχbar gq gr
   rw [quotientSectionResidue_finiteStage_out_mul R U q r] at hstage
@@ -157,7 +157,7 @@ theorem exists_continuous_extension_of_inflatedFiniteTransgressionClass_eq_zero
     (R : ClosedSubgroup F) [R.Normal]
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F)
     (χbar : MonoidHom (finiteStageImage R U) (Multiplicative (ZMod p)))
-    (hχbar : ∀ (g : F ⧸ (U.1 : Subgroup F)) (n : finiteStageImage R U),
+    (hχbar : ∀ (g : F ⧸ (U.val : Subgroup F)) (n : finiteStageImage R U),
       χbar (MulAut.conjNormal g n) = χbar n)
     (χ : R →ₜ* Multiplicative (ZMod p))
     (hχ : ∀ (f : F) (r : R), χ (MulAut.conjNormal f r) = χ r)
@@ -190,7 +190,7 @@ theorem exists_continuous_extension_of_inflatedFiniteTransgressionClass_eq_zero
       (R : Subgroup F) χ.toMonoidHom hχ b hb
   have hstageResidueValue (g : F) :
       (χbar (quotientSectionResidue (finiteStageImage R U)
-        (OpenNormalSubgroup.quotientProj U.1 g))).toAdd =
+        (OpenNormalSubgroup.quotientProj U.val g))).toAdd =
         (χ (quotientSectionResidue (R : Subgroup F) g)).toAdd +
           d (QuotientGroup.mk' (R : Subgroup F) g) := by
     have hdecomp := quotientSectionResidue_finiteStage_decomposition R U g
@@ -209,7 +209,7 @@ theorem exists_continuous_extension_of_inflatedFiniteTransgressionClass_eq_zero
   have hψvalue (g : F) :
       ψhom g = Multiplicative.ofAdd
         ((χbar (quotientSectionResidue (finiteStageImage R U)
-          (OpenNormalSubgroup.quotientProj U.1 g))).toAdd +
+          (OpenNormalSubgroup.quotientProj U.val g))).toAdd +
             b₀ (QuotientGroup.mk' (R : Subgroup F) g)) := by
     change Multiplicative.ofAdd
       ((χ (quotientSectionResidue (R : Subgroup F) g)).toAdd +
@@ -220,16 +220,16 @@ theorem exists_continuous_extension_of_inflatedFiniteTransgressionClass_eq_zero
     abel
   have hstageContinuous : Continuous (fun g : F ↦
       (χbar (quotientSectionResidue (finiteStageImage R U)
-        (OpenNormalSubgroup.quotientProj U.1 g))).toAdd) := by
+        (OpenNormalSubgroup.quotientProj U.val g))).toAdd) := by
     exact (continuous_of_discreteTopology : Continuous
-      (fun q : F ⧸ (U.1 : Subgroup F) ↦
+      (fun q : F ⧸ (U.val : Subgroup F) ↦
         (χbar (quotientSectionResidue (finiteStageImage R U) q)).toAdd)).comp
-          (OpenNormalSubgroup.quotientProj U.1).continuous
+          (OpenNormalSubgroup.quotientProj U.val).continuous
   have hb₀Continuous : Continuous b₀ := by
-    change Continuous (fun q ↦ (c.1 1 q).down)
+    change Continuous (fun q ↦ (c.val 1 q).down)
     exact (ContinuousLinearEquiv.ulift :
       ULift.{u} (ZMod p) ≃L[ZMod p] ZMod p).continuous.comp
-        ((c.1 1).continuous)
+        ((c.val 1).continuous)
   have hb₀QuotientContinuous : Continuous (fun g : F ↦
       b₀ (QuotientGroup.mk' (R : Subgroup F) g)) :=
     hb₀Continuous.comp QuotientGroup.continuous_mk
@@ -237,11 +237,11 @@ theorem exists_continuous_extension_of_inflatedFiniteTransgressionClass_eq_zero
     rw [show (ψhom : F → Multiplicative (ZMod p)) = fun g ↦
       Multiplicative.ofAdd
         ((χbar (quotientSectionResidue (finiteStageImage R U)
-          (OpenNormalSubgroup.quotientProj U.1 g))).toAdd +
+          (OpenNormalSubgroup.quotientProj U.val g))).toAdd +
             b₀ (QuotientGroup.mk' (R : Subgroup F) g)) from funext hψvalue]
     change Continuous (fun g : F ↦
       (χbar (quotientSectionResidue (finiteStageImage R U)
-        (OpenNormalSubgroup.quotientProj U.1 g))).toAdd +
+        (OpenNormalSubgroup.quotientProj U.val g))).toAdd +
           b₀ (QuotientGroup.mk' (R : Subgroup F) g))
     exact hstageContinuous.add hb₀QuotientContinuous
   let ψ : F →ₜ* Multiplicative (ZMod p) :=

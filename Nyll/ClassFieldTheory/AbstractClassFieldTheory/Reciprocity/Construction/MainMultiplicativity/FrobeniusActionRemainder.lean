@@ -53,11 +53,11 @@ theorem frobeniusExponent_mul (D : DegreeData G)
   calc
     (Multiplicative.ofAdd (1 : ZHat)) ^
         D.frobeniusExponent K L hLK (σ₁ * σ₂) =
-      D.extensionNormalizedDegree K L hLK (σ₁ * σ₂).1 :=
+      D.extensionNormalizedDegree K L hLK (σ₁ * σ₂).val :=
         (D.extensionNormalizedDegree_frobenius_eq_pow K L hLK
           (σ₁ * σ₂)).symm
-    _ = D.extensionNormalizedDegree K L hLK σ₁.1 *
-        D.extensionNormalizedDegree K L hLK σ₂.1 := by
+    _ = D.extensionNormalizedDegree K L hLK σ₁.val *
+        D.extensionNormalizedDegree K L hLK σ₂.val := by
       rw [frobeniusMul_coe, map_mul]
     _ = (Multiplicative.ofAdd (1 : ZHat)) ^
             D.frobeniusExponent K L hLK σ₁ *
@@ -90,16 +90,16 @@ theorem frobeniusQuotientAction_fixedFieldInclusion (D : DegreeData G)
     (σ : D.FrobeniusElements K L hLK)
     (a : ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σ)) :
-    D.frobeniusQuotientAction A K.field L hLK σ.1
+    D.frobeniusQuotientAction A K.field L hLK σ.val
         (fixedFieldInclusion A (D.frobeniusFixedField K L hLK σ)
           (D.maximalUnramifiedField L)
           (D.fieldInertia_le_frobeniusFixedField K L hLK σ) a) =
       fixedFieldInclusion A (D.frobeniusFixedField K L hLK σ)
         (D.maximalUnramifiedField L)
         (D.fieldInertia_le_frobeniusFixedField K L hLK σ) a := by
-  let k : K.field.toSubgroup := Quotient.out σ.1
-  have hσk : σ.1 = QuotientGroup.mk k := (Quotient.out_eq' σ.1).symm
-  have hσClosure : σ.1 ∈
+  let k : K.field.toSubgroup := Quotient.out σ.val
+  have hσk : σ.val = QuotientGroup.mk k := (Quotient.out_eq' σ.val).symm
+  have hσClosure : σ.val ∈
       (D.frobeniusClosure K L hLK σ).toSubgroup := by
     exact Subgroup.le_topologicalClosure _
       (Subgroup.subset_closure ⟨(), rfl⟩)
@@ -112,12 +112,12 @@ theorem frobeniusQuotientAction_fixedFieldInclusion (D : DegreeData G)
   obtain ⟨s, hs⟩ := hkFixed
   rw [hσk]
   apply Subtype.ext
-  change A.ρ k.1 a.1 = a.1
+  change A.ρ k.val a.val = a.val
   let sFixed : (D.frobeniusFixedField K L hLK σ).toSubgroup :=
-    ⟨s.1, ⟨s, hs.1, rfl⟩⟩
-  have hsval : sFixed.1 = k.1 := hs.2
+    ⟨s.val, ⟨s, hs.1, rfl⟩⟩
+  have hsval : sFixed.val = k.val := hs.2
   rw [← hsval]
-  exact a.2 sFixed
+  exact a.property sFixed
 
 end DegreeData
 
@@ -137,7 +137,7 @@ def frobeniusActionRemainder (D : DegreeData G)
     [hLnormal : (extensionSubgroup K.field L hLK).Normal]
     (φ σ : D.FrobeniusElements K L hLK) :
     K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK :=
-  φ.1 ^ D.frobeniusExponent K L hLK σ * σ.1⁻¹
+  φ.val ^ D.frobeniusExponent K L hLK σ * σ.val⁻¹
 
 /-- If `φ` has Frobenius exponent one, its action remainder has normalized
 degree zero. -/
@@ -150,7 +150,7 @@ theorem frobeniusActionRemainder_mem_degreeKernel (D : DegreeData G)
     D.frobeniusActionRemainder K L hLK φ σ ∈
       (D.extensionNormalizedDegreeContinuous K L hLK).toMonoidHom.ker := by
   change D.extensionNormalizedDegree K L hLK
-      (φ.1 ^ D.frobeniusExponent K L hLK σ * σ.1⁻¹) = 1
+      (φ.val ^ D.frobeniusExponent K L hLK σ * σ.val⁻¹) = 1
   rw [map_mul, map_pow, map_inv,
     D.extensionNormalizedDegree_frobenius_eq_pow K L hLK σ,
     D.extensionNormalizedDegree_frobenius_eq_pow K L hLK φ, hφ,
@@ -165,11 +165,11 @@ def frobeniusActionConjugate (D : DegreeData G)
     (φ σ : D.FrobeniusElements K L hLK) (m : ℕ) :
     D.FrobeniusElements K L hLK := by
   let n := D.frobeniusExponent K L hLK σ
-  refine ⟨φ.1 ^ m * σ.1 * φ.1⁻¹ ^ m, n,
+  refine ⟨φ.val ^ m * σ.val * φ.val⁻¹ ^ m, n,
     D.frobeniusExponent_pos K L hLK σ, ?_⟩
   rw [map_mul, map_mul, map_pow, map_pow, map_inv,
     D.extensionNormalizedDegree_frobenius_eq_pow K L hLK σ]
-  simp [n, mul_assoc]
+  simp only [inv_pow, mul_assoc, mul_inv_cancel_comm_assoc, n]
 
 /-- The underlying quotient element of the Frobenius action conjugate. -/
 @[simp]
@@ -178,9 +178,9 @@ theorem frobeniusActionConjugate_coe (D : DegreeData G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
     [hLnormal : (extensionSubgroup K.field L hLK).Normal]
     (φ σ : D.FrobeniusElements K L hLK) (m : ℕ) :
-    (D.frobeniusActionConjugate K L hLK φ σ m).1 =
-      φ.1 ^ m * σ.1 * φ.1⁻¹ ^ m := by
-  simp [frobeniusActionConjugate]
+    (D.frobeniusActionConjugate K L hLK φ σ m).val =
+      φ.val ^ m * σ.val * φ.val⁻¹ ^ m := by
+  simp only [frobeniusActionConjugate, inv_pow]
 
 /-- Frobenius action conjugation preserves the Frobenius exponent. -/
 @[simp]
@@ -198,7 +198,7 @@ theorem frobeniusExponent_actionConjugate (D : DegreeData G)
         D.frobeniusExponent K L hLK
           (D.frobeniusActionConjugate K L hLK φ σ m) =
       D.extensionNormalizedDegree K L hLK
-        (D.frobeniusActionConjugate K L hLK φ σ m).1 :=
+        (D.frobeniusActionConjugate K L hLK φ σ m).val :=
           (D.extensionNormalizedDegree_frobenius_eq_pow K L hLK
             (D.frobeniusActionConjugate K L hLK φ σ m)).symm
     _ = (Multiplicative.ofAdd (1 : ZHat)) ^
@@ -218,10 +218,10 @@ theorem conjugate_frobeniusFixedField_actionConjugate
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
     [hLnormal : (extensionSubgroup K.field L hLK).Normal]
     (φ σ : D.FrobeniusElements K L hLK) (m : ℕ) :
-    let q := φ.1 ^ m
+    let q := φ.val ^ m
     let k : K.field.toSubgroup := Quotient.out q
     conjugateClosedSubgroup
-        (D.frobeniusFixedField K L hLK σ) k.1⁻¹ =
+        (D.frobeniusFixedField K L hLK σ) k.val⁻¹ =
       D.frobeniusFixedField K L hLK
         (D.frobeniusActionConjugate K L hLK φ σ m) := by
   intro q k
@@ -230,47 +230,47 @@ theorem conjugate_frobeniusFixedField_actionConjugate
       (QuotientGroup.mk k :
         K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = q :=
     Quotient.out_eq' q
-  have hσ' : σ'.1 = q * σ.1 * q⁻¹ := by
-    simp [σ', q, frobeniusActionConjugate_coe]
+  have hσ' : σ'.val = q * σ.val * q⁻¹ := by
+    simp only [frobeniusActionConjugate_coe, inv_pow, σ', q]
   ext x
   change x ∈ conjugateClosedSubgroup
-      (D.frobeniusFixedField K L hLK σ) k.1⁻¹ ↔
+      (D.frobeniusFixedField K L hLK σ) k.val⁻¹ ↔
     x ∈ D.frobeniusFixedField K L hLK σ'
   rw [conjugateClosedSubgroup_mem]
   constructor
   · intro hx
     obtain ⟨t, htClosure, htx⟩ := hx
     let xK : K.field.toSubgroup := ⟨x, by
-      have htK : t.1 ∈ K.field.toSubgroup := t.2
-      have htxval : t.1 = k.1⁻¹ * x * k.1 := by simpa using htx
-      have hxval : x = k.1 * t.1 * k.1⁻¹ := by
+      have htK : t.val ∈ K.field.toSubgroup := t.property
+      have htxval : t.val = k.val⁻¹ * x * k.val := by simpa using htx
+      have hxval : x = k.val * t.val * k.val⁻¹ := by
         calc
-          x = k.1 * (k.1⁻¹ * x * k.1) * k.1⁻¹ := by
-            rw [mul_assoc k.1⁻¹ x k.1, mul_inv_cancel_left, mul_inv_cancel_right]
-          _ = k.1 * t.1 * k.1⁻¹ := by rw [htxval]
+          x = k.val * (k.val⁻¹ * x * k.val) * k.val⁻¹ := by
+            rw [mul_assoc k.val⁻¹ x k.val, mul_inv_cancel_left, mul_inv_cancel_right]
+          _ = k.val * t.val * k.val⁻¹ := by rw [htxval]
       rw [hxval]
       exact K.field.toSubgroup.mul_mem
-        (K.field.toSubgroup.mul_mem k.2 htK) (K.field.toSubgroup.inv_mem k.2)⟩
+        (K.field.toSubgroup.mul_mem k.property htK) (K.field.toSubgroup.inv_mem k.property)⟩
     have htClosure' : QuotientGroup.mk t ∈
-        (closedSubgroupGenerated ({σ.1} : Set
+        (closedSubgroupGenerated ({σ.val} : Set
           (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK))).toSubgroup := by
       simpa [DegreeData.frobeniusClosure] using htClosure
     have hxClosure' : q * QuotientGroup.mk t * q⁻¹ ∈
-        (closedSubgroupGenerated ({σ'.1} : Set
+        (closedSubgroupGenerated ({σ'.val} : Set
           (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK))).toSubgroup := by
       rw [hσ']
       exact (mem_closedSubgroupGenerated_conjugate_iff
-        q σ.1 (QuotientGroup.mk t)).mp htClosure'
+        q σ.val (QuotientGroup.mk t)).mp htClosure'
     have hxClosure : QuotientGroup.mk xK ∈
         (D.frobeniusClosure K L hLK σ').toSubgroup := by
       have hxK : xK = k * t * k⁻¹ := by
         apply Subtype.ext
         dsimp [xK]
-        have htxval : t.1 = k.1⁻¹ * x * k.1 := by simpa using htx
+        have htxval : t.val = k.val⁻¹ * x * k.val := by simpa using htx
         calc
-          x = k.1 * (k.1⁻¹ * x * k.1) * k.1⁻¹ := by
-            rw [mul_assoc k.1⁻¹ x k.1, mul_inv_cancel_left, mul_inv_cancel_right]
-          _ = k.1 * t.1 * k.1⁻¹ := by rw [htxval]
+          x = k.val * (k.val⁻¹ * x * k.val) * k.val⁻¹ := by
+            rw [mul_assoc k.val⁻¹ x k.val, mul_inv_cancel_left, mul_inv_cancel_right]
+          _ = k.val * t.val * k.val⁻¹ := by rw [htxval]
       rw [hxK]
       change (QuotientGroup.mk k :
           K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) *
@@ -280,20 +280,20 @@ theorem conjugate_frobeniusFixedField_actionConjugate
     exact ⟨xK, hxClosure, rfl⟩
   · intro hx
     obtain ⟨t, htClosure, htx⟩ := hx
-    let yK : K.field.toSubgroup := ⟨k.1⁻¹ * x * k.1, by
-      have htK : t.1 ∈ K.field.toSubgroup := t.2
+    let yK : K.field.toSubgroup := ⟨k.val⁻¹ * x * k.val, by
+      have htK : t.val ∈ K.field.toSubgroup := t.property
       rw [← htx]
       exact K.field.toSubgroup.mul_mem
-        (K.field.toSubgroup.mul_mem (K.field.toSubgroup.inv_mem k.2) htK) k.2⟩
+        (K.field.toSubgroup.mul_mem (K.field.toSubgroup.inv_mem k.property) htK) k.property⟩
     have htClosure' : QuotientGroup.mk t ∈
-        (closedSubgroupGenerated ({σ'.1} : Set
+        (closedSubgroupGenerated ({σ'.val} : Set
           (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK))).toSubgroup := by
       simpa [DegreeData.frobeniusClosure] using htClosure
     have hyClosure' : QuotientGroup.mk yK ∈
-        (closedSubgroupGenerated ({σ.1} : Set
+        (closedSubgroupGenerated ({σ.val} : Set
           (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK))).toSubgroup := by
       apply (mem_closedSubgroupGenerated_conjugate_iff
-        q σ.1 (QuotientGroup.mk yK)).mpr
+        q σ.val (QuotientGroup.mk yK)).mpr
       have hyK : k * yK * k⁻¹ = t := by
         apply Subtype.ext
         dsimp [yK]
@@ -309,7 +309,8 @@ theorem conjugate_frobeniusFixedField_actionConjugate
       rw [hyKq]
       rw [← hσ']
       exact htClosure'
-    exact ⟨yK, by simpa [DegreeData.frobeniusClosure] using hyClosure', by simp [yK]⟩
+    exact ⟨yK, by simpa [DegreeData.frobeniusClosure] using hyClosure', by simp only
+        [Subgroup.subtype_apply, inv_inv, yK]⟩
 
 end DegreeData
 
@@ -337,24 +338,24 @@ theorem frobeniusActionRemainder_mul (D : DegreeData G)
     frobeniusActionConjugate_coe, frobeniusExponent_actionConjugate,
     frobeniusMul_coe, pow_add, mul_inv_rev, inv_pow, inv_inv, mul_assoc,
     inv_mul_cancel_left]
-  have hp : φ.1 ^ D.frobeniusExponent K L hLK σ₁ *
-      φ.1 ^ D.frobeniusExponent K L hLK σ₂ =
-      φ.1 ^ D.frobeniusExponent K L hLK σ₂ *
-        φ.1 ^ D.frobeniusExponent K L hLK σ₁ := by
+  have hp : φ.val ^ D.frobeniusExponent K L hLK σ₁ *
+      φ.val ^ D.frobeniusExponent K L hLK σ₂ =
+      φ.val ^ D.frobeniusExponent K L hLK σ₂ *
+        φ.val ^ D.frobeniusExponent K L hLK σ₁ := by
     rw [← pow_add, ← pow_add, Nat.add_comm]
   calc
-    φ.1 ^ D.frobeniusExponent K L hLK σ₁ *
-          (φ.1 ^ D.frobeniusExponent K L hLK σ₂ *
-            (σ₂.1⁻¹ * σ₁.1⁻¹)) =
-        (φ.1 ^ D.frobeniusExponent K L hLK σ₁ *
-          φ.1 ^ D.frobeniusExponent K L hLK σ₂) *
-            (σ₂.1⁻¹ * σ₁.1⁻¹) := by rw [mul_assoc]
-    _ = (φ.1 ^ D.frobeniusExponent K L hLK σ₂ *
-          φ.1 ^ D.frobeniusExponent K L hLK σ₁) *
-            (σ₂.1⁻¹ * σ₁.1⁻¹) := by rw [hp]
-    _ = φ.1 ^ D.frobeniusExponent K L hLK σ₂ *
-          (φ.1 ^ D.frobeniusExponent K L hLK σ₁ *
-            (σ₂.1⁻¹ * σ₁.1⁻¹)) := by rw [mul_assoc]
+    φ.val ^ D.frobeniusExponent K L hLK σ₁ *
+          (φ.val ^ D.frobeniusExponent K L hLK σ₂ *
+            (σ₂.val⁻¹ * σ₁.val⁻¹)) =
+        (φ.val ^ D.frobeniusExponent K L hLK σ₁ *
+          φ.val ^ D.frobeniusExponent K L hLK σ₂) *
+            (σ₂.val⁻¹ * σ₁.val⁻¹) := by rw [mul_assoc]
+    _ = (φ.val ^ D.frobeniusExponent K L hLK σ₂ *
+          φ.val ^ D.frobeniusExponent K L hLK σ₁) *
+            (σ₂.val⁻¹ * σ₁.val⁻¹) := by rw [hp]
+    _ = φ.val ^ D.frobeniusExponent K L hLK σ₂ *
+          (φ.val ^ D.frobeniusExponent K L hLK σ₁ *
+            (σ₂.val⁻¹ * σ₁.val⁻¹)) := by rw [mul_assoc]
 
 end DegreeData
 
@@ -382,7 +383,7 @@ theorem frobeniusActionRemainder_apply_fixedField (D : DegreeData G)
           (D.maximalUnramifiedField L)
           (D.fieldInertia_le_frobeniusFixedField K L hLK σ) a) =
       D.frobeniusQuotientAction A K.field L hLK
-        (φ.1 ^ D.frobeniusExponent K L hLK σ)
+        (φ.val ^ D.frobeniusExponent K L hLK σ)
         (fixedFieldInclusion A (D.frobeniusFixedField K L hLK σ)
           (D.maximalUnramifiedField L)
           (D.fieldInertia_le_frobeniusFixedField K L hLK σ) a) := by
@@ -391,23 +392,23 @@ theorem frobeniusActionRemainder_apply_fixedField (D : DegreeData G)
     (D.maximalUnramifiedField L)
     (D.fieldInertia_le_frobeniusFixedField K L hLK σ) a
   let B := D.frobeniusQuotientRepresentation A K.field L hLK
-  have hfix : B.ρ σ.1 aI = aI := by
-    change D.frobeniusQuotientAction A K.field L hLK σ.1 aI = aI
+  have hfix : B.ρ σ.val aI = aI := by
+    change D.frobeniusQuotientAction A K.field L hLK σ.val aI = aI
     exact D.frobeniusQuotientAction_fixedFieldInclusion A K L hLK σ a
-  have hinv : B.ρ σ.1⁻¹ aI = aI := by
-    have hmul : B.ρ (σ.1⁻¹ * σ.1) aI = aI := by
+  have hinv : B.ρ σ.val⁻¹ aI = aI := by
+    have hmul : B.ρ (σ.val⁻¹ * σ.val) aI = aI := by
       rw [inv_mul_cancel, map_one]
       rfl
     rw [map_mul] at hmul
-    change B.ρ σ.1⁻¹ (B.ρ σ.1 aI) = aI at hmul
+    change B.ρ σ.val⁻¹ (B.ρ σ.val aI) = aI at hmul
     rw [hfix] at hmul
     exact hmul
   change B.ρ
-      (φ.1 ^ D.frobeniusExponent K L hLK σ * σ.1⁻¹) aI =
-    B.ρ (φ.1 ^ D.frobeniusExponent K L hLK σ) aI
+      (φ.val ^ D.frobeniusExponent K L hLK σ * σ.val⁻¹) aI =
+    B.ρ (φ.val ^ D.frobeniusExponent K L hLK σ) aI
   rw [map_mul]
-  change B.ρ (φ.1 ^ D.frobeniusExponent K L hLK σ) (B.ρ σ.1⁻¹ aI) =
-    B.ρ (φ.1 ^ D.frobeniusExponent K L hLK σ) aI
+  change B.ρ (φ.val ^ D.frobeniusExponent K L hLK σ) (B.ρ σ.val⁻¹ aI) =
+    B.ρ (φ.val ^ D.frobeniusExponent K L hLK σ) aI
   rw [hinv]
 
 end DegreeData

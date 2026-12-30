@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import StacksFrontier.RingTheory.LocalRing.AdicCompleteRingEquiv
 public import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.RangeRestriction
 public import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.CyclicValueGroup
 public import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.RamificationIdeal
@@ -77,62 +78,9 @@ theorem mrangeRestrict_isAdicComplete
     (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F).valuationSubring :=
     WithZeroValuation.valuationSubringEquivMrangeRestrict
       F.valuation
-  let : Algebra F.valuationSubring
-    (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F).valuationSubring :=
-    e.toRingHom.toAlgebra
-  let eLin :
-      F.valuationSubring ≃ₗ[F.valuationSubring]
-        (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F).valuationSubring :=
-    { toFun := e
-      invFun := e.symm
-      left_inv := e.left_inv
-      right_inv := e.right_inv
-      map_add' := e.map_add
-      map_smul' := by
-        intro a x
-        change e (a * x) =
-          (algebraMap F.valuationSubring
-            (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict
-              F).valuationSubring a) * e x
-        exact e.map_mul a x }
-  have hcompleteBase : IsAdicComplete F.maximalIdeal F.valuationSubring :=
+  let : IsAdicComplete (IsLocalRing.maximalIdeal F.valuationSubring) F.valuationSubring :=
     F.isAdicComplete
-  let : IsAdicComplete F.maximalIdeal F.valuationSubring := hcompleteBase
-  have hcompleteAsBase :
-      IsAdicComplete F.maximalIdeal
-        (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F).valuationSubring :=
-    isAdicComplete_of_linearEquiv
-      (M := F.valuationSubring)
-      (N := (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F).valuationSubring)
-      F.maximalIdeal eLin
-  have hcompleteMap :
-      IsAdicComplete
-        (F.maximalIdeal.map
-          (algebraMap F.valuationSubring
-            (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict
-            F).valuationSubring))
-        (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F).valuationSubring :=
-    (isAdicComplete_map_algebraMap_iff
-      (I := F.maximalIdeal)
-      (S := (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict
-        F).valuationSubring)).2 hcompleteAsBase
-  have hmap :
-      F.maximalIdeal.map
-          (algebraMap F.valuationSubring
-            (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict
-            F).valuationSubring) =
-        IsLocalRing.maximalIdeal
-          (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict
-          F).valuationSubring := by
-    change
-      F.maximalIdeal.map
-          (e : F.valuationSubring →+*
-            (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict
-              F).valuationSubring) =
-        IsLocalRing.maximalIdeal
-          (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F).valuationSubring
-    exact IsLocalRing.map_ringEquiv_maximalIdeal e
-  simpa [hmap] using hcompleteMap
+  exact isAdicComplete_maximalIdeal_of_ringEquiv e
 
 /-- The actual multiplicative range of a complete-DVF valuation is generated
 by the image of a discrete valuation generator. -/
@@ -171,7 +119,7 @@ theorem mrangeRestrict_units_isCyclic
     obtain ⟨x, hx⟩ :=
       MonoidHom.mem_mrange.mp
         ((η : MonoidHom.mrange
-          F.valuation.toMonoidWithZeroHom).2)
+          F.valuation.toMonoidWithZeroHom).property)
     let ηΓ : F.ValueGroupˣ :=
       Units.mk0
         (((η : MonoidHom.mrange

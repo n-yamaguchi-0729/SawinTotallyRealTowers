@@ -116,7 +116,7 @@ private theorem decompositionGroup_action_locallyConstant
     ((↑) : decompositionGroup K A → (L ≃ₐ[K] L)) ⁻¹'
       (((sigma : L ≃ₐ[K] L)) • (E.fixingSubgroup : Set (L ≃ₐ[K] L)))
   refine ⟨U, E.fixingSubgroup_isOpen.smul
-      (sigma : L ≃ₐ[K] L) |>.preimage continuous_subtype_val, ?_, ?_⟩
+      (sigma : L ≃ₐ[K] L) |>.preimage continuous_subtypeVal, ?_, ?_⟩
   · exact ⟨1, E.fixingSubgroup.one_mem, mul_one _⟩
   · intro tau htau
     rcases htau with ⟨g, hg, heq⟩
@@ -127,7 +127,7 @@ private theorem decompositionGroup_action_locallyConstant
     change (((tau : decompositionGroup K A) : L ≃ₐ[K] L) (a : L)) =
       (((sigma : decompositionGroup K A) : L ≃ₐ[K] L) (a : L))
     rw [← heq]
-    simp [AlgEquiv.mul_apply, hga]
+    simp only [smul_eq_mul, AlgEquiv.mul_apply, hga]
 
 private theorem decompositionGroup_continuousSMul
     (A : _root_.ValuationSubring L) :
@@ -380,9 +380,9 @@ theorem decompositionGroupResidueAction_surjective
       (G := decompositionGroup K A)
       (decompositionFixedMaximalIdeal K A)
       (IsLocalRing.maximalIdeal A) sigma
-  refine ⟨tau.1, ?_⟩
+  refine ⟨tau.val, ?_⟩
   have htau_eq :
-      decompositionGroupToMaximalIdealStabilizer (K := K) A tau.1 = tau := by
+      decompositionGroupToMaximalIdealStabilizer (K := K) A tau.val = tau := by
     apply Subtype.ext
     rfl
   change
@@ -390,7 +390,7 @@ theorem decompositionGroupResidueAction_surjective
         (IsLocalRing.maximalIdeal A)
         (decompositionFixedMaximalIdeal K A)
         (decompositionGroup K A)
-        (decompositionGroupToMaximalIdealStabilizer (K := K) A tau.1) =
+        (decompositionGroupToMaximalIdealStabilizer (K := K) A tau.val) =
       sigma
   rw [htau_eq]
   exact htau

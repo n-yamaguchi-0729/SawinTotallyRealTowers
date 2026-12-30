@@ -83,7 +83,7 @@ noncomputable def relativeUnrestrictedSPlaceDatum
     RelativeUnrestrictedSPlaceIndex (K := K) S →
       LocalPlaceDatum K L
   | Sum.inl v =>
-      { base := v.1
+      { base := v.val
         base_isNontrivial := v.isNontrivial
         extension :=
           infinitePlaceAbsoluteValueExtension
@@ -91,19 +91,19 @@ noncomputable def relativeUnrestrictedSPlaceDatum
             (chosenInfinitePlaceAbove_comap
               (L := L) v) }
   | Sum.inr v =>
-      { base := HeightOneSpectrum.adicAbv K v.1
+      { base := HeightOneSpectrum.adicAbv K v.val
         base_isNontrivial :=
-          RayClass.adicAbv_isNontrivial v.1
+          RayClass.adicAbv_isNontrivial v.val
         extension :=
           chosenFinitePlaceExtension
-            (L := L) v.1 }
+            (L := L) v.val }
 
 /-- The actual tensor-unit type attached to one unrestricted place. -/
 abbrev RelativeUnrestrictedSPlaceFactor
     (S : Finset (HeightOneSpectrum (𝓞 K))) :
     RelativeUnrestrictedSPlaceIndex (K := K) S → Type
   | Sum.inl v => (v.Completion ⊗[K] L)ˣ
-  | Sum.inr v => (v.1.adicCompletion K ⊗[K] L)ˣ
+  | Sum.inr v => (v.val.adicCompletion K ⊗[K] L)ˣ
 
 /-- Each unrestricted local tensor-unit factor is a commutative group. -/
 noncomputable instance relativeUnrestrictedSPlaceFactorCommGroup
@@ -145,7 +145,7 @@ noncomputable def relativeUnrestrictedSPlaceFactorsAction
           exact
             scalarTensorUnitsAction
               (K := K) (L := L)
-              (A := v.1.adicCompletion K)
+              (A := v.val.adicCompletion K)
   exact
     piMulDistribMulAction (L ≃ₐ[K] L)
       (RelativeUnrestrictedSPlaceFactor
@@ -173,9 +173,9 @@ noncomputable def
     | inr v =>
         exact
           finitePlaceTensorUnitsEquivLocalPlaceBlock
-            (K := K) (L := L) v.1
+            (K := K) (L := L) v.val
             (chosenFinitePlaceExtension
-              (L := L) v.1)
+              (L := L) v.val)
 
 omit [NumberField L] in
 /-- The unrestricted-factor realization is equivariant for the full
@@ -207,11 +207,11 @@ theorem
           (K := K) (L := L) (A := v.Completion)
       let :=
         decompositionGroupLocalUnitsAction
-          v.1 v.isNontrivial u
+          v.val v.isNontrivial u
       let : MulDistribMulAction (L ≃ₐ[K] L)
-          (LocalPlaceBlock v.1 v.isNontrivial u) :=
+          (LocalPlaceBlock v.val v.isNontrivial u) :=
         inducedMulDistribMulAction
-          (absoluteValueDecompositionGroup K u.1)
+          (absoluteValueDecompositionGroup K u.val)
       change
         infinitePlaceTensorUnitsEquivLocalPlaceBlock
             (K := K) (L := L) v v.isNontrivial u
@@ -225,31 +225,31 @@ theorem
           (K := K) (L := L) v v.isNontrivial u
           σ (z (Sum.inl v))
   | inr v =>
-      let u := chosenFinitePlaceExtension (L := L) v.1
+      let u := chosenFinitePlaceExtension (L := L) v.val
       let :=
         scalarTensorUnitsAction
-          (K := K) (L := L) (A := v.1.adicCompletion K)
+          (K := K) (L := L) (A := v.val.adicCompletion K)
       let :=
         decompositionGroupLocalUnitsAction
-          (HeightOneSpectrum.adicAbv K v.1)
-          (RayClass.adicAbv_isNontrivial v.1) u
+          (HeightOneSpectrum.adicAbv K v.val)
+          (RayClass.adicAbv_isNontrivial v.val) u
       let : MulDistribMulAction (L ≃ₐ[K] L)
           (LocalPlaceBlock
-            (HeightOneSpectrum.adicAbv K v.1)
-            (RayClass.adicAbv_isNontrivial v.1) u) :=
+            (HeightOneSpectrum.adicAbv K v.val)
+            (RayClass.adicAbv_isNontrivial v.val) u) :=
         inducedMulDistribMulAction
-          (absoluteValueDecompositionGroup K u.1)
+          (absoluteValueDecompositionGroup K u.val)
       change
         finitePlaceTensorUnitsEquivLocalPlaceBlock
-            (K := K) (L := L) v.1 u
+            (K := K) (L := L) v.val u
             (σ • z (Sum.inr v)) =
           σ •
             finitePlaceTensorUnitsEquivLocalPlaceBlock
-              (K := K) (L := L) v.1 u
+              (K := K) (L := L) v.val u
               (z (Sum.inr v))
       exact
         finitePlaceTensorUnitsEquivLocalPlaceBlock_smul
-          (K := K) (L := L) v.1 u
+          (K := K) (L := L) v.val u
           σ (z (Sum.inr v))
 
 /-- Reassociate the displayed unrestricted factors of
@@ -262,7 +262,7 @@ noncomputable def relativeUnrestrictedSPlaceFactorsEquivProd
           (v.Completion ⊗[K] L)ˣ) ×
         (∀ v :
           {v : HeightOneSpectrum (𝓞 K) // v ∈ S},
-          (v.1.adicCompletion K ⊗[K] L)ˣ) where
+          (v.val.adicCompletion K ⊗[K] L)ˣ) where
   toFun z :=
     ⟨fun v => z (Sum.inl v),
       fun v => z (Sum.inr v)⟩

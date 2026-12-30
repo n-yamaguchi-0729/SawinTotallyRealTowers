@@ -48,7 +48,7 @@ theorem absoluteDiscreteHom_inertia_support_finite
         s (finitePlaceAbsoluteDecompositionInclusion F v
           (finitePlaceAbsoluteInertiaInclusion F v sigma)) ≠ 1}.Finite := by
   let a : Gal(AlgebraicClosure F/F) →ₜ* Q :=
-    s.comp (absoluteGaloisGroupContinuousMulEquiv F).symm
+    s.comp (absoluteGaloisGroupContinuousMulEquiv F).symm.toContinuousMonoidHom
   let H : OpenSubgroup Gal(AlgebraicClosure F/F) :=
     ⟨a.toMonoidHom.ker, (isOpen_discrete ({1} : Set Q)).preimage a.continuous⟩
   let M := fixedFieldOfOpenSubgroup F H
@@ -70,13 +70,13 @@ theorem absoluteDiscreteHom_inertia_support_finite
     by_contra hram
     exact hv ⟨P, finitePlaceExtensionCentre_liesOver v wM, hram⟩
   have hmem := finitePlaceAbsoluteInertia_restrictNormal_mem_finiteInertia F M v sigma
-  change (sigma.1.1 : Gal(AlgebraicClosure F/F)).restrictNormal M ∈
+  change (sigma.val.val : Gal(AlgebraicClosure F/F)).restrictNormal M ∈
     HilbertRamification.Dedekind.inertiaGroup P.asIdeal Gal(M/F) at hmem
   have hbot : HilbertRamification.Dedekind.inertiaGroup P.asIdeal Gal(M/F) = ⊥ :=
     HilbertRamification.Dedekind.inertiaGroup_eq_bot_of_isUnramifiedAt P.asIdeal hP
-  have hrestrict : (sigma.1.1 : Gal(AlgebraicClosure F/F)).restrictNormal M = 1 := by
+  have hrestrict : (sigma.val.val : Gal(AlgebraicClosure F/F)).restrictNormal M = 1 := by
     simpa only [hbot, Subgroup.mem_bot] using hmem
-  have hker : (sigma.1.1 : Gal(AlgebraicClosure F/F)) ∈ M.fixingSubgroup := by
+  have hker : (sigma.val.val : Gal(AlgebraicClosure F/F)) ∈ M.fixingSubgroup := by
     rw [← IntermediateField.restrictNormalHom_ker M, MonoidHom.mem_ker]
     exact hrestrict
   rw [hfix] at hker

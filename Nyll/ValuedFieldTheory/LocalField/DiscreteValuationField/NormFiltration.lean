@@ -40,13 +40,13 @@ abbrev MapsFiltrationLevels : Prop :=
 def mapLevelOfMapsFiltrationLevels
     (hN : MapsFiltrationLevels N UG UH targetLevel) (n : ℕ) :
     UH.level n →* UG.level (targetLevel n) where
-  toFun x := ⟨N x.1, hN n x.2⟩
+  toFun x := ⟨N x.val, hN n x.property⟩
   map_one' := by
     apply Subtype.ext
     exact N.map_one
   map_mul' x y := by
     apply Subtype.ext
-    exact N.map_mul x.1 y.1
+    exact N.map_mul x.val y.val
 
 /--
 The defining evaluation formula for `mapLevelOfMapsFiltrationLevels` is
@@ -56,7 +56,7 @@ The defining evaluation formula for `mapLevelOfMapsFiltrationLevels` is
     (hN : MapsFiltrationLevels N UG UH targetLevel) (n : ℕ)
     (x : UH.level n) :
     (mapLevelOfMapsFiltrationLevels N UG UH targetLevel hN n x : G) =
-      N x.1 :=
+      N x.val :=
   rfl
 
 /-- The raw membership consequence of filtration compatibility. -/
@@ -95,10 +95,10 @@ theorem mapLevelOfMapsFiltrationLevels_surjective_iff
   constructor
   · intro hsurj y hy
     rcases hsurj ⟨y, hy⟩ with ⟨x, hx⟩
-    exact ⟨x.1, x.2, by
+    exact ⟨x.val, x.property, by
       simpa [mapLevelOfMapsFiltrationLevels_apply] using congr_arg Subtype.val hx⟩
   · intro h y
-    rcases h y.1 y.2 with ⟨x, hx, hxy⟩
+    rcases h y.val y.property with ⟨x, hx, hxy⟩
     exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
 
 /--
@@ -1013,7 +1013,7 @@ theorem quotientMapOfMapsFiltrationLevels_comp_targetLevelChange
   intro q
   refine QuotientGroup.induction_on q ?_
   intro x
-  simp [quotientMapOfMapsFiltrationLevels_apply_mk]
+  rfl
 
 /-- The quotient norm maps are natural in the source and target filtration
 levels. -/
@@ -1032,7 +1032,7 @@ theorem quotientMapOfMapsFiltrationLevels_sourceLevelChange
   intro q
   refine QuotientGroup.induction_on q ?_
   intro x
-  simp [quotientMapOfMapsFiltrationLevels_apply_mk]
+  rfl
 
 /-- Surjectivity of a quotient norm map descends when the target filtration
 level is coarsened. -/
@@ -1055,7 +1055,7 @@ theorem quotientMapOfMapsFiltrationLevels_surjective_of_targetLevelChange
   refine ⟨x, ?_⟩
   rw [← N.quotientMapOfMapsFiltrationLevels_comp_targetLevelChange
     UG UH targetLevel hN hle n]
-  simp [MonoidHom.comp_apply, hx, hy]
+  simp only [comp_apply, hx, hy]
 
 /-- Range-top form of
 `quotientMapOfMapsFiltrationLevels_surjective_of_targetLevelChange`. -/
@@ -1099,7 +1099,7 @@ theorem quotientMapOfMapsFiltrationLevels_surjective_of_sourceLevelChange
         (UH.quotient_level_mapOfLe hmn)) x = z
   rw [N.quotientMapOfMapsFiltrationLevels_sourceLevelChange
     UG UH targetLevel hN hmn htarget]
-  simp [MonoidHom.comp_apply, hx, hy]
+  simp only [comp_apply, hx, hy]
 
 /-- A filtration-compatible norm induces maps on principal-unit subquotients:
 `U_H^m/U_H^n → U_G^(targetLevel m)/U_G^(targetLevel n)`. -/

@@ -43,7 +43,7 @@ private theorem kummerH2_nsmul_eq_zero
     apply Subtype.ext
     funext a
     apply ULift.ext
-    change n • (c.1 a).down = 0
+    change n • (c.val a).down = 0
     simp only [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
   rw [← map_nsmul, hc, map_zero]
 
@@ -56,9 +56,9 @@ private theorem range_finite_card_le_of_nsmul
     Finite f.range ∧ Nat.card f.range ≤ n ^ Fintype.card ι := by
   classical
   let _ (i : ι) : Finite (B i) := hFinite i
-  let q : f.range → ∀ i, {x : B i // n • x = 0} := fun x i => ⟨x.1 i, by
-    have hx : n • x.1 = 0 := by
-      obtain ⟨a, ha⟩ := x.2
+  let q : f.range → ∀ i, {x : B i // n • x = 0} := fun x i => ⟨x.val i, by
+    have hx : n • x.val = 0 := by
+      obtain ⟨a, ha⟩ := x.property
       rw [← ha, ← map_nsmul, hA, map_zero]
     exact congrFun hx i⟩
   have hq : Function.Injective q := by
@@ -109,11 +109,11 @@ theorem finiteKummerSPlaceH2Localization_range_finite_natCard_le
   classical
   let B : {v : HeightOneSpectrum (𝓞 K) // v ∈ S} → Type := fun v =>
     groupCohomology
-      (Rep.ofMulDistribMulAction Gal(L / K) (v.1.adicCompletion K ⊗[K] L)ˣ) 2
+      (Rep.ofMulDistribMulAction Gal(L / K) (v.val.adicCompletion K ⊗[K] L)ˣ) 2
   have hFinite : ∀ v, Finite (B v) := fun v =>
-    (finitePGroupFinitePlaceFieldUnitsH2_finite_isAddCyclic K L n hP v.1).1
+    (finitePGroupFinitePlaceFieldUnitsH2_finite_isAddCyclic K L n hP v.val).1
   have hCard : ∀ v, Nat.card {x : B v // (n : ℕ) • x = 0} ≤ (n : ℕ) := fun v =>
-    finitePGroupFinitePlaceFieldUnitsH2_torsion_natCard_le K L n hP v.1 n n.pos
+    finitePGroupFinitePlaceFieldUnitsH2_torsion_natCard_le K L n hP v.val n n.pos
   have h := range_finite_card_le_of_nsmul B
     (finiteKummerSPlaceH2Localization K L S n hmu) n
     (kummerH2_nsmul_eq_zero Gal(L / K) n) hFinite hCard

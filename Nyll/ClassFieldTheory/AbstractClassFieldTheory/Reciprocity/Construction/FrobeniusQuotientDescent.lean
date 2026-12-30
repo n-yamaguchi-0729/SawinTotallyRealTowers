@@ -50,18 +50,18 @@ theorem frobeniusQuotientAction_coe_out (D : DegreeData G) (A : Rep.{uA} ℤ G)
     [hLnormal : (extensionSubgroup K L hLK).Normal]
     (q : K.toSubgroup ⧸ D.extensionInertiaWithin K L hLK)
     (a : ambientFixedAddSubgroup A (D.maximalUnramifiedField L)) :
-    (D.frobeniusQuotientAction A K L hLK q a).1 =
-      A.ρ (Quotient.out q).1 a.1 := by
+    (D.frobeniusQuotientAction A K L hLK q a).val =
+      A.ρ (Quotient.out q).val a.val := by
   let k : K.toSubgroup := Quotient.out q
   have hkq : (QuotientGroup.mk k :
       K.toSubgroup ⧸ D.extensionInertiaWithin K L hLK) = q :=
     Quotient.out_eq' q
   calc
-    (D.frobeniusQuotientAction A K L hLK q a).1 =
-        (D.frobeniusQuotientAction A K L hLK (QuotientGroup.mk k) a).1 :=
-      congrArg (fun z => (D.frobeniusQuotientAction A K L hLK z a).1) hkq.symm
-    _ = A.ρ k.1 a.1 := rfl
-    _ = A.ρ (Quotient.out q).1 a.1 := rfl
+    (D.frobeniusQuotientAction A K L hLK q a).val =
+        (D.frobeniusQuotientAction A K L hLK (QuotientGroup.mk k) a).val :=
+      congrArg (fun z => (D.frobeniusQuotientAction A K L hLK z a).val) hkq.symm
+    _ = A.ρ k.val a.val := rfl
+    _ = A.ρ (Quotient.out q).val a.val := rfl
 
 /-- The linear action of `G(\widetilde L/K)` on
 `A_{\widetilde L}`.  This packages the concrete quotient action from
@@ -75,17 +75,17 @@ noncomputable def frobeniusQuotientActionLinearMap (D : DegreeData G)
       ambientFixedAddSubgroup A (D.maximalUnramifiedField L) where
   toFun := D.frobeniusQuotientAction A K L hLK q
   map_add' a b := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro k
     apply Subtype.ext
-    change A.ρ k.1 (a.1 + b.1) = A.ρ k.1 a.1 + A.ρ k.1 b.1
-    exact map_add (A.ρ k.1) _ _
+    change A.ρ k.val (a.val + b.val) = A.ρ k.val a.val + A.ρ k.val b.val
+    exact map_add (A.ρ k.val) _ _
   map_smul' n a := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro k
     apply Subtype.ext
-    change A.ρ k.1 (n • a.1) = n • A.ρ k.1 a.1
-    exact map_zsmul (A.ρ k.1) n a.1
+    change A.ρ k.val (n • a.val) = n • A.ρ k.val a.val
+    exact map_zsmul (A.ρ k.val) n a.val
 
 /-- The actual `G(\widetilde L/K)`-representation on
 `A_{\widetilde L}` used in the universal norm-descent lemma. -/
@@ -98,14 +98,14 @@ noncomputable def frobeniusQuotientRepresentation (D : DegreeData G)
     { toFun := D.frobeniusQuotientActionLinearMap A K L hLK
       map_one' := by
         ext a
-        change A.ρ (1 : G) a.1 = a.1
+        change A.ρ (1 : G) a.val = a.val
         simp only [map_one, one_apply_eq_self]
       map_mul' := by
         intro q r
-        refine Quotient.inductionOn₂' q r ?_
+        refine Quotient.inductionOn₂ q r ?_
         intro k l
         ext a
-        change A.ρ (k.1 * l.1) a.1 = A.ρ k.1 (A.ρ l.1 a.1)
+        change A.ρ (k.val * l.val) a.val = A.ρ k.val (A.ρ l.val a.val)
         rw [map_mul]
         rfl }
 
@@ -218,11 +218,11 @@ theorem frobeniusPowerSum_sub_universalNormDescent (D : DegreeData G) (A : Rep.{
   unfold DegreeData.frobeniusPowerSum
   change
     (∑ i : Fin n,
-      D.frobeniusQuotientActionLinearMap A K L hLK (φ ^ i.1) (x - y)) =
+      D.frobeniusQuotientActionLinearMap A K L hLK (φ ^ i.val) (x - y)) =
       (∑ i : Fin n,
-        D.frobeniusQuotientActionLinearMap A K L hLK (φ ^ i.1) x) -
+        D.frobeniusQuotientActionLinearMap A K L hLK (φ ^ i.val) x) -
       ∑ i : Fin n,
-        D.frobeniusQuotientActionLinearMap A K L hLK (φ ^ i.1) y
+        D.frobeniusQuotientActionLinearMap A K L hLK (φ ^ i.val) y
   simp only [map_sub, Finset.sum_sub_distrib]
 
 /-- An orbit sum of an element fixed by its first translate is scalar
@@ -308,10 +308,10 @@ theorem frobeniusQuotientAction_fixed_of_degreeZero (D : DegreeData G)
     rw [← D.normalizedDegree_ker K]
     exact hkDegree
   let kI : (D.maximalUnramifiedField K.field).toSubgroup :=
-    ⟨k.1, ⟨k.2, hkInertia⟩⟩
+    ⟨k.val, ⟨k.property, hkInertia⟩⟩
   rw [← hkq]
   apply Subtype.ext
-  exact a.2 kI
+  exact a.property kI
 
 /-- Applying `N_{\widetilde L/\widetilde K}` to equation `(*)` kills
 all degree-zero differences.  Hence the norm of `u` is fixed by the
@@ -330,7 +330,7 @@ theorem maximalUnramifiedNorm_fixed_of_hstar (D : DegreeData G)
     (uᵢ : ι → ambientFixedAddSubgroup A (D.maximalUnramifiedField L))
     (hstar : D.frobeniusQuotientAction A K.field L hLK φ u - u =
       ∑ i ∈ s,
-        (D.frobeniusQuotientAction A K.field L hLK (τ i).1 (uᵢ i) - uᵢ i)) :
+        (D.frobeniusQuotientAction A K.field L hLK (τ i).val (uᵢ i) - uᵢ i)) :
     letI : Finite
         ((D.maximalUnramifiedField K.field).toSubgroup ⧸
           extensionSubgroup (D.maximalUnramifiedField K.field)
@@ -357,7 +357,7 @@ theorem maximalUnramifiedNorm_fixed_of_hstar (D : DegreeData G)
   simp only [map_sub, map_sum] at hnorm
   change J (N (D.frobeniusQuotientAction A K.field L hLK φ u)) - J (N u) =
     ∑ i ∈ s,
-      (J (N (D.frobeniusQuotientAction A K.field L hLK (τ i).1 (uᵢ i))) -
+      (J (N (D.frobeniusQuotientAction A K.field L hLK (τ i).val (uᵢ i))) -
         J (N (uᵢ i))) at hnorm
   have hφEquiv :
       J (N (D.frobeniusQuotientAction A K.field L hLK φ u)) =
@@ -366,17 +366,17 @@ theorem maximalUnramifiedNorm_fixed_of_hstar (D : DegreeData G)
       D.maximalUnramifiedNorm_frobeniusQuotientAction A K.field L hLK φ u
   rw [hφEquiv] at hnorm
   have hzero (i : ι) :
-      J (N (D.frobeniusQuotientAction A K.field L hLK (τ i).1 (uᵢ i))) =
+      J (N (D.frobeniusQuotientAction A K.field L hLK (τ i).val (uᵢ i))) =
         J (N (uᵢ i)) := by
     calc
-      J (N (D.frobeniusQuotientAction A K.field L hLK (τ i).1 (uᵢ i))) =
-          D.frobeniusQuotientAction A K.field L hLK (τ i).1 (J (N (uᵢ i))) := by
+      J (N (D.frobeniusQuotientAction A K.field L hLK (τ i).val (uᵢ i))) =
+          D.frobeniusQuotientAction A K.field L hLK (τ i).val (J (N (uᵢ i))) := by
         simpa [J, N] using
           D.maximalUnramifiedNorm_frobeniusQuotientAction
-            A K.field L hLK (τ i).1 (uᵢ i)
+            A K.field L hLK (τ i).val (uᵢ i)
       _ = J (N (uᵢ i)) := by
         simpa [J, N] using D.frobeniusQuotientAction_fixed_of_degreeZero
-          A K L hLK (τ i).1 (τ i).2 (N (uᵢ i))
+          A K L hLK (τ i).val (τ i).property (N (uᵢ i))
   simp_rw [hzero] at hnorm
   have hnormzero :
       D.frobeniusQuotientAction A K.field L hLK φ (J (N u)) - J (N u) = 0 := by
@@ -403,7 +403,7 @@ theorem descend_maximalUnramified_fixed_of_finiteSupport (D : DegreeData G)
         fixedFieldInclusion A (D.maximalUnramifiedField K.field)
           (D.maximalUnramifiedField L) (D.maximalUnramifiedField_mono hLK) aI)
     (hfixed :
-      D.frobeniusQuotientAction A K.field L hLK φ.1
+      D.frobeniusQuotientAction A K.field L hLK φ.val
           (fixedFieldInclusion A (D.maximalUnramifiedField K.field)
             (D.maximalUnramifiedField L) (D.maximalUnramifiedField_mono hLK) aI) =
         fixedFieldInclusion A (D.maximalUnramifiedField K.field)
@@ -413,50 +413,50 @@ theorem descend_maximalUnramified_fixed_of_finiteSupport (D : DegreeData G)
         (D.maximalUnramifiedField_le K.field) aK = aI := by
   let hPfinite : Finite
       (K.field.toSubgroup ⧸ extensionSubgroup K.field P.field P.below) := P.finite
-  let f : K.field.toSubgroup := Quotient.out φ.1
+  let f : K.field.toSubgroup := Quotient.out φ.val
   have hfφ :
       (QuotientGroup.mk f :
-        K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = φ.1 :=
-    Quotient.out_eq' φ.1
+        K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = φ.val :=
+    Quotient.out_eq' φ.val
   have hfDegree : D.normalizedDegree K f =
       Multiplicative.ofAdd (1 : ZHat) := by
     calc
       D.normalizedDegree K f =
           D.extensionNormalizedDegree K L hLK (QuotientGroup.mk f) := rfl
-      _ = D.extensionNormalizedDegree K L hLK φ.1 :=
+      _ = D.extensionNormalizedDegree K L hLK φ.val :=
         congrArg (D.extensionNormalizedDegree K L hLK) hfφ
       _ = (Multiplicative.ofAdd (1 : ZHat)) ^
             D.frobeniusExponent K L hLK φ :=
         D.extensionNormalizedDegree_frobenius_eq_pow K L hLK φ
-      _ = Multiplicative.ofAdd (1 : ZHat) := by simp [hφ]
-  have hfFixed : A.ρ f.1 aI.1 = aI.1 := by
+      _ = Multiplicative.ofAdd (1 : ZHat) := by simp only [hφ, pow_one]
+  have hfFixed : A.ρ f.val aI.val = aI.val := by
     rw [← hfφ] at hfixed
     exact congrArg Subtype.val hfixed
-  have hfPowFixed (n : ℕ) : A.ρ (f.1 ^ n) aI.1 = aI.1 := by
+  have hfPowFixed (n : ℕ) : A.ρ (f.val ^ n) aI.val = aI.val := by
     induction n with
     | zero =>
         simp only [pow_zero, map_one, one_apply_eq_self]
     | succ n ih =>
         rw [pow_succ, map_mul]
-        change A.ρ (f.1 ^ n) (A.ρ f.1 aI.1) = aI.1
+        change A.ρ (f.val ^ n) (A.ρ f.val aI.val) = aI.val
         rw [hfFixed, ih]
-  have hsval : aP.1 = aI.1 := congrArg Subtype.val hsupport
-  have hKfixed (k : K.field.toSubgroup) : A.ρ k.1 aI.1 = aI.1 := by
+  have hsval : aP.val = aI.val := congrArg Subtype.val hsupport
+  have hKfixed (k : K.field.toSubgroup) : A.ρ k.val aI.val = aI.val := by
     obtain ⟨q, hqk⟩ := D.frobeniusRestriction_surjective K P.field P.below
       (QuotientGroup.mk k)
-    obtain ⟨n, _hn, hqDegree⟩ := q.2
-    let t : K.field.toSubgroup := Quotient.out q.1
+    obtain ⟨n, _hn, hqDegree⟩ := q.property
+    let t : K.field.toSubgroup := Quotient.out q.val
     have htq :
         (QuotientGroup.mk t :
-          K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field P.field P.below) = q.1 :=
-      Quotient.out_eq' q.1
+          K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field P.field P.below) = q.val :=
+      Quotient.out_eq' q.val
     have htDegree : D.normalizedDegree K t =
         (Multiplicative.ofAdd (1 : ZHat)) ^ n := by
       calc
         D.normalizedDegree K t =
             D.extensionNormalizedDegree K P.field P.below
               (QuotientGroup.mk t) := rfl
-        _ = D.extensionNormalizedDegree K P.field P.below q.1 :=
+        _ = D.extensionNormalizedDegree K P.field P.below q.val :=
           congrArg (D.extensionNormalizedDegree K P.field P.below) htq
         _ = _ := hqDegree
     let z : K.field.toSubgroup := t⁻¹ * f ^ n
@@ -465,15 +465,16 @@ theorem descend_maximalUnramified_fixed_of_finiteSupport (D : DegreeData G)
       change D.normalizedDegree K z = 1
       rw [map_mul, map_inv, map_pow, htDegree, hfDegree, inv_mul_cancel]
     let zI : (D.maximalUnramifiedField K.field).toSubgroup :=
-      ⟨z.1, ⟨z.2, hzInertia⟩⟩
-    have hzFixed : A.ρ z.1 aI.1 = aI.1 := aI.2 zI
-    have htFixed : A.ρ t.1 aI.1 = aI.1 := by
+      ⟨z.val, ⟨z.property, hzInertia⟩⟩
+    have hzFixed : A.ρ z.val aI.val = aI.val := aI.property zI
+    have htFixed : A.ρ t.val aI.val = aI.val := by
       calc
-        A.ρ t.1 aI.1 = A.ρ t.1 (A.ρ z.1 aI.1) :=
-          congrArg (A.ρ t.1) hzFixed.symm
-        _ = A.ρ (t.1 * z.1) aI.1 := by rw [map_mul]; rfl
-        _ = A.ρ (f.1 ^ n) aI.1 := by simp [z]
-        _ = aI.1 := hfPowFixed n
+        A.ρ t.val aI.val = A.ρ t.val (A.ρ z.val aI.val) :=
+          congrArg (A.ρ t.val) hzFixed.symm
+        _ = A.ρ (t.val * z.val) aI.val := by rw [map_mul]; rfl
+        _ = A.ρ (f.val ^ n) aI.val := by simp only [Subgroup.coe_mul, InvMemClass.coe_inv,
+            SubmonoidClass.coe_pow, mul_inv_cancel_left, map_pow, z]
+        _ = aI.val := hfPowFixed n
     have htk :
         (QuotientGroup.mk t :
           K.field.toSubgroup ⧸ extensionSubgroup K.field P.field P.below) =
@@ -481,23 +482,23 @@ theorem descend_maximalUnramified_fixed_of_finiteSupport (D : DegreeData G)
       calc
         QuotientGroup.mk t =
             D.extensionRestriction K.field P.field P.below (QuotientGroup.mk t) := rfl
-        _ = D.extensionRestriction K.field P.field P.below q.1 :=
+        _ = D.extensionRestriction K.field P.field P.below q.val :=
           congrArg (D.extensionRestriction K.field P.field P.below) htq
         _ = QuotientGroup.mk k := hqk
     have hrel : t⁻¹ * k ∈ extensionSubgroup K.field P.field P.below :=
       QuotientGroup.eq.mp htk
-    let rP : P.field.toSubgroup := ⟨(t⁻¹ * k).1, hrel⟩
-    have hrval : rP.1 = (t⁻¹ * k).1 := rfl
-    have hrval' : rP.1 = t.1⁻¹ * k.1 := hrval
-    have hrFixed : A.ρ (t.1⁻¹ * k.1) aI.1 = aI.1 := by
+    let rP : P.field.toSubgroup := ⟨(t⁻¹ * k).val, hrel⟩
+    have hrval : rP.val = (t⁻¹ * k).val := rfl
+    have hrval' : rP.val = t.val⁻¹ * k.val := hrval
+    have hrFixed : A.ρ (t.val⁻¹ * k.val) aI.val = aI.val := by
       rw [← hsval, ← hrval']
-      exact aP.2 rP
+      exact aP.property rP
     calc
-      A.ρ k.1 aI.1 = A.ρ (t.1 * (t.1⁻¹ * k.1)) aI.1 := by rw [mul_inv_cancel_left]
-      _ = A.ρ t.1 (A.ρ (t.1⁻¹ * k.1) aI.1) := by rw [map_mul]; rfl
-      _ = A.ρ t.1 aI.1 := by rw [hrFixed]
-      _ = aI.1 := htFixed
-  let aK : ambientFixedAddSubgroup A K.field := ⟨aI.1, hKfixed⟩
+      A.ρ k.val aI.val = A.ρ (t.val * (t.val⁻¹ * k.val)) aI.val := by rw [mul_inv_cancel_left]
+      _ = A.ρ t.val (A.ρ (t.val⁻¹ * k.val) aI.val) := by rw [map_mul]; rfl
+      _ = A.ρ t.val aI.val := by rw [hrFixed]
+      _ = aI.val := htFixed
+  let aK : ambientFixedAddSubgroup A K.field := ⟨aI.val, hKfixed⟩
   refine ⟨aK, ?_⟩
   apply Subtype.ext
   rfl

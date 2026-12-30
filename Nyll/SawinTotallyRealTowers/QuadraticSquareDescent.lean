@@ -70,9 +70,9 @@ theorem isSquare_algebraMap_iff_of_quadraticGenerator
     have hLinear : (x ^ 2 + a * y ^ 2 - b) • B 0 + (2 * x * y) • B 1 = 0 := by
       simpa only [hB0, hB1, Algebra.smul_def, mul_one] using hLinearField
     have hCross := congrArg (fun z : E ↦ B.repr z 1) hLinear
-    simp only [map_add, map_smul, map_zero, Finsupp.add_apply, Finsupp.smul_apply,
+    simp only [map_add, map_smul, map_zero, add_apply, smul_apply,
       Module.Basis.repr_self_apply, zero_ne_one, ↓reduceIte, eq_self,
-      smul_eq_mul, mul_zero, mul_one, zero_add, Finsupp.zero_apply] at hCross
+      smul_eq_mul, mul_zero, mul_one, zero_add, zero_apply] at hCross
     have hxy : x * y = 0 :=
       (mul_eq_zero.mp (show (2 : F) * (x * y) = 0 by
         simpa only [mul_assoc] using hCross)).resolve_left hTwo

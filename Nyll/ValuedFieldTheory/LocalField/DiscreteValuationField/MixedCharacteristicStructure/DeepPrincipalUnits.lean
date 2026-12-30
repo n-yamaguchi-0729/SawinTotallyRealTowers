@@ -106,7 +106,7 @@ theorem continuous_qpadicNumbersAlgebra_ofWithZeroValuation
       (fun x : ℚ_[p] =>
         ((F.qpadicNumbersEquivQpadicClosureSubfield x :
           F.qpadicClosureSubfield) : K))
-    exact continuous_subtype_val.comp
+    exact continuous_subtypeVal.comp
       F.qpadicNumbersToQpadicClosureSubfield_isUniformInducing.uniformContinuous.continuous
   have huniform :
       (Valued.mk' v).toUniformSpace =
@@ -135,7 +135,7 @@ theorem continuous_padicIntToValuationSubring_ofWithZeroValuation
   intro F sharedOwner2 sharedOwner3
   apply Continuous.subtype_mk
   exact (continuous_qpadicNumbersAlgebra_ofWithZeroValuation v).comp
-    continuous_subtype_val
+    continuous_subtypeVal
 
 /-- The natural scalar multiplication of `Z_p` on `O_K` is continuous. -/
 theorem continuousSMul_padicInt_valuationSubring_ofWithZeroValuation
@@ -157,10 +157,10 @@ theorem continuousSMul_padicInt_valuationSubring_ofWithZeroValuation
       ((F.padicIntToValuationSubring z.1 :
         F.toCompleteDVF.valuationSubring) : K) * (z.2 : K))
   exact
-    (continuous_subtype_val.comp
+    (continuous_subtypeVal.comp
       ((continuous_padicIntToValuationSubring_ofWithZeroValuation v).comp
         continuous_fst)).mul
-      (continuous_subtype_val.comp continuous_snd)
+      (continuous_subtypeVal.comp continuous_snd)
 
 /-- The induced action on every maximal-ideal power is continuous. -/
 theorem continuousSMul_padicInt_maximalIdealPow_ofWithZeroValuation
@@ -186,7 +186,7 @@ theorem continuousSMul_padicInt_maximalIdealPow_ofWithZeroValuation
         ((F.toCompleteDVF.maximalIdeal ^ n :
           Ideal F.toCompleteDVF.valuationSubring)) =>
       z.1 • (z.2 : F.toCompleteDVF.valuationSubring))
-  exact continuous_fst.smul (continuous_subtype_val.comp continuous_snd)
+  exact continuous_fst.smul (continuous_subtypeVal.comp continuous_snd)
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   higherPrincipalUnitGroup
@@ -233,7 +233,7 @@ theorem continuousSMul_padicInt_higherPrincipalUnit_ofWithZeroValuation
     continuousSMul_padicInt_firstPrincipalUnit_ofWithZeroValuation v
   have hinc : Continuous (F.higherPrincipalUnitAddToFirst hr) := by
     apply Continuous.subtype_mk
-    exact continuous_subtype_val
+    exact continuous_subtypeVal
   have hsmulFirst : Continuous
       (fun z : ℤ_[F.residueCharacteristic] ×
           Additive (higherPrincipalUnitGroup
@@ -242,7 +242,7 @@ theorem continuousSMul_padicInt_higherPrincipalUnit_ofWithZeroValuation
     continuous_fst.smul (hinc.comp continuous_snd)
   refine ⟨?_⟩
   apply Continuous.subtype_mk
-  apply (continuous_subtype_val.comp hsmulFirst).congr
+  apply (continuous_subtypeVal.comp hsmulFirst).congr
   intro z
   exact congrArg
     (fun y :
@@ -290,10 +290,10 @@ noncomputable def mixed_maximalIdealPowHomeomorphPi_ofWithZeroValuation
     apply Continuous.subtype_mk
     apply Continuous.subtype_mk
     exact
-      (continuous_subtype_val.comp
-        (continuous_subtype_val.comp continuous_fst)).add
-      (continuous_subtype_val.comp
-        (continuous_subtype_val.comp continuous_snd))
+      (continuous_subtypeVal.comp
+        (continuous_subtypeVal.comp continuous_fst)).add
+      (continuous_subtypeVal.comp
+        (continuous_subtypeVal.comp continuous_snd))
   let b : Basis (Fin d) ℤ_[p]
       ((F.toCompleteDVF.maximalIdeal ^ n :
         Ideal F.toCompleteDVF.valuationSubring)) :=

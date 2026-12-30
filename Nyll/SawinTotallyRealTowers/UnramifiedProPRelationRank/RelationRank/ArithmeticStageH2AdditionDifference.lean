@@ -77,20 +77,20 @@ theorem arithmeticStageH2AdditionDifference_inertia_of_not_mem
     (hv : v ∉ arithmeticStageH2UniformRamifiedPlaces F n hpOdd U)
     (sigma : finitePlaceAbsoluteInertiaSubgroup F v) :
     arithmeticStageH2AdditionDifference F n hpOdd U x y
-      (finitePlaceAbsoluteDecompositionInclusion F v sigma.1) = 1 := by
+      (finitePlaceAbsoluteDecompositionInclusion F v sigma.val) = 1 := by
   have hxy := arithmeticStageH2GlobalLiftAtFinitePlace_inertia_le_ker_of_not_mem_uniform
-    F n hpOdd U (x + y) v hv sigma.2
+    F n hpOdd U (x + y) v hv sigma.property
   have hx := arithmeticStageH2GlobalLiftAtFinitePlace_inertia_le_ker_of_not_mem_uniform
-    F n hpOdd U x v hv sigma.2
+    F n hpOdd U x v hv sigma.property
   have hy := arithmeticStageH2GlobalLiftAtFinitePlace_inertia_le_ker_of_not_mem_uniform
-    F n hpOdd U y v hv sigma.2
-  change arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U (x + y) v sigma.1 = 1 at hxy
-  change arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.1 = 1 at hx
-  change arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U y v sigma.1 = 1 at hy
+    F n hpOdd U y v hv sigma.property
+  change arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U (x + y) v sigma.val = 1 at hxy
+  change arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.val = 1 at hx
+  change arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U y v sigma.val = 1 at hy
   change Multiplicative.ofAdd
-    ((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U (x + y) v sigma.1).left.down -
-      ((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.1).left.down +
-        (arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U y v sigma.1).left.down)) = 1
+    ((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U (x + y) v sigma.val).left.down -
+      ((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.val).left.down +
+        (arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U y v sigma.val).left.down)) = 1
   rw [hxy, hx, hy]
   change (0 : ZMod (n : ℕ)) - (0 + 0) = 0
   simp only [add_zero, sub_self]
@@ -98,18 +98,18 @@ theorem arithmeticStageH2AdditionDifference_inertia_of_not_mem
 /-- On inertia, the local additivity defect is the restriction of the actual global defect. -/
 theorem arithmeticStageH2AdditionDifference_inertia
     (v : HeightOneSpectrum (𝓞 F)) (sigma : finitePlaceAbsoluteInertiaSubgroup F v) :
-    (arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U (x + y) v sigma.1).toAdd -
-      ((arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U x v sigma.1).toAdd +
-        (arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U y v sigma.1).toAdd) =
+    (arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U (x + y) v sigma.val).toAdd -
+      ((arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U x v sigma.val).toAdd +
+        (arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U y v sigma.val).toAdd) =
       (arithmeticStageH2AdditionDifference F n hpOdd U x y
-        (finitePlaceAbsoluteDecompositionInclusion F v sigma.1)).toAdd := by
+        (finitePlaceAbsoluteDecompositionInclusion F v sigma.val)).toAdd := by
   change
-    ((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U (x + y) v sigma.1).left.down -
-      (arithmeticStageH2AbsoluteLocalLift F (n : ℕ) U (x + y) v sigma.1).left.down) -
-    (((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.1).left.down -
-      (arithmeticStageH2AbsoluteLocalLift F (n : ℕ) U x v sigma.1).left.down) +
-    ((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U y v sigma.1).left.down -
-      (arithmeticStageH2AbsoluteLocalLift F (n : ℕ) U y v sigma.1).left.down)) = _
+    ((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U (x + y) v sigma.val).left.down -
+      (arithmeticStageH2AbsoluteLocalLift F (n : ℕ) U (x + y) v sigma.val).left.down) -
+    (((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.val).left.down -
+      (arithmeticStageH2AbsoluteLocalLift F (n : ℕ) U x v sigma.val).left.down) +
+    ((arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U y v sigma.val).left.down -
+      (arithmeticStageH2AbsoluteLocalLift F (n : ℕ) U y v sigma.val).left.down)) = _
   rw [arithmeticStageH2AbsoluteLocalLift_inertia F (n : ℕ) U (x + y) v sigma,
     arithmeticStageH2AbsoluteLocalLift_inertia F (n : ℕ) U x v sigma,
     arithmeticStageH2AbsoluteLocalLift_inertia F (n : ℕ) U y v sigma]

@@ -35,6 +35,26 @@ universe u
 
 variable (K : Type u) [Field K]
 
+private theorem cosetMul_bijective {G M : Type*} [Group G] [CommGroup M]
+    (χ : G →* M) (hχ : Function.Injective χ) :
+    Function.Bijective (fun p : (M ⧸ χ.range) × G => Quotient.out p.1 * χ p.2) := by
+  constructor
+  · rintro ⟨q, σ⟩ ⟨r, τ⟩ h
+    have hq : q = r := by
+      have hm := congrArg (fun z : M => (QuotientGroup.mk z : M ⧸ χ.range)) h
+      rw [QuotientGroup.mk_mul_of_mem _ (show χ σ ∈ χ.range from ⟨σ, rfl⟩),
+        QuotientGroup.mk_mul_of_mem _ (show χ τ ∈ χ.range from ⟨τ, rfl⟩)] at hm
+      simpa only [Quotient.out_eq'] using hm
+    subst r
+    exact Prod.ext rfl (hχ (mul_left_cancel h))
+  · intro z
+    let q : M ⧸ χ.range := QuotientGroup.mk z
+    have hrel : (Quotient.out q)⁻¹ * z ∈ χ.range := by
+      apply QuotientGroup.leftRel_apply.mp
+      exact @Quotient.exact' M (QuotientGroup.leftRel χ.range) _ _ (Quotient.out_eq' q)
+    obtain ⟨σ, hσ⟩ := hrel
+    exact ⟨(q, σ), by change Quotient.out q * χ σ = z; rw [hσ, mul_inv_cancel_left]⟩
+
 /-- If both `a` and `1 - a` are nonzero, then `a` is a norm from the simple
 Kummer extension obtained by adjoining an `n`-th root of `1 - a`. -/
 theorem unit_mem_localNormSubgroup_chosenSimpleKummerExtension_one_sub
@@ -65,54 +85,24 @@ theorem unit_mem_localNormSubgroup_chosenSimpleKummerExtension_one_sub
   have hchi : Function.Injective chi := by
     simpa only [chi, E] using
       chosenSimpleKummerRootCharacter_injective K n hnK hmu b
-  let indexMap : Q × Gal(E / K) → mu := fun p =>
-    Quotient.out p.1 * chi p.2
-  have indexMap_injective : Function.Injective indexMap := by
-    rintro ⟨q, sigma⟩ ⟨r, tau⟩ h
-    have hchi_sigma : chi sigma ∈ H := ⟨sigma, rfl⟩
-    have hchi_tau : chi tau ∈ H := ⟨tau, rfl⟩
-    have hq : q = r := by
-      have hm := congrArg
-        (fun z : mu => (QuotientGroup.mk z : Q)) h
-      rw [QuotientGroup.mk_mul_of_mem _ hchi_sigma,
-        QuotientGroup.mk_mul_of_mem _ hchi_tau] at hm
-      simpa only [Quotient.out_eq'] using hm
-    subst r
-    have hsigma : sigma = tau := by
-      apply hchi
-      exact mul_left_cancel h
-    subst tau
-    rfl
-  have indexMap_surjective : Function.Surjective indexMap := by
-    intro z
-    let q : Q := QuotientGroup.mk z
-    have hrel : (Quotient.out q) ⁻¹ * z ∈ H := by
-      apply QuotientGroup.leftRel_apply.mp
-      exact @Quotient.exact' mu (QuotientGroup.leftRel H) _ _
-        (by simpa only [q] using Quotient.out_eq' q)
-    change (Quotient.out q) ⁻¹ * z ∈ chi.range at hrel
-    rcases hrel with ⟨sigma, hsigma⟩
-    refine ⟨(q, sigma), ?_⟩
-    change Quotient.out q * chi sigma = z
-    rw [hsigma]
-    exact mul_inv_cancel_left _ _
   let indexEquiv : Q × Gal(E / K) ≃ mu :=
-    Equiv.ofBijective indexMap ⟨indexMap_injective, indexMap_surjective⟩
+    Equiv.ofBijective (fun p => Quotient.out p.1 * chi p.2)
+      (cosetMul_bijective chi hchi)
   have indexEquiv_apply (q : Q) (sigma : Gal(E / K)) :
       indexEquiv (q, sigma) = Quotient.out q * chi sigma := by
     rfl
   have factor_ne (q : Q) :
-      1 - ((((Quotient.out q : mu).1 : Eˣ) : E) * (beta : E)) ≠ 0 := by
+      1 - ((((Quotient.out q : mu).val : Eˣ) : E) * (beta : E)) ≠ 0 := by
     intro hzero
-    have hmul : (Quotient.out q : mu).1 * beta = 1 := by
+    have hmul : (Quotient.out q : mu).val * beta = 1 := by
       apply Units.ext
       exact (sub_eq_zero.mp hzero).symm
     have hb_map : Units.map (algebraMap K E).toMonoidHom b = 1 := by
       calc
         Units.map (algebraMap K E).toMonoidHom b = beta ^ (n : ℕ) :=
           (chosenSimpleKummerRootUnit_pow K n hnK b).symm
-        _ = ((Quotient.out q : mu).1 * beta) ^ (n : ℕ) := by
-          rw [mul_pow, (Quotient.out q : mu).2, one_mul]
+        _ = ((Quotient.out q : mu).val * beta) ^ (n : ℕ) := by
+          rw [mul_pow, (Quotient.out q : mu).property, one_mul]
         _ = 1 := by rw [hmul, one_pow]
     have hb : b = 1 :=
       (Units.map_injective (f := (algebraMap K E).toMonoidHom)
@@ -122,16 +112,16 @@ theorem unit_mem_localNormSubgroup_chosenSimpleKummerExtension_one_sub
     exact a.ne_zero (sub_eq_self.mp hb_val)
   let factor (q : Q) : Eˣ :=
     Units.mk0
-      (1 - ((((Quotient.out q : mu).1 : Eˣ) : E) * (beta : E)))
+      (1 - ((((Quotient.out q : mu).val : Eˣ) : E) * (beta : E)))
       (factor_ne q)
   let witness : Eˣ := ∏ q : Q, factor q
   let hbase : NthRootsOfUnityInBase (K := K) (L := E) n :=
     nthRootsOfUnityInBase_of_primitiveRoots
       (K := K) (L := E) n hmu
   have chi_mul_beta (sigma : Gal(E / K)) :
-      (chi sigma).1 * beta = Units.map sigma.toMonoidHom beta := by
+      (chi sigma).val * beta = Units.map sigma.toMonoidHom beta := by
     change
-      (chosenSimpleKummerRootCharacter K n hnK hmu b sigma).1 * beta =
+      (chosenSimpleKummerRootCharacter K n hnK hmu b sigma).val * beta =
         Units.map sigma.toMonoidHom beta
     rw [chosenSimpleKummerRootCharacter_apply]
     change
@@ -144,45 +134,45 @@ theorem unit_mem_localNormSubgroup_chosenSimpleKummerExtension_one_sub
     rfl
   have map_factor (sigma : Gal(E / K)) (q : Q) :
       sigma (factor q : E) =
-        1 - (((((Quotient.out q : mu) * chi sigma).1 : Eˣ) : E) *
+        1 - (((((Quotient.out q : mu) * chi sigma).val : Eˣ) : E) *
           (beta : E)) := by
     have hroot_fixed := nthRootsOfUnity_fixed n hbase sigma
-      (Quotient.out q : mu).1 (Quotient.out q : mu).2
+      (Quotient.out q : mu).val (Quotient.out q : mu).property
     change
-      Units.map sigma.toMonoidHom (Quotient.out q : mu).1 =
-        (Quotient.out q : mu).1 at hroot_fixed
+      Units.map sigma.toMonoidHom (Quotient.out q : mu).val =
+        (Quotient.out q : mu).val at hroot_fixed
     have hroot_fixed_val := congrArg Units.val hroot_fixed
     have hbeta_val := congrArg Units.val (chi_mul_beta sigma)
     change
       sigma
-          (1 - (((Quotient.out q : mu).1 : Eˣ) : E) * (beta : E)) =
-        1 - (((((Quotient.out q : mu) * chi sigma).1 : Eˣ) : E) *
+          (1 - (((Quotient.out q : mu).val : Eˣ) : E) * (beta : E)) =
+        1 - (((((Quotient.out q : mu) * chi sigma).val : Eˣ) : E) *
           (beta : E))
     rw [map_sub, map_one, map_mul]
     change
-      sigma ((((Quotient.out q : mu).1 : Eˣ) : E)) =
-        (((Quotient.out q : mu).1 : Eˣ) : E) at hroot_fixed_val
+      sigma ((((Quotient.out q : mu).val : Eˣ) : E)) =
+        (((Quotient.out q : mu).val : Eˣ) : E) at hroot_fixed_val
     change
-      ((((chi sigma).1 * beta : Eˣ) : E)) = sigma (beta : E) at hbeta_val
+      ((((chi sigma).val * beta : Eˣ) : E)) = sigma (beta : E) at hbeta_val
     rw [hroot_fixed_val, ← hbeta_val]
     change
-      1 - ((((Quotient.out q : mu).1 : Eˣ) : E) *
-          ((((chi sigma).1 : Eˣ) : E) * (beta : E))) =
-        1 - (((((Quotient.out q : mu).1 : Eˣ) : E) *
-          (((chi sigma).1 : Eˣ) : E)) * (beta : E))
+      1 - ((((Quotient.out q : mu).val : Eˣ) : E) *
+          ((((chi sigma).val : Eˣ) : E) * (beta : E))) =
+        1 - (((((Quotient.out q : mu).val : Eˣ) : E) *
+          (((chi sigma).val : Eˣ) : E)) * (beta : E))
     rw [mul_assoc]
   let rootsEquiv :
       mu ≃ {z : E // z ∈ Polynomial.nthRootsFinset (n : ℕ) (1 : E)} :=
     { toFun := fun z =>
-        ⟨((z.1 : Eˣ) : E), by
+        ⟨((z.val : Eˣ) : E), by
           rw [Polynomial.mem_nthRootsFinset n.pos]
-          exact congrArg Units.val z.2⟩
+          exact congrArg Units.val z.property⟩
       invFun := fun z =>
-        ⟨Units.mk0 z.1
-            (Polynomial.ne_zero_of_mem_nthRootsFinset one_ne_zero z.2),
+        ⟨Units.mk0 z.val
+            (Polynomial.ne_zero_of_mem_nthRootsFinset one_ne_zero z.property),
           by
             apply Units.ext
-            exact (Polynomial.mem_nthRootsFinset n.pos (1 : E)).1 z.2⟩
+            exact (Polynomial.mem_nthRootsFinset n.pos (1 : E)).1 z.property⟩
       left_inv := by
         intro z
         apply Subtype.ext
@@ -194,7 +184,7 @@ theorem unit_mem_localNormSubgroup_chosenSimpleKummerExtension_one_sub
         rfl }
   have roots_product :
       Finset.univ.prod
-          (fun z : mu => 1 - (((z.1 : Eˣ) : E) * (beta : E))) =
+          (fun z : mu => 1 - (((z.val : Eˣ) : E) * (beta : E))) =
         1 - (beta : E) ^ (n : ℕ) := by
     obtain ⟨zeta, hzeta_mem⟩ := hmu
     have hzeta : IsPrimitiveRoot zeta (n : ℕ) :=
@@ -203,7 +193,7 @@ theorem unit_mem_localNormSubgroup_chosenSimpleKummerExtension_one_sub
       hzeta.map_of_injective (algebraMap K E).injective
     calc
       Finset.univ.prod
-          (fun z : mu => 1 - (((z.1 : Eˣ) : E) * (beta : E))) =
+          (fun z : mu => 1 - (((z.val : Eˣ) : E) * (beta : E))) =
           Finset.univ.prod
             (fun z : {z : E //
                 z ∈ Polynomial.nthRootsFinset (n : ℕ) (1 : E)} =>
@@ -238,7 +228,7 @@ theorem unit_mem_localNormSubgroup_chosenSimpleKummerExtension_one_sub
       simp only [witness, Units.coe_prod, map_prod]
     _ = Finset.univ.prod (fun sigma : Gal(E / K) =>
           Finset.univ.prod (fun q : Q =>
-            1 - (((((Quotient.out q : mu) * chi sigma).1 : Eˣ) : E) *
+            1 - (((((Quotient.out q : mu) * chi sigma).val : Eˣ) : E) *
               (beta : E)))) := by
       apply Finset.prod_congr rfl
       intro sigma _
@@ -246,11 +236,11 @@ theorem unit_mem_localNormSubgroup_chosenSimpleKummerExtension_one_sub
       intro q _
       exact map_factor sigma q
     _ = Finset.univ.prod (fun p : Q × Gal(E / K) =>
-          1 - (((((Quotient.out p.1 : mu) * chi p.2).1 : Eˣ) : E) *
+          1 - (((((Quotient.out p.1 : mu) * chi p.2).val : Eˣ) : E) *
             (beta : E))) := by
       exact (Fintype.prod_prod_type_right' _).symm
     _ = Finset.univ.prod
-          (fun z : mu => 1 - (((z.1 : Eˣ) : E) * (beta : E))) := by
+          (fun z : mu => 1 - (((z.val : Eˣ) : E) * (beta : E))) := by
       exact Fintype.prod_equiv indexEquiv _ _ (by
         intro p
         rw [indexEquiv_apply p.1 p.2])

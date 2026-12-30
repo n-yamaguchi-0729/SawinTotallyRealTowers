@@ -98,11 +98,11 @@ theorem finiteKummerQuotientCharacter_surjective
       u ^ (n : ℕ) = 1 → sigma • u = u :=
     nthRootsOfUnity_fixed (K := K) (L := L) n hmu
   intro chi
-  let f : Gal(L/K) → Lˣ := fun sigma => (chi sigma).1
+  let f : Gal(L/K) → Lˣ := fun sigma => (chi sigma).val
   have hf : groupCohomology.IsMulCocycle₁ f := by
     intro sigma tau
-    change (chi (sigma * tau)).1 = sigma • (chi tau).1 * (chi sigma).1
-    rw [map_mul, hfixed sigma (chi tau).1 (chi tau).2, mul_comm]
+    change (chi (sigma * tau)).val = sigma • (chi tau).val * (chi sigma).val
+    rw [map_mul, hfixed sigma (chi tau).val (chi tau).property, mul_comm]
     rfl
   obtain ⟨beta, hbeta_div⟩ :=
     groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units f hf
@@ -119,7 +119,7 @@ theorem finiteKummerQuotientCharacter_surjective
       _ = (f sigma * beta) ^ (n : ℕ) := by rw [hbeta sigma]
       _ = (f sigma) ^ (n : ℕ) * beta ^ (n : ℕ) := mul_pow _ _ _
       _ = beta ^ (n : ℕ) := by
-        rw [show (f sigma) ^ (n : ℕ) = 1 from (chi sigma).2, one_mul]
+        rw [show (f sigma) ^ (n : ℕ) = 1 from (chi sigma).property, one_mul]
   have hbeta_pow_range : ((beta ^ (n : ℕ) : Lˣ) : L) ∈
       Set.range (algebraMap K L) := by
     apply (IsGalois.mem_range_algebraMap_iff_fixed
@@ -143,9 +143,9 @@ theorem finiteKummerQuotientCharacter_surjective
   apply MonoidHom.ext
   intro sigma
   apply Subtype.ext
-  change D.rootCharacter delta hfixed sigma = (chi sigma).1
+  change D.rootCharacter delta hfixed sigma = (chi sigma).val
   rw [← D.rootCharacter_eq_of_same_pow hfixed delta hbeta_pow sigma]
-  simp [rootQuotient, hbeta sigma, f]
+  simp only [rootQuotient, hbeta sigma, mul_div_cancel_right, f]
 
 /-- The finite actual-field Kummer character isomorphism on
 `Delta / (Delta intersect Kˣ^n)`.  This is the character-isomorphism half of

@@ -86,7 +86,7 @@ theorem derivative_eval_map_quotient_mk
     {S : Type*} [CommRing S] (J : Ideal S) (p : Polynomial S) (a₀ : S) :
     (p.map (Ideal.Quotient.mk J)).derivative.eval (Ideal.Quotient.mk J a₀) =
       Ideal.Quotient.mk J (p.derivative.eval a₀) := by
-  simp [Polynomial.derivative_map]
+  simp only [Polynomial.derivative_map, Polynomial.eval_map_apply]
 
 /-- The simple-root hypothesis is the derivative-unit condition for the
 residual polynomial. -/

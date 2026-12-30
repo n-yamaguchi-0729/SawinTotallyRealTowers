@@ -64,7 +64,7 @@ theorem valuationSubringUnitsToFieldUnits_mem_unitGroup
     ((F.valuation.valuationSubring.unitGroupMulEquiv.symm a :
       F.valuation.valuationSubring.unitGroup) : Kˣ) ∈
       F.valuation.valuationSubring.unitGroup
-  exact (F.valuation.valuationSubring.unitGroupMulEquiv.symm a).2
+  exact (F.valuation.valuationSubring.unitGroupMulEquiv.symm a).property
 
 
 end CompleteDVF

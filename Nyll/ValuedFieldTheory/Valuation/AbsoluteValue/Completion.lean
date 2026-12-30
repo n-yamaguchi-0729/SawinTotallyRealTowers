@@ -64,7 +64,7 @@ theorem completionAbsoluteValue_uniformSpace_eq
     intro p
     rw [dist_eq_norm]
     rfl
-  simp [hdist, AbsoluteValue.map_sub]
+  simp only [AbsoluteValue.map_sub, hdist]
 
 /-- The field equipped with its completion absolute value is complete. -/
 theorem completionAbsoluteValue_complete

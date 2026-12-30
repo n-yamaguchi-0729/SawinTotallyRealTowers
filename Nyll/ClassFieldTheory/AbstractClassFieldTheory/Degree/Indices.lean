@@ -168,7 +168,7 @@ theorem relativeIndexCardinal_eq_index_of_finite {L K : Subgroup G} (hLK : L ≤
     intro x y
     apply Quotient.eq''.mpr
     rw [QuotientGroup.leftRel_apply, Subgroup.mem_subgroupOf]
-    exact (x⁻¹ * y).2
+    exact (x⁻¹ * y).property
   change Cardinal.mk α = 1
   exact Cardinal.mk_eq_one α
 
@@ -184,9 +184,9 @@ theorem relativeIndexCardinal_mul {M L K : Subgroup G}
 
 private def subgroupMapRestriction (d : G →* D) (K : Subgroup G) :
     K →* K.map d where
-  toFun x := ⟨d x.1, ⟨x.1, x.2, rfl⟩⟩
+  toFun x := ⟨d x.val, ⟨x.val, x.property, rfl⟩⟩
   map_one' := Subtype.ext (map_one d)
-  map_mul' x y := Subtype.ext (map_mul d x.1 y.1)
+  map_mul' x y := Subtype.ext (map_mul d x.val y.val)
 
 private theorem subgroupMapRestriction_surjective (d : G →* D) (K : Subgroup G) :
     Function.Surjective (subgroupMapRestriction d K) := by
@@ -200,7 +200,7 @@ private theorem subgroupMapRestriction_rel_iff (d : G →* D)
         (subgroupMapRestriction d K x) (subgroupMapRestriction d K y) := by
   simp only [QuotientGroup.leftRel_apply, Subgroup.mem_subgroupOf,
     Subgroup.mem_comap]
-  change d (x.1⁻¹ * y.1) ∈ H ↔ (d x.1)⁻¹ * d y.1 ∈ H
+  change d (x.val⁻¹ * y.val) ∈ H ↔ (d x.val)⁻¹ * d y.val ∈ H
   rw [map_mul, map_inv]
 
 private noncomputable def relativeCosetComapMap (d : G →* D)
@@ -225,7 +225,7 @@ private theorem relativeCosetComapMap_surjective (d : G →* D)
     (H : Subgroup D) (K : Subgroup G) :
     Function.Surjective (relativeCosetComapMap d H K) := by
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro z
   obtain ⟨x, rfl⟩ := subgroupMapRestriction_surjective d K z
   exact ⟨Quotient.mk'' x, by
@@ -249,7 +249,7 @@ private noncomputable def imageCosetEquivSaturation (d : G →* D)
     ext x
     simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
     rw [Subgroup.comap_map_eq]
-    exact (and_iff_right x.2).symm
+    exact (and_iff_right x.property).symm
   exact (Subgroup.quotientEquivOfEq hsub.symm).trans
     (relativeCosetComapEquiv d (L.map d) K)
 

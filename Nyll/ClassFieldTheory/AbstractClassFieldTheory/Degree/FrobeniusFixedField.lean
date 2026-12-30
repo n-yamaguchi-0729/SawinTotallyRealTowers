@@ -58,7 +58,7 @@ def continuousSubgroupSubtype
     {A : Type*} [Group A] [TopologicalSpace A]
     (H : Subgroup A) : H →ₜ* A where
   toMonoidHom := H.subtype
-  continuous_toFun := continuous_subtype_val
+  continuous_toFun := continuous_subtypeVal
 
 /-- A bijective continuous homomorphism from a compact group to a Hausdorff
 group is a continuous multiplicative equivalence. -/
@@ -98,7 +98,7 @@ def zHatPowNat (n : ℕ) : ZHatMul →ₜ* ZHatMul where
   toFun z := Multiplicative.ofAdd (zHatMulNat n z.toAdd)
   map_one' := by
     apply Multiplicative.ext
-    simp [zHatMulNat]
+    simp only [zHatMulNat, nsmul_eq_mul, toAdd_one, map_zero, ofAdd_zero]
   map_mul' x y := by
     apply Multiplicative.ext
     exact nsmul_add x.toAdd y.toAdd n
@@ -308,7 +308,7 @@ def frobeniusExponent (D : DegreeData G) (K : FiniteResidueAbstractField D) (L :
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
     [hLnormal : (L.toSubgroup.subgroupOf K.field.toSubgroup).Normal]
     (σ : D.FrobeniusElements K L hLK) : ℕ :=
-  Exists.choose σ.2
+  Exists.choose σ.property
 
 /-- The Frobenius exponent attached to a finite extension is strictly positive. -/
 theorem frobeniusExponent_pos (D : DegreeData G) (K : FiniteResidueAbstractField D) (L :
@@ -317,7 +317,7 @@ theorem frobeniusExponent_pos (D : DegreeData G) (K : FiniteResidueAbstractField
     [hLnormal : (L.toSubgroup.subgroupOf K.field.toSubgroup).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     0 < D.frobeniusExponent K L hLK σ :=
-  (Exists.choose_spec σ.2).1
+  (Exists.choose_spec σ.property).1
 
 /-- The normalized degree of Frobenius is the corresponding natural profinite power. -/
 theorem extensionNormalizedDegree_frobenius_eq_pow (D : DegreeData G)
@@ -325,10 +325,10 @@ theorem extensionNormalizedDegree_frobenius_eq_pow (D : DegreeData G)
     (hLK : L.toSubgroup ≤ K.field.toSubgroup)
     [hLnormal : (L.toSubgroup.subgroupOf K.field.toSubgroup).Normal]
     (σ : D.FrobeniusElements K L hLK) :
-    D.extensionNormalizedDegree K L hLK σ.1 =
+    D.extensionNormalizedDegree K L hLK σ.val =
       (Multiplicative.ofAdd (1 : ZHat)) ^
           D.frobeniusExponent K L hLK σ :=
-  (Exists.choose_spec σ.2).2
+  (Exists.choose_spec σ.property).2
 
 /-- The normalized-degree equation uniquely determines the natural Frobenius
 exponent. -/
@@ -338,7 +338,7 @@ theorem frobeniusExponent_unique (D : DegreeData G)
     [hLnormal : (L.toSubgroup.subgroupOf K.field.toSubgroup).Normal]
     (σ : D.FrobeniusElements K L hLK) (n : ℕ)
     (hn :
-      D.extensionNormalizedDegree K L hLK σ.1 =
+      D.extensionNormalizedDegree K L hLK σ.val =
         (Multiplicative.ofAdd (1 : ZHat)) ^ n) :
     n = D.frobeniusExponent K L hLK σ := by
   apply proCIntegerOne_pow_nat_injective
@@ -412,7 +412,7 @@ theorem extensionDegreeKernelRestriction_injective (D : DegreeData G)
     Function.Injective
       (D.extensionDegreeKernelRestriction K L hLK) := by
   intro a b hab
-  let c := (a.1 : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)⁻¹ * b.1
+  let c := (a.val : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)⁻¹ * b.val
   have hcRestriction : D.extensionRestriction K.field L hLK c = 1 := by
     dsimp [c]
     rw [map_mul, map_inv]
@@ -423,10 +423,10 @@ theorem extensionDegreeKernelRestriction_injective (D : DegreeData G)
       D.extensionNormalizedDegreeContinuous K L hLK c = 1 := by
     dsimp [c]
     rw [map_mul, map_inv]
-    change (D.extensionNormalizedDegreeContinuous K L hLK a.1)⁻¹ *
-        D.extensionNormalizedDegreeContinuous K L hLK b.1 = 1
-    have ha : D.extensionNormalizedDegreeContinuous K L hLK a.1 = 1 := a.2
-    have hb : D.extensionNormalizedDegreeContinuous K L hLK b.1 = 1 := b.2
+    change (D.extensionNormalizedDegreeContinuous K L hLK a.val)⁻¹ *
+        D.extensionNormalizedDegreeContinuous K L hLK b.val = 1
+    have ha : D.extensionNormalizedDegreeContinuous K L hLK a.val = 1 := a.property
+    have hb : D.extensionNormalizedDegreeContinuous K L hLK b.val = 1 := b.property
     rw [ha, hb, inv_one, one_mul]
   obtain ⟨k, hk⟩ := QuotientGroup.mk'_surjective
     (D.extensionInertiaWithin K.field L hLK) c
@@ -455,12 +455,12 @@ theorem extensionInertiaWithin_isClosed (D : DegreeData G)
     IsClosed (D.extensionInertiaWithin K.field L hLK : Set K.field.toSubgroup) := by
   have hE : IsClosed ((L.toSubgroup.subgroupOf K.field.toSubgroup) : Set K.field.toSubgroup) := by
     change IsClosed ((fun x : K.field.toSubgroup => (x : G)) ⁻¹' (L : Set G))
-    exact L.isClosed'.preimage continuous_subtype_val
+    exact L.isClosed'.preimage continuous_subtypeVal
   have hI : IsClosed (D.fieldInertiaWithin K.field : Set K.field.toSubgroup) := by
     let : T2Space ZHatMul := by
       change T2Space ZHat
       infer_instance
-    change IsClosed {x : K.field.toSubgroup | D.degree x.1 = 1}
+    change IsClosed {x : K.field.toSubgroup | D.degree x.val = 1}
     exact isClosed_eq
       (D.restrictedDegree K.field).continuous_toFun continuous_const
   change IsClosed
@@ -478,7 +478,7 @@ def frobeniusClosure (D : DegreeData G) [IsTopologicalGroup G]
     ClosedSubgroup
       (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) :=
   closedSubgroupGenerated
-    (Set.range (fun _ : Unit => σ.1))
+    (Set.range (fun _ : Unit => σ.val))
 
 /-- The chosen Frobenius lift, regarded as an element of `Γ`. -/
 def frobeniusInClosure (D : DegreeData G) [IsTopologicalGroup G]
@@ -487,7 +487,7 @@ def frobeniusInClosure (D : DegreeData G) [IsTopologicalGroup G]
     [hLnormal : (L.toSubgroup.subgroupOf K.field.toSubgroup).Normal]
     (σ : D.FrobeniusElements K L hLK) :
     D.frobeniusClosure K L hLK σ :=
-  closedSubgroupGeneratedMap (fun _ : Unit => σ.1) ()
+  closedSubgroupGeneratedMap (fun _ : Unit => σ.val) ()
 
 /-- The closure of the Frobenius-generated subgroup inherits a topological group structure. -/
 instance frobeniusClosure_isTopologicalGroup
@@ -514,12 +514,12 @@ instance frobeniusClosure_isTopologicalGroup
     D.extensionInertiaWithin_isClosed K L hLK
   let Q := K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK
   let s : Subgroup Q :=
-    Subgroup.closure (Set.range (fun _ : Unit => σ.1))
-  have hs : s = Subgroup.zpowers (σ.1 : Q) := by
-    change Subgroup.closure (Set.range (fun _ : Unit => σ.1)) = _
+    Subgroup.closure (Set.range (fun _ : Unit => σ.val))
+  have hs : s = Subgroup.zpowers (σ.val : Q) := by
+    change Subgroup.closure (Set.range (fun _ : Unit => σ.val)) = _
     rw [Set.range_const, Subgroup.zpowers_eq_closure]
   have : IsMulCommutative ↑s :=
-    hs.symm ▸ Subgroup.zpowers_isMulCommutative (σ.1 : Q)
+    hs.symm ▸ Subgroup.zpowers_isMulCommutative (σ.val : Q)
   let c : CommGroup ↑s.topologicalClosure :=
     open scoped IsMulCommutative in inferInstance
   have : IsMulCommutative (D.frobeniusClosure K L hLK σ) :=
@@ -538,7 +538,7 @@ theorem frobeniusInClosure_topologicallyGenerates
         (D.frobeniusClosure K L hLK σ)) := by
   let φ : Unit →
       (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) :=
-    fun _ => σ.1
+    fun _ => σ.val
   have hgen := closedSubgroupGeneratedMap_topologicallyGenerates φ
   have hrange : Set.range (closedSubgroupGeneratedMap φ) =
       ({closedSubgroupGeneratedMap φ ()} : Set
@@ -581,11 +581,11 @@ theorem frobeniusClosureDegree_generator (D : DegreeData G)
       (Multiplicative.ofAdd (1 : ZHat)) ^
           D.frobeniusExponent K L hLK σ := by
   change D.extensionNormalizedDegree K L hLK
-      (D.frobeniusInClosure K L hLK σ).1 =
+      (D.frobeniusInClosure K L hLK σ).val =
     (Multiplicative.ofAdd (1 : ZHat)) ^
       D.frobeniusExponent K L hLK σ
   have hval :
-      (D.frobeniusInClosure K L hLK σ).1 = σ.1 := rfl
+      (D.frobeniusInClosure K L hLK σ).val = σ.val := rfl
   rw [hval]
   exact D.extensionNormalizedDegree_frobenius_eq_pow K L hLK σ
 
@@ -728,7 +728,7 @@ theorem frobeniusClosureDegreeInMulNatRange_coe (D : DegreeData G)
     [hLnormal : (L.toSubgroup.subgroupOf K.field.toSubgroup).Normal]
     (σ : D.FrobeniusElements K L hLK)
     (a : D.frobeniusClosure K L hLK σ) :
-    (D.frobeniusClosureDegreeInMulNatRange K L hLK σ a).1 =
+    (D.frobeniusClosureDegreeInMulNatRange K L hLK σ a).val =
       (D.frobeniusClosureDegree K L hLK σ a).toAdd :=
   rfl
 
@@ -771,7 +771,7 @@ def fixedFieldNormalizedDegree (D : DegreeData G)
     exact Continuous.subtype_mk
       (D.frobeniusClosureDegree K L hLK σ).continuous_toFun
       (fun a =>
-        (D.frobeniusClosureDegreeInMulNatRange K L hLK σ a).2)
+        (D.frobeniusClosureDegreeInMulNatRange K L hLK σ a).property)
 
 /-- The defining identity `n d_Σ = d_K` on `Γ`. -/
 theorem frobeniusExponent_nsmul_fixedFieldNormalizedDegree
@@ -886,7 +886,7 @@ theorem frobeniusFixedField_finiteIndex (D : DegreeData G)
     · rintro ⟨q, hq, rfl⟩
       exact ⟨⟨q, hq⟩, rfl⟩
     · rintro ⟨q, rfl⟩
-      exact ⟨q.1, q.2, rfl⟩
+      exact ⟨q.val, q.property, rfl⟩
   have htopmap : (Subgroup.map dQ.toMonoidHom (⊤ : Subgroup Q)) = ⊤ := by
     apply top_unique
     intro z _
@@ -907,11 +907,11 @@ theorem frobeniusFixedField_finiteIndex (D : DegreeData G)
       (D.extensionDegreeKernelRestriction_injective K L hLK)
   let T : Subgroup Q := (⊤ : Subgroup Q) ⊓ dQ.toMonoidHom.ker
   let toKer : T → dQ.toMonoidHom.ker :=
-    fun t => ⟨t.1, t.2.2⟩
+    fun t => ⟨t.val, t.property.2⟩
   let : Finite T := Finite.of_injective toKer (by
     intro a b hab
     apply Subtype.ext
-    exact congrArg (fun x : dQ.toMonoidHom.ker => x.1) hab)
+    exact congrArg (fun x : dQ.toMonoidHom.ker => x.val) hab)
   have hkernel : (Γ ⊓ dQ.toMonoidHom.ker).relIndex
       ((⊤ : Subgroup Q) ⊓ dQ.toMonoidHom.ker) ≠ 0 := by
     rw [Subgroup.relIndex]
@@ -985,7 +985,7 @@ theorem frobeniusClosure_index_le_extensionIndex_of_exponent_eq_one
     · rintro ⟨q, hq, rfl⟩
       exact ⟨⟨q, hq⟩, rfl⟩
     · rintro ⟨q, rfl⟩
-      exact ⟨q.1, q.2, rfl⟩
+      exact ⟨q.val, q.property, rfl⟩
   have htopmap : (⊤ : Subgroup Q).map dQ.toMonoidHom = ⊤ := by
     apply top_unique
     intro z _

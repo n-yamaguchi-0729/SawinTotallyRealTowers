@@ -1,11 +1,12 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
 module
 
+import StacksFrontier.Algebra.Homology.DerivedCategory.ExactFunctorExtendHomology
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Group.ULift
@@ -19,7 +20,6 @@ public import Nyll.GaloisCohomology.Cyclic.IntegralTateFixedCycles
 public import Nyll.GaloisCohomology.Cyclic.IntegralUniverseCohomology
 public import Nyll.GaloisCohomology.Cyclic.TateComparison
 public import Nyll.GaloisCohomology.Cyclic.TateFixedCycles
-public import Nyll.SchemeTheory.HomologicalAlgebra.HomologySequenceExactFunctor
 
 /-!
 # Original cyclic norm complexes and integral Tate cohomology
@@ -185,11 +185,11 @@ private theorem homologyOfLiftIso_class
       (S.map F).homologyπ cS := by
     apply (ModuleCat.mono_iff_injective (S.mapHomologyIso F).hom).mp inferInstance
     let qS : F.obj S.homology := ULift.up (S.homologyπ zS)
-    have h := congrArg (fun f => f cS) (S.homologyπ_mapHomologyIso_hom F)
+    have h := congrArg (fun f => f cS) (Stacks.DerivedIndexing.homologyπ_mapHomologyIso_hom S F)
     simp only [ModuleCat.comp_apply, hs] at h
     exact (Iso.inv_hom_id_apply (S.mapHomologyIso F) qS).trans h.symm
   have hTπ : (T.mapHomologyIso H).hom ((T.map H).homologyπ cT) = T.homologyπ zT := by
-    have h := congrArg (fun f => f cT) (T.homologyπ_mapHomologyIso_hom H)
+    have h := congrArg (fun f => f cT) (Stacks.DerivedIndexing.homologyπ_mapHomologyIso_hom T H)
     simp only [ModuleCat.comp_apply, ht] at h
     exact h
   have hmap : (ShortComplex.homologyMapIso e).hom ((S.map F).homologyπ cS) =

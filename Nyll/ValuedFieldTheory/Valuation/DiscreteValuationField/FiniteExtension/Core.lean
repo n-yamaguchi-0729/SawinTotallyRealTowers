@@ -50,7 +50,7 @@ def integralClosureValuationSubringIntegerMapOfMemOrInv
   toFun a :=
     ⟨algebraMap K L (a : K),
       (Valuation.integralClosureValuationSubringOfMemOrInv_pullback
-        (L := L) base.toDVF.valuation hval (a : K)).2 a.2⟩
+        (L := L) base.toDVF.valuation hval (a : K)).2 a.property⟩
   map_zero' := Subtype.ext (map_zero (algebraMap K L))
   map_one' := Subtype.ext (map_one (algebraMap K L))
   map_add' := fun a b => Subtype.ext (map_add (algebraMap K L) (a : K) (b : K))

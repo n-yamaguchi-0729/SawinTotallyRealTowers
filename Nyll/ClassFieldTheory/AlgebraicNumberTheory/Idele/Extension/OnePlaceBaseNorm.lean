@@ -173,13 +173,13 @@ theorem norm_finitePlaceIdele_finitePlaceBaseUnitExtension
           (LocalFieldTheory.IsNonarchimedeanLocalField.normUnits_algebraMap_base
             (K := q.adicCompletion K) (L := v.adicCompletion L) x)
       · intro W _ hW
-        have hWv : W.1 ≠ v := by
+        have hWv : W.val ≠ v := by
           intro h
           apply hW
           exact Subtype.ext h
         rw [
           finitePlaceIdele_finiteComponent_of_ne
-            v W.1
+            v W.val
             (finitePlaceBaseUnitExtension
               (K := K) (L := L) v x)
             hWv,
@@ -203,16 +203,16 @@ theorem norm_finitePlaceIdele_finitePlaceBaseUnitExtension
           hr]
       apply Finset.prod_eq_one
       intro W _
-      have hWv : W.1 ≠ v := by
+      have hWv : W.val ≠ v := by
         intro h
         apply hr
         calc
-          r = _root_.finitePlaceBelow (K := K) W.1 :=
-            W.2.symm
+          r = _root_.finitePlaceBelow (K := K) W.val :=
+            W.property.symm
           _ = q := by rw [h]
       rw [
         finitePlaceIdele_finiteComponent_of_ne
-          v W.1
+          v W.val
           (finitePlaceBaseUnitExtension
             (K := K) (L := L) v x)
           hWv,
@@ -227,14 +227,14 @@ theorem norm_finitePlaceIdele_eq_finitePlaceIdele_normUnits
     (W :
       {W : HeightOneSpectrum (𝓞 L) //
         _root_.finitePlaceBelow (K := K) W = v})
-    (y : (W.1.adicCompletion L)ˣ) :
+    (y : (W.val.adicCompletion L)ˣ) :
     let :
-        Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+        Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
       (finitePlaceAdicCompletionMap K L v W).toAlgebra
-    norm K L (finitePlaceIdele W.1 y) =
+    norm K L (finitePlaceIdele W.val y) =
       finitePlaceIdele v
         (LocalFieldTheory.normUnits
-          (v.adicCompletion K) (W.1.adicCompletion L) y) := by
+          (v.adicCompletion K) (W.val.adicCompletion L) y) := by
   intro sharedOwner1
   classical
   apply IdeleGroup.ext_parts
@@ -242,11 +242,11 @@ theorem norm_finitePlaceIdele_eq_finitePlaceIdele_normUnits
     funext w
     change
       infiniteComponent w
-          (norm K L (finitePlaceIdele W.1 y)) =
+          (norm K L (finitePlaceIdele W.val y)) =
         infiniteComponent w
           (finitePlaceIdele v
             (LocalFieldTheory.normUnits
-              (v.adicCompletion K) (W.1.adicCompletion L) y))
+              (v.adicCompletion K) (W.val.adicCompletion L) y))
     rw [infiniteComponent_norm_eq_prod]
     rw [finitePlaceIdele_infiniteComponent]
     apply Finset.prod_eq_one
@@ -257,11 +257,11 @@ theorem norm_finitePlaceIdele_eq_finitePlaceIdele_normUnits
     intro r
     change
       finiteComponent r
-          (norm K L (finitePlaceIdele W.1 y)) =
+          (norm K L (finitePlaceIdele W.val y)) =
         finiteComponent r
           (finitePlaceIdele v
             (LocalFieldTheory.normUnits
-              (v.adicCompletion K) (W.1.adicCompletion L) y))
+              (v.adicCompletion K) (W.val.adicCompletion L) y))
     by_cases hr : r = v
     · subst r
       rw [finiteComponent_norm_eq_prod,
@@ -269,12 +269,12 @@ theorem norm_finitePlaceIdele_eq_finitePlaceIdele_normUnits
       rw [Finset.prod_eq_single W]
       · rw [finitePlaceIdele_finiteComponent_same]
       · intro W' _ hW'
-        have hne : W'.1 ≠ W.1 := by
+        have hne : W'.val ≠ W.val := by
           intro h
           apply hW'
           exact Subtype.ext h
         rw [
-          finitePlaceIdele_finiteComponent_of_ne W.1 W'.1 y hne,
+          finitePlaceIdele_finiteComponent_of_ne W.val W'.val y hne,
           map_one]
       · intro h
         let : Fintype (AbsoluteValueExtension (HeightOneSpectrum.adicAbv K v) L) :=
@@ -291,19 +291,19 @@ theorem norm_finitePlaceIdele_eq_finitePlaceIdele_normUnits
         finitePlaceIdele_finiteComponent_of_ne
           v r
           (LocalFieldTheory.normUnits
-            (v.adicCompletion K) (W.1.adicCompletion L) y)
+            (v.adicCompletion K) (W.val.adicCompletion L) y)
           hr]
       apply Finset.prod_eq_one
       intro W' _
-      have hne : W'.1 ≠ W.1 := by
+      have hne : W'.val ≠ W.val := by
         intro h
         apply hr
         calc
-          r = _root_.finitePlaceBelow (K := K) W'.1 :=
-            W'.2.symm
-          _ = v := by rw [h, W.2]
+          r = _root_.finitePlaceBelow (K := K) W'.val :=
+            W'.property.symm
+          _ = v := by rw [h, W.property]
       rw [
-        finitePlaceIdele_finiteComponent_of_ne W.1 W'.1 y hne,
+        finitePlaceIdele_finiteComponent_of_ne W.val W'.val y hne,
         map_one]
 
 omit [FiniteDimensional K L] in
@@ -315,31 +315,31 @@ theorem ideleClassNorm_finitePlaceIdeleClass_eq_normUnits
     (W :
       {W : HeightOneSpectrum (𝓞 L) //
         _root_.finitePlaceBelow (K := K) W = v})
-    (y : (W.1.adicCompletion L)ˣ) :
+    (y : (W.val.adicCompletion L)ˣ) :
     let :
-        Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+        Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
       (finitePlaceAdicCompletionMap K L v W).toAlgebra
     _root_.ideleClassNorm K L
-        (finitePlaceIdeleClass W.1 y) =
+        (finitePlaceIdeleClass W.val y) =
       finitePlaceIdeleClass v
         (LocalFieldTheory.normUnits
-          (v.adicCompletion K) (W.1.adicCompletion L) y) := by
+          (v.adicCompletion K) (W.val.adicCompletion L) y) := by
   intro sharedOwner1
   classical
   let qK := toStandardClass K
   let qL := toStandardClass L
   let x : (v.adicCompletion K)ˣ :=
-    LocalFieldTheory.normUnits (v.adicCompletion K) (W.1.adicCompletion L) y
-  have hL : finitePlaceIdeleClass W.1 y = qL (finitePlaceIdele W.1 y) :=
-    (toStandardClass_finitePlaceIdele W.1 y).symm
+    LocalFieldTheory.normUnits (v.adicCompletion K) (W.val.adicCompletion L) y
+  have hL : finitePlaceIdeleClass W.val y = qL (finitePlaceIdele W.val y) :=
+    (toStandardClass_finitePlaceIdele W.val y).symm
   have hK : qK (finitePlaceIdele v x) = finitePlaceIdeleClass v x :=
     toStandardClass_finitePlaceIdele v x
-  have hn : norm K L (finitePlaceIdele W.1 y) = finitePlaceIdele v x :=
+  have hn : norm K L (finitePlaceIdele W.val y) = finitePlaceIdele v x :=
     norm_finitePlaceIdele_eq_finitePlaceIdele_normUnits (K := K) (L := L) v W y
   calc
-    _ = _root_.ideleClassNorm K L (qL (finitePlaceIdele W.1 y)) :=
+    _ = _root_.ideleClassNorm K L (qL (finitePlaceIdele W.val y)) :=
       congrArg (_root_.ideleClassNorm K L) hL
-    _ = qK (norm K L (finitePlaceIdele W.1 y)) := _root_.ideleClassNorm_mk K L _
+    _ = qK (norm K L (finitePlaceIdele W.val y)) := _root_.ideleClassNorm_mk K L _
     _ = qK (finitePlaceIdele v x) := congrArg qK hn
     _ = _ := hK
 

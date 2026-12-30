@@ -63,7 +63,7 @@ theorem exists_inertia_trivial_local_cocycle_lift
   let : CompactSpace (finitePlaceAbsoluteDecompositionGroup F v) :=
     isCompact_iff_compactSpace.mp
       (HilbertRamification.absoluteValueDecompositionGroup_isClosed
-        F (finitePlaceAbsoluteValueExtension F v).1).isCompact
+        F (finitePlaceAbsoluteValueExtension F v).val).isCompact
   let qbar := ProCGroups.QuotientGroup.liftₜ
     (finitePlaceAbsoluteInertiaSubgroup F v) q hI
   obtain ⟨t, ht⟩ := H2CocycleExtension.exists_lift_of_restriction_eq_zero qbar z
@@ -111,13 +111,13 @@ theorem exists_character_corrected_absolute_cocycle_lift
     (hs : (H2CocycleExtension.projection z).comp s = q)
     (hInertia : ∀ (v : HeightOneSpectrum (𝓞 ℚ)), v ∉ T →
       ∀ σ : finitePlaceAbsoluteInertiaSubgroup ℚ v,
-        q (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.1) = 1)
+        q (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.val) = 1)
     (hReal : q (absoluteInfinitePlaceArtinNegOne ℚ Rat.infinitePlace) = 1) :
     ∃ γ : Field.absoluteGaloisGroup ℚ →ₜ* Multiplicative (ZMod 2),
       (∀ (v : HeightOneSpectrum (𝓞 ℚ)), v ∉ T →
         ∀ σ : finitePlaceAbsoluteInertiaSubgroup ℚ v,
           H2CocycleExtension.twistByCharacter z s γ
-            (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.1) = 1) ∧
+            (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.val) = 1) ∧
       H2CocycleExtension.twistByCharacter z s γ
         (absoluteInfinitePlaceArtinNegOne ℚ Rat.infinitePlace) = 1 := by
   classical
@@ -144,12 +144,12 @@ theorem exists_character_corrected_absolute_cocycle_lift
     rw [(ht v hv).1]
     ext σ
     exact DFunLike.congr_fun hs (finitePlaceAbsoluteDecompositionInclusion ℚ v σ)
-  let χ (v : ↥S) : finitePlaceAbsoluteDecompositionGroup ℚ v.1 →ₜ*
+  let χ (v : ↥S) : finitePlaceAbsoluteDecompositionGroup ℚ v.val →ₜ*
       Multiplicative (ZMod 2) :=
-    if hv : v.1 ∉ T then
+    if hv : v.val ∉ T then
       H2CocycleExtension.liftDifference z
-        (s.comp (finitePlaceAbsoluteDecompositionInclusion ℚ v.1))
-        (t v.1 hv) (hProjection v.1 hv)
+        (s.comp (finitePlaceAbsoluteDecompositionInclusion ℚ v.val))
+        (t v.val hv) (hProjection v.val hv)
     else 1
   let ε := Multiplicative.ofAdd
     (s (absoluteInfinitePlaceArtinNegOne ℚ Rat.infinitePlace)).left.down
@@ -164,15 +164,15 @@ theorem exists_character_corrected_absolute_cocycle_lift
         dsimp only [χ] at hc
         rw [dite_eq_left hv] at hc
         change Multiplicative.ofAdd
-          ((s (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.1)).left.down -
-            (t v hv σ.1).left.down) = _ at hc
-        have htσ : t v hv σ.1 = 1 := (ht v hv).2 σ.property
+          ((s (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.val)).left.down -
+            (t v hv σ.val).left.down) = _ at hc
+        have htσ : t v hv σ.val = 1 := (ht v hv).2 σ.property
         rw [htσ] at hc
         change Multiplicative.ofAdd
-          ((s (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.1)).left.down - 0) = _ at hc
+          ((s (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.val)).left.down - 0) = _ at hc
         rw [sub_zero] at hc
         exact hc.symm
-      · have hsσ : s (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.1) = 1 := by
+      · have hsσ : s (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.val) = 1 := by
           by_contra hh
           exact hS (hFinite.mem_toFinset.mpr ⟨σ, hh⟩)
         rw [hsσ]

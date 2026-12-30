@@ -62,7 +62,7 @@ def fractionalIdealAbsoluteNorm :
             (I : FractionalIdeal (nonZeroDivisors (𝓞 K)) K))⟩
       (by
         intro h
-        have hr := congrArg (fun z : ℝ≥0 => z.1) h
+        have hr := congrArg (fun z : ℝ≥0 => z.val) h
         change
           ((FractionalIdeal.absNorm
             (I : FractionalIdeal

@@ -450,39 +450,26 @@ private theorem two_le_order_inVariable_sub_linearInVariableStabilization
   apply MvPowerSeries.nat_le_order
   intro d hd
   rw [map_sub]
+  by_cases hd0 : d = 0
+  · subst d
+    simp only [MvPowerSeries.coeff_zero_eq_constantCoeff_apply, constantCoeff_inVariable,
+      linearInVariableStabilization_constantCoeff, sub_self]
+  rw [inVariable, PowerSeries.coeff_subst_single, linearInVariableStabilization,
+    MvPowerSeries.coeff_C_mul, MvPowerSeries.coeff_X]
   by_cases hdi : d = Finsupp.single i (d i)
-  · by_cases hzero : d i = 0
-    · have hd0 : d = 0 := by
-        rw [hdi, hzero, Finsupp.single_zero]
-      subst d
-      simp [inVariable, linearInVariableStabilization,
-        PowerSeries.coeff_subst_single,
-        LubinTateSeries.constantCoeff_eq_zero]
-    · have hone : d i = 1 := by
-        have hdegree : d.degree = d i := by
-          simpa only [Finsupp.degree_single] using
-            congrArg Finsupp.degree hdi
-        have hlt : d i < 2 := by
-          rw [← hdegree]
-          exact hd
-        omega
-      have hd1 : d = Finsupp.single i 1 := by
-        rw [hdi, hone]
-      subst d
-      simp [inVariable, linearInVariableStabilization,
-        PowerSeries.coeff_subst_single,
-        LubinTateSeries.coeff_one_eq_uniformizer]
+  · have hdegree : d.degree = d i :=
+      (congrArg Finsupp.degree hdi).trans (Finsupp.degree_single i (d i))
+    have hdpos : d.degree ≠ 0 := (Finsupp.degree_eq_zero_iff d).not.mpr hd0
+    change d.degree < 2 at hd
+    have hone : d i = 1 := by omega
+    have hd1 : d = Finsupp.single i 1 := by rw [hdi, hone]
+    rw [ite_eq_left hdi, ite_eq_left hd1, hone, LubinTateSeries.coeff_one_eq_uniformizer,
+      mul_one, sub_self]
   · have hsingle : d ≠ Finsupp.single i 1 := by
       intro h
       apply hdi
       rw [h, Finsupp.single_eq_same]
-    have hX :
-        MvPowerSeries.coeff d
-          (MvPowerSeries.X i :
-            MvPowerSeries σ F.valuationSubring) = 0 := by
-      rw [MvPowerSeries.coeff_X, ite_eq_right hsingle]
-    simp [inVariable, linearInVariableStabilization,
-      PowerSeries.coeff_subst_single, hdi, hX]
+    rw [ite_eq_right hdi, ite_eq_right hsingle, mul_zero, sub_self]
 
 omit [Fintype σ] in
 private theorem degree_add_one_le_order_subst_monomial_sub_linear_stabilization [Finite σ]
@@ -631,7 +618,7 @@ private theorem coeff_pow_add_monomial_sub_pow_of_degree_le
     omega
   by_cases hn : n = 1
   · subst n
-    simp [MvPowerSeries.coeff_monomial]
+    simp only [pow_one, add_sub_cancel_left, MvPowerSeries.coeff_monomial, ↓reduceIte]
   · rcases n with _ | n
     · simp only [pow_zero, sub_self, map_zero, zero_ne_one, ite_false]
     · have hn0 : n ≠ 0 := by

@@ -9,15 +9,15 @@ module
 public import Mathlib.Topology.Algebra.ContinuousMonoidHom
 public import Mathlib.Topology.Algebra.OpenSubgroup
 public import Nyll.GaloisCohomology.Kummer.Concrete.FiniteCharacterEquiv
+import StacksCore.FieldTheory.KrullTopology
 
 /-!
 # continuity of Kummer characters for infinite extensions
 
-For an infinite Galois extension `Ω/K`, a Kummer character attached to a
-chosen root `β` is already determined on the finite Galois normal closure of
-`K(β)`.  Equivalently, its kernel contains the fixing subgroup of that finite
-Galois intermediate field.  This makes the kernel open in the Krull topology
-and proves continuity into the discrete group of `n`-th roots of unity.
+For an infinite Galois extension `Ω/K`, the kernel of a Kummer character
+attached to a chosen root `β` consists of the automorphisms fixing `β`.
+This evaluation fiber is open in the Krull topology, giving continuity
+into the discrete group of `n`-th roots of unity.
 
 The final construction descends these continuous characters through the
 ambient-power quotient `Δ / (Δ ∩ Kˣⁿ)`.  No surjectivity or lattice correspondence is
@@ -80,6 +80,19 @@ def infiniteKummerRootCharacter
         a (nthRootsOfUnity_fixed (K := K) (L := Ω) n hmu) σ :=
   rfl
 
+private theorem mem_infiniteKummerRootCharacter_ker_iff
+    (n : ℕ+) (hmu : NthRootsOfUnityInBase (K := K) (L := Ω) n)
+    (a : (chosenFiniteKummerRadicalDatum (K := K) (L := Ω) n).carrier)
+    (σ : Gal(Ω/K)) :
+    let D := chosenFiniteKummerRadicalDatum (K := K) (L := Ω) n
+    σ ∈ MonoidHom.ker (infiniteKummerRootCharacter n hmu a) ↔
+      σ (D.root a : Ω) = (D.root a : Ω) := by
+  intro D
+  rw [MonoidHom.mem_ker, Subtype.ext_iff]
+  change D.rootCharacter a (nthRootsOfUnity_fixed (K := K) (L := Ω) n hmu) σ = 1 ↔ _
+  rw [D.rootCharacter_apply]
+  exact (rootQuotient_eq_one_iff (D.root a) σ).trans Units.ext_iff
+
 variable [IsGalois K Ω]
 
 /-- The fixing subgroup of the finite Galois normal closure of the chosen
@@ -93,13 +106,7 @@ theorem fixingSubgroup_adjoin_root_le_infiniteKummerRootCharacter_ker
   let D := chosenFiniteKummerRadicalDatum (K := K) (L := Ω) n
   let E := FiniteGaloisIntermediateField.adjoin K {(D.root a : Ω)}
   intro σ hσ
-  rw [MonoidHom.mem_ker]
-  apply Subtype.ext
-  change D.rootCharacter a
-      (nthRootsOfUnity_fixed (K := K) (L := Ω) n hmu) σ = 1
-  rw [D.rootCharacter_apply]
-  apply (rootQuotient_eq_one_iff (K := K) (L := Ω) (D.root a) σ).2
-  apply Units.ext
+  apply (mem_infiniteKummerRootCharacter_ker_iff n hmu a σ).2
   exact ((IntermediateField.mem_fixingSubgroup_iff E.toIntermediateField σ).mp hσ)
     (D.root a : Ω)
     (FiniteGaloisIntermediateField.subset_adjoin K {(D.root a : Ω)}
@@ -112,11 +119,12 @@ theorem infiniteKummerRootCharacter_isOpen_ker
     (a : (chosenFiniteKummerRadicalDatum (K := K) (L := Ω) n).carrier) :
     IsOpen (MonoidHom.ker (infiniteKummerRootCharacter n hmu a) :
       Set Gal(Ω/K)) := by
-  exact Subgroup.isOpen_mono
-    (fixingSubgroup_adjoin_root_le_infiniteKummerRootCharacter_ker n hmu a)
-    (IntermediateField.fixingSubgroup_isOpen
-      (FiniteGaloisIntermediateField.adjoin K
-        {((chosenFiniteKummerRadicalDatum (K := K) (L := Ω) n).root a : Ω)}).toIntermediateField)
+  let β : Ω := ((chosenFiniteKummerRadicalDatum (K := K) (L := Ω) n).root a : Ω)
+  have hker : (MonoidHom.ker (infiniteKummerRootCharacter n hmu a) : Set Gal(Ω/K)) =
+      {σ | σ β = β} :=
+    Set.ext (mem_infiniteKummerRootCharacter_ker_iff n hmu a)
+  rw [hker]
+  exact _root_.isOpen_krullTopology_apply_eq' K β β
 
 /-- Every Kummer root character for an infinite actual-field Galois extension
 is continuous into the discrete group `μₙ(Ω)`. -/

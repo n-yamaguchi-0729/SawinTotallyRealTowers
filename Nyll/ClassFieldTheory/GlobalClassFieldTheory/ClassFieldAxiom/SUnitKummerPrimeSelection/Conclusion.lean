@@ -39,9 +39,188 @@ section FinitePlaces
 variable {K : Type} [Field K]
     [NumberField K]
 
-open _root_.KummerTheory (
-  finitePlaceKummerRadicand_mem_nthPowerSubgroup_iff_root_mem_decompositionFixedField
-) in
+open _root_.KummerTheory in
+private theorem selectedKummerRoot_mem_embeddedExtension
+    {Omega : Type} [Field Omega] [Algebra K Omega]
+    [IsSepClosure K Omega]
+    (E : IntermediateField K Omega)
+    [FiniteDimensional K E] [IsGalois K E]
+    [IsMulCommutative Gal(E/K)]
+    (n : ℕ+)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
+    (p v : ℕ) (hp : p.Prime) (hv : 0 < v)
+    (hn : (n : ℕ) = p ^ v)
+    (r : ℕ)
+    (eG :
+      Gal(E/K) ≃*
+        (Fin r → Multiplicative (ZMod (n : ℕ))))
+    (S : Finset (HeightOneSpectrum (𝓞 K))) :
+    let S' :=
+      enlargeByFiniteKummerRadicalSupport
+        (K := K) (L := E) n hmu S
+    let T :=
+      sUnitKummerPrimeSet
+        (K := K) (Omega := Omega) E n hmu
+        p v hp hv hn r eG S
+    let N := fullSUnitKummerExtension (K := K) (Omega := Omega) n S'
+    ∀ x : SUnitGroup (K := K) S', x ∈ sUnitLocalPowerKernel (K := K) n S' T →
+      ∃ beta : Nˣ, beta ^ (n : ℕ) = Units.map (algebraMap K N).toMonoidHom (x : Kˣ) ∧
+        (beta : N) ∈ enlargedSUnitKummerEmbeddedExtension (K := K) (Omega := Omega) E n hmu
+          (galois_pow_eq_one_of_equiv_pi_zmod (K := K) E n r eG) S := by
+  intro S' T N x hx
+  classical
+  have hnK : ((n : ℕ) : K) ≠ 0 := by exact_mod_cast n.ne_zero
+  let : FiniteDimensional K N :=
+    fullSUnitKummerExtension_finiteDimensional
+      (K := K) (Omega := Omega) n hnK hmu S'
+  let : IsGalois K N :=
+    fullSUnitKummerExtension_isGalois
+      (K := K) (Omega := Omega) n S'
+  have hxLocal := (mem_sUnitLocalPowerKernel_iff (K := K) n S' T x).mp hx
+  let aFull :
+      (fullSUnitKummerSubgroup (K := K) n S').val :=
+    sUnitToFullSUnitKummerSubgroup
+      (K := K) n S' x
+  have haN :
+      (x : Kˣ) ∈
+        KummerTheory.finiteKummerRadicalSubgroup
+          (K := K) (L := N) n :=
+    KummerTheory.le_finiteKummerRadicalSubgroup_kummerRadicalExtension
+      (K := K) (Omega := Omega) n hnK
+      (fullSUnitKummerSubgroup (K := K) n S').val
+      aFull.property
+  obtain ⟨beta, hbeta⟩ :=
+    (KummerTheory.mem_finiteKummerRadicalSubgroup_iff
+      (K := K) (L := N) n).mp haN
+  have hbetaCoordinate
+      (i : Fin
+        (sUnitKummerPrimeCount
+          (K := K) E n hmu r S)) :
+      (beta : N) ∈
+        sUnitKummerCoordinateFixedField
+          (K := K) (Omega := Omega) E n hmu
+          p v hp hv hn r eG S i := by
+    let wi :=
+      sUnitKummerChosenBasePlaces
+        (K := K) (Omega := Omega) E n hmu
+        p v hp hv hn r eG S i
+    have hwiT : wi ∈ T := by
+      change wi ∈ Finset.univ.image
+        (sUnitKummerChosenBasePlaces (K := K) (Omega := Omega) E n hmu p v hp hv hn r eG S)
+      exact Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩
+    let wT : T := ⟨wi, hwiT⟩
+    have hlocal :
+            Units.map
+              (algebraMap K (wi.adicCompletion K)).toMonoidHom
+              (x : Kˣ) ∈
+          (powMonoidHom (n : ℕ) :
+            (wi.adicCompletion K)ˣ →*
+              (wi.adicCompletion K)ˣ).range := by
+      exact hxLocal wT
+    have hfixed :
+        (beta : N) ∈
+          IntermediateField.fixedField
+            (HilbertRamification.absoluteValueDecompositionGroup K
+              (_root_.chosenFinitePlaceExtension
+                (L := N) wi).val) :=
+      (finitePlaceKummerRadicand_mem_nthPowerSubgroup_iff_root_mem_decompositionFixedField
+          (K := K) (L := N) wi n hmu (x : Kˣ) beta hbeta).mp
+        hlocal
+    rw [
+      ← sUnitKummerChosenDecompositionField_eq_coordinateFixedField
+        (K := K) (Omega := Omega) E n hmu
+        p v hp hv hn r eG S i]
+    simpa only [_root_.finitePlaceDecompositionGroup] using hfixed
+  let R :=
+    (enlargedSUnitKummerRestrictionHom
+      (K := K) (Omega := Omega) E n hmu
+      (galois_pow_eq_one_of_equiv_pi_zmod
+        (K := K) E n r eG) S).ker
+  let Fix : Subgroup R :=
+    MulAction.stabilizer R (beta : N)
+  have hgeneratorFix
+      (i : Fin
+        (sUnitKummerPrimeCount
+          (K := K) E n hmu r S)) :
+      sUnitKummerKernelGenerator
+          (K := K) (Omega := Omega) E n hmu
+          p v hp hv hn r eG S i ∈
+        Fix := by
+    have hbi := hbetaCoordinate i
+    change
+      (beta : N) ∈
+        IntermediateField.fixedField
+          (Subgroup.zpowers
+            ((sUnitKummerKernelGenerator
+                (K := K) (Omega := Omega) E n hmu
+                p v hp hv hn r eG S i :
+                  R).val)) at hbi
+    rw [IntermediateField.mem_fixedField_iff] at hbi
+    have hfix :=
+      hbi
+        ((sUnitKummerKernelGenerator
+            (K := K) (Omega := Omega) E n hmu
+            p v hp hv hn r eG S i :
+              R).val)
+        (Subgroup.mem_zpowers
+          ((sUnitKummerKernelGenerator
+              (K := K) (Omega := Omega) E n hmu
+              p v hp hv hn r eG S i :
+                R).val))
+    rw [show Fix = MulAction.stabilizer R (beta : N) from rfl,
+      MulAction.mem_stabilizer_iff]
+    simpa only [
+      MulAction.subgroup_smul_def,
+      AlgEquiv.smul_def] using hfix
+  have hspan :
+      (⨆ i :
+          Fin
+            (sUnitKummerPrimeCount
+              (K := K) E n hmu r S),
+        Subgroup.zpowers
+          (sUnitKummerKernelGenerator
+            (K := K) (Omega := Omega) E n hmu
+            p v hp hv hn r eG S i)) ≤
+        Fix := by
+    refine iSup_le ?_
+    intro i
+    exact Subgroup.zpowers_le.mpr (hgeneratorFix i)
+  have hFixTop : Fix = ⊤ := by
+    apply top_unique
+    rw [
+      ← iSup_zpowers_sUnitKummerKernelGenerator_eq_top
+        (K := K) (Omega := Omega) E n hmu
+        p v hp hv hn r eG S]
+    exact hspan
+  have hbetaKernel :
+      (beta : N) ∈
+        IntermediateField.fixedField
+          (enlargedSUnitKummerRestrictionHom
+            (K := K) (Omega := Omega) E n hmu
+            (galois_pow_eq_one_of_equiv_pi_zmod
+              (K := K) E n r eG) S).ker := by
+    rw [IntermediateField.mem_fixedField_iff]
+    intro sigma hsigma
+    let sigmaR : R := ⟨sigma, hsigma⟩
+    have hsigmaFix : sigmaR ∈ Fix := by
+      rw [hFixTop]
+      exact Subgroup.mem_top sigmaR
+    have hfix :
+        sigmaR • (beta : N) = (beta : N) := by
+      exact
+        MulAction.mem_stabilizer_iff.mp
+          (show
+            sigmaR ∈ MulAction.stabilizer R (beta : N) by
+            simpa only [Fix] using hsigmaFix)
+    simpa only [
+      MulAction.subgroup_smul_def,
+      AlgEquiv.smul_def] using hfix
+  refine ⟨beta, hbeta, ?_⟩
+  rw [← fixedField_enlargedSUnitKummerRestrictionHom_ker (K := K) (Omega := Omega) E n hmu
+    (galois_pow_eq_one_of_equiv_pi_zmod (K := K) E n r eG) S]
+  exact hbetaKernel
+
+open _root_.KummerTheory in
 /-- The chosen primes cut out exactly the Kummer radical of `E / K`: an
 enlarged `S`-unit is a local `n`-th power at every chosen
 prime if and only if it has an `n`-th root in `E`. -/
@@ -92,181 +271,11 @@ theorem
         (K := K) E n r eG) S
   let : IsScalarTower K E N := by
     infer_instance
-  change
-    sUnitLocalPowerKernel (K := K) n S' T =
-      (sUnitFiniteKummerRadical
-        (K := K) (L := E) n S').comap
-          (SUnitGroup (K := K) S').subtype
   ext x
   constructor
   · intro hx
-    have hxLocal :
-        ∀ w : T,
-          Units.map
-                (algebraMap K
-                  ((w : HeightOneSpectrum (𝓞 K)).adicCompletion K)).toMonoidHom
-                (x : Kˣ) ∈
-            (powMonoidHom (n : ℕ) :
-              ((w : HeightOneSpectrum (𝓞 K)).adicCompletion K)ˣ →*
-                ((w : HeightOneSpectrum (𝓞 K)).adicCompletion K)ˣ).range :=
-      (mem_sUnitLocalPowerKernel_iff
-        (K := K) n S' T x).mp hx
-    let aFull :
-        (fullSUnitKummerSubgroup (K := K) n S').1 :=
-      sUnitToFullSUnitKummerSubgroup
-        (K := K) n S' x
-    have haN :
-        (x : Kˣ) ∈
-          KummerTheory.finiteKummerRadicalSubgroup
-            (K := K) (L := N) n :=
-      KummerTheory.le_finiteKummerRadicalSubgroup_kummerRadicalExtension
-        (K := K) (Omega := Omega) n hnK
-        (fullSUnitKummerSubgroup (K := K) n S').1
-        aFull.property
-    obtain ⟨beta, hbeta⟩ :=
-      (KummerTheory.mem_finiteKummerRadicalSubgroup_iff
-        (K := K) (L := N) n).mp haN
-    have hbetaCoordinate
-        (i : Fin
-          (sUnitKummerPrimeCount
-            (K := K) E n hmu r S)) :
-        (beta : N) ∈
-          sUnitKummerCoordinateFixedField
-            (K := K) (Omega := Omega) E n hmu
-            p v hp hv hn r eG S i := by
-      let wi :=
-        sUnitKummerChosenBasePlaces
-          (K := K) (Omega := Omega) E n hmu
-          p v hp hv hn r eG S i
-      have hwiT : wi ∈ T := by
-        change
-          wi ∈
-            Finset.univ.image
-              (sUnitKummerChosenBasePlaces
-                (K := K) (Omega := Omega) E n hmu
-                p v hp hv hn r eG S)
-        exact
-          Finset.mem_image.mpr
-            ⟨i, Finset.mem_univ i, rfl⟩
-      let wT : T := ⟨wi, hwiT⟩
-      have hlocal :
-              Units.map
-                (algebraMap K (wi.adicCompletion K)).toMonoidHom
-                (x : Kˣ) ∈
-            (powMonoidHom (n : ℕ) :
-              (wi.adicCompletion K)ˣ →*
-                (wi.adicCompletion K)ˣ).range := by
-        simpa [wT, wi] using hxLocal wT
-      have hfixed :
-          (beta : N) ∈
-            IntermediateField.fixedField
-              (HilbertRamification.absoluteValueDecompositionGroup K
-                (_root_.chosenFinitePlaceExtension
-                  (L := N) wi).1) :=
-        (finitePlaceKummerRadicand_mem_nthPowerSubgroup_iff_root_mem_decompositionFixedField
-            (K := K) (L := N) wi n hmu (x : Kˣ) beta hbeta).mp
-          hlocal
-      rw [
-        ← sUnitKummerChosenDecompositionField_eq_coordinateFixedField
-          (K := K) (Omega := Omega) E n hmu
-          p v hp hv hn r eG S i]
-      simpa only [_root_.finitePlaceDecompositionGroup] using hfixed
-    let R :=
-      (enlargedSUnitKummerRestrictionHom
-        (K := K) (Omega := Omega) E n hmu
-        (galois_pow_eq_one_of_equiv_pi_zmod
-          (K := K) E n r eG) S).ker
-    let Fix : Subgroup R :=
-      MulAction.stabilizer R (beta : N)
-    have hgeneratorFix
-        (i : Fin
-          (sUnitKummerPrimeCount
-            (K := K) E n hmu r S)) :
-        sUnitKummerKernelGenerator
-            (K := K) (Omega := Omega) E n hmu
-            p v hp hv hn r eG S i ∈
-          Fix := by
-      have hbi := hbetaCoordinate i
-      change
-        (beta : N) ∈
-          IntermediateField.fixedField
-            (Subgroup.zpowers
-              ((sUnitKummerKernelGenerator
-                  (K := K) (Omega := Omega) E n hmu
-                  p v hp hv hn r eG S i :
-                    R).1)) at hbi
-      rw [IntermediateField.mem_fixedField_iff] at hbi
-      have hfix :=
-        hbi
-          ((sUnitKummerKernelGenerator
-              (K := K) (Omega := Omega) E n hmu
-              p v hp hv hn r eG S i :
-                R).1)
-          (Subgroup.mem_zpowers
-            ((sUnitKummerKernelGenerator
-                (K := K) (Omega := Omega) E n hmu
-                p v hp hv hn r eG S i :
-                  R).1))
-      rw [show Fix = MulAction.stabilizer R (beta : N) from rfl,
-        MulAction.mem_stabilizer_iff]
-      simpa only [
-        MulAction.subgroup_smul_def,
-        AlgEquiv.smul_def] using hfix
-    have hspan :
-        (⨆ i :
-            Fin
-              (sUnitKummerPrimeCount
-                (K := K) E n hmu r S),
-          Subgroup.zpowers
-            (sUnitKummerKernelGenerator
-              (K := K) (Omega := Omega) E n hmu
-              p v hp hv hn r eG S i)) ≤
-          Fix := by
-      refine iSup_le ?_
-      intro i
-      exact Subgroup.zpowers_le.mpr (hgeneratorFix i)
-    have hFixTop : Fix = ⊤ := by
-      apply top_unique
-      rw [
-        ← iSup_zpowers_sUnitKummerKernelGenerator_eq_top
-          (K := K) (Omega := Omega) E n hmu
-          p v hp hv hn r eG S]
-      exact hspan
-    have hbetaKernel :
-        (beta : N) ∈
-          IntermediateField.fixedField
-            (enlargedSUnitKummerRestrictionHom
-              (K := K) (Omega := Omega) E n hmu
-              (galois_pow_eq_one_of_equiv_pi_zmod
-                (K := K) E n r eG) S).ker := by
-      rw [IntermediateField.mem_fixedField_iff]
-      intro sigma hsigma
-      let sigmaR : R := ⟨sigma, hsigma⟩
-      have hsigmaFix : sigmaR ∈ Fix := by
-        rw [hFixTop]
-        exact Subgroup.mem_top sigmaR
-      have hfix :
-          sigmaR • (beta : N) = (beta : N) := by
-        exact
-          MulAction.mem_stabilizer_iff.mp
-            (show
-              sigmaR ∈ MulAction.stabilizer R (beta : N) by
-              simpa only [Fix] using hsigmaFix)
-      simpa only [
-        MulAction.subgroup_smul_def,
-        AlgEquiv.smul_def] using hfix
-    have hbetaEmbedded :
-        (beta : N) ∈
-          enlargedSUnitKummerEmbeddedExtension
-            (K := K) (Omega := Omega) E n hmu
-            (galois_pow_eq_one_of_equiv_pi_zmod
-              (K := K) E n r eG) S := by
-      rw [
-        ← fixedField_enlargedSUnitKummerRestrictionHom_ker
-          (K := K) (Omega := Omega) E n hmu
-          (galois_pow_eq_one_of_equiv_pi_zmod
-            (K := K) E n r eG) S]
-      exact hbetaKernel
+    obtain ⟨beta, hbeta, hbetaEmbedded⟩ :=
+      selectedKummerRoot_mem_embeddedExtension E n hmu p v hp hv hn r eG S x hx
     change
       (beta : N) ∈ Set.range (algebraMap E N)
         at hbetaEmbedded
@@ -297,8 +306,7 @@ theorem
       algebraMap E N (gamma ^ (n : ℕ)) =
           (beta : N) ^ (n : ℕ) := by
         rw [map_pow, hgamma]
-      _ = algebraMap K N ((x : Kˣ) : K) := by
-        simpa using congrArg Units.val hbeta
+      _ = algebraMap K N ((x : Kˣ) : K) := congrArg Units.val hbeta
       _ =
           algebraMap E N
             (algebraMap K E ((x : Kˣ) : K)) := by
@@ -377,7 +385,7 @@ theorem
                 (L := N)
                 (sUnitKummerChosenBasePlaces
                   (K := K) (Omega := Omega) E n hmu
-                  p v hp hv hn r eG S i)).1) := by
+                  p v hp hv hn r eG S i)).val) := by
       have hdecomp :
           (betaN : N) ∈
             IntermediateField.fixedField

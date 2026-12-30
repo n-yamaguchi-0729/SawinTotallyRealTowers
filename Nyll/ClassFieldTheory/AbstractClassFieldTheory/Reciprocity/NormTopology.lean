@@ -300,7 +300,7 @@ theorem mem_universalNormSubgroup_iff
     (a : ambientFixedAddSubgroup A K) :
     a ∈ universalNormSubgroup A K ↔
       ∀ L : FiniteGaloisSubextension K, a ∈ normSubgroup A L := by
-  simp [universalNormSubgroup]
+  simp only [universalNormSubgroup, AddSubgroup.mem_iInf]
 
 private theorem normTopology_hausdorff_raw
     (A : Rep.{v} ℤ G) (K : ClosedSubgroup G) :

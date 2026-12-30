@@ -114,7 +114,7 @@ theorem exists_closedNormal_generating_family_le_finrank_h2
       have hKR : K ≤ R := by
         apply closedNormalClosure_le_closed_normal R.isClosed'
         rintro r ⟨i, rfl⟩
-        exact (ρ i).2
+        exact (ρ i).property
       have hKne : K ≠ R := by
         intro heq
         exact hnot n (Nat.le_of_succ_le_succ hn) ρ

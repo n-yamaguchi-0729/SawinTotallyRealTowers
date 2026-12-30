@@ -63,7 +63,7 @@ theorem finiteUnramifiedExtension_absoluteH2Map_eq_zero
     (fun _ => by
       apply chosenFinitePlaceIsUnramified_of_isUnramifiedAt
       exact E.everywhereUnramified.1.atPrime _)
-    (fun v => E.everywhereUnramified.2.1
+    (fun v => E.everywhereUnramified.2.isUnramified
       (chosenInfinitePlaceAbove (L := E.field) v)) c
   obtain ⟨s, hs⟩ := exists_absoluteLift_of_finiteKummerTwoCocycle_boundary F n D hmu z b hb
   rw [← degreeTwoCocycleRepresentative_π x]

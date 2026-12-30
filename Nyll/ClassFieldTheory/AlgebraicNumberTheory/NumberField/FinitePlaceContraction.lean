@@ -120,7 +120,7 @@ theorem eventually_finitePlace_iff_eventually_all_above
       ∀ᶠ w : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
         ∀ W : {W : HeightOneSpectrum (𝓞 L) //
           finitePlaceBelow (K := K) W = w},
-          P W.1 := by
+          P W.val := by
   constructor
   · intro h
     have hbad :
@@ -137,7 +137,7 @@ theorem eventually_finitePlace_iff_eventually_all_above
     rw [Set.mem_image]
     push Not at hw
     rcases hw with ⟨W, hW⟩
-    exact ⟨W.1, hW, W.2⟩
+    exact ⟨W.val, hW, W.property⟩
   · intro h
     have htendsto :
         Filter.Tendsto

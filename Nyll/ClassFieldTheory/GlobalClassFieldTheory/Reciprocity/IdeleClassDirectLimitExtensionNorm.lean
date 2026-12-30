@@ -135,13 +135,13 @@ private theorem rationalFixedPartExtension_inclusion
           (E.restrictScalars ℚ)
           (Additive.ofMul
             (_root_.relativeIdeleClassBaseChangeMulEquiv
-              (K := ℚ) (L := E) cE))).1 := by
+              (K := ℚ) (L := E) cE))).val := by
       rfl
     _ =
         (rationalIdeleClassEquivFixed F
           (Additive.ofMul
             (_root_.relativeIdeleClassBaseChangeMulEquiv
-              (K := ℚ) (L := F) c))).1 := by
+              (K := ℚ) (L := F) c))).val := by
       change
         Additive.ofMul
             (rationalIntermediateIdeleClassToDirectLimit
@@ -156,7 +156,7 @@ private theorem rationalFixedPartExtension_inclusion
                 (K := ℚ) (L := F) c))
       exact congrArg Additive.ofMul
         (rationalIntermediateIdeleClassToDirectLimit_extension hFE c)
-    _ = aK.1 := by
+    _ = aK.val := by
       simpa only [aK, F] using
         (rationalAbstractFixedFieldIdeleClassEquivFixed_coe K
           (Additive.ofMul
@@ -164,7 +164,7 @@ private theorem rationalFixedPartExtension_inclusion
               (K := ℚ) (L := F) c))).symm
     _ =
         (fixedFieldInclusion (ideleClassRepresentation ℚ)
-          K L hLK aK).1 := by
+          K L hLK aK).val := by
       exact
         (fixedFieldInclusion_coe (ideleClassRepresentation ℚ)
           K L hLK aK).symm

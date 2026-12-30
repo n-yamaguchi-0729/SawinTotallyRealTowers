@@ -110,7 +110,7 @@ theorem localAbstractFixedResidueAction_apply
     (H : ClosedSubgroup (Gal(SeparableClosure K/K)))
     (sigma : H.toSubgroup)
     (x : selectedResidueField (localSeparableValuationSubring K)) :
-    localSeparableResidueAlgAction K sigma.1 x =
+    localSeparableResidueAlgAction K sigma.val x =
       residueAlgActionOfEqTop
         (abstractFixedField K (SeparableClosure K) H)
         (localSeparableValuationSubring K)
@@ -120,7 +120,7 @@ theorem localAbstractFixedResidueAction_apply
   obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective x
   change IsLocalRing.residue A
       ((toDecompositionGroupOfEqTop K A
-        (localSeparableDecompositionGroup_eq_top K) sigma.1) • a) =
+        (localSeparableDecompositionGroup_eq_top K) sigma.val) • a) =
     IsLocalRing.residue A
       ((toDecompositionGroupOfEqTop
         (abstractFixedField K (SeparableClosure K) H) A
@@ -193,21 +193,20 @@ theorem localAbstractFixedResidueAction_map_eq_fixingSubgroup
     exact hxT
   · intro htau
     let tauE : Omega ≃ₐ[kE] Omega :=
-      { tau.toRingEquiv with
-        commutes' := fun z => by
+      AlgEquiv.ofCommutes tau.toRingEquiv fun z => by
           have hzF : algebraMap kE Omega z ∈ F := by
             apply IntermediateField.subset_adjoin
             exact ⟨z, rfl⟩
           exact (IntermediateField.mem_fixingSubgroup_iff F tau).mp
-            htau (algebraMap kE Omega z) hzF }
+            htau (algebraMap kE Omega z) hzF
     obtain ⟨sigmaE, hsigmaE⟩ :=
       residueAlgActionOfEqTop_surjective E A hE tauE
     let sigmaH : H.toSubgroup :=
       (abstractSubgroupEquivGaloisGroup K (SeparableClosure K) H).symm sigmaE
-    refine ⟨sigmaH.1, sigmaH.2, ?_⟩
+    refine ⟨sigmaH.val, sigmaH.property, ?_⟩
     apply AlgEquiv.ext
     intro x
-    change localSeparableResidueAlgAction K sigmaH.1 x = tau x
+    change localSeparableResidueAlgAction K sigmaH.val x = tau x
     rw [localAbstractFixedResidueAction_apply K H sigmaH]
     have hsigmaH : abstractSubgroupEquivGaloisGroup
         K (SeparableClosure K) H sigmaH = sigmaE :=
@@ -221,10 +220,10 @@ subfield attached to the fixed field of `H`. -/
 theorem localAbstractFixedResidueAction_mem_fixingSubgroup
     (H : ClosedSubgroup (Gal(SeparableClosure K/K)))
     (sigma : H.toSubgroup) :
-    localSeparableResidueAlgAction K sigma.1 ∈
+    localSeparableResidueAlgAction K sigma.val ∈
       (localAbstractFixedResidueIntermediateField K H).fixingSubgroup := by
   rw [← localAbstractFixedResidueAction_map_eq_fixingSubgroup K H]
-  exact ⟨sigma.1, sigma.2, rfl⟩
+  exact ⟨sigma.val, sigma.property, rfl⟩
 
 /-- The residue action of `H`, with scalars restricted to the actual finite
 residue subfield selected by `H` inside the common residue algebraic
@@ -255,7 +254,7 @@ theorem localAbstractFixedResidueActionOverIntermediateField_apply
     (sigma : H.toSubgroup)
     (x : selectedResidueField (localSeparableValuationSubring K)) :
     localAbstractFixedResidueActionOverIntermediateField K H sigma x =
-      localSeparableResidueAlgAction K sigma.1 x := by
+      localSeparableResidueAlgAction K sigma.val x := by
   rfl
 
 /-- A finite abstract field has a genuinely finite residue subfield inside
@@ -430,7 +429,7 @@ theorem localResidueDatum_normalizedDegree_eq_residueAbsoluteDegreeIn
     localAbstractFixedResidueActionOverIntermediateField K H.field sigma
   have htau :
       tau.restrictScalars k =
-        localSeparableResidueAlgAction K sigma.1 := by
+        localSeparableResidueAlgAction K sigma.val := by
     apply AlgEquiv.ext
     intro x
     rfl
@@ -453,7 +452,7 @@ theorem localResidueDatum_normalizedDegree_eq_residueAbsoluteDegreeIn
     hdegree]
   change
     (residueAbsoluteDegreeIn k Omega
-      (localSeparableResidueAlgAction K sigma.1)).toAdd =
+      (localSeparableResidueAlgAction K sigma.val)).toAdd =
         Module.finrank k F •
           (residueAbsoluteDegreeIn F Omega tau).toAdd
   exact congrArg Multiplicative.toAdd hbase

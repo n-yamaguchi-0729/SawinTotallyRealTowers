@@ -131,14 +131,17 @@ private theorem rationalCyclotomicTorsionCoordinate_restrictNormal
             rationalCyclotomicTorsionFixedField σ)) =
       (zHatUnitsDecomposition
         (rationalCyclotomicCharacterContinuousMulEquiv σ)).1 := by
-  rw [rationalCyclotomicTorsionRestrictionEquiv_symm_restrictNormal]
-  exact
-    torsionQuotientEquivOfZHatMulDecomposition_mk
-      (rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField)
-      CyclotomicFinitePart
-      (rationalCyclotomicCharacterContinuousMulEquiv.trans
-        zHatUnitsDecomposition)
-      dense_torsion_cyclotomicFinitePart σ
+  have h := torsionQuotientEquivOfZHatMulDecomposition_mk
+    (rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField) CyclotomicFinitePart
+    (rationalCyclotomicCharacterContinuousMulEquiv.trans zHatUnitsDecomposition)
+    dense_torsion_cyclotomicFinitePart σ
+  rw [ContinuousMulEquiv.trans_apply] at h
+  refine Eq.trans ?_ h
+  exact congrArg (torsionQuotientEquivOfZHatMulDecomposition
+    (rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField) CyclotomicFinitePart
+    (rationalCyclotomicCharacterContinuousMulEquiv.trans zHatUnitsDecomposition)
+    dense_torsion_cyclotomicFinitePart)
+    (rationalCyclotomicTorsionRestrictionEquiv_symm_restrictNormal σ)
 
 /-- Restriction of an actual automorphism of the full rational
 cyclotomic field to the torsion fixed field is sent to the genuine

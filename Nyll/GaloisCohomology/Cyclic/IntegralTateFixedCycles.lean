@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -60,7 +60,7 @@ theorem fixedCycle_iCycles (A : Rep.{v} ℤ G) (a : A.ρ.invariants) :
 theorem fixedCycle_map {A B : Rep.{v} ℤ G} (f : A ⟶ B) (a : A.ρ.invariants) :
     HomologicalComplex.cyclesMap (tateComplex.map ((nativeFunctor G).map f)) 0
         (fixedCycle A a) =
-      fixedCycle B ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.2 g]⟩ :=
+      fixedCycle B ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.property g]⟩ :=
   TateCohomology.fixedCycle_map ((nativeFunctor G).map f) _
 
 /-- The actual integral Tate class represented by an original fixed vector. -/
@@ -70,7 +70,7 @@ def fixedClass (A : Rep.{v} ℤ G) (a : A.ρ.invariants) : tate A 0 :=
 /-- Equivariant naturality uses the actual integral Tate functor on fixed representatives. -/
 theorem fixedClass_map {A B : Rep.{v} ℤ G} (f : A ⟶ B) (a : A.ρ.invariants) :
     (tateFunctor G 0).map f (fixedClass A a) =
-      fixedClass B ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.2 g]⟩ :=
+      fixedClass B ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.property g]⟩ :=
   TateCohomology.fixedClass_map ((nativeFunctor G).map f) _
 
 /-- The range of the original finite norm inside the original invariant vectors. -/

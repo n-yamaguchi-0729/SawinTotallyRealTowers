@@ -57,7 +57,7 @@ theorem padicChangedUniformizerFrobenius_map_constantCoeff
         (PowerSeries.map WittVector.constantCoeff H) := by
   apply PowerSeries.ext
   intro n
-  simp [PowerSeries.coeff_map, WittVector.constantCoeff_apply,
+  simp only [PowerSeries.coeff_map, WittVector.constantCoeff_apply,
     WittVector.coeff_frobenius_charP, frobenius_def]
 
 /-- The changed-uniformizer defect vanishes after coefficientwise reduction
@@ -245,7 +245,7 @@ private theorem padicChangedUniformizer_coeff_pow_add_monomial
     rw [← PowerSeries.coeff_zero_eq_constantCoeff,
       PowerSeries.coeff_monomial, ite_eq_right (Ne.symm hm0)]
   have hAconstant : PowerSeries.constantCoeff A = 0 := by
-    simp [A, hH, hNconstant]
+    simp only [map_add, hH, hNconstant, add_zero, A]
   let Q :=
     ∑ i ∈ Finset.range p, A ^ i * H ^ (p - 1 - i)
   have hQ :
@@ -354,12 +354,9 @@ private theorem
         (H + PowerSeries.monomial m c) =
       PowerSeries.map WittVector.frobenius H +
         PowerSeries.monomial m (WittVector.frobenius c) := by
-  apply PowerSeries.ext
-  intro i
-  by_cases hi : i = m
-  · subst i
-    simp [PowerSeries.coeff_map]
-  · simp [PowerSeries.coeff_map, PowerSeries.coeff_monomial, hi]
+  rw [map_add]
+  exact congrArg (PowerSeries.map WittVector.frobenius H + ·)
+    (MvPowerSeries.map_monomial WittVector.frobenius (Finsupp.single () m) c)
 
 private theorem padicChangedUniformizer_coeff_subst_frobenius_add_monomial
     (p : ℕ) [Fact p.Prime]
@@ -444,7 +441,7 @@ private theorem padicChangedUniformizer_coeff_subst_changed_add_monomial
         a * c
   rw [show PowerSeries.coeff m A =
       PowerSeries.coeff m H + c by
-    simp [A, N],
+    simp only [map_add, PowerSeries.coeff_monomial_same, A, N],
     padicChangedUniformizer_coeff_pow_add_monomial p H hH m hm c]
   ring
 
@@ -558,7 +555,7 @@ theorem padicChangedUniformizerCorrectionCoefficient_kills_defect
           (V : padicCompletedUnramifiedWittRing p) * z) hc
       _ = b + (p : padicCompletedUnramifiedWittRing p) ^ (m - 1) *
           WittVector.frobenius c := by
-        simp [mul_add, mul_assoc]
+        simp only [mul_assoc, mul_add, Units.mul_inv_cancel_left]
   have hpow :
       (p : padicCompletedUnramifiedWittRing p) ^ m =
         (p : padicCompletedUnramifiedWittRing p) ^ (m - 1) *
@@ -622,7 +619,7 @@ theorem padicChangedUniformizerDefect_coeff_eq_of_coeff_eq_le
   have hcoeffΦ : ∀ q : ℕ, q ≤ m →
       PowerSeries.coeff q ΦH = PowerSeries.coeff q ΦH' := by
     intro q hq
-    simp [ΦH, ΦH', PowerSeries.coeff_map, hcoeff q hq]
+    simp only [PowerSeries.coeff_map, hcoeff q hq, ΦH, ΦH']
   have htruncΦ : ΦH.truncTotal k = ΦH'.truncTotal k :=
     powerSeries_truncTotal_succ_eq_of_coeff_eq_le m hcoeffΦ
   have hHsubst : PowerSeries.HasSubst H :=
@@ -685,7 +682,7 @@ theorem padicChangedUniformizerDefect_coeff_eq_of_coeff_eq_le
     rw [map_sub, map_sub, hright, hleft]
   have hmDegree :
       (Finsupp.single () m).degree < k := by
-    simp [k]
+    simp only [Finsupp.degree_single, lt_add_iff_pos_right, Order.lt_one_iff, k]
   calc
     PowerSeries.coeff m
         (padicChangedUniformizerDefect p u H) =

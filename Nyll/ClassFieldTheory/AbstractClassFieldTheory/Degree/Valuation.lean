@@ -44,9 +44,9 @@ def normToBase (A : Rep.{v} ℤ G) (K : ClosedSubgroup G)
 
 /-- Multiplication by `n` on an additive subgroup. -/
 def nsmulOnAddSubgroup (Z : AddSubgroup ZHat) (n : ℕ) : Z →+ Z where
-  toFun z := ⟨n • z.1, Z.nsmul_mem z.2 n⟩
+  toFun z := ⟨n • z.val, Z.nsmul_mem z.property n⟩
   map_zero' := Subtype.ext (nsmul_zero n)
-  map_add' x y := Subtype.ext (smul_add n x.1 y.1)
+  map_add' x y := Subtype.ext (smul_add n x.val y.val)
 
 /-- The subgroup `nZ` inside a value group `Z`. -/
 def nsmulWithin (Z : AddSubgroup ZHat) (n : ℕ) : AddSubgroup Z :=
@@ -95,7 +95,7 @@ def canonicalValueQuotientMap (Z : AddSubgroup ZHat)
     rintro _ ⟨z, rfl⟩
     change zHatReduction n hn (n • (z : ZHat)) = 0
     rw [map_nsmul]
-    simp [nsmul_eq_mul])
+    simp only [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul])
 
 /-- The canonical value map evaluates on a quotient representative by reduction modulo `n`. -/
 @[simp]
@@ -115,9 +115,9 @@ theorem canonicalValueQuotientMap_top_bijective
         (⊤ : AddSubgroup ZHat) n hn) := by
   constructor
   · intro q₁ q₂
-    refine Quotient.inductionOn' q₁ ?_
+    refine Quotient.inductionOn q₁ ?_
     intro z₁
-    refine Quotient.inductionOn' q₂ ?_
+    refine Quotient.inductionOn q₂ ?_
     intro z₂ h
     apply QuotientAddGroup.eq_iff_sub_mem.mpr
     have hz :
@@ -218,7 +218,7 @@ theorem valueModulo_surjective (v : ValuationData D A)
     Function.Surjective (v.valueModulo n hn) := by
   intro z
   obtain ⟨q, rfl⟩ := (v.cyclic_value_quotients n hn).surjective z
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro a
   exact ⟨a, rfl⟩
 
@@ -243,7 +243,10 @@ def normCompositeAtInResidueImage (v : ValuationData D A)
     rw [v.normCompositeAt_range K] at ha
     obtain ⟨z, _hz, hz⟩ := ha
     exact ⟨z, hz⟩⟩
-  map_zero' := by ext; simp [normCompositeAt]
+  map_zero' := by ext; simp only [normCompositeAt,
+                         map_zero, FiniteAbstractField.residueDegree_coe,
+                         DegreeData.FiniteResidueAbstractField.residueDegree_coe,
+                         ContinuousAddMonoidHom.coe_toAddMonoidHom, ZeroMemClass.coe_zero]
   map_add' x y := by
     apply Subtype.ext
     exact map_add (v.normCompositeAt K) x y
@@ -305,25 +308,25 @@ theorem normalizedValuation_surjective (v : ValuationData D A)
     (K : FiniteAbstractField G) :
     Function.Surjective (v.valuationAt K) := by
   intro z
-  have hzImage : (K.residueDegree D : ℕ) • z.1 ∈
+  have hzImage : (K.residueDegree D : ℕ) • z.val ∈
       nsmulImage v.valueGroup (K.residueDegree D : ℕ) :=
-    ⟨z.1, z.2, rfl⟩
+    ⟨z.val, z.property, rfl⟩
   rw [← v.normCompositeAt_range K] at hzImage
   obtain ⟨a, ha⟩ := hzImage
   refine ⟨a, ?_⟩
   apply Subtype.ext
   change zHatDivide (K.residueDegree D : ℕ)
       (K.residueDegree D).property
-        (v.normCompositeAtInResidueImage K a) = z.1
+        (v.normCompositeAtInResidueImage K a) = z.val
   have hsub : v.normCompositeAtInResidueImage K a =
-      ⟨zHatMulNat (K.residueDegree D : ℕ) z.1, ⟨z.1, rfl⟩⟩ := by
+      ⟨zHatMulNat (K.residueDegree D : ℕ) z.val, ⟨z.val, rfl⟩⟩ := by
     apply Subtype.ext
     change v.normCompositeAt K a =
-      zHatMulNat (K.residueDegree D : ℕ) z.1
+      zHatMulNat (K.residueDegree D : ℕ) z.val
     exact ha
   rw [hsub]
   exact zHatDivide_zHatMulNat (K.residueDegree D : ℕ)
-    (K.residueDegree D).property z.1
+    (K.residueDegree D).property z.val
 
 end ValuationData
 

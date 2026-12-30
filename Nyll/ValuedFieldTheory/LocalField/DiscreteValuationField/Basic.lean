@@ -304,17 +304,8 @@ theorem valuation_natCast_eq_one_of_not_residueCharacteristic_dvd
 control input for the mixed-characteristic branch of the local-field structure classification. -/
 theorem valuation_intCast_le_one (F : LocalField.{u, v} K) (z : ℤ) :
     F.toCompleteDVF.valuation (z : K) ≤ 1 := by
-  have hmem :
-      ((z : F.valuationSubring) : K) ∈
-        F.toCompleteDVF.valuation.valuationSubring :=
-    (z : F.valuationSubring).property
-  have hcast :
-      ((z : F.valuationSubring) : K) = (z : K) := by
-    exact map_intCast F.toCompleteDVF.valuation.valuationSubring.subtype z
-  rw [← hcast]
-  exact
-    (F.toCompleteDVF.mem_valuationSubring_iff
-      ((z : F.valuationSubring) : K)).1 hmem
+  exact (F.toCompleteDVF.valuation.mem_valuationSubring_iff _).mp
+    (intCast_mem F.toCompleteDVF.valuation.valuationSubring z)
 
 /-- Every natural number lies in the valuation subring. -/
 theorem valuation_natCast_le_one (F : LocalField.{u, v} K) (n : ℕ) :

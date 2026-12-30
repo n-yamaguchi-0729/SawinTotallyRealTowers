@@ -49,31 +49,31 @@ the isometric completion map supplied by the valuation-extension theorem. -/
 @[reducible] noncomputable def absoluteValueExtension_completionNormedAlgebra
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (w : AbsoluteValueExtension vK L) :
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-    NormedAlgebra vK.Completion w.1.Completion := by
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
+    NormedAlgebra vK.Completion w.val.Completion := by
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
   refine
-    { __ := AbsoluteValue.completionAlgebra vK w.1 w.2
+    { __ := AbsoluteValue.completionAlgebra vK w.val w.property
       norm_smul_le := fun r x ↦ ?_ }
   rw [Algebra.smul_def, norm_mul,
     AbsoluteValue.completionAlgebra_algebraMap]
-  rw [(AbsoluteValue.completionMap_isometry vK w.1 w.2).norm_map_of_map_zero
-    (map_zero (AbsoluteValue.completionMap vK w.1 w.2))]
+  rw [(AbsoluteValue.completionMap_isometry vK w.val w.property).norm_map_of_map_zero
+    (map_zero (AbsoluteValue.completionMap vK w.val w.property))]
 
 /-- Multiplication gives the canonical map `K_v ⊗_K L → L_w`. -/
 noncomputable def absoluteValueExtension_localizationTensorHom
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (w : AbsoluteValueExtension vK L) :
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-    vK.Completion ⊗[K] L →ₐ[vK.Completion] w.1.Completion := by
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  letI : SMul K w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-  letI : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
+    vK.Completion ⊗[K] L →ₐ[vK.Completion] w.val.Completion := by
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  letI : SMul K w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
+  letI : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
   exact Algebra.TensorProduct.lift
-    (Algebra.ofId vK.Completion w.1.Completion)
-    (AbsoluteValue.toCompletionAlgHom (K := K) w.1)
+    (Algebra.ofId vK.Completion w.val.Completion)
+    (AbsoluteValue.toCompletionAlgHom (K := K) w.val)
     (fun _ _ ↦ Commute.all _ _)
 
 @[simp]
@@ -81,10 +81,10 @@ theorem absoluteValueExtension_localizationTensorHom_tmul
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (w : AbsoluteValueExtension vK L)
     (b : vK.Completion) (a : L) :
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     absoluteValueExtension_localizationTensorHom vK w (b ⊗ₜ[K] a) =
-      algebraMap vK.Completion w.1.Completion b *
-        AbsoluteValue.toCompletionAlgHom (K := K) w.1 a := by
+      algebraMap vK.Completion w.val.Completion b *
+        AbsoluteValue.toCompletionAlgHom (K := K) w.val a := by
   intro sharedOwner1
   rfl
 
@@ -95,40 +95,42 @@ theorem absoluteValueExtension_localizationTensorHom_surjective
     [FiniteDimensional K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     Function.Surjective (absoluteValueExtension_localizationTensorHom vK w) := by
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
   let : NontriviallyNormedField vK.Completion :=
     absoluteValueExtension_completionNontriviallyNormedField vK hvK
-  let : NormedAlgebra vK.Completion w.1.Completion :=
+  let : NormedAlgebra vK.Completion w.val.Completion :=
     absoluteValueExtension_completionNormedAlgebra vK w
   let : Module.Finite vK.Completion (vK.Completion ⊗[K] L) :=
     inferInstance
   let f := absoluteValueExtension_localizationTensorHom vK w
   let : Module.Finite vK.Completion f.toLinearMap.range :=
     Module.Finite.range f.toLinearMap
-  have hrangeClosed : IsClosed (f.toLinearMap.range : Set w.1.Completion) :=
+  have hrangeClosed : IsClosed (f.toLinearMap.range : Set w.val.Completion) :=
     Submodule.isClosed_of_finiteDimensional
       (𝕜 := vK.Completion) f.toLinearMap.range
   have hdense : DenseRange
-      (AbsoluteValue.toCompletion w.1) :=
-    AbsoluteValue.denseRange_toCompletion w.1
+      (AbsoluteValue.toCompletion w.val) :=
+    AbsoluteValue.denseRange_toCompletion w.val
   have hrange : Set.range
-      (AbsoluteValue.toCompletion w.1) ⊆
-      (f.toLinearMap.range : Set w.1.Completion) := by
+      (AbsoluteValue.toCompletion w.val) ⊆
+      (f.toLinearMap.range : Set w.val.Completion) := by
     rintro _ ⟨x, rfl⟩
     refine ⟨1 ⊗ₜ[K] x, ?_⟩
     change f (1 ⊗ₜ[K] x) = _
     rw [absoluteValueExtension_localizationTensorHom_tmul]
-    simp [AbsoluteValue.toCompletionAlgHom]
+    simp only [map_one,
+      AbsoluteValue.toCompletionAlgHom, AlgHom.coe_mk, AbsoluteValue.toCompletion_apply,
+      WithAbs.equiv_symm_apply, one_mul]
   change Function.Surjective f.toLinearMap
   rw [← f.toLinearMap.range_eq_top]
   apply top_unique
   intro x _
   have hx : x ∈ closure
-      (Set.range (AbsoluteValue.toCompletion w.1)) := by
+      (Set.range (AbsoluteValue.toCompletion w.val)) := by
     rw [hdense.closure_range]
     trivial
   exact closure_minimal hrange hrangeClosed hx
@@ -140,12 +142,12 @@ theorem absoluteValueExtension_finiteLocalization_eq_top
     [FiniteDimensional K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    AbsoluteValue.algebraicLocalization vK w.1 w.2 = ⊤ := by
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    AbsoluteValue.algebraicLocalization vK w.val w.property = ⊤ := by
   intro hK sharedOwner2 sharedOwner3
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   apply top_unique
   intro y _
   obtain ⟨z, rfl⟩ :=
@@ -154,7 +156,7 @@ theorem absoluteValueExtension_finiteLocalization_eq_top
   | tmul b x =>
       rw [absoluteValueExtension_localizationTensorHom_tmul]
       exact E.mul_mem (E.algebraMap_mem b)
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x).property
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x).property
   | add x y hx hy =>
       simpa only [map_add] using E.add_mem (hx trivial) (hy trivial)
 
@@ -175,7 +177,7 @@ abbrev LocalizedCompletion
     [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L) :=
-  AbsoluteValue.algebraicLocalization vK w.1 w.2
+  AbsoluteValue.algebraicLocalization vK w.val w.property
 
 variable {K : Type u} {L : Type v}
     [Field K] [Field L] [Algebra K L] [FiniteDimensional K L]
@@ -185,12 +187,12 @@ over the completed base field. -/
 theorem localizedCompletionModuleFinite
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     Module.Finite vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) := by
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) := by
   intro hK sharedOwner2 sharedOwner3
   let : Module.Finite vK.Completion
       (vK.Completion ⊗[K] L) :=
@@ -198,24 +200,24 @@ theorem localizedCompletionModuleFinite
   let f :=
     absoluteValueExtension_localizationTensorHom vK w
   let : Module.Finite vK.Completion
-      w.1.Completion :=
+      w.val.Completion :=
     Module.Finite.of_surjective f.toLinearMap
       (absoluteValueExtension_localizationTensorHom_surjective
         vK hvK w)
   exact FiniteDimensional.of_injective
-    (AbsoluteValue.algebraicLocalization vK w.1 w.2).val.toLinearMap
-    (AbsoluteValue.algebraicLocalization vK w.1 w.2).val.injective
+    (AbsoluteValue.algebraicLocalization vK w.val w.property).val.toLinearMap
+    (AbsoluteValue.algebraicLocalization vK w.val w.property).val.injective
 
 /-- In finite degree the algebraic localization is canonically the whole
 metric completion. -/
 noncomputable def localizedCompletionEquivCompletion
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    AbsoluteValue.algebraicLocalization vK w.1 w.2 ≃ₐ[vK.Completion]
-      w.1.Completion := by
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    AbsoluteValue.algebraicLocalization vK w.val w.property ≃ₐ[vK.Completion]
+      w.val.Completion := by
   intro hK sharedOwner4 sharedOwner5
   exact
     (IntermediateField.equivOfEq
@@ -226,12 +228,12 @@ noncomputable def localizedCompletionEquivCompletion
 theorem localizedCompletionEquivCompletion_coe
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
-    (x : AbsoluteValue.algebraicLocalization vK w.1 w.2) :
-    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    letI : SMul K w.1.Completion := hK.toSMul
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    (x : AbsoluteValue.algebraicLocalization vK w.val w.property) :
+    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    letI : SMul K w.val.Completion := hK.toSMul
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     localizedCompletionEquivCompletion vK hvK w x =
-      (x : w.1.Completion) :=
+      (x : w.val.Completion) :=
   rfl
 
 end Valuations

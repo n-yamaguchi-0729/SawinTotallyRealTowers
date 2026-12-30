@@ -217,7 +217,8 @@ theorem padicCompletedStandardPrimitivePointUnitAction_one
     (p : ℕ) [Fact p.Prime] (n : ℕ) :
     padicCompletedStandardPrimitivePointUnitAction p n 1 =
       padicCompletedPrimitiveRootInteger p n := by
-  simp [padicCompletedStandardPrimitivePointUnitAction]
+  simp only [padicCompletedStandardPrimitivePointUnitAction, Units.val_one,
+    padicCompletedStandardScalarEndomorphismValue_one]
 
 /-- A direct completed standard unit translate is killed at level
 `n + 1`. -/

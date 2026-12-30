@@ -13,6 +13,7 @@ public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.RingTheory.MvPowerSeries.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Nyll.ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalCore
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 Proves the formal combinatorial identities behind additivity of the logarithm on products of
@@ -245,30 +246,17 @@ theorem formalLogOnePlusProductArgument_pow_coeff_eq_zero_of_left_coord_lt
   apply Finset.sum_eq_zero
   intro l hl
   rw [Finset.mem_finsuppAntidiag] at hl
-  by_cases hprod :
-      ∏ i ∈ Finset.range q,
-        MvPowerSeries.coeff (l i) (formalLogOnePlusProductArgument A) = 0
-  · exact hprod
-  · exfalso
-    have hfactor :
-        ∀ i ∈ Finset.range q,
-          MvPowerSeries.coeff (l i)
-            (formalLogOnePlusProductArgument A) ≠ 0 := by
-      intro i hi hzero
-      exact hprod (Finset.prod_eq_zero hi hzero)
-    have hcoord :
-        (∑ i ∈ Finset.range q, l i (0 : Fin 2)) = e (0 : Fin 2) := by
-      simpa [Finsupp.finsetSum_apply] using
-        congrArg (fun m : Fin 2 →₀ ℕ => m (0 : Fin 2)) hl.1
-    have hsum_le :
-        (∑ i ∈ Finset.range q, l i (0 : Fin 2)) ≤
-          ∑ _i ∈ Finset.range q, 1 := by
-      exact Finset.sum_le_sum fun i hi =>
-        formalLogOnePlusProductArgument_coeff_ne_zero_left_coord_le_one
-          A (l i) (hfactor i hi)
-    have hcoord_le : e (0 : Fin 2) ≤ q := by
-      simpa [hcoord] using hsum_le
-    exact (not_lt_of_ge hcoord_le) hleft
+  have hcoord : (∑ i ∈ Finset.range q, l i (0 : Fin 2)) = e (0 : Fin 2) := by
+    simpa only [sum_apply] using
+      congrArg (fun m : Fin 2 →₀ ℕ => m (0 : Fin 2)) hl.1
+  have hsum : (∑ _i ∈ Finset.range q, (1 : ℕ)) <
+      ∑ i ∈ Finset.range q, l i (0 : Fin 2) := by
+    simpa only [hcoord, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one] using hleft
+  obtain ⟨i, hi, hgt⟩ := Finset.exists_lt_of_sum_lt hsum
+  apply Finset.prod_eq_zero hi
+  by_contra hne
+  exact (not_lt_of_ge
+    (formalLogOnePlusProductArgument_coeff_ne_zero_left_coord_le_one A (l i) hne)) hgt
 
 /--
 Establishes the identity `MvPowerSeries.coeff e ((formalLogOnePlusProductArgument A) ^ q) = 0`.
@@ -282,30 +270,17 @@ theorem formalLogOnePlusProductArgument_pow_coeff_eq_zero_of_right_coord_lt
   apply Finset.sum_eq_zero
   intro l hl
   rw [Finset.mem_finsuppAntidiag] at hl
-  by_cases hprod :
-      ∏ i ∈ Finset.range q,
-        MvPowerSeries.coeff (l i) (formalLogOnePlusProductArgument A) = 0
-  · exact hprod
-  · exfalso
-    have hfactor :
-        ∀ i ∈ Finset.range q,
-          MvPowerSeries.coeff (l i)
-            (formalLogOnePlusProductArgument A) ≠ 0 := by
-      intro i hi hzero
-      exact hprod (Finset.prod_eq_zero hi hzero)
-    have hcoord :
-        (∑ i ∈ Finset.range q, l i (1 : Fin 2)) = e (1 : Fin 2) := by
-      simpa [Finsupp.finsetSum_apply] using
-        congrArg (fun m : Fin 2 →₀ ℕ => m (1 : Fin 2)) hl.1
-    have hsum_le :
-        (∑ i ∈ Finset.range q, l i (1 : Fin 2)) ≤
-          ∑ _i ∈ Finset.range q, 1 := by
-      exact Finset.sum_le_sum fun i hi =>
-        formalLogOnePlusProductArgument_coeff_ne_zero_right_coord_le_one
-          A (l i) (hfactor i hi)
-    have hcoord_le : e (1 : Fin 2) ≤ q := by
-      simpa [hcoord] using hsum_le
-    exact (not_lt_of_ge hcoord_le) hright
+  have hcoord : (∑ i ∈ Finset.range q, l i (1 : Fin 2)) = e (1 : Fin 2) := by
+    simpa only [sum_apply] using
+      congrArg (fun m : Fin 2 →₀ ℕ => m (1 : Fin 2)) hl.1
+  have hsum : (∑ _i ∈ Finset.range q, (1 : ℕ)) <
+      ∑ i ∈ Finset.range q, l i (1 : Fin 2) := by
+    simpa only [hcoord, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one] using hright
+  obtain ⟨i, hi, hgt⟩ := Finset.exists_lt_of_sum_lt hsum
+  apply Finset.prod_eq_zero hi
+  by_contra hne
+  exact (not_lt_of_ge
+    (formalLogOnePlusProductArgument_coeff_ne_zero_right_coord_le_one A (l i) hne)) hgt
 
 /--
 Establishes the identity `MvPowerSeries.coeff e ((formalLogOnePlusProductArgument A) ^ q) = 0`.
@@ -811,14 +786,18 @@ theorem finsupp_fin_two_eq_single_left_of_right_eq_zero
     (e : Fin 2 →₀ ℕ) (he : e (1 : Fin 2) = 0) :
     e = Finsupp.single (0 : Fin 2) (e (0 : Fin 2)) := by
   ext i
-  fin_cases i <;> simp [he]
+  fin_cases i
+  · exact Finsupp.single_eq_same.symm
+  · exact he.trans (Finsupp.single_eq_of_ne one_ne_zero).symm
 
 /-- Establishes the identity `e = Finsupp.single (1 : Fin 2) (e (1 : Fin 2))`. -/
 theorem finsupp_fin_two_eq_single_right_of_left_eq_zero
     (e : Fin 2 →₀ ℕ) (he : e (0 : Fin 2) = 0) :
     e = Finsupp.single (1 : Fin 2) (e (1 : Fin 2)) := by
   ext i
-  fin_cases i <;> simp [he]
+  fin_cases i
+  · exact he.trans (Finsupp.single_eq_of_ne zero_ne_one).symm
+  · exact Finsupp.single_eq_same.symm
 
 /-- Establishes the strict bound `0 < e (0 : Fin 2)`. -/
 theorem finsupp_fin_two_left_pos_of_not_right_axis
@@ -1148,7 +1127,8 @@ theorem formalLogOnePlusProduct_alternating_sum_choose_eq_zero
             ring
       _ = (P - 1) ^ a * P ^ (b - 1) := by
             rw [sub_pow]
-            simp [P, mul_assoc, mul_comm]
+            simp only [mul_comm, map_mul, map_natCast, map_pow, map_neg, map_one, mul_assoc,
+              one_pow, one_mul, P]
       _ = X ^ a * P ^ (b - 1) := by
             exact congrArg (fun z : ℚ[X] => z ^ a * P ^ (b - 1))
               (add_sub_cancel_right X 1)
@@ -1374,9 +1354,11 @@ theorem formalLogOnePlusProductFormulaDefect_coeff_of_pos_coords_eq_zero
           rw [formalLogOnePlusProductArgumentBasicFactorChoices_card_eq_choose_mul_choose
             hqleft hqright hqsum]
           have hqpos : 0 < q := lt_of_lt_of_le hleft hqleft
-          obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero
-            (Nat.ne_of_gt hqpos)
-          simp [T, smul_eq_mul, pow_succ]
+          have hsign : (-1 : ℚ) ^ (q + 1) = (-1 : ℚ) ^ (q - 1) := by
+            rw [show q + 1 = q - 1 + 2 by omega, pow_add, neg_one_sq, mul_one]
+          dsimp only [T]
+          rw [PowerSeries.coeff_log, ite_eq_right (ne_of_gt hqpos), hsign, smul_eq_mul,
+            map_mul, map_natCast]
     _ = algebraMap ℚ A (∑ q ∈ S, T q) := by
           rw [map_sum]
     _ = 0 := by

@@ -289,7 +289,7 @@ theorem exists_polynomial_over_absoluteValueUnitBallSubringAsValuationSubring_of
       ⟨⟨f.coeff n,
           (mem_absoluteValueValuationSubring_iff
             v hnonarch (f.coeff n)).2 (hfcoeff n)⟩,
-        by simp [V]⟩
+        by simp only [ValuationSubring.algebraMap_apply, V]⟩
   rcases Polynomial.exists_degree_eq_of_mem_lifts hlifts with
     ⟨F, hmap, hdegree⟩
   refine ⟨F, hmap, Polynomial.natDegree_eq_of_degree_eq hdegree, ?_⟩

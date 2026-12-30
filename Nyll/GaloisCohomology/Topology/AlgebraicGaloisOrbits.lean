@@ -8,17 +8,16 @@ module
 
 public import Mathlib.FieldTheory.KrullTopology
 public import Mathlib.Topology.LocallyConstant.Basic
+import StacksCore.FieldTheory.KrullTopology
 
 /-!
 # Locally constant orbit maps in algebraic Galois groups
 
-A single algebraic element is fixed by an open subgroup. Its orbit map, and
-the induced orbit map on units, are locally constant in the Krull topology.
+The fibers of evaluation at an algebraic element are open by Stacks Tag 0BMJ.
+The resulting orbit maps on the field and its units are locally constant.
 -/
 
 @[expose] public section
-
-open scoped Pointwise
 
 namespace GaloisCohomology
 universe u v
@@ -27,21 +26,8 @@ variable {K : Type u} {Ω : Type v} [Field K] [Field Ω] [Algebra K Ω]
 
 /-- Evaluation at an algebraic element is locally constant. -/
 theorem isLocallyConstant_galois_apply (x : Ω) :
-    IsLocallyConstant (fun σ : Gal(Ω/K) => σ x) := by
-  apply (IsLocallyConstant.iff_exists_open _).mpr
-  intro σ
-  let E : IntermediateField K Ω := IntermediateField.adjoin K {x}
-  have : FiniteDimensional K E :=
-    IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)
-  refine ⟨σ • (E.fixingSubgroup : Set Gal(Ω/K)),
-    E.fixingSubgroup_isOpen.leftCoset σ, ?_, ?_⟩
-  · exact ⟨1, E.fixingSubgroup.one_mem, mul_one σ⟩
-  · rintro τ ⟨ρ, hρ, rfl⟩
-    have hfix : ρ x = x :=
-      (IntermediateField.mem_fixingSubgroup_iff E ρ).mp hρ x
-        (IntermediateField.mem_adjoin_simple_self K x)
-    change σ (ρ x) = σ x
-    exact congrArg σ hfix
+    IsLocallyConstant (fun σ : Gal(Ω/K) => σ x) :=
+  IsLocallyConstant.iff_isOpen_fiber.mpr fun y => _root_.isOpen_krullTopology_apply_eq' K x y
 
 /-- The Galois orbit of an algebraic unit is locally constant. -/
 theorem isLocallyConstant_galois_units (x : Ωˣ) :

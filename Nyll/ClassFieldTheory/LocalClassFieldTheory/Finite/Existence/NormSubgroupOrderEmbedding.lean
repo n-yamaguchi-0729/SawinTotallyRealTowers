@@ -124,7 +124,7 @@ theorem finiteAbelianSubextension_fixedField_isAbelianGalois
           extensionSubgroup (intrinsicAbstractBase K) L.field L.below := by
       ext σ
       rw [mem_extensionSubgroup_iff, mem_extensionSubgroup_iff]
-      exact SetLike.ext_iff.mp hclosed σ.1
+      exact SetLike.ext_iff.mp hclosed σ.val
     exact L.extensionQuotientMulEquiv.trans
       ((QuotientGroup.quotientMulEquivOfEq hsub.symm).trans e₀)
   refine { is_comm.comm := fun σ τ ↦ ?_ }
@@ -171,7 +171,7 @@ theorem relativeNorm_abstractFixedFieldUnit_val_of_isGalois
     ((Additive.toMul
       ((relativeNorm (intrinsicAbsoluteUnits K) (intrinsicAbstractBase K)
         H hH (abstractFixedFieldUnitsEquivGaloisFixed
-          K (SeparableClosure K) H (Additive.ofMul x))).1 :
+          K (SeparableClosure K) H (Additive.ofMul x))).val :
         Additive (SeparableClosure K)ˣ) : (SeparableClosure K)ˣ) :
       SeparableClosure K) =
       algebraMap K (SeparableClosure K)
@@ -183,7 +183,7 @@ theorem relativeNorm_abstractFixedFieldUnit_val_of_isGalois
       K (SeparableClosure K) H (Additive.ofMul x)
   let yE := intermediateFieldUnitsEquivGaloisFixed
     K (SeparableClosure K) E (Additive.ofMul x)
-  have hy : yE.1 = y.1 := by
+  have hy : yE.val = y.val := by
     rw [intermediateFieldUnitsEquivGaloisFixed_coe]
     exact (abstractFixedFieldUnitsEquivGaloisFixed_coe
       K (SeparableClosure K) H (Additive.ofMul x)).symm
@@ -205,7 +205,7 @@ theorem relativeNorm_abstractFixedFieldUnit_val_of_isGalois
   change
     ((Additive.toMul
       ((relativeNorm (intrinsicAbsoluteUnits K) (intrinsicAbstractBase K)
-        H hH y).1 : Additive (SeparableClosure K)ˣ) :
+        H hH y).val : Additive (SeparableClosure K)ˣ) :
         (SeparableClosure K)ˣ) : SeparableClosure K) = _
   exact htransport'.symm.trans hnorm
 
@@ -422,7 +422,7 @@ theorem finiteAbelianNormSubgroupMap_injective :
     map_finiteAbelianNormSubgroup_eq_additiveNormSubgroup]
   have hsub : finiteAbelianNormSubgroup K L₁ =
       finiteAbelianNormSubgroup K L₂ :=
-    congrArg (fun H : OpenFiniteIndexSubgroup K => H.1.toSubgroup) hL
+    congrArg (fun H : OpenFiniteIndexSubgroup K => H.val.toSubgroup) hL
   exact congrArg Subgroup.toAddSubgroup hsub
 
 /-- The order reversal for finite abelian subextensions, expressed for the actual fixed fields and

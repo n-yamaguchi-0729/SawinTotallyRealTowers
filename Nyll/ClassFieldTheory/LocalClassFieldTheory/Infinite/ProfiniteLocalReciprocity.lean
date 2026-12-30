@@ -147,7 +147,7 @@ topological abelianization, as a continuous homomorphism. -/
 noncomputable def separableToStandardAbsoluteAbelianizationHom :
     localAbsoluteAbelianProfinite K →ₜ*
       standardLocalAbsoluteAbelianProfinite K :=
-  ContinuousMonoidHom.toContinuousMonoidHom
+  ContinuousMonoidHom.ofClass
     (absoluteGaloisGroupAbelianizationEquivSeparable K).symm
 
 /-- The absolute local Artin map with Mathlib's usual algebraic-closure
@@ -362,14 +362,14 @@ map. -/
 theorem profiniteLocalReciprocity_unique
     (e : TopologicalProfiniteCompletion Kˣ ≃ₜ*
       standardLocalAbsoluteAbelianProfinite K)
-    (he : (ContinuousMonoidHom.toContinuousMonoidHom e).comp
+    (he : (ContinuousMonoidHom.ofClass e).comp
         (topologicalProfiniteCompletionMap Kˣ) =
       absoluteLocalArtinMap K) :
     e = profiniteLocalReciprocity K := by
   apply ContinuousMulEquiv.ext
   intro x
   have hhom := profiniteLocalReciprocityHom_unique K
-    (ContinuousMonoidHom.toContinuousMonoidHom e) he
+    (ContinuousMonoidHom.ofClass e) he
   exact DFunLike.congr_fun hhom x
 
 /-- Mathlib's absolute Galois abelianization is canonically the inverse limit

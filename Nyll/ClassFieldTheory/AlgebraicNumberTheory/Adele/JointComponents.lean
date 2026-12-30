@@ -49,7 +49,7 @@ theorem relativeAdeleFiniteComponent_basis_repr
   rw [relativeAdeleFiniteComponent_eq_sum_tmul_coefficients]
   simp only [relativeExtensionBasis, map_sum, Algebra.TensorProduct.basis_repr_tmul,
     Module.Basis.repr_self, Finsupp.mapRange_single, map_one, Finsupp.smul_single, smul_eq_mul,
-    mul_one, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply, Finset.sum_ite_eq',
+    mul_one, FunLike.coe_sum, Finset.sum_apply, Finsupp.single_apply, Finset.sum_ite_eq,
     Finset.mem_univ, ↓reduceIte]
 
 omit [NumberField L] in
@@ -70,11 +70,11 @@ theorem relativeAdeleInfiniteComponent_basis_repr
         (K := K) (L := L) z i).1 w := by
   classical
   rw [relativeAdeleInfiniteComponent_eq_sum_tmul_coefficients]
-  simp only [map_sum, Finsupp.finsetSum_apply,
+  simp only [map_sum, sum_apply,
     Algebra.TensorProduct.basis_repr_tmul, Module.Basis.repr_self,
-    Finsupp.smul_apply, Finsupp.mapRange_apply, Finsupp.single_apply,
+    smul_apply, Finsupp.mapRange_apply, Finsupp.single_apply,
     smul_eq_mul, apply_ite, map_zero, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   change
     (relativeAdeleCoefficient
         (K := K) (L := L) z i).1 w *

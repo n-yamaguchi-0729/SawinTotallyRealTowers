@@ -27,8 +27,8 @@ open LocalFieldTheory.Padic
 /-- Collect the finite and torsion-free coordinates of the local product. -/
 noncomputable def finiteFreeSplit :
     ((p : Nat.Primes) →
-      padicUnitFiniteFactor p.1 × Multiplicative ℤ_[p.1]) ≃ₜ*
-    ((p : Nat.Primes) → Multiplicative ℤ_[p.1]) ×
+      padicUnitFiniteFactor p.val × Multiplicative ℤ_[p.val]) ≃ₜ*
+    ((p : Nat.Primes) → Multiplicative ℤ_[p.val]) ×
       CyclotomicFinitePart where
   toFun x := (fun p => (x p).2, fun p => (x p).1)
   invFun x p := (x.2 p, x.1 p)

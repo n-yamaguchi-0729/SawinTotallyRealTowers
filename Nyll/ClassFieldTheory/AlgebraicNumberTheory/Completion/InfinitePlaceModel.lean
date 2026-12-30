@@ -38,7 +38,7 @@ variable
 equivalence with the underlying absolute-value completion. -/
 def infinitePlaceCompletionAlgEquiv
     (w : InfinitePlace K) :
-    w.Completion ≃ₐ[K] w.1.Completion :=
+    w.Completion ≃ₐ[K] w.val.Completion :=
   AlgEquiv.refl
 
 omit [NumberField L] in
@@ -48,15 +48,15 @@ number fields. -/
 theorem infinitePlaceCompletionAlgEquiv_algebraMap
     (v : InfinitePlace K) (w : InfinitePlace L)
     (hw : w.comap (algebraMap K L) = v) :
-    let _ : w.1.LiesOver v.1 :=
-      ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
-    let u : AbsoluteValueExtension v.1 L :=
-      ⟨w.1, fun x =>
-        congrArg (fun q : InfinitePlace K => q.1 x) hw⟩
-    let _ : Algebra v.1.Completion u.1.Completion :=
-      AbsoluteValue.completionAlgebra v.1 u.1 u.2
+    let _ : w.val.LiesOver v.val :=
+      ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
+    let u : AbsoluteValueExtension v.val L :=
+      ⟨w.val, fun x =>
+        congrArg (fun q : InfinitePlace K => q.val x) hw⟩
+    let _ : Algebra v.val.Completion u.val.Completion :=
+      AbsoluteValue.completionAlgebra v.val u.val u.property
     RingHom.comp
-        (algebraMap v.1.Completion u.1.Completion)
+        (algebraMap v.val.Completion u.val.Completion)
         (infinitePlaceCompletionAlgEquiv v).toRingEquiv =
       RingHom.comp
         (infinitePlaceCompletionAlgEquiv w).toRingEquiv
@@ -71,7 +71,7 @@ archimedean completion to the absolute-value completion. -/
 noncomputable def infinitePlaceLocalTensorAlgEquiv
     (w : InfinitePlace K) :
     w.Completion ⊗[K] L ≃ₐ[K]
-      (w.1.Completion ⊗[K] L) :=
+      (w.val.Completion ⊗[K] L) :=
   Algebra.TensorProduct.congr
     (infinitePlaceCompletionAlgEquiv w)
     (AlgEquiv.refl : L ≃ₐ[K] L)
@@ -91,7 +91,7 @@ theorem infinitePlaceLocalTensorAlgEquiv_tmul
 noncomputable def infinitePlaceLocalTensorUnitsEquiv
     (w : InfinitePlace K) :
     (w.Completion ⊗[K] L)ˣ ≃*
-      ((w.1.Completion ⊗[K] L))ˣ :=
+      ((w.val.Completion ⊗[K] L))ˣ :=
   Units.mapEquiv
     (infinitePlaceLocalTensorAlgEquiv
       (K := K) (L := L) w).toMulEquiv

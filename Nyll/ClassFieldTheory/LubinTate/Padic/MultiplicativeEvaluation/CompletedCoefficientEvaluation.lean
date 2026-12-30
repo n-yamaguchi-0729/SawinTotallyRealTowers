@@ -362,7 +362,7 @@ theorem
         PowerSeries.HasEval z} →
         (padicCompletedLevelCompleteDVF p n).valuationSubring :=
     fun z =>
-      padicCompletedLevelPowerSeriesEval p n z.1 z.2 g
+      padicCompletedLevelPowerSeriesEval p n z.val z.property g
   let packedX :
       {z : (padicCompletedLevelCompleteDVF p n).valuationSubring //
         PowerSeries.HasEval z} :=

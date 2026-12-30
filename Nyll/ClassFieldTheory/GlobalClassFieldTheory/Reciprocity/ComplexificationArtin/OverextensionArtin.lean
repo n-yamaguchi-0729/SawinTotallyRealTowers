@@ -339,7 +339,7 @@ noncomputable def
     (hRamified :
       (chosenInfinitePlaceAbove (L := L) v).IsRamified K) :=
   (ramifiedInfinitePlaceOverextensionNormQuotientArtinData
-    (K := K) (L := L) v hRamified).1
+    (K := K) (L := L) v hRamified).val
 
 omit [NumberField K] [FiniteDimensional K L] in
 /-- Evaluation of the norm-quotient Artin map on an idele-class
@@ -360,7 +360,7 @@ theorem
         ramifiedInfinitePlaceOverextensionIdeleClassArtinMonoidHom
           (K := K) (L := L) v hRamified c :=
   (ramifiedInfinitePlaceOverextensionNormQuotientArtinData
-    (K := K) (L := L) v hRamified).2
+    (K := K) (L := L) v hRamified).property
 
 omit [NumberField K] [FiniteDimensional K L] in
 /-- The norm-quotient Artin map for the special overextension is

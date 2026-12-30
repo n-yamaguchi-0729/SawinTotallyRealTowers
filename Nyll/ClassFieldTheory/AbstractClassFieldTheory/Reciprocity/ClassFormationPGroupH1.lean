@@ -48,9 +48,9 @@ theorem cyclicClassFormationH1Primitive
     (K : FiniteAbstractField G) (L : FiniteGaloisSubextension K.field)
     (hcyc : IsCyclic L.extensionQuotient)
     (z : cocycles₁ (Rep.res K.field.toSubgroup.subtype A))
-    (hz : ∀ n : extensionSubgroup K.field L.field L.below, z n.1 = 0) :
-    ∃ a : A, (∀ l : L.field.toSubgroup, A.ρ l.1 a = a) ∧
-      ∀ k : K.field.toSubgroup, A.ρ k.1 a - a = z k := by
+    (hz : ∀ n : extensionSubgroup K.field L.field L.below, z n.val = 0) :
+    ∃ a : A, (∀ l : L.field.toSubgroup, A.ρ l.val a = a) ∧
+      ∀ k : K.field.toSubgroup, A.ρ k.val a - a = z k := by
   let : Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field L.field L.below) :=
     L.finite
   let : IsCyclic (K.field.toSubgroup ⧸ extensionSubgroup K.field L.field L.below) :=
@@ -73,7 +73,7 @@ theorem cyclicClassFormationH1Primitive
   let dB : cocycles₁ B :=
     ⟨fun q => ULift.up (d q.down), (mem_cocycles₁_iff _).mpr fun q r => by
       apply ULift.down_injective
-      exact (mem_cocycles₁_iff d).mp d.2 q.down r.down⟩
+      exact (mem_cocycles₁_iff d).mp d.property q.down r.down⟩
   let : Subsingleton (tateCohomology B (-1)) := ModuleCat.subsingleton_of_isZero
     (M := IntegralGroupCohomology.Universe.tate M (-1)) (hcf.integralTateHMinusOne_isZero K E)
   have hT : Limits.IsZero (tateCohomology B (-1)) := ModuleCat.isZero_of_subsingleton _
@@ -83,9 +83,9 @@ theorem cyclicClassFormationH1Primitive
     @Subsingleton.elim _ (ModuleCat.subsingleton_of_isZero hH) _ _
   obtain ⟨b, hb⟩ := (H1π_eq_zero_iff dB).mp hd
   let a : M := b.down
-  refine ⟨a.1, ?_, ?_⟩
+  refine ⟨a.val, ?_, ?_⟩
   · intro l
-    exact a.2 ⟨⟨l.1, L.below l.2⟩, l.2⟩
+    exact a.property ⟨⟨l.val, L.below l.property⟩, l.property⟩
   · intro k
     have hk := congrArg (fun x : B => x.down)
       (congrFun hb (ULift.up (QuotientGroup.mk' _ k)))
@@ -116,9 +116,9 @@ theorem pClassFormationH1Primitive
     (K : FiniteAbstractField G) (L : FiniteGaloisSubextension K.field)
     (hP : IsPGroup p L.extensionQuotient)
     (z : cocycles₁ (Rep.res K.field.toSubgroup.subtype A))
-    (hz : ∀ n : extensionSubgroup K.field L.field L.below, z n.1 = 0) :
-    ∃ a : A, (∀ l : L.field.toSubgroup, A.ρ l.1 a = a) ∧
-      ∀ k : K.field.toSubgroup, A.ρ k.1 a - a = z k := by
+    (hz : ∀ n : extensionSubgroup K.field L.field L.below, z n.val = 0) :
+    ∃ a : A, (∀ l : L.field.toSubgroup, A.ρ l.val a = a) ∧
+      ∀ k : K.field.toSubgroup, A.ρ k.val a - a = z k := by
   classical
   by_cases hcyc : IsCyclic L.extensionQuotient
   · exact cyclicClassFormationH1Primitive A hcf K L hcyc z hz
@@ -149,21 +149,21 @@ theorem pClassFormationH1Primitive
   let zM : cocycles₁ (Rep.res M.toSubgroup.subtype A) :=
     ⟨fun m => z (Subgroup.inclusion (L.intermediateField_le_base S) m),
       (mem_cocycles₁_iff _).mpr (fun m n =>
-        (mem_cocycles₁_iff z).mp z.2
+        (mem_cocycles₁_iff z).mp z.property
           (Subgroup.inclusion (L.intermediateField_le_base S) m)
           (Subgroup.inclusion (L.intermediateField_le_base S) n))⟩
-  have hzM : ∀ n : extensionSubgroup MF.field V.field V.below, zM n.1 = 0 := by
+  have hzM : ∀ n : extensionSubgroup MF.field V.field V.below, zM n.val = 0 := by
     intro n
-    exact hz ⟨⟨n.1.1, L.below n.2⟩, n.2⟩
+    exact hz ⟨⟨n.val.val, L.below n.property⟩, n.property⟩
   obtain ⟨a, haFixed, ha⟩ := pClassFormationH1Primitive MF V hPV zM hzM
   let ba : cocycles₁ (Rep.res K.field.toSubgroup.subtype A) :=
     ⟨d₀₁ (Rep.res K.field.toSubgroup.subtype A) a,
       d₀₁_apply_mem_cocycles₁ (A := Rep.res K.field.toSubgroup.subtype A) a⟩
   let z' : cocycles₁ (Rep.res K.field.toSubgroup.subtype A) := z - ba
-  have hz' : ∀ n : extensionSubgroup K.field W.field W.below, z' n.1 = 0 := by
+  have hz' : ∀ n : extensionSubgroup K.field W.field W.below, z' n.val = 0 := by
     intro n
-    change z n.1 - (A.ρ n.1.1 a - a) = 0
-    exact sub_eq_zero.mpr (ha ⟨n.1.1, n.2⟩).symm
+    change z n.val - (A.ρ n.val.val a - a) = 0
+    exact sub_eq_zero.mpr (ha ⟨n.val.val, n.property⟩).symm
   let : IsCyclic (L.upperQuotient S) := by
     change IsCyclic (L.extensionQuotient ⧸ S)
     exact ClassFieldTower.ProP.quotient_isCyclic_of_isCoatom hS
@@ -173,13 +173,13 @@ theorem pClassFormationH1Primitive
   obtain ⟨b, hbFixed, hb⟩ := cyclicClassFormationH1Primitive A hcf K W hWcyc z' hz'
   refine ⟨a + b, ?_, ?_⟩
   · intro l
-    rw [map_add, haFixed l, hbFixed ⟨l.1, L.field_le_intermediateField S l.2⟩]
+    rw [map_add, haFixed l, hbFixed ⟨l.val, L.field_le_intermediateField S l.property⟩]
   · intro k
     have hk := hb k
-    change A.ρ k.1 b - b = z k - (A.ρ k.1 a - a) at hk
+    change A.ρ k.val b - b = z k - (A.ρ k.val a - a) at hk
     rw [map_add]
     calc
-      _ = (A.ρ k.1 a - a) + (A.ρ k.1 b - b) := by abel
+      _ = (A.ρ k.val a - a) + (A.ρ k.val b - b) := by abel
       _ = z k := by rw [hk]; abel
 termination_by Nat.card L.extensionQuotient
 decreasing_by exact hcard
@@ -197,17 +197,17 @@ theorem pClassFormationH1_subsingleton
     intro z
     let q := QuotientGroup.mk' (extensionSubgroup K.field L.field L.below)
     let zK : cocycles₁ (Rep.res K.field.toSubgroup.subtype A) :=
-      ⟨fun k => (z (q k)).1,
+      ⟨fun k => (z (q k)).val,
         (mem_cocycles₁_iff _).mpr (fun k l =>
-          congrArg Subtype.val ((mem_cocycles₁_iff z).mp z.2 (q k) (q l)))⟩
-    have hzK : ∀ n : extensionSubgroup K.field L.field L.below, zK n.1 = 0 := by
+          congrArg Subtype.val ((mem_cocycles₁_iff z).mp z.property (q k) (q l)))⟩
+    have hzK : ∀ n : extensionSubgroup K.field L.field L.below, zK n.val = 0 := by
       intro n
-      change (z (q n.1)).1 = 0
-      have hq : q n.1 = 1 := (QuotientGroup.eq_one_iff n.1).mpr n.2
+      change (z (q n.val)).val = 0
+      have hq : q n.val = 1 := (QuotientGroup.eq_one_iff n.val).mpr n.property
       rw [hq, cocycles₁_map_one]
       rfl
     obtain ⟨a, haFixed, ha⟩ := pClassFormationH1Primitive A hcf K L hP zK hzK
-    let aB : B := ⟨a, fun n => haFixed ⟨n.1.1, n.2⟩⟩
+    let aB : B := ⟨a, fun n => haFixed ⟨n.val.val, n.property⟩⟩
     apply (H1π_eq_zero_iff z).mpr
     refine ⟨aB, ?_⟩
     funext g

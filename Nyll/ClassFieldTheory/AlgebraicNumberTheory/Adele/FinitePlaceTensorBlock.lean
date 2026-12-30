@@ -137,20 +137,20 @@ noncomputable def finitePlaceTensorUnitsEquivLocalPlaceBlock
         (RayClass.adicAbv_isNontrivial v) w
     letI hK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) w.1
-    letI : SMul K w.1.Completion := hK.toSMul
+        (K := K) w.val
+    letI : SMul K w.val.Completion := hK.toSMul
     letI :=
       AbsoluteValue.completionAlgebra
-        (HeightOneSpectrum.adicAbv K v) w.1 w.2
+        (HeightOneSpectrum.adicAbv K v) w.val w.property
     letI : ∀ w' : AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K v) L,
       Algebra
         (HeightOneSpectrum.adicAbv K v).Completion
-        w'.1.Completion :=
+        w'.val.Completion :=
       fun w' =>
         AbsoluteValue.completionAlgebra
           (HeightOneSpectrum.adicAbv K v)
-          w'.1 w'.2
+          w'.val w'.property
     (v.adicCompletion K ⊗[K] L)ˣ ≃*
       LocalPlaceBlock
         (HeightOneSpectrum.adicAbv K v)
@@ -170,7 +170,7 @@ variable
 
 local instance finitePlaceDecompositionGroupAction :
     MulDistribMulAction
-      (absoluteValueDecompositionGroup K w.1)
+      (absoluteValueDecompositionGroup K w.val)
       (AlgebraicNumberTheory.Valuations.LocalizedCompletion
         (HeightOneSpectrum.adicAbv K v) w)ˣ :=
   decompositionGroupLocalUnitsAction
@@ -178,28 +178,28 @@ local instance finitePlaceDecompositionGroupAction :
     (RayClass.adicAbv_isNontrivial v) w
 
 local instance finitePlaceExtensionCompletionAlgebra :
-    Algebra K w.1.Completion :=
-  AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
+    Algebra K w.val.Completion :=
+  AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
 
 local instance finitePlaceExtensionCompletionSMul :
-    SMul K w.1.Completion :=
+    SMul K w.val.Completion :=
   (finitePlaceExtensionCompletionAlgebra v w).toSMul
 
 local instance finitePlaceLocalizedCompletionAlgebra :
     Algebra
       (HeightOneSpectrum.adicAbv K v).Completion
-      w.1.Completion :=
+      w.val.Completion :=
   AbsoluteValue.completionAlgebra
-    (HeightOneSpectrum.adicAbv K v) w.1 w.2
+    (HeightOneSpectrum.adicAbv K v) w.val w.property
 
 local instance finitePlaceAllCompletionAlgebra
     (w' : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L) :
     Algebra
       (HeightOneSpectrum.adicAbv K v).Completion
-      w'.1.Completion :=
+      w'.val.Completion :=
   AbsoluteValue.completionAlgebra
-    (HeightOneSpectrum.adicAbv K v) w'.1 w'.2
+    (HeightOneSpectrum.adicAbv K v) w'.val w'.property
 
 attribute [local instance] finitePlaceScalarTensorUnitsAction
 

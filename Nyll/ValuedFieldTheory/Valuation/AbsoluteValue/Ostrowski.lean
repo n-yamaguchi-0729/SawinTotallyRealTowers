@@ -9,6 +9,7 @@ module
 public import Nyll.ValuedFieldTheory.Valuation.AbsoluteValue.Nonarchimedean
 public import Mathlib.Analysis.Normed.Algebra.GelfandMazur
 public import Mathlib.NumberTheory.Ostrowski
+import Mathlib.Topology.MetricSpace.CauSeqFilter
 
 /-!
 # Ostrowski classification for complete valued fields
@@ -213,7 +214,7 @@ private def ostrowski_ratCauSeqMapWithAbs_of_real_rpow
   property := by
     intro ε hε
     obtain ⟨δ, hδ0, hδε⟩ := ostrowski_exists_rat_pos_rpow_lt hs hε
-    obtain ⟨N, hN⟩ := u.2 δ hδ0
+    obtain ⟨N, hN⟩ := u.property δ hδ0
     refine ⟨N, fun j hj => ?_⟩
     have hsource : abs (u j - u N) < δ := hN j hj
     have hsource_real : ((abs (u j - u N) : ℚ) : ℝ) < (δ : ℝ) := by
@@ -628,7 +629,7 @@ private theorem ostrowski_aeval_eq_realRpowPhi
     (x : F) (u : ℝ × ℝ) :
     aeval x (X ^ 2 - C u.1 * X + C u.2) =
       ostrowski_realRpowPhi (F := F) x u := by
-  simp [ostrowski_realRpowPhi]
+  simp only [map_add, aeval_sub, map_pow, aeval_X, map_mul, aeval_C, ostrowski_realRpowPhi]
 
 /-- The connectedness estimate used in the real Gelfand-Mazur argument. -/
 private theorem ostrowski_norm_eq_of_isMinOn_of_forall_le
@@ -729,7 +730,7 @@ private theorem ostrowski_norm_realRpowPhi_eq_of_isMinOn
     ostrowski_aeval_eq_realRpowPhi (F := F) x u] at hrel
   rw [hrel, norm_sub_rev (ostrowski_realRpowPhi (F := F) x u)]
   exact (norm_sub_le ..).trans <| by
-    simp [q, ostrowski_aeval_eq_realRpowPhi, hw]
+    simp only [map_pow, ostrowski_aeval_eq_realRpowPhi, norm_pow, hw, aeval_sub, Std.le_refl, q]
 
 /-- The one-variable minimization input for the non-normalized real
 Gelfand-Mazur proof. -/
@@ -836,7 +837,8 @@ private theorem ostrowski_exists_isMinOn_norm_realRpowPhi
   rcases eq_or_lt_of_le (norm_nonneg (x - algebraMap ℝ F u)) with hc₀ | hc₀
   · rw [eq_comm, norm_eq_zero, sub_eq_zero] at hc₀
     exact ⟨(u, 0), fun y => by
-      simp [ostrowski_realRpowPhi, hc₀, sq]⟩
+      simp only [mem_univ, ostrowski_realRpowPhi, hc₀, sq, sub_self, map_zero, add_zero,
+        norm_zero, norm_nonneg, ofPred_true, imp_self]⟩
   · simp only [isMinOn_univ_iff] at hu ⊢
     refine (ostrowski_continuous_realRpowPhi (F := F) hs hnorm x).norm
       |>.exists_forall_le_of_isBounded (0, 0) ?_
@@ -866,8 +868,9 @@ private theorem ostrowski_exists_isMonicOfDegree_two_and_aeval_eq_zero_real_rpow
       Commute.sub_sq <| (Algebra.commutes r x).symm]
     have hcomm : x * algebraMap ℝ F r = algebraMap ℝ F r * x :=
       (Algebra.commutes r x).symm
-    convert! isMinOn_univ_iff.mp h (2 * r, r ^ 2) using 4 <;>
-      simp [two_mul, add_mul, sq, hcomm]
+    convert! isMinOn_univ_iff.mp h (2 * r, r ^ 2) using 4
+    · simp only [two_mul, add_mul, hcomm, map_add]
+    · simp only [sq, map_mul]
   have htend := tendsto_norm_atTop_iff_cobounded.mpr <|
     ostrowski_tendsto_realRpowPhi_cobounded
       (F := F) hs hnorm (by positivity) h'
@@ -957,7 +960,7 @@ private theorem norm_symm_I_eq_one
     ‖e.symm Complex.I‖ = 1 := by
   have hsq : (e.symm Complex.I : F) ^ 2 = -1 := by
     apply e.injective
-    simp [Complex.I_sq]
+    simp only [map_pow, apply_symm_apply, Complex.I_sq, map_neg, map_one]
   have hsqnorm : ‖e.symm Complex.I‖ ^ 2 = (1 : ℝ) := by
     calc
       ‖e.symm Complex.I‖ ^ 2 = ‖(e.symm Complex.I : F) ^ 2‖ :=
@@ -979,7 +982,8 @@ private theorem norm_symm_le_re_add_im_rpow
   have hzdecomp :
       e.symm z = algebraMap ℝ F z.re + algebraMap ℝ F z.im * j := by
     apply e.injective
-    simp [j, Complex.re_add_im]
+    simp only [apply_symm_apply, map_add, commutes, Complex.coe_algebraMap, map_mul,
+      Complex.re_add_im, j]
   calc
     ‖e.symm z‖ =
         ‖algebraMap ℝ F z.re + algebraMap ℝ F z.im * j‖ := by
@@ -1041,7 +1045,7 @@ private theorem norm_symm_eq_one_of_norm_eq_one
     exact zero_ne_one hz
   have hle_inv : ‖e.symm z⁻¹‖ ≤ 1 := by
     exact norm_symm_le_one_of_norm_eq_one
-      hs hnorm e (by simp [norm_inv, hz])
+      hs hnorm e (by simp only [norm_inv, hz, inv_one])
   have hprod : ‖e.symm z‖ * ‖e.symm z⁻¹‖ = 1 := by
     calc
       ‖e.symm z‖ * ‖e.symm z⁻¹‖ =
@@ -1067,15 +1071,17 @@ theorem norm_symm_apply_eq_norm_rpow
     (e : F ≃ₐ[ℝ] ℂ) (z : ℂ) :
     ‖e.symm z‖ = ‖z‖ ^ s := by
   by_cases hz0 : z = 0
-  · simp [hz0, hs.ne']
+  · simp only [hz0, map_zero, norm_zero, ne_eq, hs.ne', not_false_eq_true, Real.zero_rpow]
   · let r : ℝ := ‖z‖
     have hr_pos : 0 < r := by
       simpa [r] using norm_pos_iff.mpr hz0
     let u : ℂ := (r⁻¹ : ℂ) * z
     have hu_norm : ‖u‖ = 1 := by
-      simp [u, r, hr_pos.ne']
+      simp only [Complex.norm_mul, norm_inv, Complex.norm_real, norm_norm, ne_eq, hr_pos.ne',
+        not_false_eq_true, inv_mul_cancel₀, u, r]
     have hz_decomp : z = (r : ℂ) * u := by
-      simp [u, r, hr_pos.ne']
+      simp only [ne_eq, Complex.ofReal_eq_zero, hr_pos.ne', not_false_eq_true,
+        mul_inv_cancel_left₀, r, u]
     calc
       ‖e.symm z‖ = ‖e.symm ((r : ℂ) * u)‖ := by rw [hz_decomp]
       _ = ‖algebraMap ℝ F r * e.symm u‖ := by
@@ -1087,7 +1093,7 @@ theorem norm_symm_apply_eq_norm_rpow
           rw [norm_mul, hnorm r,
             norm_symm_eq_one_of_norm_eq_one
               hs hnorm e hu_norm, mul_one]
-          simp [r]
+          simp only [norm_norm, r]
 
 end AlgEquiv
 

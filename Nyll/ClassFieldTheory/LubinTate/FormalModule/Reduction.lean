@@ -90,7 +90,7 @@ theorem map_subst_lubinTateSeries
   have hmap : PowerSeries.HasSubst
       (MvPowerSeries.map F.residueMap H) :=
     PowerSeries.HasSubst.of_constantCoeff_zero (by
-      simp [hH.constantCoeff_eq_zero])
+      simp only [MvPowerSeries.constantCoeff_map, hH.constantCoeff_eq_zero, map_zero])
   rw [PowerSeries.map_subst hH.hasSubst e.toPowerSeries,
     e.map_residue_eq_frobenius, PowerSeries.subst_pow hmap,
     PowerSeries.subst_X hmap]

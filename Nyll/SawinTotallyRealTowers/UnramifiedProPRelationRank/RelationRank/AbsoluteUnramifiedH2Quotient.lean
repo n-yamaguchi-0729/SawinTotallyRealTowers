@@ -51,7 +51,7 @@ theorem absoluteUnramifiedQuotientH2LinearEquiv_apply
       (MaxEverywhereUnramifiedProPGaloisGroup F p) 2) :
     absoluteUnramifiedQuotientH2LinearEquiv F p x =
       (continuousCohomologyZModPMapLifted p
-        (absoluteUnramifiedQuotientContinuousMulEquiv F p) 2).hom x :=
+        (absoluteUnramifiedQuotientContinuousMulEquiv F p).toContinuousMonoidHom 2).hom x :=
   rfl
 
 /-- Pullback to the absolute unramified quotient detects the zero class. -/

@@ -9,6 +9,7 @@ module
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Nyll.GaloisCohomology.Topology.GaloisConjugation
 public import Nyll.ValuedFieldTheory.Ramification.GaloisValuation.AbsoluteGalois.AbsoluteRamification
+import StacksFrontier.AlgebraicGeometry.EtaleCohomology.GaloisCohomology.OpenSubgroupFixedField
 
 /-! Provides the public declarations in the
 `RamificationTheory.GaloisValuation.AbsoluteGalois.InfiniteGaloisCorrespondence` Lean module. -/
@@ -81,9 +82,7 @@ noncomputable def separableClosureExtensionAlgEquiv
   let eRing : SeparableClosure K ≃+* SeparableClosure K := τ.toRingEquiv
   let e0 : AlgebraicClosure K ≃+* AlgebraicClosure K :=
     IsAlgClosure.equivOfEquiv (AlgebraicClosure K) (AlgebraicClosure K) eRing
-  refine
-    { e0 with
-      commutes' := ?_ }
+  refine AlgEquiv.ofCommutes e0 ?_
   intro x
   calc
     e0 (algebraMap K (AlgebraicClosure K) x) =
@@ -323,7 +322,7 @@ theorem separableClosureExtension_mem_fixingSubgroup_of_mem_separablePart
           algebraMap E (AlgebraicClosure K) (algebraMap Esep E y)
         have hyLift : (algebraMap E (AlgebraicClosure K)
             (algebraMap Esep E y)) ∈ EsepLift := by
-          exact (IntermediateField.mem_lift (algebraMap Esep E y)).2 y.2
+          exact (IntermediateField.mem_lift (algebraMap Esep E y)).2 y.property
         exact hfixSepLift
           (algebraMap E (AlgebraicClosure K) (algebraMap Esep E y)) hyLift }
   have hmoved : moved = incl := Subsingleton.elim _ _
@@ -486,8 +485,8 @@ theorem finiteDimensional_extendScalars_sup
     rfl
   have : Module.Finite E EF := FiniteDimensional.right k E EF
   let eLin : EEF ≃ₗ[E] EF :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+    { toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       left_inv := by
         intro x
         ext
@@ -539,33 +538,6 @@ theorem ofIntermediateFieldInExtension_continuous
     change x ∈ EF
     exact hxEF
   exact (IntermediateField.mem_fixingSubgroup_iff EEF σ).1 hσ x hxEEF
-
-private theorem finiteDimensional_restrictScalars
-    (E : IntermediateField K (AlgebraicClosure K)) [FiniteDimensional K E]
-    (F : IntermediateField E (AlgebraicClosure K)) [FiniteDimensional E F] :
-    FiniteDimensional K (F.restrictScalars K) := by
-  have : FiniteDimensional K F := FiniteDimensional.trans K E F
-  let FK : IntermediateField K (AlgebraicClosure K) := F.restrictScalars K
-  let eLin : FK ≃ₗ[K] F :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
-      left_inv := by
-        intro x
-        ext
-        rfl
-      right_inv := by
-        intro x
-        ext
-        rfl
-      map_add' := by
-        intro x y
-        ext
-        rfl
-      map_smul' := by
-        intro a x
-        ext
-        rfl }
-  exact Module.Finite.equiv eLin.symm
 
 /-- The natural inclusion `Gal(K^al/E) → G_K` is continuous for the Krull
 topologies when `E/K` is finite. -/
@@ -733,8 +705,7 @@ theorem openSubgroupOfFiniteIntermediateFieldEquiv_apply
     (E : IntermediateField K (AlgebraicClosure K)) [FiniteDimensional K E]
     (σ : openSubgroupOfFiniteIntermediateField K E) :
     openSubgroupOfFiniteIntermediateFieldEquiv K E σ =
-      { AlgEquiv.toRingEquiv (σ : Gal(AlgebraicClosure K / K)) with
-        commutes' := σ.2 } :=
+      AlgEquiv.ofCommutes (σ : Gal(AlgebraicClosure K / K)).toRingEquiv σ.property :=
   rfl
 
 /-- States the theorem `coe_openSubgroupOfFiniteIntermediateFieldEquiv_symm_apply`. -/
@@ -767,11 +738,11 @@ theorem openSubgroupOfFiniteIntermediateFieldEquiv_continuous
   let FK : IntermediateField K (AlgebraicClosure K) := F.restrictScalars K
   have : FiniteDimensional E F := hF
   have : FiniteDimensional K FK :=
-    finiteDimensional_restrictScalars K E F
+    Stacks.GaloisCohomology.finiteDimensional_restrictScalars E F
   have hOpen :
       IsOpen {τ : openSubgroupOfFiniteIntermediateField K E |
         (τ : Gal(AlgebraicClosure K / K)) ∈ FK.fixingSubgroup} :=
-    (IntermediateField.fixingSubgroup_isOpen FK).preimage continuous_subtype_val
+    (IntermediateField.fixingSubgroup_isOpen FK).preimage continuous_subtypeVal
   have hMem :
       {τ : openSubgroupOfFiniteIntermediateField K E |
         (τ : Gal(AlgebraicClosure K / K)) ∈ FK.fixingSubgroup} ∈
@@ -1203,13 +1174,9 @@ theorem mem_conjugateOpenSubgroupOfOpenSubgroup_iff
   change τ ∈ (conjugateOpenSubgroupOfOpenSubgroup K σ H :
       Subgroup (Gal(AlgebraicClosure K / K))) ↔
     σ⁻¹ * τ * σ ∈ H
-  rw [conjugateOpenSubgroupOfOpenSubgroup_toSubgroup]
-  constructor
-  · rintro ⟨η, hη, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hη
-  · intro hτ
-    refine ⟨σ⁻¹ * τ * σ, hτ, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
+  rw [conjugateOpenSubgroupOfOpenSubgroup_toSubgroup, Subgroup.mem_map_equiv,
+    MulAut.conj_symm_apply]
+  rfl
 
 /-- The fixed field of the conjugate open subgroup is the conjugate of the
 finite fixed field. -/

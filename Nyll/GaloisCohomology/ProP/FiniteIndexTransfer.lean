@@ -36,7 +36,7 @@ theorem continuous_transfer_of_openSubgroup
   let T : H.toSubgroup.LeftTransversal := default
   let := H.toSubgroup.fintypeQuotientOfFiniteIndex
   have hrep : Continuous (fun q : G ⧸ H.toSubgroup =>
-      (T.2.leftQuotientEquiv q : G)) := continuous_of_discreteTopology
+      (T.property.leftQuotientEquiv q : G)) := continuous_of_discreteTopology
   have hdef : (MonoidHom.transfer φ : G → A) =
       fun g => Subgroup.leftTransversals.diff φ T (g • T) := by
     funext g

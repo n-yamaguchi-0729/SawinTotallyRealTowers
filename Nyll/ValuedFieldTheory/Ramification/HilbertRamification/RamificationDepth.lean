@@ -207,7 +207,7 @@ theorem ramificationNumberOfUniqueExtension_conj
           ({a} : Set target.valuationSubring)).map e =
         Algebra.adjoin base.valuationSubring
           ({b} : Set target.valuationSubring) := by
-      simp [b, e, valuationSubringAlgEquivOfUniqueExtension]
+      exact AlgHom.map_adjoin_singleton e a
     rw [← hmap, ha, Algebra.map_top]
     change e.range = ⊤
     apply (AlgHom.range_eq_top e).2
@@ -221,8 +221,9 @@ theorem ramificationNumberOfUniqueExtension_conj
             (base := base) (target := target) huniq tau
               (valuationSubringAutOfUniqueExtension
                 (base := base) (target := target) huniq sigma b - b)) := by
-          simp [ramificationNumberOfUniqueExtension, b,
-            valuationSubringAutOfUniqueExtension_mul_apply, map_sub]
+          simp only [ramificationNumberOfUniqueExtension,
+            valuationSubringAutOfUniqueExtension_mul_apply, map_sub,
+            valuationSubringAutOfUniqueExtension_apply_inv_apply, b]
     _ = ramificationNumberOfUniqueExtension
         (base := base) (target := target) huniq b sigma := by
       rw [addVal_valuationSubringAutOfUniqueExtension]

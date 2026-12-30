@@ -98,8 +98,8 @@ theorem globalArtinMonoidHom_norm_eq_place_products
     [Field M] [NumberField M] [Algebra K M]
     (a : IdeleGroup M) :
     let : ∀ W : InfinitePlace M,
-        W.1.LiesOver
-      (infinitePlaceBelow (K := K) W).1 :=
+        W.val.LiesOver
+      (infinitePlaceBelow (K := K) W).val :=
       fun _ => ⟨rfl⟩
     let : ∀ W : HeightOneSpectrum (𝓞 M),
         Algebra

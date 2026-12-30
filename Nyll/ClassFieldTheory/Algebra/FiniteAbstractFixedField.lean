@@ -129,7 +129,7 @@ def abstractSubgroupEquivGaloisGroup
 @[simp]
 theorem abstractSubgroupEquivGaloisGroup_apply
     (H : ClosedSubgroup (Gal(Ω/k))) (σ : H.toSubgroup) (x : Ω) :
-    abstractSubgroupEquivGaloisGroup k Ω H σ x = σ.1 x :=
+    abstractSubgroupEquivGaloisGroup k Ω H σ x = σ.val x :=
   rfl
 
 /-- The upper fixed field, regarded as an intermediate field over the lower
@@ -153,27 +153,27 @@ theorem map_extensionSubgroup_abstractSubgroupEquiv
   · rintro ⟨σ, hσ, rfl⟩
     rw [IntermediateField.mem_fixingSubgroup_iff]
     intro x hx
-    have hσL : (σ.1 : Gal(Ω/k)) ∈ L :=
+    have hσL : (σ.val : Gal(Ω/k)) ∈ L :=
       hσ
-    have hfix : ∀ y ∈ abstractFixedField k Ω L, σ.1 y = y := by
-      have hσfix : σ.1 ∈ (abstractFixedField k Ω L).fixingSubgroup := by
+    have hfix : ∀ y ∈ abstractFixedField k Ω L, σ.val y = y := by
+      have hσfix : σ.val ∈ (abstractFixedField k Ω L).fixingSubgroup := by
         rw [InfiniteGalois.fixingSubgroup_fixedField L]
         exact hσL
       exact (IntermediateField.mem_fixingSubgroup_iff
-        (abstractFixedField k Ω L) σ.1).1 hσfix
+        (abstractFixedField k Ω L) σ.val).1 hσfix
     exact hfix x hx
   · intro hτ
     let σ : K.toSubgroup :=
       (abstractSubgroupEquivGaloisGroup k Ω K).symm τ
     refine ⟨σ, ?_, (abstractSubgroupEquivGaloisGroup k Ω K).apply_symm_apply τ⟩
-    have hσfix : (σ.1 : Gal(Ω/k)) ∈
+    have hσfix : (σ.val : Gal(Ω/k)) ∈
         (abstractFixedField k Ω L).fixingSubgroup := by
       rw [IntermediateField.mem_fixingSubgroup_iff]
       intro x hx
       have hτfix := (IntermediateField.mem_fixingSubgroup_iff
         (abstractRelativeFixedField k Ω hLK) τ).1 hτ x hx
       calc
-        σ.1 x = abstractSubgroupEquivGaloisGroup k Ω K σ x :=
+        σ.val x = abstractSubgroupEquivGaloisGroup k Ω K σ x :=
           (abstractSubgroupEquivGaloisGroup_apply k Ω K σ x).symm
         _ = τ x := by
           rw [show abstractSubgroupEquivGaloisGroup k Ω K σ = τ by
@@ -262,7 +262,7 @@ theorem abstractRelativeToAmbientQuotient_surjective
   let : (abstractRelativeFixedField k Ω hLK).fixingSubgroup.Normal :=
     abstractRelativeFixingSubgroup_normal k Ω K L hLK hnormal
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro τ
   refine ⟨(abstractSubgroupEquivGaloisGroup k Ω K).symm τ, ?_⟩
   change QuotientGroup.mk
@@ -328,7 +328,7 @@ theorem abstractExtensionQuotientEquivGaloisGroup_mk_apply_val
     (σ : K.toSubgroup)
     (x : abstractRelativeFixedField k Ω hLK) :
     let := hnormal
-    σ.1 (x : Ω) =
+    σ.val (x : Ω) =
       (((abstractExtensionQuotientEquivGaloisGroup
           k Ω K L hLK hnormal
           (QuotientGroup.mk' (L.toSubgroup.subgroupOf K.toSubgroup) σ)) x :
@@ -350,7 +350,7 @@ theorem abstractExtensionQuotientEquivGaloisGroup_mk_apply_val
     rfl
   rw [abstractExtensionQuotientEquivGaloisGroup, MulEquiv.trans_apply, hq,
     MulEquiv.trans_apply]
-  change σ.1 (x : Ω) =
+  change σ.val (x : Ω) =
     ((((IntermediateField.equivOfEq
       (InfiniteGalois.fixedField_fixingSubgroup
         (abstractRelativeFixedField k Ω hLK))).autCongr
@@ -366,7 +366,7 @@ theorem abstractExtensionQuotientEquivGaloisGroup_mk_apply_val
     AlgEquiv.autCongr_apply]
   simp only [AlgEquiv.trans_apply, IntermediateField.equivOfEq_symm,
     IntermediateField.equivOfEq_apply]
-  change σ.1 (x : Ω) =
+  change σ.val (x : Ω) =
     (((AlgEquiv.restrictNormalHom
       (IntermediateField.fixedField H.toSubgroup)
       (abstractSubgroupEquivGaloisGroup k Ω K σ))
@@ -425,8 +425,8 @@ theorem abstractRelativeFixedField_finiteDimensional
       k Ω K L hLK hKfinite hLKfinite
   let e : abstractFixedField k Ω L ≃ₗ[abstractFixedField k Ω K]
       abstractRelativeFixedField k Ω hLK :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+    { toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl

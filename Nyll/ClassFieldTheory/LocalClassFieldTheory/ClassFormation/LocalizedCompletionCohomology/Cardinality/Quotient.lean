@@ -53,12 +53,12 @@ theorem localUnits_herbrandQuotient_eq_localDegree
       τ ∈ Subgroup.zpowers σ)
     [ValuativeRel vK.Completion]
     [IsNonarchimedeanLocalField vK.Completion] :
-    let hK : Algebra k w.1.Completion :=
+    let hK : Algebra k w.val.Completion :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := k) w.1
-    let _ : SMul k w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := k) w.val
+    let _ : SMul k w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra k (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower k vK.Completion (LocalizedCompletion vK w) :=
@@ -69,30 +69,30 @@ theorem localUnits_herbrandQuotient_eq_localDegree
     let _ : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    let _ : Fintype (absoluteValueDecompositionGroup k w.1) :=
+    let _ : Fintype (absoluteValueDecompositionGroup k w.val) :=
       Fintype.ofFinite _
-    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.1)
+    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
     let _ : Finite
         (HerbrandH0
-          (absoluteValueDecompositionGroup k w.1)
+          (absoluteValueDecompositionGroup k w.val)
           (LocalizedCompletion vK w)ˣ) :=
       localHerbrandH0Finite vK hvK w σ hgen
     let _ : Finite
         (HerbrandHMinusOne
-          (absoluteValueDecompositionGroup k w.1)
+          (absoluteValueDecompositionGroup k w.val)
           (LocalizedCompletion vK w)ˣ
           (subgroupGeneratorOfGenerator
-            (absoluteValueDecompositionGroup k w.1)
+            (absoluteValueDecompositionGroup k w.val)
             σ hgen)) :=
       localHerbrandHMinusOneFinite
         vK hvK w σ hgen
     herbrandQuotient
-        (G := absoluteValueDecompositionGroup k w.1)
+        (G := absoluteValueDecompositionGroup k w.val)
         (A := (LocalizedCompletion vK w)ˣ)
         (subgroupGeneratorOfGenerator
-          (absoluteValueDecompositionGroup k w.1)
+          (absoluteValueDecompositionGroup k w.val)
           σ hgen) =
       (Module.finrank vK.Completion
         (LocalizedCompletion vK w) : ℚ) := by

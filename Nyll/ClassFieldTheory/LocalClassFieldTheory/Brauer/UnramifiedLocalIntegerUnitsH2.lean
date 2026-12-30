@@ -64,7 +64,7 @@ has an integer-unit one-cochain primitive. -/
 theorem unramifiedLocalIntegerUnitsTwoCocycle_isCoboundary :
     ∀ c : groupCohomology.cocycles₂ (Rep.ofMulDistribMulAction Gal(L / K) 𝒪[L]ˣ),
       ∃ b : Gal(L / K) → Additive 𝒪[L]ˣ,
-        (groupCohomology.d₁₂ (Rep.ofMulDistribMulAction Gal(L / K) 𝒪[L]ˣ)).hom b = c.1 := by
+        (groupCohomology.d₁₂ (Rep.ofMulDistribMulAction Gal(L / K) 𝒪[L]ˣ)).hom b = c.val := by
   let _ := unramifiedLocalIntegerUnitsH2_subsingleton K L
   intro c
   exact (groupCohomology.H2π_eq_zero_iff c).1 (Subsingleton.elim _ _)

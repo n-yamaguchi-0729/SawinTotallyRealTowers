@@ -348,7 +348,7 @@ theorem maximalIdeal_map_eq_maximalIdeal_pow_ramificationIdx
   have hsingleton : ((𝓂[K] : Ideal 𝒪[K]).primesOver 𝒪[L]).toFinset =
       ({(𝓂[L] : Ideal 𝒪[L])} : Finset (Ideal 𝒪[L])) := by
     ext P
-    simp [IsLocalRing.primesOver_eq 𝒪[L] hp]
+    simp only [IsLocalRing.primesOver_eq 𝒪[L] hp, Set.toFinset_singleton, Finset.mem_singleton]
   rw [hsingleton] at hfactor
   simpa using hfactor
 

@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import Nyll.ValuedFieldTheory.Valuation.LocalRingEquiv
 public import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.FiniteExtensionCompleteDVF
 public import Mathlib.FieldTheory.Galois.Basic
 public import Nyll.ValuedFieldTheory.Ramification.GaloisValuation.IntermediateFieldRestriction
@@ -162,50 +163,11 @@ theorem localUpperRamificationGroup_map_autCongr
       exact
         Valuation.valuationSubringRingEquivOfComap
           targetM.valuation e.toRingEquiv
-  have hmapMaximalIdeal :
-      Ideal.map
-          (r : pulled.valuationSubring →+* targetM.valuationSubring)
-          (IsLocalRing.maximalIdeal pulled.valuationSubring) =
-        IsLocalRing.maximalIdeal targetM.valuationSubring := by
-    apply le_antisymm
-    · rw [Ideal.map_le_iff_le_comap]
-      intro x hx
-      change r x ∈ IsLocalRing.maximalIdeal targetM.valuationSubring
-      rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hx ⊢
-      intro h
-      have h' := h.map r.symm.toRingHom
-      exact hx (by simpa using h')
-    · intro y hy
-      obtain ⟨x, rfl⟩ := r.surjective y
-      apply Ideal.mem_map_of_mem
-      rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hy ⊢
-      intro h
-      exact hy (h.map r.toRingHom)
-  have hmapIdeal (s : ℝ) :
-      Ideal.map (r : pulled.valuationSubring →+* targetM.valuationSubring)
-          (realRamificationIdeal pulled.toDVF s) =
-        realRamificationIdeal targetM.toDVF s := by
-    unfold realRamificationIdeal
-    rw [Ideal.map_pow, hmapMaximalIdeal]
   have hideal (s : ℝ) (x : pulled.valuationSubring) :
       x ∈ realRamificationIdeal pulled.toDVF s ↔
         r x ∈ realRamificationIdeal targetM.toDVF s := by
-    constructor
-    · intro hx
-      have hrx :
-          r x ∈ Ideal.map
-            (r : pulled.valuationSubring →+* targetM.valuationSubring)
-            (realRamificationIdeal pulled.toDVF s) :=
-        Ideal.mem_map_of_mem
-          (r : pulled.valuationSubring →+* targetM.valuationSubring) hx
-      simpa only [hmapIdeal s] using hrx
-    · intro hrx
-      have hrx' :
-          r x ∈ Ideal.map
-            (r : pulled.valuationSubring →+* targetM.valuationSubring)
-            (realRamificationIdeal pulled.toDVF s) := by
-        simpa only [hmapIdeal s] using hrx
-      exact Ideal.apply_mem_of_equiv_iff.mp hrx'
+    unfold realRamificationIdeal
+    exact (ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff r _ x).symm
   have hdisplacement (σ : Gal(L/K)) (a : pulled.valuationSubring) :
       r (valuationSubringAutOfUniqueExtension
             (base := base.toDVF) (target := pulled.toDVF)
@@ -217,7 +179,7 @@ theorem localUpperRamificationGroup_map_autCongr
     change
       e (σ (a : L) - (a : L)) =
         (AlgEquiv.autCongr e σ) (e (a : L)) - e (a : L)
-    simp [AlgEquiv.autCongr_apply]
+    simp only [map_sub, AlgEquiv.autCongr_apply, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply]
   have hmem (s : ℝ) (σ : Gal(L/K)) :
       σ ∈ lowerRamificationGroup
             (base := base.toDVF) (target := pulled.toDVF)
@@ -415,72 +377,19 @@ private theorem fixedFieldUpperRamificationGroup_map_autCongr
           exact
             (_root_.Valuation.mem_valuationSubring_iff
               targetM.valuation (a : M)).1 a.property⟩
-      left_inv := by
-        intro a
-        apply Subtype.ext
-        exact e.symm_apply_apply (a : IntermediateField.fixedField H)
-      right_inv := by
-        intro a
-        apply Subtype.ext
-        exact e.apply_symm_apply (a : M)
-      map_mul' := by
-        intro a b
-        apply Subtype.ext
-        exact e.map_mul (a : IntermediateField.fixedField H)
-          (b : IntermediateField.fixedField H)
-      map_add' := by
-        intro a b
-        apply Subtype.ext
-        exact e.map_add (a : IntermediateField.fixedField H)
-          (b : IntermediateField.fixedField H) }
-  have hmapMaximalIdeal :
-      Ideal.map (r : B →+* targetM.valuationSubring)
-          (IsLocalRing.maximalIdeal B) =
-        IsLocalRing.maximalIdeal targetM.valuationSubring := by
-    apply le_antisymm
-    · rw [Ideal.map_le_iff_le_comap]
-      intro x hx
-      change r x ∈ IsLocalRing.maximalIdeal targetM.valuationSubring
-      rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hx ⊢
-      intro h
-      have h' := h.map r.symm.toRingHom
-      exact hx (by simpa using h')
-    · intro y hy
-      obtain ⟨x, rfl⟩ := r.surjective y
-      apply Ideal.mem_map_of_mem
-      rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hy ⊢
-      intro h
-      exact hy (h.map r.toRingHom)
-  have hmapIdeal (s : ℝ) :
-      Ideal.map (r : B →+* targetM.valuationSubring)
-          (fixedFieldRamificationIdealDVF
-            (K := K) (target := targetL.toDVF) H s) =
-        realRamificationIdeal targetM.toDVF s := by
-    unfold fixedFieldRamificationIdealDVF realRamificationIdeal
-    rw [Ideal.map_pow, hmapMaximalIdeal]
+      left_inv := fun a => Subtype.ext (e.symm_apply_apply (a : IntermediateField.fixedField H))
+      right_inv := fun a => Subtype.ext (e.apply_symm_apply (a : M))
+      map_mul' := fun a b => Subtype.ext
+        (e.map_mul (a : IntermediateField.fixedField H) (b : IntermediateField.fixedField H))
+      map_add' := fun a b => Subtype.ext
+        (e.map_add (a : IntermediateField.fixedField H) (b : IntermediateField.fixedField H)) }
   have hideal (s : ℝ) (x : B) :
       x ∈ fixedFieldRamificationIdealDVF
             (K := K) (target := targetL.toDVF) H s ↔
         r x ∈ realRamificationIdeal targetM.toDVF s := by
-    constructor
-    · intro hx
-      have hrx :
-          r x ∈ Ideal.map (r : B →+* targetM.valuationSubring)
-            (fixedFieldRamificationIdealDVF
-              (K := K) (target := targetL.toDVF) H s) :=
-        Ideal.mem_map_of_mem (r : B →+* targetM.valuationSubring) hx
-      simpa only [hmapIdeal s] using hrx
-    · intro hrx
-      have hrx' :
-          r x ∈ Ideal.map (r : B →+* targetM.valuationSubring)
-            (fixedFieldRamificationIdealDVF
-              (K := K) (target := targetL.toDVF) H s) := by
-        simpa only [hmapIdeal s] using hrx
-      exact Ideal.apply_mem_of_equiv_iff.mp hrx'
-  let φ :
-      Gal(IntermediateField.fixedField H / K) ≃*
-        Gal(M / K) :=
-    AlgEquiv.autCongr e
+    unfold fixedFieldRamificationIdealDVF realRamificationIdeal
+    exact (ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff r _ x).symm
+  let φ := AlgEquiv.autCongr e
   have hdisplacement
       (σ : Gal(IntermediateField.fixedField H / K))
       (a : B) :
@@ -496,7 +405,7 @@ private theorem fixedFieldUpperRamificationGroup_map_autCongr
           (a : IntermediateField.fixedField H)) =
         (AlgEquiv.autCongr e σ) (e (a : IntermediateField.fixedField H)) -
           e (a : IntermediateField.fixedField H)
-    simp [AlgEquiv.autCongr_apply]
+    simp only [map_sub, AlgEquiv.autCongr_apply, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply]
   have hmem (s : ℝ)
       (σ : Gal(IntermediateField.fixedField H / K)) :
       σ ∈ fixedFieldLowerRamificationGroup
@@ -572,9 +481,8 @@ private theorem fixedFieldUpperRamificationGroup_map_autCongr
       (herbrandFunctionOfUniqueExtension_strictMono
         (base := base.toDVF) (target := targetM.toDVF)
         huniqM).injective
-    rw [herbrandFunctionOfUniqueExtension_psi]
-    rw [← hherbrand]
-    rw [fixedFieldHerbrandFunction_inverseHerbrandFunction]
+    rw [herbrandFunctionOfUniqueExtension_psi, ← hherbrand,
+      fixedFieldHerbrandFunction_inverseHerbrandFunction]
   change
     Subgroup.map φ.toMonoidHom
         (fixedFieldLowerRamificationGroup
@@ -705,27 +613,11 @@ theorem localUpperRamificationGroup_map_restrict
         ⟨IntermediateField.inclusion hEF x, by
           change F.val (IntermediateField.inclusion hEF x) ∈ E
           exact x.property⟩
-      left_inv := by
-        intro x
-        apply Subtype.ext
-        apply F.val.injective
-        rfl
-      right_inv := by
-        intro x
-        apply Subtype.ext
-        rfl
-      map_mul' := by
-        intro x y
-        apply Subtype.ext
-        rfl
-      map_add' := by
-        intro x y
-        apply Subtype.ext
-        rfl
-      commutes' := by
-        intro x
-        apply Subtype.ext
-        rfl }
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl
+      map_mul' := fun _ _ => rfl
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
   let : IsGalois K EF := IsGalois.of_algEquiv eEF.symm
   let H : Subgroup Gal(F / K) := EF.fixingSubgroup
   let : H.Normal := by

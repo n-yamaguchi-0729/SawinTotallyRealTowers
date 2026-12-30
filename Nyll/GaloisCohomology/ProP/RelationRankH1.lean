@@ -91,11 +91,11 @@ theorem exists_invariantKernelH1_relatorEval_eq_single_of_relationCard_minimal
       P.relator j ∈ K := by
     let k : Fin n := (finSuccAboveEquiv i).symm ⟨j, hji⟩
     have hk : i.succAbove k = j := by
-      change ((finSuccAboveEquiv i) k).1 = j
-      simp [k]
+      change ((finSuccAboveEquiv i) k).val = j
+      simp only [ne_eq, Equiv.apply_symm_apply, k]
     change P.relator j ∈ closedNormalClosure
       (Set.range (fun k : Fin n ↦ P.relator (i.succAbove k)))
-    exact subset_closedNormalClosure _ ⟨k, by simp [hk]⟩
+    exact subset_closedNormalClosure _ ⟨k, by simp only [hk]⟩
   have hchiRelatorNe :
       chi ⟨P.relator i, P.relator_mem_kernel i⟩ ≠ 1 := by
     intro hchiI
@@ -131,7 +131,7 @@ theorem exists_invariantKernelH1_relatorEval_eq_single_of_relationCard_minimal
     have hj := hchiKill ⟨P.relator j, hother j hji⟩
     change chi ⟨P.relator j, P.relator_mem_kernel j⟩ = 1 at hj
     rw [hj]
-    simp [hji]
+    simp only [toAdd_one, mul_zero, ne_eq, hji, not_false_eq_true, Pi.single_eq_of_ne]
 
 /-- Relator evaluation is onto for a nonempty finite minimal presentation realizing the least
 relation count. -/

@@ -68,9 +68,8 @@ theorem baseUnitsMap_valuationSubringUnitsToFieldUnits
         ((CompleteDVF.valuationSubringUnitsToFieldUnits base) a) =
       (CompleteDVF.valuationSubringUnitsToFieldUnits target)
         (Units.map (integerMap base.toDVF target.toDVF).toMonoidHom a) := by
-  ext
-  simp [CompleteDVF.coe_valuationSubringUnitsToFieldUnits_apply,
-    integerMap_apply base.toDVF target.toDVF]
+  apply Units.ext
+  exact (integerMap_apply base.toDVF target.toDVF (a : base.valuationSubring)).symm
 
 /-- The ramification-ideal unit-multiple source gives the value of the embedded
 base uniformizer.

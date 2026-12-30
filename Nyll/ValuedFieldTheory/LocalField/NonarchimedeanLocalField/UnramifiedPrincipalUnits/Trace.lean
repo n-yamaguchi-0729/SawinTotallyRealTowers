@@ -48,7 +48,7 @@ theorem quotientNorm_oneAdd_uniformizerPow_eq_trace
         (principalUnitsSuccQuotMapOfUnramifiedValuation K L n
           (principalUnitsSuccQuotNormOfUnramifiedValuationOfIsIntegralClosure K L n
             (principalUnitsSuccQuotMk L n
-              (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2)))) =
+              (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property)))) =
       (principalUnitsSuccQuotAddEquivResidueOfIrreducible L πL hπL n hn).symm
         (algebraMap 𝓀[K] 𝓀[L]
           (Algebra.trace 𝓀[K] 𝓀[L] (IsLocalRing.residue 𝒪[L] r))) := by
@@ -61,7 +61,7 @@ theorem quotientNorm_oneAdd_uniformizerPow_eq_trace
         exact Ideal.sum_mem _ fun σ _ =>
           (integerRingEquiv_mem_maximalIdeal_pow L
             (galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ) n
-            (a : 𝒪[L])).2 a.2⟩
+            (a : 𝒪[L])).2 a.property⟩
   have hnorm :=
     principalUnitsSuccQuotMap_normOfUnramifiedValuationOfIsIntegralClosure_oneAdd_base_eq_sum
       K L n hn a
@@ -69,7 +69,7 @@ theorem quotientNorm_oneAdd_uniformizerPow_eq_trace
       (principalUnitsSuccQuotMapOfUnramifiedValuation K L n
         (principalUnitsSuccQuotNormOfUnramifiedValuationOfIsIntegralClosure K L n
           (principalUnitsSuccQuotMk L n
-            (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2)))) =
+            (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property)))) =
     (principalUnitsSuccQuotAddEquivResidueOfIrreducible L πL hπL n hn).symm
       (algebraMap 𝓀[K] 𝓀[L]
         (Algebra.trace 𝓀[K] 𝓀[L] (IsLocalRing.residue 𝒪[L] r)))
@@ -138,7 +138,7 @@ theorem
     Additive.ofMul
         (principalUnitsSuccQuotNormOfUnramifiedValuationOfIsIntegralClosure K L n
           (principalUnitsSuccQuotMk L n
-            (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2))) =
+            (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property))) =
       (principalUnitsSuccQuotAddEquivResidueOfIrreducible K πK
         (chosenIntegerRingUniformizer_irreducible K) n hn).symm
         (Algebra.trace 𝓀[K] 𝓀[L] (IsLocalRing.residue 𝒪[L] r)) := by
@@ -147,7 +147,7 @@ theorem
   let x :=
     principalUnitsSuccQuotNormOfUnramifiedValuationOfIsIntegralClosure K L n
       (principalUnitsSuccQuotMk L n
-        (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.2))
+        (principalUnitOneAddOfMemPowSubgroup L hn (a : 𝒪[L]) a.property))
   let y :=
     (principalUnitsSuccQuotAddEquivResidueOfIrreducible K πK
       (chosenIntegerRingUniformizer_irreducible K) n hn).symm

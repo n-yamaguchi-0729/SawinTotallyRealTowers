@@ -70,7 +70,7 @@ theorem exists_maximalRealProTwo_cocycle_lift_of_absolute_lift
     (by
       intro v hv σ
       change q (absoluteToMaximalRealProPOutside 2 T
-        (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.1)) = 1
+        (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.val)) = 1
       rw [absoluteToMaximalRealProPOutside_inertia 2 T v hv σ, map_one])
     (by
       change q (absoluteToMaximalRealProPOutside 2 T
@@ -129,6 +129,7 @@ theorem finiteKummerContinuousH2Map_ker_le_realProPStageInflation_ker
   intro x hx
   change (continuousCohomologyZModPMapLifted 2
     (realProPOpenNormalStageRestriction 2 T U) 2).hom x = 0
+  let : Fact (Nat.Prime ((2 : ℕ+) : ℕ)) := ⟨Nat.prime_two⟩
   have hAbs : (continuousCohomologyZModPMapLifted 2
       (absoluteFiniteGaloisRestriction ℚ (realProPOpenNormalStage 2 T U).val) 2).hom x = 0 :=
     finiteKummerContinuousH2Map_ker_le_absoluteInflation_ker ℚ (2 : ℕ+)

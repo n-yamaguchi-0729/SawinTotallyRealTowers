@@ -64,10 +64,7 @@ theorem equalCharacteristicLubinTateLevelGenerator_eq_powerBasis_gen
     equalCharacteristicLubinTateLevelGenerator F n =
       (IntermediateField.adjoin.powerBasis
         (chosenEqualCharacteristicLubinTatePrimitiveRoot_isIntegral F n)).gen := by
-  apply Subtype.ext
-  simp [equalCharacteristicLubinTateLevelGenerator,
-    equalCharacteristicLubinTateLevelField,
-    IntermediateField.adjoin.powerBasis_gen]
+  rfl
 
 /-- The uniformizer norm identity, uniformizer part: the norm of the negative primitive
 division point is exactly `T`. -/

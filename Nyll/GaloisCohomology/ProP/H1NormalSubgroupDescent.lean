@@ -46,13 +46,13 @@ def HasH1Primitives : Prop :=
 takes values in its invariant submodule. -/
 theorem h1Function_value_invariant
     (z : G → A) (hc : ∀ g h, z (g * h) = A.ρ g (z h) + z g)
-    (hz : ∀ n : N, z n.1 = 0) (g : G) :
+    (hz : ∀ n : N, z n.val = 0) (g : G) :
     z g ∈ Representation.invariants (A.ρ.comp N.subtype) := by
   intro n
-  change A.ρ n.1 (z g) = z g
-  have hng := hc n.1 g
-  have hmem : g⁻¹ * n.1 * g ∈ N := Subgroup.Normal.conj_mem' inferInstance n.1 n.2 g
-  have hgn := hc g (g⁻¹ * n.1 * g)
+  change A.ρ n.val (z g) = z g
+  have hng := hc n.val g
+  have hmem : g⁻¹ * n.val * g ∈ N := Subgroup.Normal.conj_mem' inferInstance n.val n.property g
+  have hgn := hc g (g⁻¹ * n.val * g)
   rw [hz n, add_zero] at hng
   rw [hz ⟨_, hmem⟩, map_zero, zero_add] at hgn
   simp only [← mul_assoc, mul_inv_cancel, one_mul] at hgn
@@ -61,7 +61,7 @@ theorem h1Function_value_invariant
 /-- A cocycle vanishing on the subgroup descends on the original invariant coefficients. -/
 def descendedH1Function
     (z : G → A) (hc : ∀ g h, z (g * h) = A.ρ g (z h) + z g)
-    (hz : ∀ n : N, z n.1 = 0) : G ⧸ N → (A.quotientToInvariants N) :=
+    (hz : ∀ n : N, z n.val = 0) : G ⧸ N → (A.quotientToInvariants N) :=
   Quotient.lift
     (fun g => ⟨z g, h1Function_value_invariant A N z hc hz g⟩)
     (by
@@ -75,7 +75,7 @@ def descendedH1Function
 /-- The descended function satisfies the original cocycle equation on the quotient. -/
 theorem descendedH1Function_mul
     (z : G → A) (hc : ∀ g h, z (g * h) = A.ρ g (z h) + z g)
-    (hz : ∀ n : N, z n.1 = 0) (g h : G ⧸ N) :
+    (hz : ∀ n : N, z n.val = 0) (g h : G ⧸ N) :
     descendedH1Function A N z hc hz (g * h) =
       (A.quotientToInvariants N).ρ g (descendedH1Function A N z hc hz h) +
         descendedH1Function A N z hc hz g := by
@@ -136,24 +136,24 @@ variable (A : Rep k G) (N : Subgroup G) [N.Normal]
 
 /-- A one-cocycle vanishing on a normal subgroup has invariant values. -/
 theorem h1Cocycle_value_invariant_of_vanishes
-    (z : cocycles₁ A) (hz : ∀ n : N, z n.1 = 0) (g : G) :
+    (z : cocycles₁ A) (hz : ∀ n : N, z n.val = 0) (g : G) :
     z g ∈ Representation.invariants (A.ρ.comp N.subtype) := by
-  exact h1Function_value_invariant A N z ((mem_cocycles₁_iff z).mp z.2) hz g
+  exact h1Function_value_invariant A N z ((mem_cocycles₁_iff z).mp z.property) hz g
 
 /-- Descend a one-cocycle vanishing on a normal subgroup to the quotient,
 with coefficients in the invariant subrepresentation. -/
 def descendedH1Cocycle
-    (z : cocycles₁ A) (hz : ∀ n : N, z n.1 = 0) :
+    (z : cocycles₁ A) (hz : ∀ n : N, z n.val = 0) :
     cocycles₁ (A.quotientToInvariants N) := by
-  let hc := (mem_cocycles₁_iff z).mp z.2
+  let hc := (mem_cocycles₁_iff z).mp z.property
   exact ⟨descendedH1Function A N z hc hz,
     (mem_cocycles₁_iff _).mpr (descendedH1Function_mul A N z hc hz)⟩
 
 /-- The descended cocycle agrees with the original one on quotient representatives. -/
 @[simp]
 theorem descendedH1Cocycle_mk
-    (z : cocycles₁ A) (hz : ∀ n : N, z n.1 = 0) (g : G) :
-    (descendedH1Cocycle A N z hz (QuotientGroup.mk' N g)).1 = z g := rfl
+    (z : cocycles₁ A) (hz : ∀ n : N, z n.val = 0) (g : G) :
+    (descendedH1Cocycle A N z hz (QuotientGroup.mk' N g)).val = z g := rfl
 
 /-- The normal-subgroup induction step for degree-one vanishing.  A primitive
 on the subgroup is subtracted first; a quotient primitive then completes the
@@ -166,30 +166,30 @@ theorem h1_subsingleton_of_normalSubgroup
     refine H1_induction_on x ?_
     intro z
     let zN : cocycles₁ (Rep.res N.subtype A) :=
-      ⟨fun n => z n.1, (mem_cocycles₁_iff _).mpr
-        (fun n m => (mem_cocycles₁_iff z).mp z.2 n.1 m.1)⟩
+      ⟨fun n => z n.val, (mem_cocycles₁_iff _).mpr
+        (fun n m => (mem_cocycles₁_iff z).mp z.property n.val m.val)⟩
     have hzN : H1π (Rep.res N.subtype A) zN = 0 :=
       @Subsingleton.elim _ hN _ _
     obtain ⟨a, ha⟩ := (H1π_eq_zero_iff zN).mp hzN
     let ba : cocycles₁ A := ⟨d₀₁ A a, d₀₁_apply_mem_cocycles₁ a⟩
     let z' : cocycles₁ A := z - ba
-    have hz' : ∀ n : N, z' n.1 = 0 := by
+    have hz' : ∀ n : N, z' n.val = 0 := by
       intro n
-      change z n.1 - (d₀₁ A a) n.1 = 0
+      change z n.val - (d₀₁ A a) n.val = 0
       exact sub_eq_zero.mpr (congrFun ha n).symm
     let d := descendedH1Cocycle A N z' hz'
     have hd : H1π (A.quotientToInvariants N) d = 0 :=
       @Subsingleton.elim _ hQ _ _
     obtain ⟨b, hb⟩ := (H1π_eq_zero_iff d).mp hd
     apply (H1π_eq_zero_iff z).mpr
-    refine ⟨a + b.1, ?_⟩
+    refine ⟨a + b.val, ?_⟩
     funext g
     have hg := congrArg Subtype.val (congrFun hb (QuotientGroup.mk' N g))
-    change A.ρ g b.1 - b.1 = z g - (A.ρ g a - a) at hg
-    change A.ρ g (a + b.1) - (a + b.1) = z g
+    change A.ρ g b.val - b.val = z g - (A.ρ g a - a) at hg
+    change A.ρ g (a + b.val) - (a + b.val) = z g
     rw [map_add]
     calc
-      _ = (A.ρ g a - a) + (A.ρ g b.1 - b.1) := by abel
+      _ = (A.ρ g a - a) + (A.ρ g b.val - b.val) := by abel
       _ = z g := by rw [hg]; abel
   exact ⟨fun x y => (hzero x).trans (hzero y).symm⟩
 

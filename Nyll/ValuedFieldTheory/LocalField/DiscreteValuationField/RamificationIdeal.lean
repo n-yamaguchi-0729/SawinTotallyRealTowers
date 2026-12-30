@@ -7,6 +7,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 module
 
 public import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.RamificationInvariants
+import Nyll.ValuedFieldTheory.Valuation.LocalRingEquiv
 
 /-!
 # Ramification ideals in finite complete-DVF extensions
@@ -54,27 +55,14 @@ maximal ideal. -/
 theorem maximalIdeal_map_eq_target_maximalIdeal_pow_ramificationIndex :
     Ideal.map (integerMap base.toDVF target.toDVF) base.maximalIdeal =
       target.maximalIdeal ^ ramificationIndex base.toDVF target.toDVF := by
-  rcases target.nonzero_ideal_eq_maximalIdeal_pow
-      (Ideal.map (integerMap base.toDVF target.toDVF) base.maximalIdeal)
-      (maximalIdeal_map_integerMap_ne_bot base.toDVF target.toDVF) with
-    ⟨n, hn⟩
-  have hle :
-      Ideal.map (integerMap base.toDVF target.toDVF) base.maximalIdeal ≤
-        target.maximalIdeal ^ n := by
-    rw [hn]
-  have hnot :
-      ¬ Ideal.map (integerMap base.toDVF target.toDVF) base.maximalIdeal ≤
-        target.maximalIdeal ^ (n + 1) := by
-    intro hle_succ
-    rcases target.exists_uniformizer with ⟨π, hπ⟩
-    exact target_maximalIdeal_pow_not_le_pow_succ target hπ n
-      (by simpa [hn] using hle_succ)
-  have he : ramificationIndex base.toDVF target.toDVF = n := by
-    simpa [ramificationIndex, integerMap] using
-      (Ideal.ramificationIdx'_spec
-        (p := base.maximalIdeal) (P := target.maximalIdeal) hle hnot)
-  rw [he]
-  exact hn
+  let V := base.toDVF.valuationSubring
+  let W := target.toDVF.valuationSubring
+  let : IsDiscreteValuationRing V := base.toDVF.valuationSubring_isDiscreteValuationRing
+  let : IsDiscreteValuationRing W := target.toDVF.valuationSubring_isDiscreteValuationRing
+  let : IsLocalHom (algebraMap V W) :=
+    ⟨fun a => (integerMap_isUnit_iff base.toDVF target.toDVF a).mp⟩
+  exact ValuationTheory.map_maximalIdeal_eq_pow_ramificationIdx
+    (R := V) (S := W) (integerMap_injective base.toDVF target.toDVF)
 
 /-- The image of the `n`-th power of the base maximal ideal is the
 `(e*n)`-th power of the target maximal ideal. -/

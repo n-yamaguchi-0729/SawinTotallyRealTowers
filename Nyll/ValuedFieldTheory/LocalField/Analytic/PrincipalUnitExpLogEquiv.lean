@@ -77,8 +77,8 @@ noncomputable def chosenExpLogContinuousMulEquiv
   letI : Fact p.Prime := by
     dsimp [p, LF]
     infer_instance
-  have hlevel' : (e : ℚ) / ((p : ℚ) - 1) < (n : ℚ) := by
-    simpa [e, p, LF] using hlevel
+  have hlevel' : (e : ℚ) / ((p : ℚ) - 1) < (n : ℚ) :=
+    hlevel
   have hpden : (0 : ℚ) < (p : ℚ) - 1 := by
     have hp : 1 < p := (Fact.out : Nat.Prime p).one_lt
     exact sub_pos.mpr (by exact_mod_cast hp)
@@ -97,14 +97,14 @@ noncomputable def chosenExpLogContinuousMulEquiv
       v (((m.factorial : ℕ) : K)) =
         WithZero.exp (-((e : ℤ) * (padicValNat p m.factorial : ℤ))) := by
     intro m
-    simpa [e, p, LF] using
+    simpa only [e, p, LF] using
       LocalField.valuation_natCast_factorial_eq_exp_neg_ramificationIndex_mul_padicValNat
         v m
   let hnvalLog : ∀ m : ℕ,
       v (((m + 1 : ℕ) : K)) =
         WithZero.exp (-((e : ℤ) * (padicValNat p (m + 1) : ℤ))) := by
     intro m
-    simpa [e, p, LF] using
+    simpa only [Nat.cast_add, Nat.cast_one, e, p, LF] using
       LocalField.valuation_natCast_succ_eq_exp_neg_ramificationIndex_mul_padicValNat
         v m
   have hcomplete :
@@ -122,7 +122,7 @@ noncomputable def chosenExpLogContinuousMulEquiv
     have hge :
         (n : ℤ) ≤
           (ofWithZeroValuation v).val (Units.mk0 (a : K) hx) := by
-      simpa [F] using
+      simpa only [F, ofWithZeroValuation_val, Units.val_mk0] using
         ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
           (v := v) (π := π) hπ hπval n a ha hx
     exact lt_of_lt_of_le hlevelR (by exact_mod_cast hge)
@@ -137,8 +137,8 @@ noncomputable def chosenExpLogContinuousMulEquiv
     intro a
     apply Subtype.ext
     apply Subtype.ext
-    simpa [principalUnitLogSeries_higherPrincipalUnitGroup_val_ofWithZeroValuationScaled,
-      principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled, F] using
+    simpa only [principalUnitLogSeries_higherPrincipalUnitGroup_val_ofWithZeroValuationScaled,
+      principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled] using
       logOnePlusSeries_expSeries_sub_one_eq_self_ofWithZeroValuation_scaled_of_threshold
         (v := v) (p := p) e (((a : F.valuationSubring) : K))
         hnKexp hnvalExp hnKlog hnvalLog
@@ -154,10 +154,9 @@ noncomputable def chosenExpLogContinuousMulEquiv
     intro u
     let a : F.valuationSubring :=
       ((u : F.valuationSubringˣ) : F.valuationSubring) - 1
-    have ha : a ∈ F.maximalIdeal ^ n := by
-      simpa [a] using
-        (higherPrincipalUnitGroup.mem_iff
-          (F := F) n (u : F.valuationSubringˣ)).1 u.property
+    have ha : a ∈ F.maximalIdeal ^ n :=
+      (higherPrincipalUnitGroup.mem_iff
+        (F := F) n (u : F.valuationSubringˣ)).1 u.property
     have hexact :=
       expSeries_logOnePlusSeries_eq_one_add_ofWithZeroValuation_scaled_of_threshold
         (v := v) (p := p) e (a : K) hnKlog hnvalLog hnKexp hnvalExp
@@ -165,9 +164,9 @@ noncomputable def chosenExpLogContinuousMulEquiv
     apply Subtype.ext
     apply Units.ext
     apply Subtype.ext
-    simpa [a,
+    simpa only [a, principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled,
       principalUnitLogSeries_higherPrincipalUnitGroup_val_ofWithZeroValuationScaled,
-      principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled, F] using hexact
+      AddSubgroupClass.coe_sub, OneMemClass.coe_one, add_sub_cancel] using hexact
   exact
     principalUnitExpLogContinuousMulEquivOfExact_ofWithZeroValuationScaled
       (v := v) (p := p) e n (π := π) hπval hn hlevel'

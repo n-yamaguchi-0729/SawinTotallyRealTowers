@@ -93,9 +93,9 @@ noncomputable def
       (K := K))
     (bigHilbertClassFieldQuotientEquivNarrowClassGroup
       (K := K))
-  refine ⟨d.1, ?_⟩
+  refine ⟨d.val, ?_⟩
   intro c
-  exact d.2 c
+  exact d.property c
 
 /-- The direct reciprocity equivalence for the big Hilbert class field,
 using the original number field as the scalar base. -/
@@ -103,7 +103,7 @@ noncomputable def
     bigHilbertClassFieldGaloisEquivNarrowClassGroupOverOriginal :
     Gal((bigHilbertClassField K) / K) ≃*
       RayClass.NarrowClassGroup K :=
-  (bigHilbertClassFieldReciprocityOverOriginalData (K := K)).1
+  (bigHilbertClassFieldReciprocityOverOriginalData (K := K)).val
 
 /-- The direct big-Hilbert reciprocity equivalence sends the genuine
 global norm-residue symbol to its narrow ideal class. -/
@@ -120,7 +120,7 @@ theorem
         (QuotientGroup.mk'
           (bigHilbertClassFieldNormSubgroup (K := K)) c) := by
   exact
-    (bigHilbertClassFieldReciprocityOverOriginalData (K := K)).2 c
+    (bigHilbertClassFieldReciprocityOverOriginalData (K := K)).property c
 
 /-- On an actual idèle, direct big-Hilbert reciprocity is its narrow
 ideal class. -/
@@ -135,7 +135,7 @@ theorem bigHilbertClassFieldGaloisEquivNarrowClassGroupOverOriginal_idele
       QuotientGroup.mk'
         (RayClass.narrowDenominator (K := K)) a := by
   exact
-    ((bigHilbertClassFieldReciprocityOverOriginalData (K := K)).2
+    ((bigHilbertClassFieldReciprocityOverOriginalData (K := K)).property
       (IdeleGroup.toStandardClass K a)).trans
       (bigHilbertClassFieldQuotientEquivNarrowClassGroup_mk
         (K := K) a)

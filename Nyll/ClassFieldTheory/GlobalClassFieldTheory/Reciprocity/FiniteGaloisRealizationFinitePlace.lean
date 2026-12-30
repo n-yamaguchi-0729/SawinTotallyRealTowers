@@ -90,9 +90,9 @@ theorem
     let : IsScalarTower K L (SeparableClosure ℚ) :=
       numberFieldTowerSeparableClosureScalarTower K L
     (numberFieldTowerFinitePlaceExtensionToSeparableClosure
-      K L v w).1
+      K L v w).val
         (algebraMap L (SeparableClosure ℚ) x) =
-      w.1 x := by
+      w.val x := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   let : IsScalarTower ℚ L (SeparableClosure ℚ) :=
     numberFieldTowerSeparableClosureTopScalarTower L
@@ -118,10 +118,10 @@ theorem
     let : IsScalarTower K L (SeparableClosure ℚ) :=
       numberFieldTowerSeparableClosureScalarTower K L
     (numberFieldTowerFinitePlaceExtensionToSeparableClosure
-        K L v w).1.comp
+        K L v w).val.comp
         (f := algebraMap L (SeparableClosure ℚ))
         (algebraMap L (SeparableClosure ℚ)).injective =
-      w.1 := by
+      w.val := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   ext x
   exact

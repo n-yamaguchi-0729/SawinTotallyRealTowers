@@ -68,7 +68,8 @@ private theorem padicMultiplicativeScalarEndomorphism_nat
           1 :=
     rfl
   have hAconstant : PowerSeries.constantCoeff A = 0 := by
-    simp [A]
+    simp only [map_sub, map_pow, map_add, PowerSeries.constantCoeff_one,
+      PowerSeries.constantCoeff_X, add_zero, one_pow, sub_self, A]
   have hAcoeffOne :
       PowerSeries.coeff 1 A =
         (m : (padicLocalField p).valuationSubring) := by
@@ -82,54 +83,17 @@ private theorem padicMultiplicativeScalarEndomorphism_nat
       HasLinearTerm A
         (fun _ : Unit =>
           (m : (padicLocalField p).valuationSubring)) := by
-    rw [HasLinearTerm]
-    apply MvPowerSeries.nat_le_order
-    intro d hd
-    have hdNat : d.degree < 2 := by
-      exact_mod_cast hd
-    have hdegree : d.degree = d () := by
-      simp [Finsupp.degree_eq_sum]
-    have hd' : d () < 2 := by omega
-    by_cases hd0 : d () = 0
-    · have hdeq : d = 0 := by
-        apply Finsupp.ext
-        intro i
-        cases i
-        exact hd0
-      subst d
-      change
-        PowerSeries.constantCoeff A -
-            MvPowerSeries.constantCoeff
-              (linearForm
-                (fun _ : Unit =>
-                  (m : (padicLocalField p).valuationSubring))) =
-          0
-      rw [hAconstant, constantCoeff_linearForm, sub_self]
-    · have hd1 : d () = 1 := by omega
-      have hdeq : d = Finsupp.single () 1 := by
-        apply Finsupp.ext
-        intro i
-        cases i
-        simp [hd1]
-      subst d
-      have hlinearForm :
-          linearForm
-              (fun _ : Unit =>
-                (m : (padicLocalField p).valuationSubring)) =
-            MvPowerSeries.C
-                (m : (padicLocalField p).valuationSubring) *
-              MvPowerSeries.X () := by
-        simp [linearForm]
-      change
-        PowerSeries.coeff 1 A -
-            MvPowerSeries.coeff (Finsupp.single () 1)
-              (linearForm
-                (fun _ : Unit =>
-                  (m : (padicLocalField p).valuationSubring))) =
-          0
-      classical
-      rw [hAcoeffOne, hlinearForm, MvPowerSeries.coeff_C_mul,
-        MvPowerSeries.coeff_index_single_self_X, mul_one, sub_self]
+    have hlinearForm :
+        linearForm (fun _ : Unit => (m : (padicLocalField p).valuationSubring)) =
+          PowerSeries.C (m : (padicLocalField p).valuationSubring) * PowerSeries.X := by
+      rw [linearForm, Fintype.sum_unique, PowerSeries.C_apply, PowerSeries.X_apply]
+    rw [HasLinearTerm, hlinearForm, ← PowerSeries.order_eq_order]
+    refine PowerSeries.nat_le_order _ 2 ?_
+    intro i hi
+    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+    · rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_sub, hAconstant, map_mul,
+        PowerSeries.constantCoeff_X, mul_zero, sub_self]
+    · rw [map_sub, hAcoeffOne, PowerSeries.coeff_C_mul, PowerSeries.coeff_one_X, mul_one, sub_self]
   have hAsubst : PowerSeries.HasSubst A :=
     hAlinear.hasSubst
   have hEsubst :
@@ -423,7 +387,7 @@ private theorem padicMultiplicativePrimitivePoint_pow_primePower
         PowerSeries.HasEval z} →
         (standardLubinTateLevelCompleteDVF hπ n).valuationSubring :=
     fun z =>
-      standardLubinTateLevelPowerSeriesEval hπ n z.1 z.2 H
+      standardLubinTateLevelPowerSeriesEval hπ n z.val z.property H
   change
     (1 + padicMultiplicativePrimitivePoint p n) ^ (p ^ i) =
       1 + evalH (points i)
@@ -453,20 +417,20 @@ private theorem padicMultiplicativePrimitivePoint_pow_primePower
               (standardLubinTateLevelCompleteDVF hπ n).valuationSubring //
             PowerSeries.HasEval z} :=
         ⟨standardLubinTateLevelPowerSeriesEval hπ n
-            (points i).1 (points i).2 Ebar,
+            (points i).val (points i).property Ebar,
           standardLubinTateLevelPowerSeriesEval_hasEval hπ n
-            (points i).1 (points i).2 Ebar
+            (points i).val (points i).property Ebar
             (PowerSeries.HasSubst.of_constantCoeff_zero
               (LubinTateSeries.constantCoeff_eq_zero
                 (standardLubinTateSeries hπ)))⟩
       have hfunctional :=
         padicStandardToMultiplicativeIntertwiner_eval_functionalEquation
-          p n (points i).1 (points i).2
+          p n (points i).val (points i).property
       rw [padicMultiplicativeLubinTateSeries_eval] at hfunctional
       change
         (1 + evalH (points i)) ^ p - 1 =
           evalH mappedPoint at hfunctional
-      have hiterate : mappedPoint.1 = (points (i + 1)).1 :=
+      have hiterate : mappedPoint.val = (points (i + 1)).val :=
         padicStandardLubinTateSeries_eval_iterate p n i
       have hpacked : mappedPoint = points (i + 1) :=
         Subtype.ext hiterate
@@ -980,7 +944,7 @@ theorem padicMultiplicativePrimitiveRoot_isPrimitiveRoot
             PowerSeries.HasEval z} →
             (standardLubinTateLevelCompleteDVF hπ n).valuationSubring :=
         fun z =>
-          standardLubinTateLevelPowerSeriesEval hπ n z.1 z.2 H
+          standardLubinTateLevelPowerSeriesEval hπ n z.val z.property H
       have hpacked :
           (⟨iteratePoint (n + 1),
               standardLubinTatePrimitivePointIterateInteger_hasEval

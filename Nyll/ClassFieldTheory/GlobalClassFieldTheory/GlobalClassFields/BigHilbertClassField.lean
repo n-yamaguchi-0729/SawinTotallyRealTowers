@@ -111,12 +111,12 @@ norm subgroup is equivalent to having narrow finite conductor zero. -/
 theorem
     bigHilbertClassFieldNormSubgroup_le_iff_narrowFiniteConductor_eq_zero
     (H : ConductorialSubgroup K) :
-    bigHilbertClassFieldNormSubgroup (K := K) ≤ H.1 ↔
+    bigHilbertClassFieldNormSubgroup (K := K) ≤ H.val ↔
       H.narrowFiniteConductor = 0 := by
   constructor
   · intro hH
     have hdef :
-        IsDefiningModulus H.1
+        IsDefiningModulus H.val
           (RayClass.Modulus.narrowOfFinite
             (0 : RayClass.FiniteModulus K)) := by
       simpa only [IsDefiningModulus,

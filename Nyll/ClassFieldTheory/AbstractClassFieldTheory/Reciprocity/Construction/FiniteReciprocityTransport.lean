@@ -32,9 +32,9 @@ variable {G : Type u} {G' : Type v} [Group G] [Group G'] [TopologicalSpace G] [T
   (H : FiniteAbstractField G) (H' : FiniteAbstractField G')
   (J : FiniteGaloisSubextension H.field) (J' : FiniteGaloisSubextension H'.field)
   (e : H.field.toSubgroup ≃ₜ* H'.field.toSubgroup)
-  (he : ∀ s : H.field.toSubgroup, s.1 ∈ J.field.toSubgroup ↔ (e s).1 ∈ J'.field.toSubgroup)
+  (he : ∀ s : H.field.toSubgroup, s.val ∈ J.field.toSubgroup ↔ (e s).val ∈ J'.field.toSubgroup)
   (f : A.V →+ A'.V)
-  (hf : ∀ (s : H.field.toSubgroup) (x : A.V), f (A.ρ s.1 x) = A'.ρ (e s).1 (f x))
+  (hf : ∀ (s : H.field.toSubgroup) (x : A.V), f (A.ρ s.val x) = A'.ρ (e s).val (f x))
 
 local instance : Finite (H.field.toSubgroup ⧸ extensionSubgroup H.field J.field J.below) :=
   J.finite
@@ -46,7 +46,7 @@ local instance : Finite (H'.field.toSubgroup ⧸ extensionSubgroup H'.field J'.f
 def finiteReciprocityBaseCoefficientsMap :
     ambientFixedAddSubgroup A H.field →+ ambientFixedAddSubgroup A' H'.field :=
   relativeFixedCoefficientsMap (hJ'H' := le_rfl) (e := e.toMulEquiv)
-    (he := fun s => iff_of_true s.2 (e s).2) A A' f hf
+    (he := fun s => iff_of_true s.property (e s).property) A A' f hf
 
 /-- The corresponding coefficient comparison descends to the actual finite
 norm quotient because it commutes with the relative norm. -/
@@ -92,9 +92,9 @@ theorem finiteReciprocityHom_transport
       (_hSH : S.field.toSubgroup ≤ H.field.toSubgroup)
       (_hS'H' : S'.field.toSubgroup ≤ H'.field.toSubgroup)
       (_hS : ∀ s : H.field.toSubgroup,
-        s.1 ∈ S.field.toSubgroup ↔ (e s).1 ∈ S'.field.toSubgroup)
+        s.val ∈ S.field.toSubgroup ↔ (e s).val ∈ S'.field.toSubgroup)
       (x : ambientFixedAddSubgroup A S.field) (x' : ambientFixedAddSubgroup A' S'.field),
-      f x.1 = x'.1 → (v.valuationAt S x : ZHat) = (v'.valuationAt S' x' : ZHat))
+      f x.val = x'.val → (v.valuationAt S x : ZHat) = (v'.valuationAt S' x' : ZHat))
     (q : H.field.toSubgroup ⧸ extensionSubgroup H.field J.field J.below) :
     finiteNormQuotientTransport A A' H H' J J' e he f hf
         (D.finiteReciprocityHom A v hAxiom H J.field J.below (Additive.ofMul q)) =

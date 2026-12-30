@@ -94,11 +94,11 @@ theorem frobeniusPowerSum_alternating_mem_infiniteUnitAddSubgroup
       (D.frobeniusFixedField KR L hLK σ₄)
       (D.maximalUnramifiedField L)
       (D.fieldInertia_le_frobeniusFixedField KR L hLK σ₄) π₄
-    let u := D.frobeniusPowerSum A KR.field L hLK φ.1
+    let u := D.frobeniusPowerSum A KR.field L hLK φ.val
         (D.frobeniusExponent KR L hLK σ₄) p₄ +
-      D.frobeniusPowerSum A KR.field L hLK φ.1
+      D.frobeniusPowerSum A KR.field L hLK φ.val
         (D.frobeniusExponent KR L hLK σ₁) p₁ -
-      D.frobeniusPowerSum A KR.field L hLK φ.1
+      D.frobeniusPowerSum A KR.field L hLK φ.val
         (D.frobeniusExponent KR L hLK σ₃) p₃
     u ∈ v.infiniteUnitAddSubgroup (D.maximalUnramifiedField L) K
       (D.maximalUnramifiedField_le_of_le hLK) := by
@@ -136,45 +136,46 @@ theorem frobeniusPowerSum_alternating_mem_infiniteUnitAddSubgroup
     exact D.frobeniusPrimeDifference_mem_infiniteUnitAddSubgroup
       A v K L hLK σ₁ σ₃ π₁ π₃ hπ₁ hπ₃
   have h₃action : p₃ - D.frobeniusQuotientAction A KR.field L hLK
-      (φ.1 ^ n₄) p₃ ∈ U := by
+      (φ.val ^ n₄) p₃ ∈ U := by
     exact D.frobeniusPrime_actionDifference_mem_infiniteUnitAddSubgroup
-      A v K L hLK σ₃ π₃ hπ₃ (φ.1 ^ n₄)
+      A v K L hLK σ₃ π₃ hπ₃ (φ.val ^ n₄)
   have h₁shift : p₁ - D.frobeniusQuotientAction A KR.field L hLK
-      (φ.1 ^ n₄) p₃ ∈ U := by
+      (φ.val ^ n₄) p₃ ∈ U := by
     have heq : p₁ - D.frobeniusQuotientAction A KR.field L hLK
-        (φ.1 ^ n₄) p₃ = (p₁ - p₃) +
+        (φ.val ^ n₄) p₃ = (p₁ - p₃) +
           (p₃ - D.frobeniusQuotientAction A KR.field L hLK
-            (φ.1 ^ n₄) p₃) := by
+            (φ.val ^ n₄) p₃) := by
       abel
     rw [heq]
     exact U.add_mem h₁₃ h₃action
   have hn₃ : n₃ = n₄ + n₁ := by
-    simp [n₁, n₃, n₄, σ₃, σ₄, Nat.add_comm]
-  let u := D.frobeniusPowerSum A KR.field L hLK φ.1 n₄ p₄ +
-    D.frobeniusPowerSum A KR.field L hLK φ.1 n₁ p₁ -
-    D.frobeniusPowerSum A KR.field L hLK φ.1 n₃ p₃
+    simp only [frobeniusExponent_mul, frobeniusExponent_actionConjugate, Nat.add_comm,
+      n₃, n₄, n₁, σ₄, σ₃]
+  let u := D.frobeniusPowerSum A KR.field L hLK φ.val n₄ p₄ +
+    D.frobeniusPowerSum A KR.field L hLK φ.val n₁ p₁ -
+    D.frobeniusPowerSum A KR.field L hLK φ.val n₃ p₃
   have huEq : u =
-      D.frobeniusPowerSum A KR.field L hLK φ.1 n₄ (p₄ - p₃) +
-      D.frobeniusPowerSum A KR.field L hLK φ.1 n₁
+      D.frobeniusPowerSum A KR.field L hLK φ.val n₄ (p₄ - p₃) +
+      D.frobeniusPowerSum A KR.field L hLK φ.val n₁
         (p₁ - D.frobeniusQuotientAction A KR.field L hLK
-          (φ.1 ^ n₄) p₃) := by
+          (φ.val ^ n₄) p₃) := by
     dsimp [u]
     rw [D.frobeniusPowerSum_sub_universalNormDescent,
       D.frobeniusPowerSum_sub_universalNormDescent, hn₃,
       D.frobeniusPowerSum_add]
     abel
-  have hsum₄₃ : D.frobeniusPowerSum A KR.field L hLK φ.1 n₄
+  have hsum₄₃ : D.frobeniusPowerSum A KR.field L hLK φ.val n₄
       (p₄ - p₃) ∈ U :=
     v.frobeniusPowerSum_mem_infiniteUnit_universalNormDescent
-      K L hLK φ.1 n₄ (p₄ - p₃) h₄₃
-  have hsum₁ : D.frobeniusPowerSum A KR.field L hLK φ.1 n₁
+      K L hLK φ.val n₄ (p₄ - p₃) h₄₃
+  have hsum₁ : D.frobeniusPowerSum A KR.field L hLK φ.val n₁
       (p₁ - D.frobeniusQuotientAction A KR.field L hLK
-        (φ.1 ^ n₄) p₃) ∈ U :=
+        (φ.val ^ n₄) p₃) ∈ U :=
     v.frobeniusPowerSum_mem_infiniteUnit_universalNormDescent
-      K L hLK φ.1 n₁ _ h₁shift
-  rw [show D.frobeniusPowerSum A KR.field L hLK φ.1 n₄ p₄ +
-      D.frobeniusPowerSum A KR.field L hLK φ.1 n₁ p₁ -
-      D.frobeniusPowerSum A KR.field L hLK φ.1 n₃ p₃ = u from rfl,
+      K L hLK φ.val n₁ _ h₁shift
+  rw [show D.frobeniusPowerSum A KR.field L hLK φ.val n₄ p₄ +
+      D.frobeniusPowerSum A KR.field L hLK φ.val n₁ p₁ -
+      D.frobeniusPowerSum A KR.field L hLK φ.val n₃ p₃ = u from rfl,
     huEq]
   exact U.add_mem hsum₄₃ hsum₁
 

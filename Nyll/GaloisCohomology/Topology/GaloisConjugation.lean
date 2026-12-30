@@ -35,21 +35,21 @@ private theorem finiteDimensional_comap_algEquiv
     FiniteDimensional F (E.comap e.toAlgHom) := by
   let Ecomap : IntermediateField F A := E.comap e.toAlgHom
   let eLin : Ecomap ≃ₗ[F] E :=
-    { toFun := fun x => ⟨e x.1, x.2⟩
-      invFun := fun x => ⟨e.symm x.1, by
-        change e (e.symm x.1) ∈ E
+    { toFun := fun x => ⟨e x.val, x.property⟩
+      invFun := fun x => ⟨e.symm x.val, by
+        change e (e.symm x.val) ∈ E
         rw [e.apply_symm_apply]
-        exact x.2⟩
+        exact x.property⟩
       left_inv := by
         intro x
         ext
-        exact e.symm_apply_apply x.1
+        exact e.symm_apply_apply x.val
       right_inv := by
         intro x
         ext
-        exact e.apply_symm_apply x.1
-      map_add' x y := Subtype.ext (map_add e x.1 y.1)
-      map_smul' a x := Subtype.ext (e.toLinearEquiv.map_smul a x.1) }
+        exact e.apply_symm_apply x.val
+      map_add' x y := Subtype.ext (map_add e x.val y.val)
+      map_smul' a x := Subtype.ext (e.toLinearEquiv.map_smul a x.val) }
   exact Module.Finite.equiv eLin.symm
 
 theorem finiteDimensional_map_algEquiv
@@ -60,24 +60,24 @@ theorem finiteDimensional_map_algEquiv
     FiniteDimensional F (E.map e.toAlgHom) := by
   let Emap : IntermediateField F B := E.map e.toAlgHom
   let eLin : E ≃ₗ[F] Emap :=
-    { toFun := fun x => ⟨e x.1, ⟨x.1, x.2, rfl⟩⟩
-      invFun := fun x => ⟨e.symm x.1, by
-        rcases x.2 with ⟨y, hy, hxy⟩
+    { toFun := fun x => ⟨e x.val, ⟨x.val, x.property, rfl⟩⟩
+      invFun := fun x => ⟨e.symm x.val, by
+        rcases x.property with ⟨y, hy, hxy⟩
         rw [← hxy]
         simpa using hy⟩
       left_inv := by
         intro x
         ext
-        exact e.symm_apply_apply x.1
+        exact e.symm_apply_apply x.val
       right_inv := by
         intro x
         ext
-        exact e.apply_symm_apply x.1
-      map_add' x y := Subtype.ext (map_add e x.1 y.1)
+        exact e.apply_symm_apply x.val
+      map_add' x y := Subtype.ext (map_add e x.val y.val)
       map_smul' := by
         intro a x
         ext
-        exact e.toLinearEquiv.map_smul a x.1 }
+        exact e.toLinearEquiv.map_smul a x.val }
   exact Module.Finite.equiv eLin
 
 /-- Pull back an intermediate field along a ring equivalence which is
@@ -149,36 +149,36 @@ theorem finiteDimensional_semilinearRingEquivPreimageIntermediateField
   let T := semilinearRingEquivPreimageIntermediateField τ e he E
   let f : E →ₛₗ[(τ.symm : F' →+* F)] T :=
     { toFun := fun x =>
-        ⟨e.symm x.1,
+        ⟨e.symm x.val,
           semilinearRingEquivPreimageIntermediateField_symm_mem
-            τ e he E x.2⟩
-      map_add' x y := Subtype.ext (map_add e.symm x.1 y.1)
+            τ e he E x.property⟩
+      map_add' x y := Subtype.ext (map_add e.symm x.val y.val)
       map_smul' := by
         intro a x
         ext
         simp only [Algebra.smul_def]
-        change e.symm (algebraMap F' Ω' a * x.1) =
-          algebraMap F Ω (τ.symm a) * e.symm x.1
+        change e.symm (algebraMap F' Ω' a * x.val) =
+          algebraMap F Ω (τ.symm a) * e.symm x.val
         have hbase :
             e (algebraMap F Ω (τ.symm a)) =
               algebraMap F' Ω' a := by
           simpa using he (τ.symm a)
         apply e.injective
         calc
-          e (e.symm (algebraMap F' Ω' a * x.1)) =
-              algebraMap F' Ω' a * x.1 := by
+          e (e.symm (algebraMap F' Ω' a * x.val)) =
+              algebraMap F' Ω' a * x.val := by
                 rw [e.apply_symm_apply]
-          _ = e (algebraMap F Ω (τ.symm a)) * x.1 := by
+          _ = e (algebraMap F Ω (τ.symm a)) * x.val := by
                 rw [hbase]
-          _ = e (algebraMap F Ω (τ.symm a)) * e (e.symm x.1) := by
+          _ = e (algebraMap F Ω (τ.symm a)) * e (e.symm x.val) := by
                 rw [e.apply_symm_apply]
-          _ = e (algebraMap F Ω (τ.symm a) * e.symm x.1) := by
+          _ = e (algebraMap F Ω (τ.symm a) * e.symm x.val) := by
                 rw [map_mul] }
   have hsurj : Function.Surjective f := by
     intro y
-    refine ⟨⟨e y.1, y.2⟩, ?_⟩
+    refine ⟨⟨e y.val, y.property⟩, ?_⟩
     ext
-    exact e.symm_apply_apply y.1
+    exact e.symm_apply_apply y.val
   have hfgImage : Submodule.FG ((⊤ : Submodule F' E).map f) :=
     (Module.Finite.fg_top (R := F') (M := E)).map f
   have hmaptop : (⊤ : Submodule F' E).map f =

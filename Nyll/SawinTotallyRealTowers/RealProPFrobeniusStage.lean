@@ -58,11 +58,11 @@ theorem maximalRealProPArithmeticFrobenius_stageRestriction_eq_one
   have hcomm := congrArg
     (fun f : Field.absoluteGaloisGroup ℚ →ₜ*
       ((realProPOpenNormalStage p T U).val ≃ₐ[ℚ]
-        (realProPOpenNormalStage p T U).val) ↦ f σ.1)
+        (realProPOpenNormalStage p T U).val) ↦ f σ.val)
     (realProPOpenNormalStageRestriction_comp_absolute p T U)
   change realProPOpenNormalStageRestriction p T U
       (maximalRealProPArithmeticFrobenius p T v) =
-    absoluteFiniteGaloisRestriction ℚ (realProPOpenNormalStage p T U).val σ.1 at hcomm
+    absoluteFiniteGaloisRestriction ℚ (realProPOpenNormalStage p T U).val σ.val at hcomm
   exact hcomm.trans
     (finitePlaceAbsoluteDecomposition_restrictNormal_eq_one_of_splitsCompletely
       ℚ (realProPOpenNormalStage p T U).val v hsplit σ)

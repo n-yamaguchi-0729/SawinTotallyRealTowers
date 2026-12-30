@@ -125,9 +125,9 @@ noncomputable def equalCharacteristicLubinTateLevelBracket
     equalCharacteristicLubinTateLevelField F n :=
   ⟨equalCharacteristicLubinTateAmbientBracket F
       (equalCharacteristicSeparableCoefficientHom F)
-      (equalCharacteristicSeparableUniformizer F) m a x.1,
+      (equalCharacteristicSeparableUniformizer F) m a x.val,
     equalCharacteristicLubinTateAmbientBracket_mem_levelField_of_mem
-      F n m a x.2⟩
+      F n m a x.property⟩
 
 /-- States the theorem `equalCharacteristicLubinTateLevelBracket_coe`. -/
 @[simp]
@@ -140,7 +140,7 @@ theorem equalCharacteristicLubinTateLevelBracket_coe
       SeparableClosure F.residueField⸨X⸩) =
       equalCharacteristicLubinTateAmbientBracket F
         (equalCharacteristicSeparableCoefficientHom F)
-        (equalCharacteristicSeparableUniformizer F) m a x.1 :=
+        (equalCharacteristicSeparableUniformizer F) m a x.val :=
   rfl
 
 /-- Inside the level field, a truncated bracket is evaluation of its bracket
@@ -166,8 +166,8 @@ theorem equalCharacteristicLubinTateLevelBracket_eq_aeval
   change
     equalCharacteristicLubinTateAmbientBracket F
         (equalCharacteristicSeparableCoefficientHom F)
-        (equalCharacteristicSeparableUniformizer F) m a x.1 =
-      Polynomial.eval₂ (equalCharacteristicSeparableBaseHom F) x.1
+        (equalCharacteristicSeparableUniformizer F) m a x.val =
+      Polynomial.eval₂ (equalCharacteristicSeparableBaseHom F) x.val
         (equalCharacteristicLubinTateBracketPolynomial F m a)
   rw [equalCharacteristicLubinTateBracketPolynomial_eval₂]
   rfl

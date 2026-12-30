@@ -55,25 +55,25 @@ noncomputable def finitePlaceTensorRingEquivAboveAdic
     (w.adicCompletion K ⊗[K] L) ≃+*
       ∀ W : {W : HeightOneSpectrum (𝓞 L) //
           finitePlaceBelow (K := K) W = w},
-        W.1.adicCompletion L := by
+        W.val.adicCompletion L := by
   let vK := HeightOneSpectrum.adicAbv K w
   let hvK : vK.IsNontrivial :=
     RayClass.adicAbv_isNontrivial w
   letI : ∀ u : AbsoluteValueExtension vK L,
-      Algebra vK.Completion u.1.Completion :=
+      Algebra vK.Completion u.val.Completion :=
     fun u =>
-      AbsoluteValue.completionAlgebra vK u.1 u.2
+      AbsoluteValue.completionAlgebra vK u.val u.property
   let e₁ :
       (w.adicCompletion K ⊗[K] L) ≃+*
         (∀ u : AbsoluteValueExtension vK L,
-          u.1.Completion) :=
+          u.val.Completion) :=
     (finitePlaceLocalTensorAlgEquiv
       (K := K) (L := L) w).symm.toRingEquiv.trans
       (completionTensorDecomposition_left
         (K := K) (L := L) vK hvK).toRingEquiv
   let e₂ :
       (∀ u : AbsoluteValueExtension vK L,
-          u.1.Completion) ≃+*
+          u.val.Completion) ≃+*
         (∀ u : AbsoluteValueExtension vK L,
           (finitePlaceExtensionCentre
             (K := K) (L := L) w u).adicCompletion L) :=
@@ -86,11 +86,11 @@ noncomputable def finitePlaceTensorRingEquivAboveAdic
             (K := K) (L := L) w u).adicCompletion L) ≃+*
         (∀ W : {W : HeightOneSpectrum (𝓞 L) //
             finitePlaceBelow (K := K) W = w},
-          W.1.adicCompletion L) :=
+          W.val.adicCompletion L) :=
     RingEquiv.piCongrLeft
       (fun W : {W : HeightOneSpectrum (𝓞 L) //
           finitePlaceBelow (K := K) W = w} =>
-        W.1.adicCompletion L)
+        W.val.adicCompletion L)
       (finitePlaceExtensionEquivAbove
         (K := K) (L := L) w)
   exact e₁.trans (e₂.trans e₃)
@@ -114,7 +114,7 @@ theorem finitePlaceTensorRingEquivAboveAdic_apply_extension
   let P :=
     fun W : {W : HeightOneSpectrum (𝓞 L) //
         finitePlaceBelow (K := K) W = w} =>
-      W.1.adicCompletion L
+      W.val.adicCompletion L
   let e := finitePlaceExtensionEquivAbove (K := K) (L := L) w
   let f : ∀ a, P (e a) := fun a =>
     finitePlaceExtensionAdicCompletionRingEquiv
@@ -136,7 +136,7 @@ theorem finitePlaceTensorRingEquivAboveAdic_tmul
         (K := K) (L := L) w
         (a ⊗ₜ[K] x) W =
       finitePlaceAdicCompletionMap K L w W a *
-        algebraMap L (W.1.adicCompletion L) x := by
+        algebraMap L (W.val.adicCompletion L) x := by
   obtain ⟨u, rfl⟩ :=
     (finitePlaceExtensionEquivAbove
       (K := K) (L := L) w).surjective W
@@ -146,7 +146,7 @@ theorem finitePlaceTensorRingEquivAboveAdic_tmul
     finitePlaceExtensionAdicCompletionMap K L w u a *
         finitePlaceExtensionAdicCompletionRingEquiv
           (K := K) (L := L) w u
-          (AbsoluteValue.toCompletion u.1 x) =
+          (AbsoluteValue.toCompletion u.val x) =
       _
   rw [
     finitePlaceExtensionAdicCompletionMap_eq_finitePlaceAdicCompletionMap,
@@ -157,15 +157,15 @@ theorem finitePlaceTensorRingEquivAboveAdic_tmul
 above `w`, before replacing the completion wrappers. -/
 noncomputable def infiniteCompletionRingProductReindexAbove
     (w : InfinitePlace K) :
-    (∀ u : AbsoluteValueExtension w.1 L,
-      u.1.Completion) ≃+*
+    (∀ u : AbsoluteValueExtension w.val L,
+      u.val.Completion) ≃+*
       ∀ W : {W : InfinitePlace L //
           infinitePlaceBelow (K := K) W = w},
-        W.1.1.Completion := by
+        W.val.val.Completion := by
   let e :=
     Equiv.piCongrLeft'
-      (fun u : AbsoluteValueExtension w.1 L =>
-        u.1.Completion)
+      (fun u : AbsoluteValueExtension w.val L =>
+        u.val.Completion)
       (infinitePlaceAboveEquivExtension
         (K := K) (L := L) w).symm
   exact
@@ -186,16 +186,16 @@ noncomputable def infinitePlaceTensorRingEquivAbove
     (w.Completion ⊗[K] L) ≃+*
       ∀ W : {W : InfinitePlace L //
           infinitePlaceBelow (K := K) W = w},
-        W.1.Completion := by
-  letI : ∀ u : AbsoluteValueExtension w.1 L,
-      Algebra w.1.Completion u.1.Completion :=
+        W.val.Completion := by
+  letI : ∀ u : AbsoluteValueExtension w.val L,
+      Algebra w.val.Completion u.val.Completion :=
     fun u =>
-      AbsoluteValue.completionAlgebra w.1 u.1 u.2
+      AbsoluteValue.completionAlgebra w.val u.val u.property
   exact
     (infinitePlaceLocalTensorAlgEquiv
       (K := K) (L := L) w).toRingEquiv.trans
     ((completionTensorDecomposition_left
-        (K := K) (L := L) w.1
+        (K := K) (L := L) w.val
         w.isNontrivial).toRingEquiv.trans
       (infiniteCompletionRingProductReindexAbove (K := K) (L := L) w))
 
@@ -209,7 +209,7 @@ theorem infinitePlaceTensorRingEquivAbove_apply
       infinitePlaceBelow (K := K) W = w}) :
     infinitePlaceTensorRingEquivAbove
         (K := K) (L := L) w z W =
-      completionTensorDecomposition_left w.1 w.isNontrivial
+      completionTensorDecomposition_left w.val w.isNontrivial
         (infinitePlaceLocalTensorAlgEquiv (K := K) (L := L) w z)
         (infinitePlaceAboveEquivExtension (K := K) (L := L) w W) :=
   rfl
@@ -223,18 +223,18 @@ theorem infinitePlaceTensorRingEquivAbove_tmul
       infinitePlaceBelow (K := K) W = w})
     (a : w.Completion)
     (x : L) :
-    let : W.1.1.LiesOver w.1 :=
-      ⟨congrArg (fun q : InfinitePlace K => q.1) W.2⟩
+    let : W.val.val.LiesOver w.val :=
+      ⟨congrArg (fun q : InfinitePlace K => q.val) W.property⟩
     infinitePlaceTensorRingEquivAbove
         (K := K) (L := L) w
         (a ⊗ₜ[K] x) W =
-      AbsoluteValue.Completion.map w.1 W.1.1 a * algebraMap L W.1.Completion x := by
+      AbsoluteValue.Completion.map w.val W.val.val a * algebraMap L W.val.Completion x := by
   intro sharedOwner1
   rw [infinitePlaceTensorRingEquivAbove_apply]
-  change completionTensorDecomposition_left w.1 w.isNontrivial (a ⊗ₜ[K] x)
+  change completionTensorDecomposition_left w.val w.isNontrivial (a ⊗ₜ[K] x)
     (infinitePlaceAboveToExtension (K := K) (L := L) w W) = _
   rw [completionTensorDecomposition_left_tmul_apply]
-  change AbsoluteValue.Completion.map w.1 W.1.1 a * AbsoluteValue.toCompletion W.1.1 x = _
+  change AbsoluteValue.Completion.map w.val W.val.val a * AbsoluteValue.toCompletion W.val.val x = _
   rw [AbsoluteValue.toCompletion_eq_algebraMap]
 
 /-- Flatten the products over finite base places and places above them
@@ -243,12 +243,12 @@ noncomputable def finitePlaceAbovePiRingEquiv :
     (∀ w : HeightOneSpectrum (𝓞 K),
       ∀ W : {W : HeightOneSpectrum (𝓞 L) //
           finitePlaceBelow (K := K) W = w},
-        W.1.adicCompletion L) ≃+*
+        W.val.adicCompletion L) ≃+*
       ∀ W : HeightOneSpectrum (𝓞 L),
         W.adicCompletion L where
   toFun f W :=
     f (finitePlaceBelow (K := K) W) ⟨W, rfl⟩
-  invFun f w W := f W.1
+  invFun f w W := f W.val
   left_inv f := by
     funext w W
     rcases W with ⟨W, hW⟩
@@ -302,7 +302,7 @@ theorem relativeFiniteTensorPiRingEquiv_symm_apply
         (K := K) (L := L)).symm y w =
       (finitePlaceTensorRingEquivAboveAdic
         (K := K) (L := L) w).symm
-        (fun W => y W.1) :=
+        (fun W => y W.val) :=
   rfl
 
 /-- Flatten the products over infinite base places and places above
@@ -311,11 +311,11 @@ noncomputable def infinitePlaceAbovePiRingEquiv :
     (∀ w : InfinitePlace K,
       ∀ W : {W : InfinitePlace L //
           infinitePlaceBelow (K := K) W = w},
-        W.1.Completion) ≃+*
+        W.val.Completion) ≃+*
       ∀ W : InfinitePlace L, W.Completion where
   toFun f W :=
     f (infinitePlaceBelow (K := K) W) ⟨W, rfl⟩
-  invFun f w W := f W.1
+  invFun f w W := f W.val
   left_inv f := by
     funext w W
     rcases W with ⟨W, hW⟩
@@ -367,7 +367,7 @@ theorem relativeInfiniteTensorPiRingEquiv_symm_apply
         (K := K) (L := L)).symm y w =
       (infinitePlaceTensorRingEquivAbove
         (K := K) (L := L) w).symm
-        (fun W => y W.1) :=
+        (fun W => y W.val) :=
   rfl
 
 /-- Integrality in the relative-tensor factors is exactly integrality
@@ -381,7 +381,7 @@ theorem relativeLocalTensorDecompositionIntegralAt_iff_aboveAdicRing
           finitePlaceBelow (K := K) W = w},
         finitePlaceTensorRingEquivAboveAdic
             (K := K) (L := L) w x W ∈
-          W.1.adicCompletionIntegers L := by
+          W.val.adicCompletionIntegers L := by
   constructor
   · intro hx W
     let u :=
@@ -445,7 +445,7 @@ theorem relativeAdele_eventually_aboveAdicIntegral
             (K := K) (L := L) w
             (relativeAdeleFiniteComponent
               (K := K) (L := L) w z) W ∈
-          W.1.adicCompletionIntegers L := by
+          W.val.adicCompletionIntegers L := by
   classical
   filter_upwards [
     (relativeAdeleCoefficientSupport
@@ -544,10 +544,10 @@ theorem finiteAdeleRelativeTensorFamily_eventually_basisIntegral
       ∀ᶠ w : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
         ∀ W : {W : HeightOneSpectrum (𝓞 L) //
             finitePlaceBelow (K := K) W = w},
-          y W.1 ∈ W.1.adicCompletionIntegers L :=
+          y W.val ∈ W.val.adicCompletionIntegers L :=
     (eventually_finitePlace_iff_eventually_all_above
       (K := K) (L := L)
-      (fun W => y W ∈ W.adicCompletionIntegers L)).1 y.2
+      (fun W => y W ∈ W.adicCompletionIntegers L)).1 y.property
   filter_upwards [
     habove,
     (integralTensorComparisonBadPlaces
@@ -563,7 +563,7 @@ theorem finiteAdeleRelativeTensorFamily_eventually_basisIntegral
     congrFun
       ((finitePlaceTensorRingEquivAboveAdic
         (K := K) (L := L) w).apply_symm_apply
-          (fun W => y W.1)) W
+          (fun W => y W.val)) W
   rw [finiteAdeleRelativeTensorFamily,
     relativeFiniteTensorPiRingEquiv_symm_apply,
     hcomponent]
@@ -637,32 +637,12 @@ noncomputable def relativeAdeleBaseChangeRingEquiv :
     apply relativeAdele_ext_of_components
     · intro w
       rw [adeleToRelativeAdele_infiniteComponent]
-      change
-        (relativeInfiniteTensorPiRingEquiv
-          (K := K) (L := L)).symm
-            (relativeInfiniteTensorPiRingEquiv
-              (K := K) (L := L)
-              (fun w =>
-                relativeAdeleInfiniteComponent
-                  (K := K) (L := L) w z)) w =
-          relativeAdeleInfiniteComponent
-            (K := K) (L := L) w z
-      rw [(relativeInfiniteTensorPiRingEquiv
-        (K := K) (L := L)).symm_apply_apply]
+      exact congrFun ((relativeInfiniteTensorPiRingEquiv (K := K) (L := L)).symm_apply_apply
+        (fun v => relativeAdeleInfiniteComponent (K := K) (L := L) v z)) w
     · intro w
       rw [adeleToRelativeAdele_finiteComponent]
-      change
-        (relativeFiniteTensorPiRingEquiv
-          (K := K) (L := L)).symm
-            (relativeFiniteTensorPiRingEquiv
-              (K := K) (L := L)
-              (fun w =>
-                relativeAdeleFiniteComponent
-                  (K := K) (L := L) w z)) w =
-          relativeAdeleFiniteComponent
-            (K := K) (L := L) w z
-      rw [(relativeFiniteTensorPiRingEquiv
-        (K := K) (L := L)).symm_apply_apply]
+      exact congrFun ((relativeFiniteTensorPiRingEquiv (K := K) (L := L)).symm_apply_apply
+        (fun v => relativeAdeleFiniteComponent (K := K) (L := L) v z)) w
   right_inv y := by
     apply Prod.ext
     · funext W
@@ -867,17 +847,17 @@ theorem relativeAdeleBaseChangeRingEquiv_infiniteComponent_tmul
     (x : L)
     (W : InfinitePlace L) :
     let v := infinitePlaceBelow (K := K) W
-    let : W.1.LiesOver v.1 := ⟨rfl⟩
+    let : W.val.LiesOver v.val := ⟨rfl⟩
     (relativeAdeleBaseChangeRingEquiv
         (K := K) (L := L) (a ⊗ₜ[K] x)).1 W =
-      AbsoluteValue.Completion.map v.1 W.1 (a.1 v) *
+      AbsoluteValue.Completion.map v.val W.val (a.1 v) *
         algebraMap L W.Completion x := by
   intro v sharedOwner2
   change
     infinitePlaceTensorRingEquivAbove
         (K := K) (L := L) v
         (a.1 v ⊗ₜ[K] x) ⟨W, rfl⟩ =
-      AbsoluteValue.Completion.map v.1 W.1 (a.1 v) *
+      AbsoluteValue.Completion.map v.val W.val (a.1 v) *
         algebraMap L W.Completion x
   exact
     infinitePlaceTensorRingEquivAbove_tmul
@@ -893,7 +873,7 @@ theorem finitePlaceTensorRingEquivAboveAdic_tmul_one
     finitePlaceTensorRingEquivAboveAdic
         (K := K) (L := L) w
         ((1 : w.adicCompletion K) ⊗ₜ[K] x) W =
-      algebraMap L (W.1.adicCompletion L) x := by
+      algebraMap L (W.val.adicCompletion L) x := by
   obtain ⟨u, rfl⟩ :=
     (finitePlaceExtensionEquivAbove
       (K := K) (L := L) w).surjective W
@@ -913,14 +893,14 @@ theorem infinitePlaceTensorRingEquivAbove_tmul_one
     infinitePlaceTensorRingEquivAbove
         (K := K) (L := L) w
         ((1 : w.Completion) ⊗ₜ[K] x) W =
-      algebraMap L W.1.Completion x := by
+      algebraMap L W.val.Completion x := by
   rw [infinitePlaceTensorRingEquivAbove_apply]
-  change completionTensorDecomposition_left w.1 w.isNontrivial
-    ((1 : w.1.Completion) ⊗ₜ[K] x)
+  change completionTensorDecomposition_left w.val w.isNontrivial
+    ((1 : w.val.Completion) ⊗ₜ[K] x)
     (infinitePlaceAboveToExtension (K := K) (L := L) w W) = _
   rw [completionTensorDecomposition_left_tmul_apply]
   simp only [map_one, one_mul]
-  exact AbsoluteValue.toCompletion_eq_algebraMap W.1.1 x
+  exact AbsoluteValue.toCompletion_eq_algebraMap W.val.val x
 
 /-- The ring comparison carries the diagonal copy of `L` to the
 ordinary diagonal adele. -/

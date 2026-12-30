@@ -52,17 +52,17 @@ theorem absoluteNorm_norm (c : IdeleClassGroup (𝓞 L) L) :
 def normOneNorm : normOneSubgroup (K := L) →* normOneSubgroup (K := K) :=
   ((norm K L).comp (normOneSubgroup (K := L)).subtype).codRestrict
     (normOneSubgroup (K := K)) (fun c =>
-      show absoluteNorm (norm K L c.1) = 1 from
-        (absoluteNorm_norm K L c.1).trans c.2)
+      show absoluteNorm (norm K L c.val) = 1 from
+        (absoluteNorm_norm K L c.val).trans c.property)
 
 /-- The map on norm-one classes is the ordinary norm on the underlying classes. -/
 @[simp]
 theorem normOneNorm_apply (c : normOneSubgroup (K := L)) :
-    (normOneNorm K L c : IdeleClassGroup (𝓞 K) K) = norm K L c.1 := rfl
+    (normOneNorm K L c : IdeleClassGroup (𝓞 K) K) = norm K L c.val := rfl
 
 /-- The restricted norm on standard classes is continuous for the subgroup topology. -/
 theorem normOneNorm_continuous : Continuous (normOneNorm K L) :=
-  ((norm_continuous K L).comp continuous_subtype_val).subtype_mk _
+  ((norm_continuous K L).comp continuous_subtypeVal).subtype_mk _
 
 end NumberField.IdeleClassGroup
 

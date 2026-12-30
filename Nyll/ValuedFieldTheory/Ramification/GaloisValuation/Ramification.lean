@@ -55,13 +55,13 @@ noncomputable def herbrandFunctionNat (n : Nat) : Rat :=
 /-- States the theorem `herbrandFunctionNat_zero`. -/
 @[simp] theorem herbrandFunctionNat_zero :
     F.herbrandFunctionNat 0 = 0 := by
-  simp [herbrandFunctionNat]
+  simp only [herbrandFunctionNat, Finset.range_zero, Finset.sum_empty]
 
 /-- States the theorem `herbrandFunctionNat_succ`. -/
 theorem herbrandFunctionNat_succ (n : Nat) :
     F.herbrandFunctionNat (n + 1) =
       F.herbrandFunctionNat n + F.herbrandStep n := by
-  simp [herbrandFunctionNat, Finset.sum_range_succ]
+  simp only [herbrandFunctionNat, Finset.sum_range_succ]
 
 /-- States the theorem `herbrandStep_nonneg`. -/
 theorem herbrandStep_nonneg (i : Nat) :
@@ -586,7 +586,6 @@ def subquotientEquivQuotientKernelOfLe {m n : ℕ} (hmn : m ≤ n) :
         (F.subquotientMk m n σ) :
       F.quotientKernelOfLe hmn) : F.quotient n) =
       F.quotientMk n (σ : G) := by
-  simp [subquotientEquivQuotientKernelOfLe]
   rfl
 
 /-- The graded piece `G_n/G_{n+1}` as the kernel of
@@ -912,7 +911,7 @@ def actionQuotient (σ : G) : K :=
 /-- States the theorem `actionQuotient_one`. -/
 @[simp] theorem actionQuotient_one :
     A.actionQuotient 1 = 1 := by
-  simp [actionQuotient]
+  simp only [actionQuotient, map_one, MulAut.one_apply, div_self']
 
 /-- Defines `actionDepthAtLeast`. -/
 def actionDepthAtLeast (n : ℕ) (σ : G) : Prop :=

@@ -55,7 +55,7 @@ noncomputable def abstractReciprocityTotallyRamifiedRestrictionEquiv
     K L hTot q
   have hInertia : ∀ i : K.field.toSubgroup,
       i ∈ D.fieldInertiaWithin K.field →
-      i.1 ∈ L.field.toSubgroup → i.1 ∈ M.field.toSubgroup := by
+      i.val ∈ L.field.toSubgroup → i.val ∈ M.field.toSubgroup := by
     intro i hiI hiL
     apply D.maximalUnramifiedField_le_abstractReciprocityTotallyRamifiedFiniteGaloisExtension
       K L hTot q

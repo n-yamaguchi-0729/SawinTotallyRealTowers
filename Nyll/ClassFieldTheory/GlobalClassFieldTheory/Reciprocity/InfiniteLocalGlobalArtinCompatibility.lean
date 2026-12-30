@@ -239,10 +239,10 @@ theorem neg_one_not_mem_infiniteTensorNormSubgroup_of_ramified
   have hw :
       w.comap (algebraMap K L) = v :=
     chosenInfinitePlaceAbove_comap (L := L) v
-  let chosenInfinitePlaceLiesOver : w.1.LiesOver v.1 :=
-    ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+  let chosenInfinitePlaceLiesOver : w.val.LiesOver v.val :=
+    ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
   let : Algebra v.Completion w.Completion :=
-    AbsoluteValue.Completion.algebraOfLiesOver v.1 w.1
+    AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
   rw [infiniteTensorNormSubgroup_eq_localNormSubgroup
     (K := K) (L := L) v w hw]
   rintro ⟨z, hz⟩

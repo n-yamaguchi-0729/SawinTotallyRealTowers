@@ -83,11 +83,11 @@ theorem decompositionGroupEquivAlgebraicLocalizationAut_mem_inertia_iff
     {K L : Type*} [Field K] [Field L] [Algebra K L] [IsGalois K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1)
-    (sigma : HilbertRamification.absoluteValueDecompositionGroup K w.1) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val)
+    (sigma : HilbertRamification.absoluteValueDecompositionGroup K w.val) :
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     decompositionGroupEquivAlgebraicLocalizationAut vK hvK w sigma ∈
         RamificationTheory.HilbertRamification.ValuationSubring.inertiaGroupInAut
           vK.Completion
@@ -108,8 +108,8 @@ theorem decompositionGroupEquivAlgebraicLocalizationAut_mem_inertia_iff
           RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup
             vK.Completion
             (HilbertRamification.algebraicLocalizationValuationSubring vK w hw)) :
-          AbsoluteValue.algebraicLocalization vK w.1 w.2 ≃ₐ[vK.Completion]
-            AbsoluteValue.algebraicLocalization vK w.1 w.2) =
+          AbsoluteValue.algebraicLocalization vK w.val w.property ≃ₐ[vK.Completion]
+            AbsoluteValue.algebraicLocalization vK w.val w.property) =
         decompositionGroupEquivAlgebraicLocalizationAut vK hvK w sigma := by
     rfl
   rw [← (open _root_.RamificationTheory.HilbertRamification in
@@ -162,19 +162,19 @@ theorem algebraicLocalizationValuationSubring_eq_normValuationSubring
     {K L : Type} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (w : AbsoluteValueExtension vK L)
     (hvKna : IsNonarchimedean (vK : K → ℝ))
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let _ := AbsoluteValue.completionAlgebra vK w.1 w.2
-    let : Valued (AbsoluteValue.algebraicLocalization vK w.1 w.2) NNReal :=
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val) :
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let _ := AbsoluteValue.completionAlgebra vK w.val w.property
+    let : Valued (AbsoluteValue.algebraicLocalization vK w.val w.property) NNReal :=
       localizedCompletionFinitePlaceValued vK w hvKna
-    let : ValuativeRel (AbsoluteValue.algebraicLocalization vK w.1 w.2) :=
+    let : ValuativeRel (AbsoluteValue.algebraicLocalization vK w.val w.property) :=
       localizedCompletionFinitePlaceValuativeRel vK w hvKna
     HilbertRamification.algebraicLocalizationValuationSubring vK w hw =
       (ValuativeRel.valuation
-        (AbsoluteValue.algebraicLocalization vK w.1 w.2)).valuationSubring := by
+        (AbsoluteValue.algebraicLocalization vK w.val w.property)).valuationSubring := by
   intro hK hSmul hCompletion hValued hRel
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   ext x
   rw [mem_absoluteValueValuationSubring_iff]
   change ‖x‖ ≤ 1 ↔
@@ -230,13 +230,13 @@ noncomputable def finitePlaceAlgebraicLocalizationAlgEquivSeparableClosure
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F)) :
     let vF := NumberField.HeightOneSpectrum.adicAbv F v
     let w := finitePlaceAbsoluteValueExtension F v
-    let hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.1
-    let : SMul F w.1.Completion := hF.toSMul
-    let := AbsoluteValue.completionAlgebra vF w.1 w.2
-    AbsoluteValue.algebraicLocalization vF w.1 w.2 ≃ₐ[vF.Completion]
+    let hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.val
+    let : SMul F w.val.Completion := hF.toSMul
+    let := AbsoluteValue.completionAlgebra vF w.val w.property
+    AbsoluteValue.algebraicLocalization vF w.val w.property ≃ₐ[vF.Completion]
       SeparableClosure vF.Completion := by
   intro vF w hF sharedOwner4 sharedOwner5
-  let E := AbsoluteValue.algebraicLocalization vF w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vF w.val w.property
   letI : CharZero vF.Completion :=
     charZero_of_injective_algebraMap
       (algebraMap F vF.Completion).injective
@@ -306,9 +306,9 @@ private theorem finitePlaceDecompositionTransport_abs_apply
     (sigma : finitePlaceAbsoluteDecompositionGroup F v) :
     let vF := NumberField.HeightOneSpectrum.adicAbv F v
     let w := finitePlaceAbsoluteValueExtension F v
-    let hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.1
-    let : SMul F w.1.Completion := hF.toSMul
-    let := AbsoluteValue.completionAlgebra vF w.1 w.2
+    let hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.val
+    let : SMul F w.val.Completion := hF.toSMul
+    let := AbsoluteValue.completionAlgebra vF w.val w.property
     finitePlaceDecompositionGroupContinuousMulEquivAbsoluteGaloisGroup F v sigma =
       AlgEquiv.autCongr
         (absoluteValueAlgebraicLocalizationAlgEquivAlgebraicClosure vF
@@ -343,9 +343,9 @@ theorem finitePlaceDecompositionTransport_apply
     (sigma : finitePlaceAbsoluteDecompositionGroup F v) :
     let vF := NumberField.HeightOneSpectrum.adicAbv F v
     let w := finitePlaceAbsoluteValueExtension F v
-    let hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.1
-    let : SMul F w.1.Completion := hF.toSMul
-    let := AbsoluteValue.completionAlgebra vF w.1 w.2
+    let hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.val
+    let : SMul F w.val.Completion := hF.toSMul
+    let := AbsoluteValue.completionAlgebra vF w.val w.property
     finitePlaceDecompositionGroupContinuousMulEquivSeparableAbsoluteGaloisGroup
         F v sigma =
       AlgEquiv.autCongr
@@ -354,7 +354,7 @@ theorem finitePlaceDecompositionTransport_apply
           vF (RayClass.adicAbv_isNontrivial v) w sigma) := by
   intro vF w hF smulF completionAlgebra
   let hvFna := NumberField.HeightOneSpectrum.isNonarchimedean_adicAbv F v
-  let E := AbsoluteValue.algebraicLocalization vF w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vF w.val w.property
   let _ : Module.IsTorsionFree vF.Completion E :=
     fieldAlgebra_isTorsionFree_forInertiaTransport
   let _ : IsAlgClosure vF.Completion E :=
@@ -406,10 +406,10 @@ theorem finitePlaceDecompositionTransport_mem_inertia_iff
     finitePlaceCompletionValuativeRel vF hvFna
   let _ : IsNonarchimedeanLocalField vF.Completion :=
     finitePlaceNormCompletionIsNonarchimedeanLocalField F v
-  let hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.1
-  let _ : SMul F w.1.Completion := hF.toSMul
-  let _ := AbsoluteValue.completionAlgebra vF w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vF w.1 w.2
+  let hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.val
+  let _ : SMul F w.val.Completion := hF.toSMul
+  let _ := AbsoluteValue.completionAlgebra vF w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vF w.val w.property
   let _ : Module.IsTorsionFree vF.Completion E :=
     fieldAlgebra_isTorsionFree_forInertiaTransport
   let _ : IsAlgClosure vF.Completion E :=

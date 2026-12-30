@@ -77,11 +77,10 @@ noncomputable def equalCharacteristicLubinTateLevelFieldToFixedFieldOfHigherUnit
       inferInstance
       (equalCharacteristicLubinTateLevelFieldAlgebra F n)
       (equalCharacteristicCompletedFrobeniusFixedFieldAlgebra F a n) :=
-  AlgHom.mk
-    (equalCharacteristicLubinTateLevelFieldToFixedFieldOfHigherUnitRingHom
-      F a n ha)
-    (fun b => Subtype.ext
-      (equalCharacteristicLubinTateLevelFieldToCompletedRingHom_algebraMap F n b))
+  { toRingHom := equalCharacteristicLubinTateLevelFieldToFixedFieldOfHigherUnitRingHom
+      F a n ha
+    commutes' := fun b => Subtype.ext
+      (equalCharacteristicLubinTateLevelFieldToCompletedRingHom_algebraMap F n b) }
 
 end EqualCharacteristic
 end LubinTate

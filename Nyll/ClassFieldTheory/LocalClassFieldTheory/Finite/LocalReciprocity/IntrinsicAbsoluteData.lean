@@ -66,8 +66,8 @@ the supplied absolute Galois automorphism. -/
 @[simp]
 theorem intrinsicAbstractBaseEquivAbsolute_symm_apply_val
     (F : Type u) [Field F] (σ : intrinsicAbsoluteGalois F) :
-    ((intrinsicAbstractBaseEquivAbsolute F).symm σ).1 = σ := by
-  simp [intrinsicAbstractBaseEquivAbsolute]
+    ((intrinsicAbstractBaseEquivAbsolute F).symm σ).val = σ :=
+  rfl
 
 /-- The intrinsic abstract base packaged as a finite abstract field; its
 defining quotient is the trivial finite quotient. -/

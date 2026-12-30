@@ -97,14 +97,14 @@ theorem conjugateFiniteAbelianSubextensionField_eq_self
     {K : ClosedSubgroup G}
     (L : FiniteAbelianSubextension K)
     (s : K.toSubgroup) :
-    conjugateClosedSubgroup L.field s.1 = L.field := by
+    conjugateClosedSubgroup L.field s.val = L.field := by
   ext x
   constructor
   · intro hx
-    have hx' : s.1 * x * s.1⁻¹ ∈ L.field :=
-      (conjugateClosedSubgroup_mem L.field s.1 x).1 hx
+    have hx' : s.val * x * s.val⁻¹ ∈ L.field :=
+      (conjugateClosedSubgroup_mem L.field s.val x).1 hx
     let y : L.field.toSubgroup :=
-      ⟨s.1 * x * s.1⁻¹, hx'⟩
+      ⟨s.val * x * s.val⁻¹, hx'⟩
     let yK : K.toSubgroup :=
       Subgroup.inclusion L.below y
     have hy :
@@ -113,14 +113,15 @@ theorem conjugateFiniteAbelianSubextensionField_eq_self
       simpa only [inv_inv] using
         L.normal.conj_mem yK
           ((mem_extensionSubgroup_iff
-            K L.field L.below yK).2 y.2) s⁻¹
+            K L.field L.below yK).2 y.property) s⁻¹
     have hyL :
         ((s⁻¹ * yK * s : K.toSubgroup) : G) ∈
           L.field.toSubgroup :=
       (mem_extensionSubgroup_iff K L.field L.below
         (s⁻¹ * yK * s)).1 hy
     change x ∈ L.field.toSubgroup
-    simpa [y, yK, mul_assoc] using hyL
+    change s.val⁻¹ * (s.val * x * s.val⁻¹) * s.val ∈ L.field.toSubgroup at hyL
+    rwa [mul_assoc, inv_mul_cancel_right, inv_mul_cancel_left] at hyL
   · intro hx
     let xK : K.toSubgroup :=
       ⟨x, L.below hx⟩
@@ -131,10 +132,8 @@ theorem conjugateFiniteAbelianSubextensionField_eq_self
         L.normal.conj_mem xK
           ((mem_extensionSubgroup_iff
             K L.field L.below xK).2 hx) s
-    apply (conjugateClosedSubgroup_mem L.field s.1 x).2
-    simpa [xK] using
-      (mem_extensionSubgroup_iff K L.field L.below
-        (s * xK * s⁻¹)).1 hxConj
+    apply (conjugateClosedSubgroup_mem L.field s.val x).2
+    exact (mem_extensionSubgroup_iff K L.field L.below (s * xK * s⁻¹)).1 hxConj
 
 /-- Conjugation gives an additive equivalence between the two actual fixed
 parts of a coefficient representation. -/
@@ -144,53 +143,53 @@ private noncomputable def conjugateFixedAddEquiv
       ambientFixedAddSubgroup A (conjugateClosedSubgroup K s) where
   toFun := conjugateFixedElement A K s
   invFun := fun b => by
-    refine ⟨A.ρ s b.1, ?_⟩
+    refine ⟨A.ρ s b.val, ?_⟩
     intro k
     have hk : (k : G) ∈ K := k.property
     let kConj :
         (conjugateClosedSubgroup K s).toSubgroup :=
-      ⟨s⁻¹ * k.1 * s,
+      ⟨s⁻¹ * k.val * s,
         (conjugateClosedSubgroup_mem K s _).2 (by
           simpa only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one]
             using hk)⟩
     calc
-      A.ρ k.1 (A.ρ s b.1) =
-          A.ρ (k.1 * s) b.1 := by
-            exact congrArg (fun φ => φ b.1)
-              (map_mul A.ρ k.1 s).symm
-      _ = A.ρ (s * kConj.1) b.1 := by
+      A.ρ k.val (A.ρ s b.val) =
+          A.ρ (k.val * s) b.val := by
+            exact congrArg (fun φ => φ b.val)
+              (map_mul A.ρ k.val s).symm
+      _ = A.ρ (s * kConj.val) b.val := by
             congr 2
-            simp [kConj, mul_assoc]
-      _ = A.ρ s (A.ρ kConj.1 b.1) := by
-            exact congrArg (fun φ => φ b.1)
-              (map_mul A.ρ s kConj.1)
-      _ = A.ρ s b.1 := by rw [b.2 kConj]
+            simp only [mul_assoc, mul_inv_cancel_left, kConj]
+      _ = A.ρ s (A.ρ kConj.val b.val) := by
+            exact congrArg (fun φ => φ b.val)
+              (map_mul A.ρ s kConj.val)
+      _ = A.ρ s b.val := by rw [b.property kConj]
   left_inv := by
     intro a
     apply Subtype.ext
-    change A.ρ s (A.ρ s⁻¹ a.1) = a.1
+    change A.ρ s (A.ρ s⁻¹ a.val) = a.val
     calc
-      A.ρ s (A.ρ s⁻¹ a.1) =
-          A.ρ (s * s⁻¹) a.1 := by
-            exact congrArg (fun φ => φ a.1)
+      A.ρ s (A.ρ s⁻¹ a.val) =
+          A.ρ (s * s⁻¹) a.val := by
+            exact congrArg (fun φ => φ a.val)
               (map_mul A.ρ s s⁻¹).symm
-      _ = a.1 := by
+      _ = a.val := by
         simp only [mul_inv_cancel, map_one, one_apply_eq_self]
   right_inv := by
     intro b
     apply Subtype.ext
-    change A.ρ s⁻¹ (A.ρ s b.1) = b.1
+    change A.ρ s⁻¹ (A.ρ s b.val) = b.val
     calc
-      A.ρ s⁻¹ (A.ρ s b.1) =
-          A.ρ (s⁻¹ * s) b.1 := by
-            exact congrArg (fun φ => φ b.1)
+      A.ρ s⁻¹ (A.ρ s b.val) =
+          A.ρ (s⁻¹ * s) b.val := by
+            exact congrArg (fun φ => φ b.val)
               (map_mul A.ρ s⁻¹ s).symm
-      _ = b.1 := by
+      _ = b.val := by
         simp only [inv_mul_cancel, map_one, one_apply_eq_self]
   map_add' := by
     intro a b
     apply Subtype.ext
-    exact map_add (A.ρ s⁻¹) a.1 b.1
+    exact map_add (A.ρ s⁻¹) a.val b.val
 
 /-- Relative norm images are carried exactly to the norm images of the
 conjugate extension. -/
@@ -328,7 +327,7 @@ noncomputable def conjugateFiniteAbelianSubextensionOverBase
     (s : K.toSubgroup) :
     FiniteAbelianSubextension L.field :=
   (conjugateFiniteAbelianSubextensionField_eq_self L s) ▸
-    conjugateFiniteAbelianSubextension M s.1
+    conjugateFiniteAbelianSubextension M s.val
 
 @[simp]
 theorem conjugateFiniteAbelianSubextensionOverBase_field
@@ -337,15 +336,15 @@ theorem conjugateFiniteAbelianSubextensionOverBase_field
     (M : FiniteAbelianSubextension L.field)
     (s : K.toSubgroup) :
     (conjugateFiniteAbelianSubextensionOverBase L M s).field =
-      conjugateClosedSubgroup M.field s.1 :=
+      conjugateClosedSubgroup M.field s.val :=
   by
     change (rebaseFiniteAbelianSubextension
       (conjugateFiniteAbelianSubextensionField_eq_self L s)
-      (conjugateFiniteAbelianSubextension M s.1)).field = _
+      (conjugateFiniteAbelianSubextension M s.val)).field = _
     exact (rebaseFiniteAbelianSubextension_field
       (conjugateFiniteAbelianSubextensionField_eq_self L s)
-      (conjugateFiniteAbelianSubextension M s.1)).trans
-        (conjugateFiniteAbelianSubextension_field M s.1)
+      (conjugateFiniteAbelianSubextension M s.val)).trans
+        (conjugateFiniteAbelianSubextension_field M s.val)
 
 /-- The canonical conjugation map on the fixed part, transported along
 the conjugation-stability equality of the abelian base. -/
@@ -359,7 +358,7 @@ noncomputable def stableBaseConjugationHom
   Eq.ndrec
     (motive := fun K' : ClosedSubgroup G =>
       ambientFixedAddSubgroup A L.field →+ ambientFixedAddSubgroup A K')
-    (conjugateFixedElementHom A L.field s.1)
+    (conjugateFixedElementHom A L.field s.val)
     (conjugateFiniteAbelianSubextensionField_eq_self L s)
 
 @[simp]
@@ -371,18 +370,18 @@ theorem stableBaseConjugationHom_coe
     (a : ambientFixedAddSubgroup A L.field) :
     ((stableBaseConjugationHom A L s a :
       ambientFixedAddSubgroup A L.field) : A.V) =
-      A.ρ s.1⁻¹ a.1 := by
+      A.ρ s.val⁻¹ a.val := by
   calc
     ((stableBaseConjugationHom A L s a :
       ambientFixedAddSubgroup A L.field) : A.V) =
-        ((conjugateFixedElementHom A L.field s.1 a :
+        ((conjugateFixedElementHom A L.field s.val a :
           ambientFixedAddSubgroup A
-            (conjugateClosedSubgroup L.field s.1)) : A.V) := by
+            (conjugateClosedSubgroup L.field s.val)) : A.V) := by
       exact rebaseFixedCodomainHom_coe A
         (conjugateFiniteAbelianSubextensionField_eq_self L s)
-        (conjugateFixedElementHom A L.field s.1) a
-    _ = A.ρ s.1⁻¹ a.1 :=
-      conjugateFixedElement_coe A L.field s.1 a
+        (conjugateFixedElementHom A L.field s.val) a
+    _ = A.ρ s.val⁻¹ a.val :=
+      conjugateFixedElement_coe A L.field s.val a
 
 /-- The norm subgroup of the conjugate upper extension is the image of
 the original norm subgroup under the actual action on the fixed part of
@@ -403,14 +402,14 @@ theorem conjugateFiniteAbelianSubextensionOverBase_normSubgroup
     M.finite
   let h :=
     conjugateFiniteAbelianSubextensionField_eq_self L s
-  let C := conjugateFiniteAbelianSubextension M s.1
+  let C := conjugateFiniteAbelianSubextension M s.val
   have hnorm :=
     finiteNormSubgroup_map_conjugateFixed
-      A L.field M.field M.below s.1
+      A L.field M.field M.below s.val
   have hC :
       C.normSubgroup A =
         (M.normSubgroup A).map
-          (conjugateFixedElementHom A L.field s.1) := by
+          (conjugateFixedElementHom A L.field s.val) := by
     simpa only [
       C, FiniteAbelianSubextension.normSubgroup,
       conjugateFiniteAbelianSubextension_field] using hnorm.symm
@@ -420,13 +419,13 @@ theorem conjugateFiniteAbelianSubextensionOverBase_normSubgroup
       exact rebaseFiniteAbelianSubextension_normSubgroup A h C
     _ = rebaseFixedAddSubgroup A h
         ((M.normSubgroup A).map
-          (conjugateFixedElementHom A L.field s.1)) :=
+          (conjugateFixedElementHom A L.field s.val)) :=
       congrArg (rebaseFixedAddSubgroup A h) hC
     _ = (M.normSubgroup A).map
         (stableBaseConjugationHom A L s) := by
       exact rebaseFixedAddSubgroup_map A h
         (M.normSubgroup A)
-        (conjugateFixedElementHom A L.field s.1)
+        (conjugateFixedElementHom A L.field s.val)
 
 end AbstractConjugation
 
@@ -630,7 +629,7 @@ private theorem smallHilbertBaseConjugationAutomorphism_apply_val
     ((smallHilbertBaseConjugationAutomorphism K L s x :
         abstractFixedField ℚ (SeparableClosure ℚ) L.field) :
       SeparableClosure ℚ) =
-      s.1⁻¹ (x : SeparableClosure ℚ) := by
+      s.val⁻¹ (x : SeparableClosure ℚ) := by
   let :
       (CyclicCohomology.extensionSubgroup
         K.field L.field L.below).Normal :=
@@ -646,7 +645,7 @@ private theorem smallHilbertBaseConjugationAutomorphism_apply_val
       abstractRelativeFixedField
         ℚ (SeparableClosure ℚ) L.below) :
       SeparableClosure ℚ) =
-        s.1⁻¹ (x : SeparableClosure ℚ)
+        s.val⁻¹ (x : SeparableClosure ℚ)
   exact
     (abstractExtensionQuotientEquivGaloisGroup_mk_apply_val
       ℚ (SeparableClosure ℚ)
@@ -691,19 +690,19 @@ theorem rationalSmallHilbertFixedPart_conjugation
     smallHilbertBaseConjugationAutomorphism K L s
   have hστ : ∀ x : E,
       ((τ x : E) : SeparableClosure ℚ) =
-        s.1⁻¹ (x : SeparableClosure ℚ) := by
+        s.val⁻¹ (x : SeparableClosure ℚ) := by
     intro x
     exact smallHilbertBaseConjugationAutomorphism_apply_val K L s x
   let cτ : Additive (IdeleClassGroup E) :=
     Additive.ofMul
       (ideleClassCongr τ (Additive.toMul c))
   have haction :
-      (ideleClassRepresentation ℚ).ρ s.1⁻¹
-          (rationalIdeleClassEquivFixed E c).1 =
-        (rationalIdeleClassEquivFixed E cτ).1 := by
+      (ideleClassRepresentation ℚ).ρ s.val⁻¹
+          (rationalIdeleClassEquivFixed E c).val =
+        (rationalIdeleClassEquivFixed E cτ).val := by
     simpa only [cτ, ofMul_toMul] using
       (rationalIdeleClassEquivFixed_ambientAlgEquiv
-        s.1⁻¹ τ hστ (Additive.toMul c))
+        s.val⁻¹ τ hστ (Additive.toMul c))
   have hstable
       (a : ambientFixedAddSubgroup
         (ideleClassRepresentation ℚ) L.field) :
@@ -712,13 +711,13 @@ theorem rationalSmallHilbertFixedPart_conjugation
         ambientFixedAddSubgroup
           (ideleClassRepresentation ℚ) L.field) :
       (ideleClassRepresentation ℚ).V) =
-      (ideleClassRepresentation ℚ).ρ s.1⁻¹ a.1 := by
+      (ideleClassRepresentation ℚ).ρ s.val⁻¹ a.val := by
     exact stableBaseConjugationHom_coe
       (ideleClassRepresentation ℚ) L s a
   have hcoe (z : Additive (IdeleClassGroup E)) :
       (rationalAbstractFixedFieldIdeleClassEquivFixed L.field
-          (hfinite := hLfinite) z).1 =
-        (rationalIdeleClassEquivFixed E z).1 :=
+          (hfinite := hLfinite) z).val =
+        (rationalIdeleClassEquivFixed E z).val :=
     rationalAbstractFixedFieldIdeleClassEquivFixed_coe
       L.field (hfinite := hLfinite) z
   apply Subtype.ext
@@ -726,7 +725,7 @@ theorem rationalSmallHilbertFixedPart_conjugation
     (hstable
       (rationalAbstractFixedFieldIdeleClassEquivFixed
         L.field (hfinite := hLfinite) c)).trans
-      ((congrArg ((ideleClassRepresentation ℚ).ρ s.1⁻¹)
+      ((congrArg ((ideleClassRepresentation ℚ).ρ s.val⁻¹)
         (hcoe c)).trans
         (haction.trans (hcoe cτ).symm))
 
@@ -910,7 +909,7 @@ theorem smallHilbertClassField_conjugate_eq_self
         smallHilbertNormSubgroupInRationalClassFormation
           (L.toFiniteGaloisExtension.toFiniteAbstractFieldExtension).field)
     (s : K.field.toSubgroup) :
-    conjugateClosedSubgroup M.field s.1 = M.field := by
+    conjugateClosedSubgroup M.field s.val = M.field := by
   have hMs :
       conjugateFiniteAbelianSubextensionOverBase L M s = M :=
     smallHilbertClassField_conjugateSubextension_eq_self

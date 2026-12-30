@@ -43,27 +43,27 @@ theorem exists_ringOfIntegers_approximation
     exact hy
   let y' : v.valuationSubringAtPrime K := ⟨y, hy'⟩
   obtain ⟨⟨a, d⟩, had⟩ := IsLocalization.surj v.asIdeal.primeCompl y'
-  have hd : d.1 ∉ v.asIdeal := d.2
-  have hdmk : Ideal.Quotient.mk v.asIdeal d.1 ≠ 0 := by
+  have hd : d.val ∉ v.asIdeal := d.property
+  have hdmk : Ideal.Quotient.mk v.asIdeal d.val ≠ 0 := by
     simpa only [ne_eq, Ideal.Quotient.eq_zero_iff_mem]
   obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective
     (Ideal.Quotient.mk v.asIdeal a /
-      Ideal.Quotient.mk v.asIdeal d.1)
+      Ideal.Quotient.mk v.asIdeal d.val)
   refine ⟨r, ?_⟩
-  have hard : a - r * d.1 ∈ v.asIdeal := by
+  have hard : a - r * d.val ∈ v.asIdeal := by
     rw [← Ideal.Quotient.eq_zero_iff_mem]
     rw [map_sub, map_mul, hr, div_mul_cancel₀ _ hdmk, sub_self]
   have hvalard :
-      v.valuation K (algebraMap (𝓞 K) K (a - r * d.1)) < 1 :=
-    (v.valuation_lt_one_iff_mem (K := K) (a - r * d.1)).2 hard
-  have hdval : v.valuation K (algebraMap (𝓞 K) K d.1) = 1 := by
-    exact le_antisymm (v.valuation_le_one d.1)
-      (not_lt.mp ((v.valuation_lt_one_iff_mem (K := K) d.1).not.mpr hd))
+      v.valuation K (algebraMap (𝓞 K) K (a - r * d.val)) < 1 :=
+    (v.valuation_lt_one_iff_mem (K := K) (a - r * d.val)).2 hard
+  have hdval : v.valuation K (algebraMap (𝓞 K) K d.val) = 1 := by
+    exact le_antisymm (v.valuation_le_one d.val)
+      (not_lt.mp ((v.valuation_lt_one_iff_mem (K := K) d.val).not.mpr hd))
   have hadK :
-      y * algebraMap (𝓞 K) K d.1 = algebraMap (𝓞 K) K a := by
+      y * algebraMap (𝓞 K) K d.val = algebraMap (𝓞 K) K a := by
     exact congrArg Subtype.val had
   rw [← mul_lt_mul_iff_right₀ (show
-    0 < v.valuation K (algebraMap (𝓞 K) K d.1) by simp only [hdval, zero_lt_one])]
+    0 < v.valuation K (algebraMap (𝓞 K) K d.val) by simp only [hdval, zero_lt_one])]
   rw [← map_mul, mul_sub, mul_comm _ y, hadK, mul_comm _ (algebraMap (𝓞 K) K r),
     ← map_mul, ← map_sub, hdval, mul_one]
   exact hvalard
@@ -169,7 +169,7 @@ noncomputable def ringOfIntegersQuotientEquivAdicResidueField
               algebraMap K
                 (v.adicCompletion K) y) by
         ring]
-      exact Valued.v.map_sub_le x.2 hxy.le
+      exact Valued.v.map_sub_le x.property hxy.le
     obtain ⟨r, hyr⟩ :=
       _root_.exists_ringOfIntegers_approximation
         K v y hy_integral

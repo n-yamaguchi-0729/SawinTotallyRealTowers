@@ -45,7 +45,7 @@ theorem finitePlaceAbsoluteInertia_restrictNormal_mem_finiteInertia
     [FiniteDimensional F M] [IsGalois F M] [NumberField M]
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F))
     (sigma : finitePlaceAbsoluteInertiaSubgroup F v) :
-    (sigma.1.1 : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F).restrictNormal M ∈
+    (sigma.val.val : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F).restrictNormal M ∈
       HilbertRamification.Dedekind.inertiaGroup
         (finitePlaceExtensionCentre
           (K := F) (L := M) v
@@ -57,7 +57,7 @@ theorem finitePlaceAbsoluteInertia_restrictNormal_mem_finiteInertia
   let wM := restrictAbsoluteValueExtensionToIntermediate
     (HeightOneSpectrum.adicAbv F v) w M
   let A := finitePlaceAbsoluteValuationSubring F v
-  let tau := finitePlaceAbsoluteDecompositionValuationEquiv F v sigma.1
+  let tau := finitePlaceAbsoluteDecompositionValuationEquiv F v sigma.val
   have htau : tau ∈
       RamificationTheory.HilbertRamification.ValuationSubring.inertiaGroup F A :=
     sigma.property
@@ -67,35 +67,34 @@ theorem finitePlaceAbsoluteInertia_restrictNormal_mem_finiteInertia
     mem_finitePlaceExtensionCentreIdeal_iff]
   let xA : A :=
     ⟨(x : M), by
-      change wM.1 (x : M) ≤ 1
-      have hx := ringOfIntegers_mem_finitePlaceExtensionValuationSubring
-        (K := F) (L := M) v wM x
-      simpa [finitePlaceExtensionValuationSubring,
-        mem_absoluteValueValuationSubring_iff] using hx⟩
+      change wM.val (x : M) ≤ 1
+      exact (mem_absoluteValueValuationSubring_iff wM.val
+        (finitePlaceExtension_nonarchimedean (K := F) (L := M) v wM) _).mp
+          (ringOfIntegers_mem_finitePlaceExtensionValuationSubring v wM x)⟩
   have hnonunit :=
     (HilbertRamification.ValuationSubring.mem_inertiaGroup_iff_sub_mem_nonunits
       A tau).mp htau xA
   have hlt :=
     (HilbertRamification.algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one
-      w.1 (finitePlaceAbsoluteValueExtension_nonarchimedean F v) _).mp hnonunit
-  let sigmaAbs : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := sigma.1.1
+      w.val (finitePlaceAbsoluteValueExtension_nonarchimedean F v) _).mp hnonunit
+  let sigmaAbs : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := sigma.val.val
   have hcompat :
       algebraMap M (AlgebraicClosure F)
           (((sigmaAbs.restrictNormal M) • x : NumberField.RingOfIntegers M) : M) =
         sigmaAbs (algebraMap M (AlgebraicClosure F) (x : M)) := by
     change algebraMap M (AlgebraicClosure F)
-        (sigmaAbs.restrictNormal M x.1) =
-      sigmaAbs (algebraMap M (AlgebraicClosure F) x.1)
-    exact AlgEquiv.restrictNormal_commutes sigmaAbs M x.1
-  change wM.1
+        (sigmaAbs.restrictNormal M x.val) =
+      sigmaAbs (algebraMap M (AlgebraicClosure F) x.val)
+    exact AlgEquiv.restrictNormal_commutes sigmaAbs M x.val
+  change wM.val
     ((((sigmaAbs.restrictNormal M) • x - x : NumberField.RingOfIntegers M) : M)) < 1
   calc
-    wM.1
+    wM.val
         ((((sigmaAbs.restrictNormal M) • x - x : NumberField.RingOfIntegers M) : M)) =
-        w.1
+        w.val
           (sigmaAbs (algebraMap M (AlgebraicClosure F) (x : M)) -
             algebraMap M (AlgebraicClosure F) (x : M)) := by
-      change w.1
+      change w.val
           (algebraMap M (AlgebraicClosure F)
             ((((sigmaAbs.restrictNormal M) • x - x :
               NumberField.RingOfIntegers M) : M))) = _
@@ -105,7 +104,7 @@ theorem finitePlaceAbsoluteInertia_restrictNormal_mem_finiteInertia
             NumberField.RingOfIntegers M) : M)) - (x : M)) = _
       rw [map_sub, hcompat]
     _ < 1 := by
-      change w.1
+      change w.val
         (sigmaAbs (algebraMap M (AlgebraicClosure F) (x : M)) -
           algebraMap M (AlgebraicClosure F) (x : M)) < 1 at hlt
       exact hlt
@@ -116,41 +115,30 @@ theorem finitePlaceAbsoluteInertia_mem_absoluteUnramifiedKernel
     (p : ℕ) [Fact p.Prime]
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F))
     (sigma : finitePlaceAbsoluteInertiaSubgroup F v) :
-    (sigma.1.1 : Field.absoluteGaloisGroup F) ∈
+    (sigma.val.val : Field.absoluteGaloisGroup F) ∈
       (absoluteUnramifiedKernel F p).toSubgroup := by
-  let sigmaAbs : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := sigma.1.1
-  have hmax :
-      maximalEverywhereUnramifiedProP F p ≤
-        IntermediateField.fixedField (Subgroup.zpowers sigmaAbs) := by
-    apply maximalEverywhereUnramifiedProP_le_of_forall_le
-    intro M _ _ _ _ hM
-    rw [IntermediateField.le_fixedField_iff_le_fixingSubgroup, Subgroup.zpowers_le]
-    let wM := restrictAbsoluteValueExtensionToIntermediate
-      (HeightOneSpectrum.adicAbv F v)
-      (finitePlaceAbsoluteValueExtension F v) M
-    let P := finitePlaceExtensionCentre (K := F) (L := M) v wM
-    have hmem :
-        sigmaAbs.restrictNormal M ∈
-          HilbertRamification.Dedekind.inertiaGroup P.asIdeal
-            (M ≃ₐ[F] M) := by
-      simpa [sigmaAbs, P, wM] using
-        finitePlaceAbsoluteInertia_restrictNormal_mem_finiteInertia F M v sigma
-    have hbot :
+  let sigmaAbs : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := sigma.val.val
+  change sigmaAbs ∈ (maximalEverywhereUnramifiedProP F p).fixingSubgroup
+  rw [← Subgroup.zpowers_le, ← IntermediateField.le_fixedField_iff_le_fixingSubgroup]
+  apply maximalEverywhereUnramifiedProP_le_of_forall_le
+  intro M _ _ _ _ hM
+  rw [IntermediateField.le_fixedField_iff_le_fixingSubgroup, Subgroup.zpowers_le]
+  let wM := restrictAbsoluteValueExtensionToIntermediate
+    (HeightOneSpectrum.adicAbv F v)
+    (finitePlaceAbsoluteValueExtension F v) M
+  let P := finitePlaceExtensionCentre (K := F) (L := M) v wM
+  have hmem :
+      sigmaAbs.restrictNormal M ∈
         HilbertRamification.Dedekind.inertiaGroup P.asIdeal
-            (M ≃ₐ[F] M) = ⊥ :=
-      HilbertRamification.Dedekind.inertiaGroup_eq_bot_of_isUnramifiedAt
-        P.asIdeal (hM.1.atPrime P)
-    have hrestrict : sigmaAbs.restrictNormal M = 1 := by
-      simpa [hbot] using hmem
-    rw [← IntermediateField.restrictNormalHom_ker M, MonoidHom.mem_ker]
-    exact hrestrict
-  change sigmaAbs ∈
-    (maximalEverywhereUnramifiedProP F p).fixingSubgroup
-  have hzpow :
-      Subgroup.zpowers sigmaAbs ≤
-        (maximalEverywhereUnramifiedProP F p).fixingSubgroup := by
-    rw [← IntermediateField.le_fixedField_iff_le_fixingSubgroup]
-    exact hmax
-  exact hzpow (Subgroup.mem_zpowers sigmaAbs)
+          (M ≃ₐ[F] M) :=
+    finitePlaceAbsoluteInertia_restrictNormal_mem_finiteInertia F M v sigma
+  have hbot :
+      HilbertRamification.Dedekind.inertiaGroup P.asIdeal
+          (M ≃ₐ[F] M) = ⊥ :=
+    HilbertRamification.Dedekind.inertiaGroup_eq_bot_of_isUnramifiedAt
+      P.asIdeal (hM.1.atPrime P)
+  rw [← IntermediateField.restrictNormalHom_ker M, MonoidHom.mem_ker]
+  rw [hbot, Subgroup.mem_bot] at hmem
+  exact hmem
 
 end ClassFieldTower.Martinet.Shafarevich

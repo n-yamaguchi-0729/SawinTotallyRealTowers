@@ -60,14 +60,14 @@ theorem valuedInteger_hasBasis_ltIdeal
     ((↑) : Valued.integer K → K)).congr (fun _ ↦ Iff.rfl) ?_
   intro γ _
   ext x
-  change (Valued.v : Valuation K Γ).restrict x < (γ.1 :
+  change (Valued.v : Valuation K Γ).restrict x < (γ.val :
       MonoidWithZeroHom.ValueGroup₀
         ((Valued.v : Valuation K Γ) : K →*₀ Γ)) ↔
     (Valued.v : Valuation K Γ) (x : K) <
       ((Units.map (MonoidWithZeroHom.ValueGroup₀.embedding
         (f := ((Valued.v : Valuation K Γ) : K →*₀ Γ))) γ : Γˣ) : Γ)
   exact (Valuation.restrict_lt_iff_lt_embedding
-      (v := (Valued.v : Valuation K Γ)) (x := (x : K)) (g := γ.1))
+      (v := (Valued.v : Valuation K Γ)) (x := (x : K)) (g := γ.val))
 
 /-- The native topology on a valued integer ring is linear: its valuation
 balls are ideals. -/
@@ -364,10 +364,10 @@ theorem equalCharacteristicCompletedUnramifiedFrobenius_continuous :
   refine ⟨γ, fun x hx ↦ ?_⟩
   change (Valued.v :
       Valuation (equalCharacteristicCompletedUnramifiedField k) ℤᵐ⁰).restrict
-        (equalCharacteristicCompletedUnramifiedFrobenius k x) < γ.1
+        (equalCharacteristicCompletedUnramifiedFrobenius k x) < γ.val
   change (Valued.v :
       Valuation (equalCharacteristicCompletedUnramifiedField k) ℤᵐ⁰).restrict
-        x < γ.1 at hx
+        x < γ.val at hx
   rw [Valuation.restrict_lt_iff_lt_embedding] at hx ⊢
   rw [equalCharacteristicCompletedUnramifiedFrobenius_valuation]
   exact hx
@@ -384,28 +384,12 @@ theorem equalCharacteristicCompletedUnramifiedFrobenius_algebraMap_powerSeries
         (equalCharacteristicPowerSeriesFrobenius k f) := by
   have hcard : Nat.card k ≠ 0 := Nat.card_pos.ne'
   ext m
-  cases m with
-  | ofNat n =>
-      rw [equalCharacteristicCompletedUnramifiedFrobenius_coeff]
-      change
-        ((f : (AlgebraicClosure k)⸨X⸩).coeff (Int.ofNat n)) ^
-            Nat.card k =
-          ((equalCharacteristicPowerSeriesFrobenius k f :
-            (AlgebraicClosure k)⟦X⟧) :
-              (AlgebraicClosure k)⸨X⸩).coeff (Int.ofNat n)
-      rw [PowerSeries.coeff_coe, PowerSeries.coeff_coe,
-        equalCharacteristicPowerSeriesFrobenius_coeff]
-      simp [hcard]
-  | negSucc n =>
-      rw [equalCharacteristicCompletedUnramifiedFrobenius_coeff]
-      change
-        ((f : (AlgebraicClosure k)⸨X⸩).coeff (Int.negSucc n)) ^
-            Nat.card k =
-          ((equalCharacteristicPowerSeriesFrobenius k f :
-            (AlgebraicClosure k)⟦X⟧) :
-              (AlgebraicClosure k)⸨X⸩).coeff (Int.negSucc n)
-      rw [PowerSeries.coeff_coe, PowerSeries.coeff_coe]
-      simp [hcard]
+  rw [equalCharacteristicCompletedUnramifiedFrobenius_coeff]
+  change ((f : (AlgebraicClosure k)⸨X⸩).coeff m) ^ Nat.card k =
+    ((equalCharacteristicPowerSeriesFrobenius k f :
+      (AlgebraicClosure k)⟦X⟧) : (AlgebraicClosure k)⸨X⸩).coeff m
+  rw [PowerSeries.coeff_coe, PowerSeries.coeff_coe,
+    equalCharacteristicPowerSeriesFrobenius_coeff, ite_pow, zero_pow hcard]
 
 /-- Every coefficient of a Frobenius-fixed completed Laurent series comes
 from the original finite coefficient field. -/
@@ -503,10 +487,10 @@ theorem equalCharacteristicCompletedUnramifiedFrobenius_uniformizer :
       equalCharacteristicCompletedUnramifiedFieldSingle k 1 1 := by
   have hcard : Nat.card k ≠ 0 := Nat.card_pos.ne'
   ext m
-  by_cases h : m = 1
-  · subst m
-    simp [equalCharacteristicCompletedUnramifiedFieldSingle]
-  · simp [equalCharacteristicCompletedUnramifiedFieldSingle, h, hcard]
+  rw [equalCharacteristicCompletedUnramifiedFrobenius_coeff,
+    equalCharacteristicCompletedUnramifiedFieldSingle,
+    equalCharacteristicCompletedUnramifiedFieldCoeff_ofLaurentSeries,
+    HahnSeries.coeff_single, ite_pow, one_pow, zero_pow hcard]
 
 /-- Evaluation of an outer power series with coefficients in
 `(AlgebraicClosure k)[[T]]` at a topologically nilpotent point of the

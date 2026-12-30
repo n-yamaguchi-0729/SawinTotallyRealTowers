@@ -184,35 +184,35 @@ theorem rationalIdeleClassEquivFixed_relativeCosetAction_coe
       K ≤ (finiteIdeleClassNormalClosure ℚ K :
         IntermediateField ℚ (SeparableClosure ℚ)) :=
     IntermediateField.le_normalClosure K
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   have hembedding :
       rationalBaseFixingCosetEquivNormalClosure K
           (QuotientGroup.mk σ) =
         (AlgEquiv.restrictNormalHom
-            (finiteIdeleClassNormalClosure ℚ K) σ.1).toAlgHom.comp
+            (finiteIdeleClassNormalClosure ℚ K) σ.val).toAlgHom.comp
           (IntermediateField.inclusion
             hKN) := by
     apply AlgHom.ext
     intro x
     apply Subtype.ext
     change
-      σ.1 (x : SeparableClosure ℚ) =
+      σ.val (x : SeparableClosure ℚ) =
         (((AlgEquiv.restrictNormalHom
-          (finiteIdeleClassNormalClosure ℚ K) σ.1)
+          (finiteIdeleClassNormalClosure ℚ K) σ.val)
             (IntermediateField.inclusion
               hKN x) :
             finiteIdeleClassNormalClosure ℚ K) :
           SeparableClosure ℚ)
     exact
-      (AlgEquiv.restrictNormal_commutes σ.1
+      (AlgEquiv.restrictNormal_commutes σ.val
         (finiteIdeleClassNormalClosure ℚ K)
         (IntermediateField.inclusion
           hKN x)).symm
   rw [hembedding]
   change
     Additive.ofMul
-        (σ.1 •
+        (σ.val •
           rationalIntermediateIdeleClassToDirectLimit K
             (_root_.relativeIdeleClassBaseChangeMulEquiv
               (K := ℚ) (L := K) c)) =
@@ -221,21 +221,21 @@ theorem rationalIdeleClassEquivFixed_relativeCosetAction_coe
           (finiteIdeleClassNormalClosure ℚ K)
           (RelativeIdeleGroup.classEmbedding
             ((AlgEquiv.restrictNormalHom
-                (finiteIdeleClassNormalClosure ℚ K) σ.1).toAlgHom.comp
+                (finiteIdeleClassNormalClosure ℚ K) σ.val).toAlgHom.comp
               (IntermediateField.inclusion
                 hKN)) c))
   let M := finiteIdeleClassNormalClosure ℚ K
   let i : K →ₐ[ℚ] M := IntermediateField.inclusion hKN
   let cM : RelativeIdeleGroup.ClassGroup ℚ M := RelativeIdeleGroup.classEmbedding i c
-  let α := (AlgEquiv.restrictNormalHom M σ.1).toAlgHom
+  let α := (AlgEquiv.restrictNormalHom M σ.val).toAlgHom
   let a : (ideleClassDirectLimit ℚ) → (ideleClassDirectLimit ℚ) :=
-    (ideleClassDirectLimitSMul ℚ).smul σ.1
+    (ideleClassDirectLimitSMul ℚ).smul σ.val
   have h₀ := rationalIntermediateIdeleClassToDirectLimit_baseChange K c
   have h₁ : a (rationalRelativeIdeleClassToDirectLimit M cM) =
-      rationalRelativeIdeleClassToDirectLimit M (σ.1 • cM) :=
-    rationalRelativeIdeleClassToDirectLimit_smul M σ.1 cM
-  have h₂ : σ.1 • cM = RelativeIdeleGroup.classEmbedding (α.comp i) c :=
-    rationalRelativeIdeleClassEmbedding_smul_eq_classEmbedding hKN σ.1 c
+      rationalRelativeIdeleClassToDirectLimit M (σ.val • cM) :=
+    rationalRelativeIdeleClassToDirectLimit_smul M σ.val cM
+  have h₂ : σ.val • cM = RelativeIdeleGroup.classEmbedding (α.comp i) c :=
+    rationalRelativeIdeleClassEmbedding_smul_eq_classEmbedding hKN σ.val c
   apply congrArg Additive.ofMul
   exact (congrArg a h₀).trans
     (h₁.trans (congrArg (rationalRelativeIdeleClassToDirectLimit M) h₂))
@@ -263,7 +263,7 @@ theorem rationalIdeleClassEquivFixed_relativeNorm_coe
         (ideleClassRepresentation ℚ)
         (RamificationTheory.closedFixingSubgroup
           ℚ (SeparableClosure ℚ)
-          (⊥ : IntermediateField ℚ (SeparableClosure ℚ)))).1 =
+          (⊥ : IntermediateField ℚ (SeparableClosure ℚ)))).val =
       Additive.ofMul
         (rationalRelativeIdeleClassToDirectLimit
           (finiteIdeleClassNormalClosure ℚ K)
@@ -434,7 +434,7 @@ theorem
       KummerTheory.ambientFixedAddSubgroup
         (ideleClassRepresentation ℚ)
         (baseField
-          (SeparableClosure ℚ ≃ₐ[ℚ] SeparableClosure ℚ))).1 =
+          (SeparableClosure ℚ ≃ₐ[ℚ] SeparableClosure ℚ))).val =
       Additive.ofMul
         (rationalRelativeIdeleClassToDirectLimit
           (finiteIdeleClassNormalClosure ℚ
@@ -470,7 +470,7 @@ theorem
       (Additive.ofMul
         (_root_.relativeIdeleClassBaseChangeMulEquiv
           (K := ℚ) (L := F) c))
-  have hx : x.1 = x'.1 := by
+  have hx : x.val = x'.val := by
     simpa only [x, x', F] using
       (rationalAbstractFixedFieldIdeleClassEquivFixed_coe H
         (Additive.ofMul
@@ -553,7 +553,7 @@ theorem
         KummerTheory.ambientFixedAddSubgroup
           (ideleClassRepresentation ℚ)
           (baseField
-            (SeparableClosure ℚ ≃ₐ[ℚ] SeparableClosure ℚ))).1 =
+            (SeparableClosure ℚ ≃ₐ[ℚ] SeparableClosure ℚ))).val =
         Additive.ofMul
           (rationalRelativeIdeleClassToDirectLimit
             (finiteIdeleClassNormalClosure ℚ F)
@@ -572,7 +572,7 @@ theorem
       simpa only [ofMul_toMul] using congrArg Additive.ofMul hc
     let f (c' : Additive (IdeleClassGroup F)) :=
       (normToBase (ideleClassRepresentation ℚ) H.field
-        (rationalAbstractFixedFieldIdeleClassEquivFixed H.field c')).1
+        (rationalAbstractFixedFieldIdeleClassEquivFixed H.field c')).val
     exact (congrArg f hcAdd.symm).trans h
   have hordinary :
       _root_.ideleClassNorm ℚ F (Additive.toMul c) =

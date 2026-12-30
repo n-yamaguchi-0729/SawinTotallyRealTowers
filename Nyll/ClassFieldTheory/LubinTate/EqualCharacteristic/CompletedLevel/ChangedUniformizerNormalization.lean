@@ -52,7 +52,7 @@ noncomputable def equalCharacteristicChangedLaurentUniformizerInteger
 theorem equalCharacteristicChangedLaurentUniformizerInteger_coe
     (F : LocalField.{u, v} K) (a : F.residueField⟦X⟧ˣ) :
     letI := equalCharacteristicLaurentValuativeRel F
-    (equalCharacteristicChangedLaurentUniformizerInteger F a).1 =
+    (equalCharacteristicChangedLaurentUniformizerInteger F a).val =
       equalCharacteristicChangedLaurentUniformizer F a := by
   let : ValuativeRel F.residueField⸨X⸩ :=
     equalCharacteristicLaurentValuativeRel F
@@ -86,7 +86,7 @@ noncomputable def equalCharacteristicChangedLaurentUniformizerUnit
 @[simp]
 theorem equalCharacteristicChangedLaurentUniformizerUnit_coe
     (F : LocalField.{u, v} K) (a : F.residueField⟦X⟧ˣ) :
-    (equalCharacteristicChangedLaurentUniformizerUnit F a).1 =
+    (equalCharacteristicChangedLaurentUniformizerUnit F a).val =
       equalCharacteristicChangedLaurentUniformizer F a :=
   rfl
 

@@ -178,15 +178,15 @@ of `x`. -/
       F.toCompleteDVF) 1) (n : ℕ) :
     Additive.ofMul
         ((principalUnitMulEquivInverseLimitCarrier F.toCompleteDVF
-          (Additive.toMul (a • Additive.ofMul x))).1 n) =
+          (Additive.toMul (a • Additive.ofMul x))).val n) =
       principalUnitQuotientCarrierPadicScalar F n a
         (Additive.ofMul
-          ((principalUnitMulEquivInverseLimitCarrier F.toCompleteDVF x).1 n)) := by
+          ((principalUnitMulEquivInverseLimitCarrier F.toCompleteDVF x).val n)) := by
   rw [principalUnitQuotientCarrierPadicScalar_eq_smul]
   have h := congrArg
     (fun z : Additive
         (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) =>
-      Additive.ofMul ((Additive.toMul z).1 n))
+      Additive.ofMul ((Additive.toMul z).val n))
       (principalUnitAddEquivInverseLimitCarrier_map_smul
       F a (Additive.ofMul x))
   exact h

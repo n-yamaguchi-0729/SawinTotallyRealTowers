@@ -173,8 +173,8 @@ theorem localConductorIdeal_eq_one_iff_exponent_eq_zero
     [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K] :
     localConductorIdeal K L = 1 ↔ localConductorExponent K L = 0 := by
-  simp [localConductorIdeal, Ideal.pow_eq_top_iff,
-    (IsLocalRing.maximalIdeal.isMaximal 𝒪[K]).ne_top]
+  simp only [localConductorIdeal, Ideal.one_eq_top, Ideal.pow_eq_top_iff,
+    (IsLocalRing.maximalIdeal.isMaximal 𝒪[K]).ne_top, false_or]
 
 /-- The conductor-one criterion stated directly in terms of the norm subgroup
 and `U_K = U_K^(0)`. -/

@@ -152,7 +152,7 @@ theorem partition_primitive_irreducible_factors_along_coprime_reduction
                 H.map (IsLocalRing.residue V) := by rw [hGmap]
           _ = (G * H).map (IsLocalRing.residue V) := by
             rw [Polynomial.map_mul]
-          _ = 1 := by simp [hGH]
+          _ = 1 := by simp only [hGH, Polynomial.map_one]
           _ = gbar * hbar := hgh.symm
       have hGunit : IsUnit G := by
         dsimp [G]
@@ -168,7 +168,7 @@ theorem partition_primitive_irreducible_factors_along_coprime_reduction
       have htail : ∀ R ∈ factors,
           R.IsPrimitive ∧ Irreducible (R.map V.subtype) := by
         intro R hR
-        exact hfactors R (by simp [hR])
+        exact hfactors R (by simp only [Multiset.mem_cons, hR, or_true])
       let qbar : Polynomial (IsLocalRing.ResidueField V) :=
         Q.map (IsLocalRing.residue V)
       have hQbar0 : qbar ≠ 0 :=
@@ -340,7 +340,7 @@ theorem henselFactorization_of_primitiveIrreducibleReductionProperty
           (hbar * (ubar⁻¹ :
             (Polynomial (IsLocalRing.ResidueField V))ˣ)) =
           A * gbar + B * hbar := by
-        simp [mul_assoc, mul_comm, mul_left_comm]
+        simp only [mul_comm, mul_left_comm, mul_assoc, Units.mul_inv, mul_one]
       _ = 1 := hbez
   obtain ⟨G, H₀, hGH₀, hGmap, hH₀map, hGdegree⟩ :=
     partition_primitive_irreducible_factors_along_coprime_reduction
@@ -350,7 +350,7 @@ theorem henselFactorization_of_primitiveIrreducibleReductionProperty
     calc
       f = factors.prod * U := hu.symm
       _ = (G * H₀) * U := by rw [hGH₀]
-      _ = G * H := by simp [H, mul_assoc]
+      _ = G * H := by simp only [mul_assoc, H]
   have hHmap : H.map (IsLocalRing.residue V) = hbar := by
     change (H₀ * U).map (IsLocalRing.residue V) = hbar
     rw [Polynomial.map_mul, hH₀map, hmapU]

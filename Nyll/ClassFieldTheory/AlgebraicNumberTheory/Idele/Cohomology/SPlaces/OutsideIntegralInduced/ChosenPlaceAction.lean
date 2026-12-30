@@ -53,7 +53,7 @@ section ChosenFinitePlace
 abbrev ChosenFinitePlaceDecompositionGroup
     (w₀ : HeightOneSpectrum (𝓞 K)) :=
   absoluteValueDecompositionGroup K
-    (chosenFinitePlaceExtension (L := L) w₀).1
+    (chosenFinitePlaceExtension (L := L) w₀).val
 
 /-- Integer units in the chosen localized completion. -/
 abbrev ChosenFinitePlaceLocalizedIntegerUnits
@@ -178,7 +178,7 @@ theorem
         w
     let localAction : MulDistribMulAction (Gal(E / vK.Completion)) 𝒪[E]ˣ :=
       galoisGroupIntegerUnitsMulDistribMulActionOfIsIntegralClosure vK.Completion E
-    ∀ (σ : absoluteValueDecompositionGroup K w.1) (x : 𝒪[E]ˣ),
+    ∀ (σ : absoluteValueDecompositionGroup K w.val) (x : 𝒪[E]ˣ),
       (chosenFinitePlaceDecompositionGroupIntegerUnitsAction
         (K := K) (L := L) w₀).smul σ x = localAction.smul (eLocal σ) x := by
   intro vK w E eLocal localAction σ x

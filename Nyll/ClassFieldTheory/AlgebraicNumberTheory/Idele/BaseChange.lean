@@ -46,15 +46,15 @@ variable
 places above `w`. -/
 noncomputable def infiniteCompletionProductReindexAbove
     (w : InfinitePlace K) :
-    (∀ u : AbsoluteValueExtension w.1 L,
-      u.1.Completionˣ) ≃*
+    (∀ u : AbsoluteValueExtension w.val L,
+      u.val.Completionˣ) ≃*
       ∀ W : {W : InfinitePlace L //
           infinitePlaceBelow (K := K) W = w},
-        W.1.1.Completionˣ := by
+        W.val.val.Completionˣ := by
   let e :=
     Equiv.piCongrLeft'
-      (fun u : AbsoluteValueExtension w.1 L =>
-        u.1.Completionˣ)
+      (fun u : AbsoluteValueExtension w.val L =>
+        u.val.Completionˣ)
       (infinitePlaceAboveEquivExtension
         (K := K) (L := L) w).symm
   exact
@@ -68,16 +68,16 @@ noncomputable def infiniteCompletionProductReindexAbove
 concrete infinite-place completion. -/
 noncomputable def infiniteCompletionProductEquivAbove
     (w : InfinitePlace K) :
-    (∀ u : AbsoluteValueExtension w.1 L,
-      u.1.Completionˣ) ≃*
+    (∀ u : AbsoluteValueExtension w.val L,
+      u.val.Completionˣ) ≃*
       ∀ W : {W : InfinitePlace L //
           infinitePlaceBelow (K := K) W = w},
-        W.1.Completionˣ :=
+        W.val.Completionˣ :=
   (infiniteCompletionProductReindexAbove
     (K := K) (L := L) w).trans
     (MulEquiv.piCongrRight fun W =>
       Units.mapEquiv
-        (RingEquiv.refl W.1.Completion).symm.toMulEquiv)
+        (RingEquiv.refl W.val.Completion).symm.toMulEquiv)
 
 /-- The canonical local tensor decomposition for the actual archimedean tensor component, with
 codomain indexed by concrete infinite places above the base place. -/
@@ -86,16 +86,16 @@ noncomputable def infinitePlaceTensorUnitsEquivAbove
     (w.Completion ⊗[K] L)ˣ ≃*
       ∀ W : {W : InfinitePlace L //
           infinitePlaceBelow (K := K) W = w},
-        W.1.Completionˣ := by
-  letI : ∀ u : AbsoluteValueExtension w.1 L,
-      Algebra w.1.Completion u.1.Completion :=
+        W.val.Completionˣ := by
+  letI : ∀ u : AbsoluteValueExtension w.val L,
+      Algebra w.val.Completion u.val.Completion :=
     fun u =>
-      AbsoluteValue.completionAlgebra w.1 u.1 u.2
+      AbsoluteValue.completionAlgebra w.val u.val u.property
   exact
     (infinitePlaceLocalTensorUnitsEquiv
       (K := K) (L := L) w).trans
       ((localTensorUnitsEquivCompletionProduct
-        (K := K) (L := L) w.1 w.isNontrivial).trans
+        (K := K) (L := L) w.val w.isNontrivial).trans
         (infiniteCompletionProductEquivAbove
           (K := K) (L := L) w))
 
@@ -110,9 +110,9 @@ theorem infinitePlaceTensorUnitsEquivAbove_apply
     infinitePlaceTensorUnitsEquivAbove
         (K := K) (L := L) w z W =
       Units.mapEquiv
-          (RingEquiv.refl W.1.Completion).symm.toMulEquiv
+          (RingEquiv.refl W.val.Completion).symm.toMulEquiv
         (localTensorUnitsEquivCompletionProduct
-          w.1 w.isNontrivial
+          w.val w.isNontrivial
           (infinitePlaceLocalTensorUnitsEquiv
             (K := K) (L := L) w z)
         (infinitePlaceAboveEquivExtension
@@ -130,7 +130,7 @@ theorem infinitePlaceLocalTensorUnitsEquiv_infiniteLocalIdeleInclusion_coe
         (K := K) (L := L) w
         (infiniteLocalIdeleInclusion
           (K := K) (L := L) w x) :
-      w.1.Completion ⊗[K] L) =
+      w.val.Completion ⊗[K] L) =
       infinitePlaceCompletionAlgEquiv w
           (x : w.Completion) ⊗ₜ[K] (1 : L) := by
   rfl
@@ -147,18 +147,18 @@ theorem infinitePlaceTensorUnitsEquivAbove_localFieldIdeleInclusion
         (infiniteLocalFieldIdeleInclusion
           (K := K) (L := L) w x) W =
       Units.map
-        (algebraMap L W.1.Completion)
+        (algebraMap L W.val.Completion)
         x := by
   rw [infinitePlaceTensorUnitsEquivAbove_apply]
   apply Units.ext
   simp only [Units.coe_map]
-  change completionTensorDecomposition_left w.1 w.isNontrivial
-    ((1 : w.1.Completion) ⊗ₜ[K] (x : L))
+  change completionTensorDecomposition_left w.val w.isNontrivial
+    ((1 : w.val.Completion) ⊗ₜ[K] (x : L))
     (infinitePlaceAboveEquivExtension (K := K) (L := L) w W) =
-      algebraMap L W.1.Completion (x : L)
+      algebraMap L W.val.Completion (x : L)
   rw [completionTensorDecomposition_left_tmul_apply]
   simp only [map_one, one_mul]
-  exact AbsoluteValue.toCompletion_eq_algebraMap W.1.1 (x : L)
+  exact AbsoluteValue.toCompletion_eq_algebraMap W.val.val (x : L)
 
 /-- Flatten the products over base infinite places and places above them
 to the product over all infinite places of `L`. -/
@@ -166,11 +166,11 @@ noncomputable def infinitePlaceAbovePiMulEquiv :
     (∀ w : InfinitePlace K,
       ∀ W : {W : InfinitePlace L //
           infinitePlaceBelow (K := K) W = w},
-        W.1.Completionˣ) ≃*
+        W.val.Completionˣ) ≃*
       ∀ W : InfinitePlace L, W.Completionˣ where
   toFun f W :=
     f (infinitePlaceBelow (K := K) W) ⟨W, rfl⟩
-  invFun f w W := f W.1
+  invFun f w W := f W.val
   left_inv f := by
     funext w W
     rcases W with ⟨W, hW⟩
@@ -246,8 +246,8 @@ theorem finitePlaceTensorUnitsEquivAboveAdic_coe
       finitePlaceBelow (K := K) W = w}) :
     ((finitePlaceTensorUnitsEquivAboveAdic
         (K := K) (L := L) w x W :
-        (W.1.adicCompletion L)ˣ) :
-        W.1.adicCompletion L) =
+        (W.val.adicCompletion L)ˣ) :
+        W.val.adicCompletion L) =
       finitePlaceTensorRingEquivAboveAdic
         (K := K) (L := L) w
         (x : w.adicCompletion K ⊗[K] L) W := by

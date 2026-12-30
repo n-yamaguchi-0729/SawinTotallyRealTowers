@@ -145,7 +145,7 @@ theorem extensionSubgroup_isClosed
     (K L : ClosedSubgroup G) (hLK : L.toSubgroup ≤ K.toSubgroup) :
     IsClosed (extensionSubgroup (G := G) K L hLK : Set K.toSubgroup) := by
   change IsClosed ((fun x : K.toSubgroup => (x : G)) ⁻¹' (L : Set G))
-  exact L.isClosed'.preimage continuous_subtype_val
+  exact L.isClosed'.preimage continuous_subtypeVal
 
 variable [IsTopologicalGroup G]
 
@@ -187,7 +187,7 @@ def closedCyclicFactorSubgroup
       ((fun x : K.toSubgroup => (x : G)) ''
         (cyclicFactorSubgroup (extensionSubgroup (G := G) K L hLK) f :
           Set K.toSubgroup))
-    exact K.isClosed'.isClosedMap_subtype_val _
+    exact K.isClosed'.isClosedMap_subtypeVal _
       (cyclicFactorSubgroup_isClosed K L hLK f)
 
 /-- The cyclic-factor intermediate subgroup lies below the base subgroup

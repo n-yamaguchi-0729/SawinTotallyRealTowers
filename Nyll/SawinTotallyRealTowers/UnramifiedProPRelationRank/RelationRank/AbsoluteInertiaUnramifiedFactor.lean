@@ -59,7 +59,7 @@ theorem exists_maxEverywhereUnramifiedProP_factor_of_inertia_trivial
     apply (IsUnramifiedAtFinitePlaces.iff_forall_above F M).2
     apply finitePlacesUnramified_of_absoluteInertiaFixes F M
     intro v sigma x
-    have hker : (sigma.1.1 : Gal(AlgebraicClosure F/F)) ∈ M.fixingSubgroup := by
+    have hker : (sigma.val.val : Gal(AlgebraicClosure F/F)) ∈ M.fixingSubgroup := by
       rw [absoluteDiscreteKernelField_fixingSubgroup]
       exact hs v sigma
     exact hker x
@@ -82,7 +82,7 @@ theorem exists_maxEverywhereUnramifiedProP_factor_of_inertia_trivial
       (absoluteUnramifiedKernel F p).toSubgroup) →ₜ* Q :=
     QuotientGroup.liftₜ (absoluteUnramifiedKernel F p).toSubgroup s hker
   let e := absoluteUnramifiedQuotientContinuousMulEquiv F p
-  refine ⟨q.comp e.symm, ?_⟩
+  refine ⟨q.comp e.symm.toContinuousMonoidHom, ?_⟩
   ext sigma
   change q (e.symm (absoluteToMaxEverywhereUnramifiedProP F p sigma)) = s sigma
   have he : e (QuotientGroup.mk sigma) = absoluteToMaxEverywhereUnramifiedProP F p sigma := rfl

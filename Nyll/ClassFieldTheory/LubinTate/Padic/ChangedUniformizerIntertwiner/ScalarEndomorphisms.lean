@@ -125,40 +125,15 @@ theorem powerSeries_hasLinearTerm_of_constantCoeff_coeff_one
     (hconstant : PowerSeries.constantCoeff H = 0)
     (hone : PowerSeries.coeff 1 H = a) :
     SameUniformizer.HasLinearTerm H (fun _ : Unit => a) := by
-  rw [SameUniformizer.HasLinearTerm]
-  apply MvPowerSeries.nat_le_order
-  intro d hd
-  have hdegree : d.degree = d () :=
-    by simp [Finsupp.degree_eq_sum]
-  have hd' : d () < 2 := by
-    simpa only [hdegree] using hd
-  by_cases hd0 : d () = 0
-  · have hdeq : d = 0 := by
-      apply Finsupp.ext
-      intro i
-      cases i
-      simp [hd0]
-    subst d
-    simp only [map_sub,
-      MvPowerSeries.coeff_zero_eq_constantCoeff_apply,
-      ← PowerSeries.constantCoeff_eq, hconstant,
-      SameUniformizer.constantCoeff_linearForm,
-      sub_self]
-  · have hd1 : d () = 1 := by omega
-    have hdeq : d = Finsupp.single () 1 := by
-      apply Finsupp.ext
-      intro i
-      cases i
-      simp [hd1]
-    subst d
-    change
-      PowerSeries.coeff 1 H -
-          MvPowerSeries.coeff (Finsupp.single () 1)
-            (SameUniformizer.linearForm (fun _ : Unit => a)) =
-        0
-    rw [hone]
-    classical
-    simp [SameUniformizer.linearForm]
+  have hlinear : linearForm (fun _ : Unit => a) = PowerSeries.C a * PowerSeries.X := by
+    rw [linearForm, Fintype.sum_unique, PowerSeries.C_apply, PowerSeries.X_apply]
+  rw [HasLinearTerm, hlinear, ← PowerSeries.order_eq_order]
+  refine PowerSeries.nat_le_order _ 2 ?_
+  intro i hi
+  rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
+  · rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_sub, hconstant, map_mul,
+      PowerSeries.constantCoeff_X, mul_zero, sub_self]
+  · rw [map_sub, hone, PowerSeries.coeff_C_mul, PowerSeries.coeff_one_X, mul_one, sub_self]
 
 theorem
     padicCompletedMultiplicativeScalarEndomorphism_constantCoeff
@@ -404,8 +379,7 @@ theorem padicCompletedMultiplicativeScalarEndomorphism_frobenius
       padicCompletedMultiplicativeScalarEndomorphism p a := by
   apply PowerSeries.ext
   intro n
-  simp [padicCompletedMultiplicativeScalarEndomorphism,
-    PowerSeries.coeff_map,
+  simp only [padicCompletedMultiplicativeScalarEndomorphism, PowerSeries.coeff_map,
     padicValuationSubringToCompletedUnramifiedWittRing_frobenius]
 
 /-- Completed changed-standard scalar endomorphisms are fixed by
@@ -419,8 +393,7 @@ theorem padicCompletedChangedStandardScalarEndomorphism_frobenius
       padicCompletedChangedStandardScalarEndomorphism p u a := by
   apply PowerSeries.ext
   intro n
-  simp [padicCompletedChangedStandardScalarEndomorphism,
-    PowerSeries.coeff_map,
+  simp only [padicCompletedChangedStandardScalarEndomorphism, PowerSeries.coeff_map,
     padicValuationSubringToCompletedUnramifiedWittRing_frobenius]
 
 /-- The completed multiplicative series is fixed by coefficientwise
@@ -432,7 +405,8 @@ theorem padicCompletedMultiplicativeSeries_frobenius
       padicCompletedMultiplicativeSeries p := by
   apply PowerSeries.ext
   intro n
-  simp [padicCompletedMultiplicativeSeries]
+  simp only [padicCompletedMultiplicativeSeries, PowerSeries.coeff_map,
+    padicValuationSubringToCompletedUnramifiedWittRing_frobenius]
 
 /-- The completed changed-standard series is fixed by coefficientwise
 Witt-vector Frobenius. -/
@@ -444,8 +418,7 @@ theorem padicCompletedChangedStandardSeries_frobenius
       padicCompletedChangedStandardSeries p u := by
   apply PowerSeries.ext
   intro n
-  simp [padicCompletedChangedStandardSeries,
-    PowerSeries.coeff_map,
+  simp only [padicCompletedChangedStandardSeries, PowerSeries.coeff_map,
     padicValuationSubringToCompletedUnramifiedWittRing_frobenius]
 
 theorem

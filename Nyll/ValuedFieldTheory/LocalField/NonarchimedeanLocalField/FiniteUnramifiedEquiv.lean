@@ -57,7 +57,7 @@ def finiteLocalIntegerAlgEquiv (e : L ≃ₐ[K] M) : 𝒪[L] ≃ₐ[𝒪[K]] �
   right_inv x := Subtype.ext (e.apply_symm_apply x)
   map_mul' x y := Subtype.ext (e.map_mul x y)
   map_add' x y := Subtype.ext (e.map_add x y)
-  commutes' x := Subtype.ext (e.commutes (x : K))
+  map_smul' x y := Subtype.ext (map_smul e (x : K) (y : L))
 
 variable [TopologicalSpace K] [IsNonarchimedeanLocalField K]
   [TopologicalSpace L] [IsNonarchimedeanLocalField L]

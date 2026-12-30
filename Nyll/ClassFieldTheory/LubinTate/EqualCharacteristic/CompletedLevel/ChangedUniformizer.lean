@@ -184,8 +184,10 @@ theorem equalCharacteristicChangedIntegralPiPolynomial_map_constantCoeff
     (equalCharacteristicChangedIntegralPiPolynomial F a).map
         (PowerSeries.constantCoeff (R := F.residueField)) =
       Polynomial.X ^ Nat.card F.residueField := by
-  simp [equalCharacteristicChangedIntegralPiPolynomial,
-    equalCharacteristicChangedIntegralUniformizer]
+  rw [equalCharacteristicChangedIntegralPiPolynomial, Polynomial.map_add,
+    Polynomial.map_pow, Polynomial.map_mul, Polynomial.map_X, Polynomial.map_C]
+  rw [equalCharacteristicChangedIntegralUniformizer,
+    PowerSeries.X_dvd_iff.mp (dvd_mul_left _ a.val), map_zero, zero_mul, add_zero]
 
 /-- Reducing coefficients sends the `n`-fold changed `π`-iterate to `X ^ (q ^ n)`. -/
 theorem equalCharacteristicChangedIntegralPiPolynomialIterate_map_constantCoeff
@@ -211,15 +213,12 @@ theorem equalCharacteristicChangedIntegralPiPolynomialIterate_map_constantCoeff
 theorem equalCharacteristicChangedIntegralPiPolynomialIterate_eval_zero
     (F : LocalField.{u, v} K) (a : F.residueField⟦X⟧ˣ) (n : ℕ) :
     (equalCharacteristicChangedIntegralPiPolynomialIterate F a n).eval 0 = 0 := by
-  induction n with
-  | zero =>
-      exact Polynomial.eval_X
-  | succ n ih =>
-      rw [equalCharacteristicChangedIntegralPiPolynomialIterate_succ,
-        Polynomial.eval_comp, ih]
-      simp [equalCharacteristicChangedIntegralPiPolynomial,
-        ne_of_gt (Nat.zero_lt_one.trans
-          (Finite.one_lt_card : 1 < Nat.card F.residueField))]
+  rw [equalCharacteristicChangedIntegralPiPolynomialIterate,
+    Polynomial.iterate_comp_eval, Polynomial.eval_X]
+  apply Function.iterate_fixed
+  have hq : Nat.card F.residueField ≠ 0 := Nat.card_pos.ne'
+  rw [equalCharacteristicChangedIntegralPiPolynomial, Polynomial.eval_add,
+    Polynomial.eval_X_pow, zero_pow hq, Polynomial.eval_mul_X, mul_zero, add_zero]
 
 /-- The integral primitive level-`n+1` polynomial for `uT`. -/
 noncomputable def equalCharacteristicChangedIntegralPrimitivePolynomial
@@ -276,9 +275,10 @@ theorem equalCharacteristicChangedIntegralPrimitivePolynomial_map_constantCoeff
         (PowerSeries.constantCoeff (R := F.residueField)) =
       Polynomial.X ^
         ((Nat.card F.residueField - 1) * Nat.card F.residueField ^ n) := by
-  simp [equalCharacteristicChangedIntegralPrimitivePolynomial,
-    equalCharacteristicChangedIntegralPiPolynomialIterate_map_constantCoeff,
-    equalCharacteristicChangedIntegralUniformizer, ← pow_mul, Nat.mul_comm]
+  rw [equalCharacteristicChangedIntegralPrimitivePolynomial, Polynomial.map_add,
+    Polynomial.map_pow, equalCharacteristicChangedIntegralPiPolynomialIterate_map_constantCoeff,
+    Polynomial.map_C, equalCharacteristicChangedIntegralUniformizer]
+  rw [PowerSeries.X_dvd_iff.mp (dvd_mul_left _ a.val), map_zero, add_zero, ← pow_mul, Nat.mul_comm]
 
 /-- The constant coefficient of the changed integral primitive polynomial is the changed
 uniformizer. -/
@@ -286,11 +286,11 @@ theorem equalCharacteristicChangedIntegralPrimitivePolynomial_coeff_zero
     (F : LocalField.{u, v} K) (a : F.residueField⟦X⟧ˣ) (n : ℕ) :
     (equalCharacteristicChangedIntegralPrimitivePolynomial F a n).coeff 0 =
       equalCharacteristicChangedIntegralUniformizer F a := by
-  rw [Polynomial.coeff_zero_eq_eval_zero]
-  simp [equalCharacteristicChangedIntegralPrimitivePolynomial,
-    equalCharacteristicChangedIntegralPiPolynomialIterate_eval_zero,
-    ne_of_gt (Nat.sub_pos_of_lt
-      (Finite.one_lt_card : 1 < Nat.card F.residueField))]
+  have hq : Nat.card F.residueField - 1 ≠ 0 := (Nat.sub_pos_of_lt Finite.one_lt_card).ne'
+  rw [Polynomial.coeff_zero_eq_eval_zero, equalCharacteristicChangedIntegralPrimitivePolynomial,
+    Polynomial.eval_add, Polynomial.eval_pow,
+    equalCharacteristicChangedIntegralPiPolynomialIterate_eval_zero, zero_pow hq,
+    zero_add, Polynomial.eval_C]
 
 /-- The changed integral uniformizer does not lie in the square of the `X`-adic ideal. -/
 theorem equalCharacteristicChangedIntegralUniformizer_notMem_span_X_sq
@@ -302,7 +302,7 @@ theorem equalCharacteristicChangedIntegralUniformizer_notMem_span_X_sq
     (Ideal.span ({PowerSeries.X} : Set F.residueField⟦X⟧) ^ 2).mul_mem_left
       (↑a⁻¹ : F.residueField⟦X⟧) h
   apply powerSeries_X_notMem_span_X_sq F.residueField
-  simpa [equalCharacteristicChangedIntegralUniformizer, mul_assoc] using hmul
+  simpa only [equalCharacteristicChangedIntegralUniformizer, Units.inv_mul_cancel_left] using hmul
 
 /-- The changed primitive polynomial is Eisenstein at `(T)`. -/
 theorem equalCharacteristicChangedIntegralPrimitivePolynomial_isEisensteinAt
@@ -326,9 +326,8 @@ theorem equalCharacteristicChangedIntegralPrimitivePolynomial_isEisensteinAt
           (equalCharacteristicChangedIntegralPrimitivePolynomial_map_constantCoeff
             F a n)
     have hid : i < d := by
-      simpa [Q, d,
-        equalCharacteristicChangedIntegralPrimitivePolynomial_natDegree] using hi
-    simpa [d, Polynomial.coeff_X_pow, ne_of_lt hid] using hcoeff
+      simpa only [Q, d, equalCharacteristicChangedIntegralPrimitivePolynomial_natDegree] using hi
+    rwa [Polynomial.coeff_X_pow, ite_eq_right hid.ne] at hcoeff
   · rw [equalCharacteristicChangedIntegralPrimitivePolynomial_coeff_zero]
     exact equalCharacteristicChangedIntegralUniformizer_notMem_span_X_sq F a
 
@@ -360,8 +359,9 @@ theorem equalCharacteristicChangedPiPolynomial_eq
       Polynomial.X ^ Nat.card F.residueField +
         Polynomial.C (equalCharacteristicChangedLaurentUniformizer F a) *
           Polynomial.X := by
-  simp [equalCharacteristicChangedPiPolynomial,
-    equalCharacteristicChangedIntegralPiPolynomial,
+  simp only [equalCharacteristicChangedPiPolynomial,
+    equalCharacteristicChangedIntegralPiPolynomial, Polynomial.map_add, Polynomial.map_pow,
+    Polynomial.map_X, Polynomial.map_mul, Polynomial.map_C, LaurentSeries.coe_algebraMap,
     equalCharacteristicChangedLaurentUniformizer]
 
 /-- The changed Laurent `π`-polynomial has degree equal to the residue-field cardinality. -/
@@ -427,10 +427,10 @@ theorem equalCharacteristicChangedPrimitivePolynomial_eq
       equalCharacteristicChangedPiPolynomialIterate F a n ^
           (Nat.card F.residueField - 1) +
         Polynomial.C (equalCharacteristicChangedLaurentUniformizer F a) := by
-  simp [equalCharacteristicChangedPrimitivePolynomial,
-    equalCharacteristicChangedIntegralPrimitivePolynomial,
-    equalCharacteristicChangedIntegralPiPolynomialIterate_map,
-    equalCharacteristicChangedLaurentUniformizer]
+  simp only [equalCharacteristicChangedPrimitivePolynomial,
+    equalCharacteristicChangedIntegralPrimitivePolynomial, Polynomial.map_add, Polynomial.map_pow,
+    equalCharacteristicChangedIntegralPiPolynomialIterate_map, Polynomial.map_C,
+    LaurentSeries.coe_algebraMap, equalCharacteristicChangedLaurentUniformizer]
 
 /-- The changed primitive polynomial has degree `(q - 1) * q ^ n`. -/
 theorem equalCharacteristicChangedPrimitivePolynomial_natDegree
@@ -470,8 +470,9 @@ theorem equalCharacteristicChangedPiPolynomial_derivative
     (F : LocalField.{u, v} K) (a : F.residueField⟦X⟧ˣ) :
     (equalCharacteristicChangedPiPolynomial F a).derivative =
       Polynomial.C (equalCharacteristicChangedLaurentUniformizer F a) := by
-  simp [equalCharacteristicChangedPiPolynomial_eq,
-    Polynomial.derivative_pow, residueField_natCard_cast_eq_zero F]
+  rw [equalCharacteristicChangedPiPolynomial_eq, Polynomial.derivative_add,
+    Polynomial.derivative_X_pow, residueField_natCard_cast_eq_zero F, map_zero, zero_mul,
+    zero_add, Polynomial.derivative_C_mul_X]
 
 /-- The derivative of the `n`-fold changed `π`-iterate is the `n`th uniformizer power. -/
 theorem equalCharacteristicChangedPiPolynomialIterate_derivative
@@ -527,7 +528,7 @@ theorem equalCharacteristicChangedPrimitivePolynomial_separable
   apply Polynomial.Separable.of_dvd
     (equalCharacteristicChangedPiPolynomialIterate_separable F a (n + 1))
   exact ⟨equalCharacteristicChangedPiPolynomialIterate F a n,
-    by simpa [mul_comm] using
+    by simpa only [mul_comm] using
       (equalCharacteristicChangedPiPolynomialIterate_succ_factor F a n)⟩
 
 /-- The changed primitive polynomial has a root in the separable closure. -/
@@ -578,7 +579,7 @@ theorem chosenEqualCharacteristicChangedPrimitiveRoot_isIntegral
   refine ⟨equalCharacteristicChangedPrimitivePolynomial F a n,
     equalCharacteristicChangedPrimitivePolynomial_monic F a n, ?_⟩
   rw [← equalCharacteristicSeparableBaseHom_eq_algebraMap]
-  simpa [Polynomial.IsRoot, Polynomial.eval_map] using
+  simpa only [Polynomial.IsRoot, Polynomial.eval_map] using
     (chosenEqualCharacteristicChangedPrimitiveRoot_isRoot F a n)
 
 /-- The changed primitive polynomial is the minimal polynomial of the chosen root. -/
@@ -592,7 +593,7 @@ theorem equalCharacteristicChangedPrimitivePolynomial_eq_minpoly
     (equalCharacteristicChangedPrimitivePolynomial_irreducible F a n)
     _ (equalCharacteristicChangedPrimitivePolynomial_monic F a n)
   rw [Polynomial.aeval_def, ← equalCharacteristicSeparableBaseHom_eq_algebraMap]
-  simpa [Polynomial.IsRoot, Polynomial.eval_map] using
+  simpa only [Polynomial.IsRoot, Polynomial.eval_map] using
     (chosenEqualCharacteristicChangedPrimitiveRoot_isRoot F a n)
 
 /-- The simple level field for the changed uniformizer. -/
@@ -663,8 +664,7 @@ theorem equalCharacteristicChanged_norm_neg_levelGenerator
     (chosenEqualCharacteristicChangedPrimitiveRoot_isIntegral F a n)
   have hmin : minpoly F.residueField⸨X⸩ pb.gen =
       equalCharacteristicChangedPrimitivePolynomial F a n := by
-    simpa [pb, IntermediateField.adjoin.powerBasis_gen,
-      IntermediateField.minpoly_gen] using
+    simpa only [pb, IntermediateField.adjoin.powerBasis_gen, IntermediateField.minpoly_gen] using
       (equalCharacteristicChangedPrimitivePolynomial_eq_minpoly F a n).symm
   have hfinrank : Module.finrank F.residueField⸨X⸩
       (equalCharacteristicChangedLevelField F a n) = pb.dim := by

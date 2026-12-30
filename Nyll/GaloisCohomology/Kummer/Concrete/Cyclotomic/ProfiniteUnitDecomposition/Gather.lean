@@ -27,10 +27,10 @@ open LocalFieldTheory.Padic
 
 /-- Reassemble the family of local additive coordinates into `ℤ̂`. -/
 noncomputable def gatherFree :
-    ((p : Nat.Primes) → Multiplicative ℤ_[p.1]) ≃ₜ*
+    ((p : Nat.Primes) → Multiplicative ℤ_[p.val]) ≃ₜ*
       Multiplicative ZHat :=
   (continuousPiMultiplicative
-      (fun p : Nat.Primes => ℤ_[p.1])).symm.trans
+      (fun p : Nat.Primes => ℤ_[p.val])).symm.trans
     (continuousMultiplicativeEquivOfAddEquiv
       zHatContinuousAddEquivPrimeProduct).symm
 

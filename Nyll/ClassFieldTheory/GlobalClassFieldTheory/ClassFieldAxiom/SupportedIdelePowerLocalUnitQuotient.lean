@@ -86,22 +86,22 @@ def supportedIdelePowerClassMap
             (powMonoidHom (n : ℕ) :
               w.Completionˣ →* w.Completionˣ).range) ×
         (∀ v : ↥S,
-          (v.1.adicCompletion K)ˣ ⧸
+          (v.val.adicCompletion K)ˣ ⧸
             (powMonoidHom (n : ℕ) :
-              (v.1.adicCompletion K)ˣ →*
-                (v.1.adicCompletion K)ˣ).range)) where
+              (v.val.adicCompletion K)ˣ →*
+                (v.val.adicCompletion K)ˣ).range)) where
   toFun a :=
     (fun w =>
       QuotientGroup.mk'
         (powMonoidHom (n : ℕ) :
           w.Completionˣ →* w.Completionˣ).range
-        (IdeleGroup.infiniteComponent w a.1),
+        (IdeleGroup.infiniteComponent w a.val),
      fun v =>
       QuotientGroup.mk'
         (powMonoidHom (n : ℕ) :
-          (v.1.adicCompletion K)ˣ →*
-            (v.1.adicCompletion K)ˣ).range
-        (IdeleGroup.finiteComponent v.1 a.1))
+          (v.val.adicCompletion K)ˣ →*
+            (v.val.adicCompletion K)ˣ).range
+        (IdeleGroup.finiteComponent v.val a.val))
   map_one' := by
     apply Prod.ext
     · funext w
@@ -115,8 +115,8 @@ def supportedIdelePowerClassMap
     · funext v
       change QuotientGroup.mk'
         (powMonoidHom (n : ℕ) :
-          (v.1.adicCompletion K)ˣ →* (v.1.adicCompletion K)ˣ).range
-        (IdeleGroup.finiteComponent v.1 1) = 1
+          (v.val.adicCompletion K)ˣ →* (v.val.adicCompletion K)ˣ).range
+        (IdeleGroup.finiteComponent v.val 1) = 1
       rw [map_one, map_one]
   map_mul' a b := by
     apply Prod.ext
@@ -125,30 +125,30 @@ def supportedIdelePowerClassMap
         QuotientGroup.mk'
             (powMonoidHom (n : ℕ) :
               w.Completionˣ →* w.Completionˣ).range
-            (IdeleGroup.infiniteComponent w (a.1 * b.1)) =
+            (IdeleGroup.infiniteComponent w (a.val * b.val)) =
           QuotientGroup.mk'
               (powMonoidHom (n : ℕ) :
                 w.Completionˣ →* w.Completionˣ).range
-              (IdeleGroup.infiniteComponent w a.1) *
+              (IdeleGroup.infiniteComponent w a.val) *
             QuotientGroup.mk'
               (powMonoidHom (n : ℕ) :
                 w.Completionˣ →* w.Completionˣ).range
-              (IdeleGroup.infiniteComponent w b.1)
+              (IdeleGroup.infiniteComponent w b.val)
       rw [map_mul, map_mul]
     · funext v
       change
         QuotientGroup.mk'
             (powMonoidHom (n : ℕ) :
-              (v.1.adicCompletion K)ˣ →* (v.1.adicCompletion K)ˣ).range
-            (IdeleGroup.finiteComponent v.1 (a.1 * b.1)) =
+              (v.val.adicCompletion K)ˣ →* (v.val.adicCompletion K)ˣ).range
+            (IdeleGroup.finiteComponent v.val (a.val * b.val)) =
           QuotientGroup.mk'
               (powMonoidHom (n : ℕ) :
-                (v.1.adicCompletion K)ˣ →* (v.1.adicCompletion K)ˣ).range
-              (IdeleGroup.finiteComponent v.1 a.1) *
+                (v.val.adicCompletion K)ˣ →* (v.val.adicCompletion K)ˣ).range
+              (IdeleGroup.finiteComponent v.val a.val) *
             QuotientGroup.mk'
               (powMonoidHom (n : ℕ) :
-                (v.1.adicCompletion K)ˣ →* (v.1.adicCompletion K)ˣ).range
-              (IdeleGroup.finiteComponent v.1 b.1)
+                (v.val.adicCompletion K)ˣ →* (v.val.adicCompletion K)ˣ).range
+              (IdeleGroup.finiteComponent v.val b.val)
       rw [map_mul, map_mul]
 
 /-- The kernel of the local-power class map is precisely `h(S,T)` inside
@@ -182,8 +182,8 @@ theorem supportedIdelePowerClassMap_ker
       exact
         (IdeleGroup.mem_supportedAt_iff
           (K := K)
-          (S ∪ T : Set (HeightOneSpectrum (𝓞 K))) a.1).mp
-            a.2 v hv'
+          (S ∪ T : Set (HeightOneSpectrum (𝓞 K))) a.val).mp
+            a.property v hv'
   · intro ha
     rw [supportedIdelePowerLocalUnitSubgroup,
       Subgroup.mem_comap,
@@ -193,7 +193,7 @@ theorem supportedIdelePowerClassMap_ker
       exact (QuotientGroup.eq_one_iff _).mpr (ha.1 w)
     · funext v
       exact (QuotientGroup.eq_one_iff _).mpr
-        (ha.2.1 v.1 v.2)
+        (ha.2.1 v.val v.property)
 
 /-- The local-power class map is onto: choose representatives independently
 at the finitely many constrained finite places and at all archimedean
@@ -247,13 +247,13 @@ theorem supportedIdelePowerClassMap_surjective
     calc
       QuotientGroup.mk'
           (powMonoidHom (n : ℕ) :
-            (v.1.adicCompletion K)ˣ →*
-              (v.1.adicCompletion K)ˣ).range
-          (IdeleGroup.finiteComponent v.1 alpha) =
+            (v.val.adicCompletion K)ˣ →*
+              (v.val.adicCompletion K)ˣ).range
+          (IdeleGroup.finiteComponent v.val alpha) =
           QuotientGroup.mk'
             (powMonoidHom (n : ℕ) :
-              (v.1.adicCompletion K)ˣ →*
-                (v.1.adicCompletion K)ˣ).range
+              (v.val.adicCompletion K)ˣ →*
+                (v.val.adicCompletion K)ˣ).range
             (aS v) := by
         apply congrArg
         dsimp only [alpha]
@@ -277,10 +277,10 @@ noncomputable def supportedIdeleQuotientEquivLocalPowerClasses
             (powMonoidHom (n : ℕ) :
               w.Completionˣ →* w.Completionˣ).range) ×
         (∀ v : ↥S,
-          (v.1.adicCompletion K)ˣ ⧸
+          (v.val.adicCompletion K)ˣ ⧸
             (powMonoidHom (n : ℕ) :
-              (v.1.adicCompletion K)ˣ →*
-                (v.1.adicCompletion K)ˣ).range)) :=
+              (v.val.adicCompletion K)ˣ →*
+                (v.val.adicCompletion K)ˣ).range)) :=
   supportedIdeleQuotientEquivOfSurjectiveWithKernel
     (H :=
       ((
@@ -289,10 +289,10 @@ noncomputable def supportedIdeleQuotientEquivLocalPowerClasses
             (powMonoidHom (n : ℕ) :
               w.Completionˣ →* w.Completionˣ).range) ×
         (∀ v : ↥S,
-          (v.1.adicCompletion K)ˣ ⧸
+          (v.val.adicCompletion K)ˣ ⧸
             (powMonoidHom (n : ℕ) :
-              (v.1.adicCompletion K)ˣ →*
-                (v.1.adicCompletion K)ˣ).range)))
+              (v.val.adicCompletion K)ˣ →*
+                (v.val.adicCompletion K)ˣ).range)))
     (supportedIdelePowerClassMap (K := K) n S T)
     (supportedIdelePowerLocalUnitSubgroup (K := K) n S T)
     (supportedIdelePowerClassMap_surjective (K := K) n S T)
@@ -315,10 +315,10 @@ theorem card_supportedIdeleQuotient_eq_localPowerClasses
               (powMonoidHom (n : ℕ) :
                 w.Completionˣ →* w.Completionˣ).range) ×
           (∀ v : ↥S,
-            (v.1.adicCompletion K)ˣ ⧸
+            (v.val.adicCompletion K)ˣ ⧸
               (powMonoidHom (n : ℕ) :
-                (v.1.adicCompletion K)ˣ →*
-                  (v.1.adicCompletion K)ˣ).range)) :=
+                (v.val.adicCompletion K)ˣ →*
+                  (v.val.adicCompletion K)ˣ).range)) :=
   Nat.card_congr
     (supportedIdeleQuotientEquivLocalPowerClasses
       (K := K) n S T).toEquiv

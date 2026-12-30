@@ -125,16 +125,16 @@ theorem exists_finiteAbelianNormSubgroup_eq_of_normOpen
     (H : OpenFiniteIndexSubgroup K)
     (hnormOpen :
       IsNormOpen (intrinsicAbsoluteUnits K) (intrinsicAbstractBase K)
-        ((H.1.toSubgroup.toAddSubgroup.map
+        ((H.val.toSubgroup.toAddSubgroup.map
           (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).toAddMonoidHom :
           AddSubgroup (ambientFixedAddSubgroup (intrinsicAbsoluteUnits K)
             (intrinsicAbstractBase K))) : Set _)) :
     ∃ L, finiteAbelianNormSubgroupMap K L = H := by
-  let : H.1.toSubgroup.FiniteIndex := H.2
+  let : H.val.toSubgroup.FiniteIndex := H.property
   let Habs : AddSubgroup
       (ambientFixedAddSubgroup (intrinsicAbsoluteUnits K)
         (intrinsicAbstractBase K)) :=
-    H.1.toSubgroup.toAddSubgroup.map
+    H.val.toSubgroup.toAddSubgroup.map
       (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).toAddMonoidHom
   have hopen :
       IsNormOpen (intrinsicAbsoluteUnits K) (intrinsicAbstractBase K)
@@ -163,7 +163,7 @@ theorem exists_finiteAbelianNormSubgroup_eq_of_normOpen
   rw [map_finiteAbelianNormSubgroup_eq_additiveNormSubgroup] at hmapped
   have hcancel :
       Habs.map (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).symm.toAddMonoidHom =
-        H.1.toSubgroup.toAddSubgroup := by
+        H.val.toSubgroup.toAddSubgroup := by
     ext x
     constructor
     · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
@@ -176,7 +176,7 @@ theorem exists_finiteAbelianNormSubgroup_eq_of_normOpen
   intro x
   change Additive.ofMul x ∈ additiveNormSubgroup K
       (abstractFixedField K (SeparableClosure K) L.field) ↔
-    Additive.ofMul x ∈ H.1.toSubgroup.toAddSubgroup
+    Additive.ofMul x ∈ H.val.toSubgroup.toAddSubgroup
   exact Iff.of_eq (congrArg
     (fun S : AddSubgroup (Additive Kˣ) => Additive.ofMul x ∈ S) hmapped)
 
@@ -191,9 +191,9 @@ theorem finiteAbelianNormSubgroupMap_surjective_of_normOpen
             (intrinsicAbstractBase K))) : Set _)) :
     Function.Surjective (finiteAbelianNormSubgroupMap K) := by
   intro H
-  let : H.1.toSubgroup.FiniteIndex := H.2
+  let : H.val.toSubgroup.FiniteIndex := H.property
   apply exists_finiteAbelianNormSubgroup_eq_of_normOpen K H
-  exact hnormOpen H.1.toSubgroup
+  exact hnormOpen H.val.toSubgroup
 
 omit [ValuativeRel K] [TopologicalSpace K]
   [IsNonarchimedeanLocalField K] in

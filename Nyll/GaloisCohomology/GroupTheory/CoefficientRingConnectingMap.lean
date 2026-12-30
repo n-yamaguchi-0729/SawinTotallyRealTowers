@@ -1,15 +1,17 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
 module
 
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 public import Nyll.GaloisCohomology.GroupTheory.CoefficientRingHomologyEquivalence
-public import Nyll.SchemeTheory.HomologicalAlgebra.HomologySequenceExactFunctor
+import StacksFrontier.LinearAlgebra.ExteriorPower.SemilinearDerivedLongExact
 
 /-!
 # The actual connecting maps under coefficient equivalence
@@ -78,7 +80,8 @@ theorem coefficientRingIso_δ {X : ShortComplex (Rep.{u} S G)} (hX : X.ShortExac
     HomologicalComplex.homologyMap E.hom.τ₁ j
   let a₃ : T.X₃.homology i ⟶ D.X₃.homology i :=
     HomologicalComplex.homologyMap E.hom.τ₃ i
-  have hm : dT ≫ M₁.hom = M₃.hom ≫ dC := hC.map_δ_eq F i j hij
+  have hm : dT ≫ M₁.hom = M₃.hom ≫ dC :=
+    hC.δ_comp_mapHomologyIso_hom F (hC.map_of_exact (F.mapHomologicalComplex (.up ℕ))) i j hij
   have he : dT ≫ a₁ = a₃ ≫ dD :=
     HomologicalComplex.HomologySequence.δ_naturality E.hom
       (hC.map_of_exact (F.mapHomologicalComplex (.up ℕ))) hD i j hij
@@ -162,7 +165,8 @@ theorem coefficientRingIso_δ {X : ShortComplex (Rep.{u} S G)} (hX : X.ShortExac
     HomologicalComplex.homologyMap E.hom.τ₁ (i + 1)
   let a₃ : T.X₃.homology i ⟶ D.X₃.homology i :=
     HomologicalComplex.homologyMap E.hom.τ₃ i
-  have hm : dT ≫ M₁.hom = M₃.hom ≫ dC := hC.map_δ_eq F i (i + 1) rfl
+  have hm : dT ≫ M₁.hom = M₃.hom ≫ dC :=
+    hC.δ_comp_mapHomologyIso_hom F (hC.map_of_exact (F.mapHomologicalComplex (.up ℤ))) i (i + 1) rfl
   have he : dT ≫ a₁ = a₃ ≫ dD :=
     HomologicalComplex.HomologySequence.δ_naturality E.hom
       (hC.map_of_exact (F.mapHomologicalComplex (.up ℤ))) hD i (i + 1) rfl

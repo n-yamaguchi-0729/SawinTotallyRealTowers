@@ -78,15 +78,7 @@ private theorem abstractReciprocity_galois_functionExact
 private theorem abstractReciprocity_subgroup_card_lt_of_ne_top
     {Q : Type*} [Group Q] [Finite Q] (S : Subgroup Q) (hS : S ≠ ⊤) :
     Nat.card S < Nat.card Q := by
-  by_contra hlt
-  have hsurj : Function.Surjective S.subtype :=
-    (S.subtype_injective.bijective_of_nat_card_le (Nat.le_of_not_gt hlt)).2
-  apply hS
-  rw [eq_top_iff]
-  intro q _
-  obtain ⟨s, hs⟩ := hsurj q
-  rw [← hs]
-  exact s.property
+  simpa only [Subgroup.card_top] using Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hS)
 
 /-- Quotienting a finite group by a nontrivial normal subgroup strictly
 decreases its cardinality. -/
@@ -94,13 +86,10 @@ private theorem abstractReciprocity_quotient_card_lt_of_ne_bot
     {Q : Type*} [Group Q] [Finite Q] (S : Subgroup Q) [S.Normal]
     (hS : S ≠ ⊥) :
     Nat.card (Q ⧸ S) < Nat.card Q := by
-  by_contra hlt
-  have hinj : Function.Injective (QuotientGroup.mk' S) :=
-    ((QuotientGroup.mk'_surjective S).bijective_of_nat_card_le
-      (Nat.le_of_not_gt hlt)).1
-  apply hS
-  rw [← QuotientGroup.ker_mk' S]
-  exact (MonoidHom.ker_eq_bot_iff (QuotientGroup.mk' S)).2 hinj
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup S]
+  calc
+    Nat.card (Q ⧸ S) = Nat.card (Q ⧸ S) * 1 := (Nat.mul_one _).symm
+    _ < _ := Nat.mul_lt_mul_of_pos_left (S.one_lt_card_iff_ne_bot.mpr hS) Nat.card_pos
 
 /-- A subgroup of a finite commutative group which contains every Sylow
 subgroup is the whole group. -/

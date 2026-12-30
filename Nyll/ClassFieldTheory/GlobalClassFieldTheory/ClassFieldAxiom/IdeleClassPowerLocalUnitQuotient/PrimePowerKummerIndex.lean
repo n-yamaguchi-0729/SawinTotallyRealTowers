@@ -213,9 +213,11 @@ theorem
     intro w hwDvd
     have hnValLt :
         w.valuation K ((n : ℕ) : K) < 1 := by
-      simpa using
-        (IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_dvd
-          (K := K) w ((n : ℕ) : 𝓞 K)).2 hwDvd
+      have hcast : (((n : ℕ) : 𝓞 K) : K) = ((n : ℕ) : K) :=
+        map_natCast (algebraMap (𝓞 K) K) (n : ℕ)
+      rw [← hcast]
+      exact (IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_dvd
+        (K := K) w ((n : ℕ) : 𝓞 K)).2 hwDvd
     have hwSupport :
         w ∈ chosenUnitFiniteSupport (K := K) nUnit := by
       by_contra hwNotSupport
@@ -227,90 +229,30 @@ theorem
             (mem_sUnitGroup_chosenUnitFiniteSupport
               (K := K) nUnit)
             w hwNotSupport
-      have hnValEq :
-          w.valuation K ((n : ℕ) : K) = 1 := by
-        change w.valuation K ((n : ℕ) : K) = 1 at hnUnitVal
-        exact hnUnitVal
-      exact (ne_of_lt hnValLt) hnValEq
+      exact hnValLt.ne hnUnitVal
     exact
       subset_enlargeByFiniteKummerRadicalSupport
         (K := K) (L := E) n hmu S₀
         (Finset.mem_union_right _ hwSupport)
-  have hCanonical :
-      (IdeleGroup.sufficientlyLargeFiniteSet (K := K) :
-          Set (HeightOneSpectrum (𝓞 K))) ⊆
-        (S₀ : Set (HeightOneSpectrum (𝓞 K))) := by
-    intro w hw
-    exact
-      Finset.mem_union_left _
-        (Finset.mem_union_right _ hw)
-  have hS₀ :
-      IdeleGroup.supportedAt
-            (K := K) (S₀ : Set (HeightOneSpectrum (𝓞 K))) ⊔
-          IdeleGroup.principalSubgroup K =
-        ⊤ := by
-    apply top_unique
-    rw [
-      ← IdeleGroup.supportedAt_sup_principalSubgroup_eq_top
-        (K := K)]
-    exact
-      sup_le_sup
-        (IdeleGroup.supportedAt_mono
-          (K := K) hCanonical)
-        le_rfl
-  have hLargeS' :
-      IdeleGroup.supportedAt
-            (K := K) (S' : Set (HeightOneSpectrum (𝓞 K))) ⊔
-          IdeleGroup.principalSubgroup K =
-        ⊤ := by
-    simpa only [S'] using
-      supportedAt_sup_principalSubgroup_eq_top_of_enlargeByRadicalSupport
-        (K := K) (L := E) n hmu S₀ hS₀
   have hLarge :
-      IdeleGroup.supportedAt
-            (K := K)
-            (S' ∪ T : Set (HeightOneSpectrum (𝓞 K))) ⊔
-          IdeleGroup.principalSubgroup K =
-        ⊤ := by
+      IdeleGroup.supportedAt (K := K)
+          (S' ∪ T : Set (HeightOneSpectrum (𝓞 K))) ⊔
+        IdeleGroup.principalSubgroup K = ⊤ := by
     apply top_unique
-    rw [← hLargeS']
-    exact
-      sup_le_sup
-          (IdeleGroup.supportedAt_mono
-            (K := K) (by
-              intro w hw
-              exact Or.inl hw))
-        le_rfl
+    rw [← IdeleGroup.supportedAt_sup_principalSubgroup_eq_top (K := K)]
+    refine sup_le_sup (IdeleGroup.supportedAt_mono (K := K) ?_) le_rfl
+    intro w hw
+    exact Or.inl (subset_enlargeByFiniteKummerRadicalSupport (K := K) (L := E)
+      n hmu S₀ (Finset.mem_union_left _ (Finset.mem_union_right _ hw)))
   have hProduct :=
     card_sUnitPrincipalQuotient_mul_card_ideleClassQuotient_eq_power_two_totalPlaceCard
       (K := K) n hmu S' T hDiv hLarge
   rw [hLeft] at hProduct
-  have hr2 :
-      r ≤ 2 * totalPlaceCard (K := K) S' := by
-    omega
-  have hPow :
-      (n : ℕ) ^
-          (2 * totalPlaceCard (K := K) S') =
-        (n : ℕ) ^
-            (2 * totalPlaceCard (K := K) S' - r) *
-          (n : ℕ) ^ r := by
-    rw [← pow_add, Nat.sub_add_cancel hr2]
-  have hClassCard :
-      Nat.card
-          (IdeleClassPowerLocalUnitQuotient
-            (K := K) n S' T) =
-        (n : ℕ) ^ r := by
-    exact
-      Nat.eq_of_mul_eq_mul_left
-        (pow_pos n.pos
-          (2 * totalPlaceCard (K := K) S' - r))
-        (hProduct.trans hPow)
+  have hr2 : r ≤ 2 * totalPlaceCard (K := K) S' := by omega
   calc
-    Nat.card
-          (IdeleClassPowerLocalUnitQuotient
-            (K := K) n S' T) =
-        (n : ℕ) ^ r :=
-      hClassCard
+    Nat.card (IdeleClassPowerLocalUnitQuotient (K := K) n S' T) = (n : ℕ) ^ r := by
+      apply Nat.eq_of_mul_eq_mul_left (pow_pos n.pos (2 * totalPlaceCard (K := K) S' - r))
+      rw [hProduct, ← pow_add, Nat.sub_add_cancel hr2]
     _ = Nat.card Gal(E/K) := by
       symm
       rw [Nat.card_congr eG.toEquiv, Nat.card_fun,

@@ -83,7 +83,7 @@ private theorem normalizedCocycle_is_continuous_coboundary
     simpa using isCompact_range q.continuous_toFun
   let er : q.range ≃ₜ* F :=
     ContinuousMulEquiv.ofBijectiveCompactToT2 (Subgroup.subtype q.range)
-      continuous_subtype_val
+      continuous_subtypeVal
       ⟨Subtype.coe_injective, by
         intro g
         rcases hq g with ⟨x, rfl⟩

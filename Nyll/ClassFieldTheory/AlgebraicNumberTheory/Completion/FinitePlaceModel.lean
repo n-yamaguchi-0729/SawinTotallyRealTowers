@@ -169,9 +169,8 @@ equivalence. -/
 noncomputable def finitePlaceCompletionAlgEquiv
     (v : HeightOneSpectrum (𝓞 K)) :
     (NumberField.HeightOneSpectrum.adicAbv K v).Completion ≃ₐ[K]
-      v.adicCompletion K where
-  __ := finitePlaceCompletionRingEquiv v
-  commutes' x := by
+      v.adicCompletion K :=
+  AlgEquiv.ofCommutes (finitePlaceCompletionRingEquiv v) fun x => by
     change finitePlaceCompletionRingHom v
       (algebraMap K (NumberField.HeightOneSpectrum.adicAbv K v).Completion x) =
         algebraMap K (v.adicCompletion K) x

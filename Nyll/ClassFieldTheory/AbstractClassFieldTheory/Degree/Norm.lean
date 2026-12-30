@@ -45,19 +45,19 @@ def relativeCosetAction
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     (a : ambientFixedAddSubgroup A L)
     (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) : A.V :=
-  Quotient.liftOn' q (fun k : K.toSubgroup => A.ρ k.1 a.1) (by
+  Quotient.liftOn' q (fun k : K.toSubgroup => A.ρ k.val a.val) (by
     intro x y hxy
     have hmem : x⁻¹ * y ∈ extensionSubgroup K L hLK :=
       QuotientGroup.leftRel_apply.mp hxy
-    let l : L.toSubgroup := ⟨(x⁻¹ * y).1, hmem⟩
-    have hy : y = x * ⟨l.1, hLK l.2⟩ := by
+    let l : L.toSubgroup := ⟨(x⁻¹ * y).val, hmem⟩
+    have hy : y = x * ⟨l.val, hLK l.property⟩ := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, InvMemClass.coe_inv, mul_inv_cancel_left, l]
     rw [hy]
-    change A.ρ x.1 a.1 = A.ρ (x.1 * l.1) a.1
+    change A.ρ x.val a.val = A.ρ (x.val * l.val) a.val
     rw [map_mul]
-    change A.ρ x.1 a.1 = A.ρ x.1 (A.ρ l.1 a.1)
-    rw [a.2 l])
+    change A.ρ x.val a.val = A.ρ x.val (A.ρ l.val a.val)
+    rw [a.property l])
 
 /-- The relative coset action on a quotient representative is the corresponding group action. -/
 @[simp]
@@ -65,7 +65,7 @@ theorem relativeCosetAction_mk
     (A : Rep.{v} ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     (a : ambientFixedAddSubgroup A L) (k : K.toSubgroup) :
-    relativeCosetAction A K L hLK a (QuotientGroup.mk k) = A.ρ k.1 a.1 :=
+    relativeCosetAction A K L hLK a (QuotientGroup.mk k) = A.ρ k.val a.val :=
   rfl
 
 /-- Left multiplication permutes the cosets of an arbitrary subgroup. -/
@@ -97,10 +97,10 @@ theorem relativeCosetAction_add
     relativeCosetAction A K L hLK (a + b) q =
       relativeCosetAction A K L hLK a q +
         relativeCosetAction A K L hLK b q := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro k
   simp only [relativeCosetAction_mk]
-  exact map_add (A.ρ k.1) a.1 b.1
+  exact map_add (A.ρ k.val) a.val b.val
 
 /-- Every relative coset acts trivially on the zero fixed element. -/
 @[simp]
@@ -109,10 +109,10 @@ theorem relativeCosetAction_zero
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) :
     relativeCosetAction A K L hLK 0 q = 0 := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro k
   simp only [relativeCosetAction_mk]
-  exact map_zero (A.ρ k.1)
+  exact map_zero (A.ρ k.val)
 
 /-- The relative norm value is fixed by the base subgroup action. -/
 theorem relativeNormValue_fixed
@@ -120,18 +120,18 @@ theorem relativeNormValue_fixed
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     [Finite (K.toSubgroup ⧸ extensionSubgroup K L hLK)]
     (a : ambientFixedAddSubgroup A L) (k : K.toSubgroup) :
-    A.ρ k.1 (relativeNormValue A K L hLK a) =
+    A.ρ k.val (relativeNormValue A K L hLK a) =
       relativeNormValue A K L hLK a := by
   let := Fintype.ofFinite (K.toSubgroup ⧸ extensionSubgroup K L hLK)
   have hterm : ∀ q : K.toSubgroup ⧸ extensionSubgroup K L hLK,
-      A.ρ k.1 (relativeCosetAction A K L hLK a q) =
+      A.ρ k.val (relativeCosetAction A K L hLK a q) =
         relativeCosetAction A K L hLK a
           (leftMulCosetEquiv (extensionSubgroup K L hLK) k q) := by
     intro q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro x
     simp only [relativeCosetAction_mk, leftMulCosetEquiv_mk]
-    change A.ρ k.1 (A.ρ x.1 a.1) = A.ρ (k.1 * x.1) a.1
+    change A.ρ k.val (A.ρ x.val a.val) = A.ρ (k.val * x.val) a.val
     rw [map_mul]
     rfl
   rw [relativeNormValue]

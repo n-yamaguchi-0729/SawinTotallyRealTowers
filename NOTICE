@@ -1,11 +1,56 @@
 COPYRIGHT AND THIRD-PARTY NOTICES
 
+Nyll source and documentation © 2026 Naganori Yamaguchi, except as credited.
 Apache License, Version 2.0. See LICENSE.
-The following notices apply only to the Lean files included in this extract.
-Source-specific copyright and author notices remain in those files.
+
+This distribution is part of NYLL. It uses Lean, Mathlib and Stacks as
+external dependencies. Their licenses and attribution apply separately.
+https://github.com/leanprover/lean4
+https://github.com/leanprover-community/mathlib4
+https://github.com/n-yamaguchi-0729/Stacks
+
+The following credits preserve source history from the public NYLL snapshot
+https://github.com/n-yamaguchi-0729/NYLL/blob/62bbd45d58434d117905b0afd54fd487db8dd101/NOTICE
+Current proofs and imports may differ. Credits for files that moved or
+left the distribution are marked as historical. Retaining these records
+does not reassign ownership or certify the current build.
+
+Anthropic FLT: SchemeTheory
+---------------------------
+
+Copyright 2026 Anthropic, PBC.
+License: Apache License, Version 2.0.
+Included-file source mapping: Nyll/SchemeTheory/ANTHROPIC_FLT_SOURCE.md
+Preserved upstream NOTICE: Nyll/SchemeTheory/ANTHROPIC_FLT_NOTICE
+Preserved earlier-source attribution: Nyll/SchemeTheory/ANTHROPIC_FLT_ATTRIBUTION.md
+Earlier copyright holders and authors are not replaced by Anthropic.
+
+Current paths with earlier attribution
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nyll/SchemeTheory/RingTheory/Localization/InertiaDegree.lean
+
+Anthropic FLT: ValuedFieldTheory
+--------------------------------
+
+Copyright 2026 Anthropic, PBC.
+License: Apache License, Version 2.0.
+Included-file source mapping: Nyll/ValuedFieldTheory/ANTHROPIC_FLT_SOURCE.md
+Preserved upstream NOTICE: Nyll/ValuedFieldTheory/ANTHROPIC_FLT_NOTICE
+Preserved earlier-source attribution: Nyll/ValuedFieldTheory/ANTHROPIC_FLT_ATTRIBUTION.md
+Earlier copyright holders and authors are not replaced by Anthropic.
+
+Current paths with earlier attribution
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nyll/ValuedFieldTheory/Valuation/Completion/LaurentBaseChange.lean
+Nyll/ValuedFieldTheory/Valuation/Subring/Discrete/EqValuationSubringAtPrime.lean
 
 Additional source-specific credits
 ----------------------------------
+
+Current paths with earlier attribution
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Nyll/SawinTotallyRealTowers/MartinetCorollary.lean
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
@@ -23,7 +68,7 @@ Statement adapted from Formal Conjectures:
 https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/ErdosProblems/90.lean#L193
 Original statement: Copyright 2025 The Formal Conjectures Authors; Apache 2.0.
 
-Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/LeanEvalAdapter.lean
+Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ShafarevichRelationRankBound.lean
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
@@ -31,7 +76,10 @@ Statement adapted from Lean Eval:
 https://github.com/leanprover/lean-eval/blob/4ae7061fe4b0b70dcb7fe24fdee067b68636226b/generated/shafarevich_relation_rank_bound/Challenge.lean
 Lean Eval repository: Copyright 2026 Lean FRO, LLC; Apache 2.0.
 
-Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ShafarevichRelationRankBound.lean
+Historical paths in the preceding distribution
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/LeanEvalAdapter.lean
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)

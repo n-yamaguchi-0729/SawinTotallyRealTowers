@@ -57,7 +57,7 @@ noncomputable def finitePlaceExtensionAdicCompletionMap
   (finitePlaceExtensionAdicCompletionRingEquiv
       (K := K) (L := L) w a).toRingHom.comp
     ((AbsoluteValue.completionMap
-      (HeightOneSpectrum.adicAbv K w) a.1 a.2).comp
+      (HeightOneSpectrum.adicAbv K w) a.val a.property).comp
       (finitePlaceCompletionAlgEquiv w).symm.toRingHom)
 
 /-- The exact-extension completion map agrees with the field embedding
@@ -87,7 +87,7 @@ theorem finitePlaceExtensionAdicCompletionMap_coe
     finitePlaceExtensionAdicCompletionRingEquiv
         (K := K) (L := L) w a
         (AbsoluteValue.completionMap
-          (HeightOneSpectrum.adicAbv K w) a.1 a.2
+          (HeightOneSpectrum.adicAbv K w) a.val a.property
           ((finitePlaceCompletionAlgEquiv w).symm
             (x : w.adicCompletion K))) =
       _
@@ -116,7 +116,7 @@ theorem finitePlaceExtensionAdicCompletionMap_continuous
       (finitePlaceExtensionCompletionRingEquiv_continuous
         (K := K) (L := L) w a)).comp
       ((AbsoluteValue.completionMap_isometry
-        (HeightOneSpectrum.adicAbv K w) a.1 a.2).continuous.comp
+        (HeightOneSpectrum.adicAbv K w) a.val a.property).continuous.comp
         hrelative.continuous)
 
 /-- The exact-extension construction and the canonical completion of the
@@ -191,9 +191,9 @@ theorem finitePlaceAdicCompletionMap_moduleFinite
     (w : HeightOneSpectrum (𝓞 K))
     (W : {W : HeightOneSpectrum (𝓞 L) //
       finitePlaceBelow (K := K) W = w}) :
-    letI : Algebra (w.adicCompletion K) (W.1.adicCompletion L) :=
+    letI : Algebra (w.adicCompletion K) (W.val.adicCompletion L) :=
       (finitePlaceAdicCompletionMap K L w W).toAlgebra
-    Module.Finite (w.adicCompletion K) (W.1.adicCompletion L) := by
+    Module.Finite (w.adicCompletion K) (W.val.adicCompletion L) := by
   classical
   obtain ⟨a, rfl⟩ :=
     (finitePlaceExtensionEquivAbove
@@ -204,41 +204,39 @@ theorem finitePlaceAdicCompletionMap_moduleFinite
   let : Algebra
       (w.adicCompletion K)
       ((finitePlaceExtensionEquivAbove
-        (K := K) (L := L) w a).1.adicCompletion L) :=
+        (K := K) (L := L) w a).val.adicCompletion L) :=
     (finitePlaceAdicCompletionMap K L w
       (finitePlaceExtensionEquivAbove
         (K := K) (L := L) w a)).toAlgebra
   let : Module
       (w.adicCompletion K)
       ((finitePlaceExtensionEquivAbove
-        (K := K) (L := L) w a).1.adicCompletion L) :=
+        (K := K) (L := L) w a).val.adicCompletion L) :=
     Algebra.toModule
   let : Algebra (w.adicCompletion K) vK.Completion :=
     (finitePlaceCompletionAlgEquiv w).symm.toRingHom.toAlgebra
-  let : Algebra vK.Completion a.1.Completion :=
-    AbsoluteValue.completionAlgebra vK a.1 a.2
-  let : Algebra (w.adicCompletion K) a.1.Completion :=
-    ((algebraMap vK.Completion a.1.Completion).comp
+  let : Algebra vK.Completion a.val.Completion :=
+    AbsoluteValue.completionAlgebra vK a.val a.property
+  let : Algebra (w.adicCompletion K) a.val.Completion :=
+    ((algebraMap vK.Completion a.val.Completion).comp
       (finitePlaceCompletionAlgEquiv w).symm.toRingHom).toAlgebra
   let : IsScalarTower
-      (w.adicCompletion K) vK.Completion a.1.Completion :=
+      (w.adicCompletion K) vK.Completion a.val.Completion :=
     IsScalarTower.of_algebraMap_eq' rfl
   let : Module.Finite (w.adicCompletion K) vK.Completion :=
     Module.Finite.of_surjective
       (Algebra.linearMap (w.adicCompletion K) vK.Completion)
       (finitePlaceCompletionAlgEquiv w).symm.surjective
-  let : Module.Finite vK.Completion a.1.Completion :=
+  let : Module.Finite vK.Completion a.val.Completion :=
     completionModuleFinite vK hvK a
-  let : Module.Finite (w.adicCompletion K) a.1.Completion :=
-    Module.Finite.trans vK.Completion a.1.Completion
+  let : Module.Finite (w.adicCompletion K) a.val.Completion :=
+    Module.Finite.trans vK.Completion a.val.Completion
   let e :
-      a.1.Completion ≃ₐ[w.adicCompletion K]
+      a.val.Completion ≃ₐ[w.adicCompletion K]
         (finitePlaceExtensionEquivAbove
-          (K := K) (L := L) w a).1.adicCompletion L :=
-    { __ :=
-        finitePlaceExtensionAdicCompletionRingEquiv
-          (K := K) (L := L) w a
-      commutes' := fun x => by
+          (K := K) (L := L) w a).val.adicCompletion L :=
+    AlgEquiv.ofCommutes (finitePlaceExtensionAdicCompletionRingEquiv
+      (K := K) (L := L) w a) fun x => by
         change
           finitePlaceExtensionAdicCompletionMap K L w a x =
             finitePlaceAdicCompletionMap K L w
@@ -246,7 +244,7 @@ theorem finitePlaceAdicCompletionMap_moduleFinite
                 (K := K) (L := L) w a) x
         exact
           finitePlaceExtensionAdicCompletionMap_eq_finitePlaceAdicCompletionMap
-            K L w a x }
+            K L w a x
   exact Module.Finite.equiv e.toLinearEquiv
 
 /-- The norm of the image under the concrete adic-completion map is
@@ -263,16 +261,16 @@ theorem finitePlaceExtensionAdicCompletionMap_norm
     ‖finitePlaceExtensionAdicCompletionRingEquiv
         (K := K) (L := L) w a
         (AbsoluteValue.completionMap
-          (HeightOneSpectrum.adicAbv K w) a.1 a.2
+          (HeightOneSpectrum.adicAbv K w) a.val a.property
           ((finitePlaceCompletionAlgEquiv w).symm x))‖ =
       _
   rw [
     finitePlaceExtensionAdicCompletionRingEquiv_norm,
     (AbsoluteValue.completionMap_isometry
-      (HeightOneSpectrum.adicAbv K w) a.1 a.2).norm_map_of_map_zero
+      (HeightOneSpectrum.adicAbv K w) a.val a.property).norm_map_of_map_zero
         (map_zero
           (AbsoluteValue.completionMap
-            (HeightOneSpectrum.adicAbv K w) a.1 a.2)),
+            (HeightOneSpectrum.adicAbv K w) a.val a.property)),
     finitePlaceCompletionAlgEquiv_symm_norm]
 
 /-- The canonical map between concrete adic completions preserves the
@@ -311,9 +309,8 @@ theorem finitePlaceExtensionAdicCompletionMap_valued
       (HeightOneSpectrum.adicAbv K w) L)
     (x : w.adicCompletion K) :
     Valued.v (finitePlaceExtensionAdicCompletionMap K L w a x) =
-      Valued.v x ^ w.asIdeal.ramificationIdx'
-        (finitePlaceExtensionCentre
-          (K := K) (L := L) w a).asIdeal := by
+      Valued.v x ^ (finitePlaceExtensionCentre
+        (K := K) (L := L) w a).asIdeal.ramificationIdx (𝓞 K) := by
   let W :=
     finitePlaceExtensionCentre
       (K := K) (L := L) w a
@@ -323,9 +320,8 @@ theorem finitePlaceExtensionAdicCompletionMap_valued
   by_cases hx : x = 0
   · subst x
     have he :
-        w.asIdeal.ramificationIdx' W.asIdeal ≠ 0 :=
-      Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver
-        W.asIdeal w.ne_bot
+        W.asIdeal.ramificationIdx (𝓞 K) ≠ 0 :=
+      (Ideal.ramificationIdx_pos (R := 𝓞 K) W.asIdeal).ne'
     simp only [map_zero]
     exact (zero_pow he).symm
   obtain ⟨r, hr⟩ := Valued.exists_coe_eq_v x.toCompletion
@@ -342,9 +338,12 @@ theorem finitePlaceExtensionAdicCompletionMap_valued
     simpa using this
   let z : w.adicCompletion K := x * (k : w.adicCompletion K)⁻¹
   have hzval : Valued.v z = 1 := by
-    simp [z, hkval, hx]
+    unfold z
+    rw [map_mul, map_inv₀, HeightOneSpectrum.valuedAdicCompletion_eq_valuation', hkval]
+    apply mul_inv_cancel₀
+    rwa [Ne, map_eq_zero]
   have hznorm : ‖z‖ = 1 := by
-    simp [FinitePlace.norm_def, hzval]
+    simp only [FinitePlace.norm_def, hzval, map_one, NNReal.coe_one]
   have hmapznorm :
       ‖finitePlaceExtensionAdicCompletionMap K L w a z‖ = 1 := by
     rw [finitePlaceExtensionAdicCompletionMap_norm, hznorm, Real.one_rpow]
@@ -389,11 +388,10 @@ theorem finitePlaceExtensionAdicCompletionMap_valued
           rw [finitePlaceExtensionAdicCompletionMap_coe,
             HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
     _ = (w.valuation K k) ^
-          w.asIdeal.ramificationIdx' W.asIdeal := by
-      rw [Ideal.ramificationIdx'_eq_ramificationIdx w.asIdeal W.asIdeal w.ne_bot]
+          W.asIdeal.ramificationIdx (𝓞 K) := by
       exact (HeightOneSpectrum.valuation_liesOver L w W k).symm
     _ = Valued.v x ^
-          w.asIdeal.ramificationIdx' W.asIdeal := by
+          W.asIdeal.ramificationIdx (𝓞 K) := by
       rw [hkval]
 
 /-- Under the canonical map to a place above `w`, the completed
@@ -404,7 +402,7 @@ theorem finitePlaceAdicCompletionMap_valued
       finitePlaceBelow (K := K) W = w})
     (x : w.adicCompletion K) :
     Valued.v (finitePlaceAdicCompletionMap K L w W x) =
-      Valued.v x ^ w.asIdeal.ramificationIdx' W.1.asIdeal := by
+      Valued.v x ^ W.val.asIdeal.ramificationIdx (𝓞 K) := by
   obtain ⟨a, rfl⟩ :=
     (finitePlaceExtensionEquivAbove
       (K := K) (L := L) w).surjective W

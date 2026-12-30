@@ -43,13 +43,13 @@ noncomputable def zHatContinuousAddEquivPrimeProduct :
     continuous_invFun :=
       zHatContinuousMulEquivPrimeProduct.continuous_invFun }
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+local instance (p : Nat.Primes) : Fact p.val.Prime :=
+  ⟨p.property⟩
 
 /-- The canonical topological Chinese-remainder equivalence on unit
 groups. -/
 noncomputable def zHatUnitsContinuousMulEquivPrimeProduct :
-    ZHatˣ ≃ₜ* ((p : Nat.Primes) → ℤ_[p.1]ˣ) :=
+    ZHatˣ ≃ₜ* ((p : Nat.Primes) → ℤ_[p.val]ˣ) :=
   (Units.mapContinuousMulEquiv
     zHatContinuousMulEquivPrimeProduct).trans
       ContinuousMulEquiv.piUnits
@@ -59,7 +59,7 @@ equivalence is the canonical `p`-adic coordinate map. -/
 @[simp]
 theorem zHatUnitsContinuousMulEquivPrimeProduct_coe_apply
     (u : ZHatˣ) (p : Nat.Primes) :
-    (zHatUnitsContinuousMulEquivPrimeProduct u p : ℤ_[p.1]) =
+    (zHatUnitsContinuousMulEquivPrimeProduct u p : ℤ_[p.val]) =
       zHatToPadicInt p (u : ZHat) :=
   rfl
 

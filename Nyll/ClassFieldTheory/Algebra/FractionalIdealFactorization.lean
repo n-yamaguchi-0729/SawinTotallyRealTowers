@@ -84,7 +84,7 @@ theorem count_coeIdeal_eq_multiplicity (v : HeightOneSpectrum R) {I : Ideal R}
   classical
   rw [FractionalIdeal.count_coeIdeal F v hI,
     Ideal.count_associates_factors_eq hI v.isPrime v.ne_bot,
-    v.count_normalizedFactors_eq_multiplicity hI]
+    Ideal.count_normalizedFactors_eq_multiplicity v.asIdeal I]
 
 /-- A nonzero integral ideal has nonzero prime multiplicity exactly when it lies in the prime. -/
 theorem multiplicity_ne_zero_iff_le (v : HeightOneSpectrum R) {I : Ideal R} (hI : I ≠ ⊥) :

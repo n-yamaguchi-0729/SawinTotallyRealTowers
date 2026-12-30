@@ -98,7 +98,7 @@ theorem equalCharacteristicLubinTateIntegralPiPolynomialIterate_monic
     (F : LocalField.{u, v} K) (n : ℕ) :
     (equalCharacteristicLubinTateIntegralPiPolynomialIterate F n).Monic := by
   induction n with
-  | zero => simp [equalCharacteristicLubinTateIntegralPiPolynomialIterate]
+  | zero => exact Polynomial.monic_X
   | succ n ih =>
       rw [equalCharacteristicLubinTateIntegralPiPolynomialIterate_succ]
       exact (equalCharacteristicLubinTateIntegralPiPolynomial_monic F).comp ih
@@ -114,9 +114,9 @@ theorem equalCharacteristicLubinTateIntegralPiPolynomial_map
     (equalCharacteristicLubinTateIntegralPiPolynomial F).map
         (algebraMap F.residueField⟦X⟧ F.residueField⸨X⸩) =
       equalCharacteristicLubinTatePiPolynomial F := by
-  simp [equalCharacteristicLubinTateIntegralPiPolynomial,
-    equalCharacteristicLubinTatePiPolynomial,
-    equalCharacteristicLaurentUniformizer]
+  rw [equalCharacteristicLubinTateIntegralPiPolynomial, Polynomial.map_add,
+    Polynomial.map_pow, Polynomial.map_mul, Polynomial.map_X, Polynomial.map_C,
+    equalCharacteristicLubinTatePiPolynomial, equalCharacteristicLaurentUniformizer]
 
 /-- Base change commutes with iteration of the integral `π`-polynomial. -/
 theorem equalCharacteristicLubinTateIntegralPiPolynomialIterate_map
@@ -125,9 +125,7 @@ theorem equalCharacteristicLubinTateIntegralPiPolynomialIterate_map
         (algebraMap F.residueField⟦X⟧ F.residueField⸨X⸩) =
       equalCharacteristicLubinTatePiPolynomialIterate F n := by
   induction n with
-  | zero =>
-      simp [equalCharacteristicLubinTateIntegralPiPolynomialIterate,
-        equalCharacteristicLubinTatePiPolynomialIterate]
+  | zero => exact Polynomial.map_X _
   | succ n ih =>
       rw [equalCharacteristicLubinTateIntegralPiPolynomialIterate_succ,
         equalCharacteristicLubinTatePiPolynomialIterate_succ,
@@ -140,7 +138,9 @@ theorem equalCharacteristicLubinTateIntegralPiPolynomial_map_constantCoeff
     (equalCharacteristicLubinTateIntegralPiPolynomial F).map
         (PowerSeries.constantCoeff (R := F.residueField)) =
       Polynomial.X ^ Nat.card F.residueField := by
-  simp [equalCharacteristicLubinTateIntegralPiPolynomial]
+  simp only [equalCharacteristicLubinTateIntegralPiPolynomial, Polynomial.map_add,
+    Polynomial.map_pow, Polynomial.map_X, Polynomial.map_mul, Polynomial.map_C,
+    PowerSeries.constantCoeff_X, map_zero, zero_mul, add_zero]
 
 /-- Reducing coefficients sends the `n`-fold integral `π`-iterate to `X ^ (q ^ n)`. -/
 theorem equalCharacteristicLubinTateIntegralPiPolynomialIterate_map_constantCoeff
@@ -150,27 +150,25 @@ theorem equalCharacteristicLubinTateIntegralPiPolynomialIterate_map_constantCoef
       Polynomial.X ^ (Nat.card F.residueField ^ n) := by
   induction n with
   | zero =>
-      simp [equalCharacteristicLubinTateIntegralPiPolynomialIterate]
+      rw [pow_zero, pow_one]
+      exact Polynomial.map_X _
   | succ n ih =>
       rw [equalCharacteristicLubinTateIntegralPiPolynomialIterate_succ,
         Polynomial.map_comp,
         equalCharacteristicLubinTateIntegralPiPolynomial_map_constantCoeff,
         ih]
-      simp [← pow_mul, pow_succ]
+      simp only [Polynomial.pow_comp, Polynomial.X_comp, ← pow_mul, pow_succ]
 
 /-- Every integral `π`-iterate vanishes at zero. -/
 theorem equalCharacteristicLubinTateIntegralPiPolynomialIterate_eval_zero
     (F : LocalField.{u, v} K) (n : ℕ) :
     (equalCharacteristicLubinTateIntegralPiPolynomialIterate F n).eval 0 = 0 := by
-  induction n with
-  | zero =>
-      simp [equalCharacteristicLubinTateIntegralPiPolynomialIterate]
-  | succ n ih =>
-      rw [equalCharacteristicLubinTateIntegralPiPolynomialIterate_succ,
-        Polynomial.eval_comp, ih]
-      simp [equalCharacteristicLubinTateIntegralPiPolynomial,
-        ne_of_gt (Nat.zero_lt_one.trans
-          (Finite.one_lt_card : 1 < Nat.card F.residueField))]
+  rw [equalCharacteristicLubinTateIntegralPiPolynomialIterate,
+    Polynomial.iterate_comp_eval, Polynomial.eval_X]
+  apply Function.iterate_fixed
+  have hq : Nat.card F.residueField ≠ 0 := Nat.card_pos.ne'
+  rw [equalCharacteristicLubinTateIntegralPiPolynomial, Polynomial.eval_add,
+    Polynomial.eval_X_pow, zero_pow hq, Polynomial.eval_mul_X, mul_zero, add_zero]
 
 /-- The integral lift of the primitive level-`n+1` polynomial. -/
 noncomputable def equalCharacteristicLubinTateIntegralPrimitivePolynomial
@@ -226,9 +224,9 @@ theorem equalCharacteristicLubinTateIntegralPrimitivePolynomial_map
     (equalCharacteristicLubinTateIntegralPrimitivePolynomial F n).map
         (algebraMap F.residueField⟦X⟧ F.residueField⸨X⸩) =
       equalCharacteristicLubinTatePrimitivePolynomial F n := by
-  simp [equalCharacteristicLubinTateIntegralPrimitivePolynomial,
-    equalCharacteristicLubinTatePrimitivePolynomial,
-    equalCharacteristicLubinTateIntegralPiPolynomialIterate_map,
+  rw [equalCharacteristicLubinTateIntegralPrimitivePolynomial, Polynomial.map_add,
+    Polynomial.map_pow, equalCharacteristicLubinTateIntegralPiPolynomialIterate_map,
+    Polynomial.map_C, equalCharacteristicLubinTatePrimitivePolynomial,
     equalCharacteristicLaurentUniformizer]
 
 /-- Reducing the integral primitive polynomial yields its leading monomial. -/
@@ -238,20 +236,20 @@ theorem equalCharacteristicLubinTateIntegralPrimitivePolynomial_map_constantCoef
         (PowerSeries.constantCoeff (R := F.residueField)) =
       Polynomial.X ^
         ((Nat.card F.residueField - 1) * Nat.card F.residueField ^ n) := by
-  simp [equalCharacteristicLubinTateIntegralPrimitivePolynomial,
-    equalCharacteristicLubinTateIntegralPiPolynomialIterate_map_constantCoeff,
-    ← pow_mul, Nat.mul_comm]
+  simp only [equalCharacteristicLubinTateIntegralPrimitivePolynomial, Polynomial.map_add,
+    Polynomial.map_pow, equalCharacteristicLubinTateIntegralPiPolynomialIterate_map_constantCoeff,
+    ← pow_mul, Polynomial.map_C, PowerSeries.constantCoeff_X, map_zero, add_zero, Nat.mul_comm]
 
 /-- The integral primitive polynomial has constant coefficient `X`. -/
 theorem equalCharacteristicLubinTateIntegralPrimitivePolynomial_coeff_zero
     (F : LocalField.{u, v} K) (n : ℕ) :
     (equalCharacteristicLubinTateIntegralPrimitivePolynomial F n).coeff 0 =
       (PowerSeries.X : F.residueField⟦X⟧) := by
-  rw [Polynomial.coeff_zero_eq_eval_zero]
-  simp [equalCharacteristicLubinTateIntegralPrimitivePolynomial,
-    equalCharacteristicLubinTateIntegralPiPolynomialIterate_eval_zero,
-    ne_of_gt (Nat.sub_pos_of_lt
-      (Finite.one_lt_card : 1 < Nat.card F.residueField))]
+  have hq : Nat.card F.residueField - 1 ≠ 0 := (Nat.sub_pos_of_lt Finite.one_lt_card).ne'
+  rw [Polynomial.coeff_zero_eq_eval_zero, equalCharacteristicLubinTateIntegralPrimitivePolynomial,
+    Polynomial.eval_add, Polynomial.eval_pow,
+    equalCharacteristicLubinTateIntegralPiPolynomialIterate_eval_zero, zero_pow hq,
+    zero_add, Polynomial.eval_C]
 
 /-- The power-series parameter `X` does not lie in the square of its principal ideal. -/
 theorem powerSeries_X_notMem_span_X_sq

@@ -65,7 +65,7 @@ theorem abstractFixedField_isGalois_of_base_normal
           g * h * g⁻¹ ∈ H.toSubgroup :=
     (Subgroup.normal_subgroupOf_iff (le_baseField H)).1 hrelative
   let : H.toSubgroup.Normal :=
-    { conj_mem := fun h hh g => hconj h g hh (by simp [B, baseField]) }
+    { conj_mem := fun h hh g => hconj h g hh (by simp only [baseField, Subgroup.mem_top, B]) }
   apply (InfiniteGalois.normal_iff_isGalois
     (abstractFixedField K (SeparableClosure K) H)).1
   have hfix :

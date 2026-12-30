@@ -32,9 +32,9 @@ noncomputable def tateH0FixedCycle
     (a : fixedSubgroup G A) :
     (tateComplex (Rep.ofMulDistribMulAction G A)).cycles 0 :=
   TateCohomology.fixedCycle (Rep.ofMulDistribMulAction G A)
-    ⟨Additive.ofMul a.1, fun g => by
+    ⟨Additive.ofMul a.val, fun g => by
       apply Additive.ofMul.injective
-      exact a.2 g⟩
+      exact a.property g⟩
 
 /-- The fixed cycle has the original fixed element as its degree-zero cochain. -/
 theorem tateH0FixedCycle_iCycles
@@ -47,7 +47,7 @@ theorem tateH0FixedCycle_iCycles
       (groupCohomology.cochainsIso₀ M).inv
         (by
           change Additive A
-          exact Additive.ofMul a.1) := by
+          exact Additive.ofMul a.val) := by
   exact TateCohomology.fixedCycle_iCycles (Rep.ofMulDistribMulAction G A) _
 
 /-- Equivariant homomorphisms carry fixed Tate cycles to the cycles of their images. -/
@@ -59,7 +59,7 @@ theorem tateH0FixedCycle_map
     (a : fixedSubgroup G A) :
     let φ := equivariantRepHom f hf
     let b : fixedSubgroup G B :=
-      ⟨f a, fun g ↦ by rw [← hf g a, a.2 g]⟩
+      ⟨f a, fun g ↦ by rw [← hf g a, a.property g]⟩
     HomologicalComplex.cyclesMap (tateComplex.map φ) 0
         (tateH0FixedCycle a) =
       tateH0FixedCycle b := by
@@ -83,11 +83,11 @@ theorem isoZeroBoundary_fixedCycle
             change LinearMap.ker
               (groupCohomology.d₀₁
                 (Rep.ofMulDistribMulAction G A)).hom
-            exact ⟨Additive.ofMul a.1, by
+            exact ⟨Additive.ofMul a.val, by
               rw [groupCohomology.d₀₁_ker_eq_invariants]
               intro g
               apply Additive.ofMul.injective
-              exact a.2 g⟩)) := by
+              exact a.property g⟩)) := by
   exact TateCohomology.isoZeroBoundary_fixedCycle (Rep.ofMulDistribMulAction G A) _
 
 /-- The Tate-to-Herbrand comparison sends a fixed cycle to its original quotient class. -/
@@ -107,11 +107,11 @@ theorem tateH0IsoHerbrandH0_fixedCycle
   let x : S.moduleCatLeftHomologyData.K := by
     change LinearMap.ker
       (groupCohomology.d₀₁ (Rep.ofMulDistribMulAction G A)).hom
-    exact ⟨Additive.ofMul a.1, by
+    exact ⟨Additive.ofMul a.val, by
       rw [groupCohomology.d₀₁_ker_eq_invariants]
       intro g
       apply Additive.ofMul.injective
-      exact a.2 g⟩
+      exact a.property g⟩
   let y : S.cycles := S.moduleCatCyclesIso.inv x
   have hz :
       (TateCohomology.isoZeroBoundary M).hom
@@ -168,11 +168,11 @@ theorem tateH0IsoHerbrandH0_map_mk
           ((tateH0IsoHerbrandH0 (G := G) (A := A)).inv
             (Additive.ofMul (HerbrandH0.mk a)))) =
       Additive.ofMul (HerbrandH0.mk
-        (⟨f a, fun g ↦ by rw [← hf g a, a.2 g]⟩ : fixedSubgroup G B)) := by
+        (⟨f a, fun g ↦ by rw [← hf g a, a.property g]⟩ : fixedSubgroup G B)) := by
   let MA := Rep.ofMulDistribMulAction G A
   let MB := Rep.ofMulDistribMulAction G B
   let φ := equivariantRepHom f hf
-  let b : fixedSubgroup G B := ⟨f a, fun g ↦ by rw [← hf g a, a.2 g]⟩
+  let b : fixedSubgroup G B := ⟨f a, fun g ↦ by rw [← hf g a, a.property g]⟩
   have hpre :
       (tateH0IsoHerbrandH0 (G := G) (A := A)).inv
           (Additive.ofMul (HerbrandH0.mk a)) =

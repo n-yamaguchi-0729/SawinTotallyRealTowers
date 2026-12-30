@@ -61,11 +61,11 @@ the unramified reference contributes zero. -/
 theorem arithmeticStageH2LocalRamificationCharacter_apply
     (sigma : finitePlaceAbsoluteInertiaSubgroup F v) :
     arithmeticStageH2LocalRamificationCharacter F p U xU v s hs sigma =
-      Multiplicative.ofAdd (s sigma.1).left.down := by
-  change Multiplicative.ofAdd ((s sigma.1).left.down -
-      (arithmeticStageH2AbsoluteLocalLift F p U xU v sigma.1).left.down) = _
+      Multiplicative.ofAdd (s sigma.val).left.down := by
+  change Multiplicative.ofAdd ((s sigma.val).left.down -
+      (arithmeticStageH2AbsoluteLocalLift F p U xU v sigma.val).left.down) = _
   rw [arithmeticStageH2AbsoluteLocalLift_inertia F p U xU v sigma]
-  change Multiplicative.ofAdd ((s sigma.1).left.down - 0) = _
+  change Multiplicative.ofAdd ((s sigma.val).left.down - 0) = _
   rw [sub_zero]
 
 /-- The local solution is unramified precisely when its inertia character

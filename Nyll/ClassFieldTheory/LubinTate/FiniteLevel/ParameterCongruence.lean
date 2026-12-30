@@ -51,7 +51,8 @@ theorem standardLubinTatePolynomial_map_eq_of_parameter_eq
     {π ϖ : F.valuationSubring} (h : f π = f ϖ) :
     (standardLubinTatePolynomial F π).map f =
       (standardLubinTatePolynomial F ϖ).map f := by
-  simp [standardLubinTatePolynomial, h]
+  simp only [standardLubinTatePolynomial, Polynomial.map_add, Polynomial.map_mul,
+    Polynomial.map_C, h]
 
 /-- Equal images of two parameters give equal images of every compositional
 iterate of the corresponding standard polynomials. -/
@@ -64,7 +65,7 @@ theorem standardLubinTatePolynomialIterate_map_eq_of_parameter_eq
       (standardLubinTatePolynomialIterate F ϖ n).map f := by
   induction n with
   | zero =>
-      simp [standardLubinTatePolynomialIterate]
+      rfl
   | succ n ih =>
       rw [standardLubinTatePolynomialIterate_succ,
         standardLubinTatePolynomialIterate_succ,

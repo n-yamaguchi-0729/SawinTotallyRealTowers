@@ -50,7 +50,7 @@ theorem arithmeticStageH2RadicalFunctional_eq_zero_imp_inflation_eq_zero
   let S := arithmeticStageH2UniformRamifiedPlaces F n hpOdd U
   obtain ⟨gamma, hinside, houtside⟩ :=
     exists_absoluteCharacter_of_finiteSupport_radical_annihilator F n S
-      (fun v => arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U x v.1) hx
+      (fun v => arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U x v.val) hx
   let z := degreeTwoCocycleRepresentative x
   let s := H2CocycleExtension.twistByCharacter z
     (arithmeticStageH2AbsoluteGlobalLift F n hpOdd U x) gamma
@@ -72,16 +72,16 @@ theorem arithmeticStageH2RadicalFunctional_eq_zero_imp_inflation_eq_zero
           ext tau
           exact hinside ⟨v, hv⟩ tau)
       exact hkill sigma.property
-    · have hg : arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.1 = 1 :=
+    · have hg : arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.val = 1 :=
         arithmeticStageH2GlobalLiftAtFinitePlace_inertia_le_ker_of_not_mem_uniform
           F n hpOdd U x v hv sigma.property
       have hgamma := houtside v hv sigma
       apply H2CocycleExtension.ext
-      · change (arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.1).left -
-          ULift.up (gamma (finitePlaceAbsoluteDecompositionInclusion F v sigma.1)).toAdd = 0
+      · change (arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.val).left -
+          ULift.up (gamma (finitePlaceAbsoluteDecompositionInclusion F v sigma.val)).toAdd = 0
         rw [hg, hgamma]
         exact sub_self _
-      · change (arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.1).right = 1
+      · change (arithmeticStageH2GlobalLiftAtFinitePlace F n hpOdd U x v sigma.val).right = 1
         rw [hg]
         rfl
   have hQ : IsPGroup (n : ℕ) StageQuotient :=

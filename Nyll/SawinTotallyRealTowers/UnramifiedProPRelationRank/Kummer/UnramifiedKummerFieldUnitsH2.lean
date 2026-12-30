@@ -133,7 +133,7 @@ theorem unramifiedFiniteKummerTwoCocycle_isFieldUnitsCoboundary
     ∃ b : Gal(L / K) → Additive Lˣ,
       (groupCohomology.d₁₂ (Rep.ofAlgebraAutOnUnits K L)).hom b =
         (groupCohomology.mapCocycles₂ (MonoidHom.id Gal(L / K))
-          (finiteKummerCoefficientRepHom K L n hmu) c).1 := by
+          (finiteKummerCoefficientRepHom K L n hmu) c).val := by
   let d := groupCohomology.mapCocycles₂ (MonoidHom.id Gal(L / K))
     (finiteKummerCoefficientRepHom K L n hmu) c
   apply (groupCohomology.H2π_eq_zero_iff d).1

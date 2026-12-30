@@ -178,7 +178,7 @@ private theorem localNormSubgroup_isOpen_of_compatibleLocalField
     have hpreimage :
         IsClosed ((fun z : localBaseUnitSubgroup K => (z : Kˣ)) ⁻¹'
           (integerUnitNormSubgroup K L : Set Kˣ)) :=
-      hclosed.preimage continuous_subtype_val
+      hclosed.preimage continuous_subtypeVal
     rw [show
         ((localNormSubgroup K L).subgroupOf (localBaseUnitSubgroup K) :
             Set (localBaseUnitSubgroup K)) =
@@ -202,7 +202,7 @@ private theorem localNormSubgroup_isOpen_of_compatibleLocalField
       IsOpen (Subtype.val ''
         ((localNormSubgroup K L).subgroupOf (localBaseUnitSubgroup K) :
           Set (localBaseUnitSubgroup K))) :=
-    (localBaseUnitSubgroup_isOpen K).isOpenMap_subtype_val _ hrelativeOpen
+    (localBaseUnitSubgroup_isOpen K).isOpenMap_subtypeVal _ hrelativeOpen
   have himage :
       Subtype.val ''
           ((localNormSubgroup K L).subgroupOf (localBaseUnitSubgroup K) :
@@ -336,7 +336,7 @@ noncomputable def normClassContinuous :
 /-- The continuous finite local Artin map. -/
 noncomputable def localArtinMap :
     Kˣ →ₜ* TopologicalAbelianization (Gal(L / K)) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom (localReciprocityEquiv K L)).comp
+  (ContinuousMonoidHom.ofClass (localReciprocityEquiv K L)).comp
     (normClassContinuous K L)
 
 /-- Forgetting the topology and comparing finite abelianizations recovers the

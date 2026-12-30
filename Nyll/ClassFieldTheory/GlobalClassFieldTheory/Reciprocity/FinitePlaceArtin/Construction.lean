@@ -352,10 +352,10 @@ noncomputable def finitePlaceLocalArtinLocalizedAlgebra
   intro vK
   letI hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  letI : SMul K w.1.Completion := hK.toSMul
-  letI : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  letI : SMul K w.val.Completion := hK.toSMul
+  letI : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   exact inferInstance
 
 /-- The canonical finite-dimensional certificate for the localized
@@ -374,10 +374,10 @@ theorem finitePlaceLocalArtinFiniteDimensional
     RayClass.adicAbv_isNontrivial v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK w
   let : Algebra vK.Completion E :=
     finitePlaceLocalArtinLocalizedAlgebra v w
@@ -403,12 +403,12 @@ noncomputable def finitePlaceLocalToGlobalMonoidHom [IsGalois K L]
   letI : Algebra vK.Completion E :=
     finitePlaceLocalArtinLocalizedAlgebra v w
   let eD :
-      absoluteValueDecompositionGroup K w.1 ≃*
+      absoluteValueDecompositionGroup K w.val ≃*
         (E ≃ₐ[vK.Completion] E) :=
     decompositionGroupEquivAlgebraicLocalizationAut
       vK hvK w
   exact
-    (absoluteValueDecompositionGroup K w.1).subtype.comp
+    (absoluteValueDecompositionGroup K w.val).subtype.comp
       eD.symm.toMonoidHom
 
 variable [IsAbelianGalois K L]
@@ -432,10 +432,10 @@ theorem finitePlaceLocalArtinIsAbelianGalois
     RayClass.adicAbv_isNontrivial v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let : FiniteDimensional vK.Completion E :=
     finitePlaceLocalArtinFiniteDimensional
       (hKLfinite := _hKLfinite) v w
@@ -565,12 +565,12 @@ theorem finitePlaceArtinMonoidHomOfExtension_apply_normalized_universe
     letI : Algebra vK.Completion E :=
       finitePlaceLocalArtinLocalizedAlgebra v w
     let eD :
-        absoluteValueDecompositionGroup K w.1 ≃*
+        absoluteValueDecompositionGroup K w.val ≃*
           (E ≃ₐ[vK.Completion] E) :=
       decompositionGroupEquivAlgebraicLocalizationAut vK hvK w
     finitePlaceArtinMonoidHomOfExtension
         (K := K) (L := L) v w x =
-      (absoluteValueDecompositionGroup K w.1).subtype
+      (absoluteValueDecompositionGroup K w.val).subtype
         (eD.symm
           (@LocalClassFieldTheory.abelianLocalArtinMonoidHom
             vK.Completion E
@@ -613,13 +613,13 @@ theorem finitePlaceArtinMonoidHomOfExtension_apply_universe
       finitePlaceLocalArtinCompletionIsNonarchimedeanLocalField v
     let : FiniteDimensional vK.Completion E := finitePlaceLocalArtinFiniteDimensional v w
     let : IsAbelianGalois vK.Completion E := finitePlaceLocalArtinIsAbelianGalois v w hKLfinite
-    let eD : absoluteValueDecompositionGroup K w.1 ≃* (E ≃ₐ[vK.Completion] E) :=
+    let eD : absoluteValueDecompositionGroup K w.val ≃* (E ≃ₐ[vK.Completion] E) :=
       decompositionGroupEquivAlgebraicLocalizationAut vK (RayClass.adicAbv_isNontrivial v) w
     let eK : vK.Completionˣ ≃* (v.adicCompletion K)ˣ :=
       finitePlaceCompletionUnitsContinuousMulEquiv v
     finitePlaceArtinMonoidHomOfExtension
         (K := K) (L := L) v w x =
-      (absoluteValueDecompositionGroup K w.1).subtype
+      (absoluteValueDecompositionGroup K w.val).subtype
         (eD.symm
           (LocalClassFieldTheory.abelianLocalArtinMonoidHom
             vK.Completion E (eK.symm x))) := by
@@ -641,13 +641,13 @@ theorem finitePlaceArtinMonoidHomOfExtension_apply
       finitePlaceLocalArtinCompletionIsNonarchimedeanLocalField v
     let : FiniteDimensional vK.Completion E := finitePlaceLocalArtinFiniteDimensional v w
     let : IsAbelianGalois vK.Completion E := finitePlaceLocalArtinIsAbelianGalois v w hKLfinite
-    let eD : absoluteValueDecompositionGroup K w.1 ≃* (E ≃ₐ[vK.Completion] E) :=
+    let eD : absoluteValueDecompositionGroup K w.val ≃* (E ≃ₐ[vK.Completion] E) :=
       decompositionGroupEquivAlgebraicLocalizationAut vK (RayClass.adicAbv_isNontrivial v) w
     let eK : vK.Completionˣ ≃* (v.adicCompletion K)ˣ :=
       finitePlaceCompletionUnitsContinuousMulEquiv v
     finitePlaceArtinMonoidHomOfExtension
         (K := K) (L := L) v w x =
-      (absoluteValueDecompositionGroup K w.1).subtype
+      (absoluteValueDecompositionGroup K w.val).subtype
         (eD.symm
           (LocalClassFieldTheory.abelianLocalArtinMonoidHom
             vK.Completion E (eK.symm x))) := by
@@ -775,12 +775,12 @@ theorem finitePlaceArtinMonoidHomOfExtension_apply_normalized
     letI : Algebra vK.Completion E :=
       finitePlaceLocalArtinLocalizedAlgebra v w
     let eD :
-        absoluteValueDecompositionGroup K w.1 ≃*
+        absoluteValueDecompositionGroup K w.val ≃*
           (E ≃ₐ[vK.Completion] E) :=
       decompositionGroupEquivAlgebraicLocalizationAut vK hvK w
     finitePlaceArtinMonoidHomOfExtension
         (K := K) (L := L) v w x =
-      (absoluteValueDecompositionGroup K w.1).subtype
+      (absoluteValueDecompositionGroup K w.val).subtype
         (eD.symm
           (@LocalClassFieldTheory.abelianLocalArtinMonoidHom
             vK.Completion E
@@ -847,7 +847,7 @@ theorem finitePlaceLocalToGlobalMonoidHom_apply_pow_of_localized_action
       letI : Algebra vK.Completion E :=
         finitePlaceLocalArtinLocalizedAlgebra v w
       let eLoc : L →+* E :=
-        AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+        AbsoluteValue.toAlgebraicLocalization vK w.val w.property
       eLoc z = zLocal)
     (hlocal : sigma zLocal = zLocal ^ e) :
     finitePlaceLocalToGlobalMonoidHom
@@ -857,11 +857,11 @@ theorem finitePlaceLocalToGlobalMonoidHom_apply_pow_of_localized_action
   let E := LocalizedCompletion vK w
   let : Algebra vK.Completion E :=
     finitePlaceLocalArtinLocalizedAlgebra v w
-  let eD : absoluteValueDecompositionGroup K w.1 ≃* Gal(E / vK.Completion) :=
+  let eD : absoluteValueDecompositionGroup K w.val ≃* Gal(E / vK.Completion) :=
     decompositionGroupEquivAlgebraicLocalizationAut vK hvK w
   let eLoc : L →+* E :=
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
-  let delta : absoluteValueDecompositionGroup K w.1 := eD.symm sigma
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property
+  let delta : absoluteValueDecompositionGroup K w.val := eD.symm sigma
   have hDecomposition : eD delta = sigma := eD.apply_symm_apply sigma
   apply eLoc.injective
   calc

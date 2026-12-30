@@ -49,8 +49,7 @@ namespace Reciprocity
 
 open LocalFieldTheory.DiscreteValuationField.Examples.Qp
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+attribute [local instance] rationalCyclotomicPrimeFact
 
 /-- The rational `p`-unit has value one for the height-one valuation
 corresponding to `p`. -/
@@ -71,7 +70,7 @@ theorem rationalPrimeUnit_heightOneValuation_eq_one
   change
     (if (rationalPrimeUnit x p : ℚ) = 0 then 0
       else WithZero.exp
-        (-padicValRat p.1 (rationalPrimeUnit x p : ℚ))) =
+        (-padicValRat p.val (rationalPrimeUnit x p : ℚ))) =
       1
   rw [ite_eq_right (Units.ne_zero _), padicValRat_rationalPrimeUnit]
   rfl
@@ -80,10 +79,10 @@ theorem rationalPrimeUnit_heightOneValuation_eq_one
 the standard local field `ℚ_[p]`. -/
 def rationalPrimeUnitValuationSubringUnit
     (x : ℚˣ) (p : Nat.Primes) :
-    (padicLocalField p.1).valuationSubringˣ :=
+    (padicLocalField p.val).valuationSubringˣ :=
   Units.map
       (padicIntEquivValuationSubring
-        p.1).toMonoidHom
+        p.val).toMonoidHom
     (padicIntUnitOfRat p
       (rationalPrimeUnit x p : ℚ)
       (Units.ne_zero _)
@@ -95,18 +94,18 @@ unit recovers the rational `p`-unit in `ℚ_[p]`. -/
 theorem rationalPrimeUnitValuationSubringUnit_coe
     (x : ℚˣ) (p : Nat.Primes) :
     ((rationalPrimeUnitValuationSubringUnit x p :
-        (padicLocalField p.1).valuationSubring) :
-      ℚ_[p.1]) =
-        ((rationalPrimeUnit x p : ℚ) : ℚ_[p.1]) := by
+        (padicLocalField p.val).valuationSubring) :
+      ℚ_[p.val]) =
+        ((rationalPrimeUnit x p : ℚ) : ℚ_[p.val]) := by
   change
-    ((padicIntEquivValuationSubring p.1
+    ((padicIntEquivValuationSubring p.val
         (padicIntUnitOfRat p
           (rationalPrimeUnit x p : ℚ)
           (Units.ne_zero _)
           (padicValRat_rationalPrimeUnit x p)) :
-        (padicLocalField p.1).valuationSubring) :
-      ℚ_[p.1]) =
-        ((rationalPrimeUnit x p : ℚ) : ℚ_[p.1])
+        (padicLocalField p.val).valuationSubring) :
+      ℚ_[p.val]) =
+        ((rationalPrimeUnit x p : ℚ) : ℚ_[p.val])
   rw [
     padicIntEquivValuationSubring_coe,
     padicIntUnitOfRat_coe]
@@ -116,16 +115,16 @@ ordinary embedding of that rational unit into `ℚ_[p]`. -/
 theorem standardLubinTateUnitFactorFieldUnit_rationalPrimeUnit
     (x : ℚˣ) (p : Nat.Primes) :
     LubinTate.standardLubinTateUnitFactorFieldUnit
-        (padicLocalField p.1)
+        (padicLocalField p.val)
         (rationalPrimeUnitValuationSubringUnit x p) =
-      Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom
+      Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom
         (rationalPrimeUnit x p) := by
   apply Units.ext
   change
     ((rationalPrimeUnitValuationSubringUnit x p :
-        (padicLocalField p.1).valuationSubring) :
-      ℚ_[p.1]) =
-        algebraMap ℚ ℚ_[p.1] (rationalPrimeUnit x p : ℚ)
+        (padicLocalField p.val).valuationSubring) :
+      ℚ_[p.val]) =
+        algebraMap ℚ ℚ_[p.val] (rationalPrimeUnit x p : ℚ)
   exact rationalPrimeUnitValuationSubringUnit_coe x p
 
 /-- The standard multiplicative Lubin--Tate base uniformizer is exactly the
@@ -134,17 +133,17 @@ theorem standardLubinTateBaseUniformizerUnit_eq_rationalPrimeGenerator
     (p : Nat.Primes) :
     LubinTate.standardLubinTateBaseUniformizerUnit
         (LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-          p.1) =
-      Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom
-        (Units.mk0 (p.1 : ℚ) (by
-          exact_mod_cast p.2.ne_zero)) := by
+          p.val) =
+      Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom
+        (Units.mk0 (p.val : ℚ) (by
+          exact_mod_cast p.property.ne_zero)) := by
   apply Units.ext
   change
     ((padicIntEquivValuationSubring
-        p.1 (p.1 : ℤ_[p.1]) :
-      (padicLocalField p.1).valuationSubring) :
-        ℚ_[p.1]) =
-      algebraMap ℚ ℚ_[p.1] (p.1 : ℚ)
+        p.val (p.val : ℤ_[p.val]) :
+      (padicLocalField p.val).valuationSubring) :
+        ℚ_[p.val]) =
+      algebraMap ℚ ℚ_[p.val] (p.val : ℚ)
   rw [padicIntEquivValuationSubring_coe, PadicInt.coe_natCast, map_natCast]
 
 /-- Restoring the removed `p`-power recovers the original rational field
@@ -152,24 +151,24 @@ unit.  This is the multiplicative factorization used after completion. -/
 theorem rationalPrimeUnit_mul_primeGenerator_zpow
     (x : ℚˣ) (p : Nat.Primes) :
     rationalPrimeUnit x p *
-        (Units.mk0 (p.1 : ℚ) (by
-          exact_mod_cast p.2.ne_zero)) ^
-          padicValRat p.1 (x : ℚ) =
+        (Units.mk0 (p.val : ℚ) (by
+          exact_mod_cast p.property.ne_zero)) ^
+          padicValRat p.val (x : ℚ) =
       x := by
   rw [rationalPrimeUnit]
   calc
-    ((Units.mk0 (p.1 : ℚ) (by
-          exact_mod_cast p.2.ne_zero)) ^
-        (-padicValRat p.1 (x : ℚ)) * x) *
-          (Units.mk0 (p.1 : ℚ) (by
-            exact_mod_cast p.2.ne_zero)) ^
-            padicValRat p.1 (x : ℚ) =
-        x * ((Units.mk0 (p.1 : ℚ) (by
-              exact_mod_cast p.2.ne_zero)) ^
-            (-padicValRat p.1 (x : ℚ)) *
-          (Units.mk0 (p.1 : ℚ) (by
-              exact_mod_cast p.2.ne_zero)) ^
-            padicValRat p.1 (x : ℚ)) := by
+    ((Units.mk0 (p.val : ℚ) (by
+          exact_mod_cast p.property.ne_zero)) ^
+        (-padicValRat p.val (x : ℚ)) * x) *
+          (Units.mk0 (p.val : ℚ) (by
+            exact_mod_cast p.property.ne_zero)) ^
+            padicValRat p.val (x : ℚ) =
+        x * ((Units.mk0 (p.val : ℚ) (by
+              exact_mod_cast p.property.ne_zero)) ^
+            (-padicValRat p.val (x : ℚ)) *
+          (Units.mk0 (p.val : ℚ) (by
+              exact_mod_cast p.property.ne_zero)) ^
+            padicValRat p.val (x : ℚ)) := by
       ac_rfl
     _ = x := by
       rw [← zpow_add, neg_add_cancel, zpow_zero, mul_one]
@@ -179,14 +178,14 @@ theorem rationalPrimeUnit_mul_primeGenerator_zpow
 multiplicative Lubin--Tate uniformizer. -/
 theorem rationalPadicFieldUnit_eq_unitFactor_mul_baseUniformizer_zpow
     (x : ℚˣ) (p : Nat.Primes) :
-    Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom x =
+    Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom x =
       LubinTate.standardLubinTateUnitFactorFieldUnit
-          (padicLocalField p.1)
+          (padicLocalField p.val)
           (rationalPrimeUnitValuationSubringUnit x p) *
         LubinTate.standardLubinTateBaseUniformizerUnit
             (LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-              p.1) ^
-          padicValRat p.1 (x : ℚ) := by
+              p.val) ^
+          padicValRat p.val (x : ℚ) := by
   rw [
     standardLubinTateUnitFactorFieldUnit_rationalPrimeUnit,
     standardLubinTateBaseUniformizerUnit_eq_rationalPrimeGenerator,
@@ -204,20 +203,20 @@ rational element is its ordinary `p`-adic valuation. -/
 theorem rationalPadicFieldUnit_uniformizerValueExponent
     (x : ℚˣ) (p : Nat.Primes) :
     (LocalFieldTheory.DiscreteValuationField.CompleteDVF.uniformizerValueExponent
-        (padicLocalField p.1).toCompleteDVF)
+        (padicLocalField p.val).toCompleteDVF)
         (LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-          p.1)
-        (Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom x) =
-      padicValRat p.1 (x : ℚ) := by
-  let F := padicLocalField p.1
+          p.val)
+        (Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom x) =
+      padicValRat p.val (x : ℚ) := by
+  let F := padicLocalField p.val
   let hπ :=
     LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-      p.1
-  let X : ℚ_[p.1]ˣ :=
-    Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom x
+      p.val
+  let X : ℚ_[p.val]ˣ :=
+    Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom x
   let u : F.valuationSubringˣ :=
     rationalPrimeUnitValuationSubringUnit x p
-  let ϖ : ℚ_[p.1]ˣ :=
+  let ϖ : ℚ_[p.val]ˣ :=
     LubinTate.standardLubinTateBaseUniformizerUnit hπ
   let V :=
     (LocalFieldTheory.DiscreteValuationField.CompleteDVF.multiplicativeIntegerValuationOfUniformizer
@@ -225,7 +224,7 @@ theorem rationalPadicFieldUnit_uniformizerValueExponent
   have hfactor :
       X =
         LubinTate.standardLubinTateUnitFactorFieldUnit F u *
-          ϖ ^ padicValRat p.1 (x : ℚ) := by
+          ϖ ^ padicValRat p.val (x : ℚ) := by
     simpa only [F, hπ, X, u, ϖ] using
       rationalPadicFieldUnit_eq_unitFactor_mul_baseUniformizer_zpow
         x p
@@ -253,17 +252,17 @@ theorem rationalPadicFieldUnit_uniformizerValueExponent
       ϖ =
         Units.mk0
           ((padicIntEquivValuationSubring
-              p.1 (p.1 : ℤ_[p.1]) :
-            (padicLocalField p.1).valuationSubring) :
-            ℚ_[p.1])
+              p.val (p.val : ℤ_[p.val]) :
+            (padicLocalField p.val).valuationSubring) :
+            ℚ_[p.val])
           hπ.ne_zero := by
     apply Units.ext
     change
-      (ϖ : ℚ_[p.1]) =
+      (ϖ : ℚ_[p.val]) =
         ((padicIntEquivValuationSubring
-            p.1 (p.1 : ℤ_[p.1]) :
-          (padicLocalField p.1).valuationSubring) :
-          ℚ_[p.1])
+            p.val (p.val : ℤ_[p.val]) :
+          (padicLocalField p.val).valuationSubring) :
+          ℚ_[p.val])
     simpa only [ϖ] using
       LubinTate.standardLubinTateBaseUniformizerUnit_coe hπ
   have hϖ : V.IsUniformizer ϖ := by
@@ -271,7 +270,7 @@ theorem rationalPadicFieldUnit_uniformizerValueExponent
     simpa only [V] using
       (multiplicativeIntegerValuationOfUniformizer_isUniformizer
         F.toCompleteDVF hπ)
-  change V.val X = padicValRat p.1 (x : ℚ)
+  change V.val X = padicValRat p.val (x : ℚ)
   rw [
     hfactor,
     V.val_mul,
@@ -290,20 +289,20 @@ uniformizer decomposition of a rational `p`-adic field unit is precisely
 theorem rationalPadicFieldUnit_uniformizerUnitPart
     (x : ℚˣ) (p : Nat.Primes) :
     fieldUnitUniformizerUnitPart
-        (padicLocalField p.1).toCompleteDVF
+        (padicLocalField p.val).toCompleteDVF
         (LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-          p.1)
-        (Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom x) =
+          p.val)
+        (Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom x) =
       rationalPrimeUnitValuationSubringUnit x p := by
-  let F := padicLocalField p.1
+  let F := padicLocalField p.val
   let hπ :=
     LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-      p.1
-  let X : ℚ_[p.1]ˣ :=
-    Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom x
+      p.val
+  let X : ℚ_[p.val]ˣ :=
+    Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom x
   let u : F.valuationSubringˣ :=
     rationalPrimeUnitValuationSubringUnit x p
-  let ϖ : ℚ_[p.1]ˣ :=
+  let ϖ : ℚ_[p.val]ˣ :=
     LubinTate.standardLubinTateBaseUniformizerUnit hπ
   apply
     valuationSubringUnitFieldUnitHom_injective
@@ -319,13 +318,13 @@ theorem rationalPadicFieldUnit_uniformizerUnitPart
     show
       (LocalFieldTheory.DiscreteValuationField.CompleteDVF.uniformizerValueExponent
           F.toCompleteDVF) hπ X =
-        padicValRat p.1 (x : ℚ) by
+        padicValRat p.val (x : ℚ) by
         simpa only [F, hπ, X] using
           rationalPadicFieldUnit_uniformizerValueExponent x p,
     show
       X =
         LubinTate.standardLubinTateUnitFactorFieldUnit F u *
-          ϖ ^ padicValRat p.1 (x : ℚ) by
+          ϖ ^ padicValRat p.val (x : ℚ) by
         simpa only [F, hπ, X, u, ϖ] using
           rationalPadicFieldUnit_eq_unitFactor_mul_baseUniformizer_zpow
             x p]
@@ -342,7 +341,7 @@ theorem padicCompletionEquiv_principalFiniteComponent_rationalPrimeUnit
           (RayClass.rationalPrime p)
           (IdeleGroup.principalIdele ℚ
             (rationalPrimeUnit x p))) =
-      Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom
+      Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom
         (rationalPrimeUnit x p) := by
   apply Units.ext
   change
@@ -353,7 +352,7 @@ theorem padicCompletionEquiv_principalFiniteComponent_rationalPrimeUnit
             (rationalPrimeUnit x p)) :
               ((RayClass.rationalPrime p).adicCompletion ℚ)ˣ) :
             (RayClass.rationalPrime p).adicCompletion ℚ)) =
-      algebraMap ℚ ℚ_[p.1] (rationalPrimeUnit x p : ℚ)
+      algebraMap ℚ ℚ_[p.val] (rationalPrimeUnit x p : ℚ)
   rw [IdeleGroup.finiteComponent_principalIdele]
   exact
     (Padic.adicCompletionEquiv (𝓞 ℚ) p).symm.commutes
@@ -369,7 +368,7 @@ theorem padicCompletionEquiv_principalFiniteComponent
         (IdeleGroup.finiteComponent
           (RayClass.rationalPrime p)
           (IdeleGroup.principalIdele ℚ x)) =
-      Units.map (algebraMap ℚ ℚ_[p.1]).toMonoidHom x := by
+      Units.map (algebraMap ℚ ℚ_[p.val]).toMonoidHom x := by
   apply Units.ext
   change
     (Padic.adicCompletionEquiv (𝓞 ℚ) p).symm
@@ -378,7 +377,7 @@ theorem padicCompletionEquiv_principalFiniteComponent
           (IdeleGroup.principalIdele ℚ x) :
               ((RayClass.rationalPrime p).adicCompletion ℚ)ˣ) :
             (RayClass.rationalPrime p).adicCompletion ℚ)) =
-      algebraMap ℚ ℚ_[p.1] (x : ℚ)
+      algebraMap ℚ ℚ_[p.val] (x : ℚ)
   rw [IdeleGroup.finiteComponent_principalIdele]
   exact
     (Padic.adicCompletionEquiv (𝓞 ℚ) p).symm.commutes
@@ -394,12 +393,12 @@ theorem padicCompletionEquiv_principalFiniteComponent_factorization
           (RayClass.rationalPrime p)
           (IdeleGroup.principalIdele ℚ x)) =
       LubinTate.standardLubinTateUnitFactorFieldUnit
-          (padicLocalField p.1)
+          (padicLocalField p.val)
           (rationalPrimeUnitValuationSubringUnit x p) *
         LubinTate.standardLubinTateBaseUniformizerUnit
             (LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-              p.1) ^
-          padicValRat p.1 (x : ℚ) := by
+              p.val) ^
+          padicValRat p.val (x : ℚ) := by
   rw [
     padicCompletionEquiv_principalFiniteComponent,
     rationalPadicFieldUnit_eq_unitFactor_mul_baseUniformizer_zpow]
@@ -414,9 +413,9 @@ theorem
     padicCompletionEquiv_principalFiniteComponent_uniformizerUnitPart
     (x : ℚˣ) (p : Nat.Primes) :
     fieldUnitUniformizerUnitPart
-        (padicLocalField p.1).toCompleteDVF
+        (padicLocalField p.val).toCompleteDVF
         (LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-          p.1)
+          p.val)
         (Units.map
           (Padic.adicCompletionEquiv (𝓞 ℚ) p).symm.toMonoidHom
           (IdeleGroup.finiteComponent
@@ -436,11 +435,11 @@ theorem
         (IdeleGroup.finiteComponent
           (RayClass.rationalPrime p)
           (IdeleGroup.principalIdele ℚ
-            (Units.mk0 (p.1 : ℚ) (by
-              exact_mod_cast p.2.ne_zero)))) =
+            (Units.mk0 (p.val : ℚ) (by
+              exact_mod_cast p.property.ne_zero)))) =
       LubinTate.standardLubinTateBaseUniformizerUnit
         (LubinTate.padicMultiplicativeLubinTateSeries_isUniformizer
-          p.1) := by
+          p.val) := by
   rw [
     padicCompletionEquiv_principalFiniteComponent,
     standardLubinTateBaseUniformizerUnit_eq_rationalPrimeGenerator]
@@ -457,7 +456,7 @@ theorem
           (IdeleGroup.principalIdele ℚ
             (rationalPrimeUnit x p))) =
       LubinTate.standardLubinTateUnitFactorFieldUnit
-        (padicLocalField p.1)
+        (padicLocalField p.val)
         (rationalPrimeUnitValuationSubringUnit x p) := by
   rw [
     padicCompletionEquiv_principalFiniteComponent_rationalPrimeUnit,

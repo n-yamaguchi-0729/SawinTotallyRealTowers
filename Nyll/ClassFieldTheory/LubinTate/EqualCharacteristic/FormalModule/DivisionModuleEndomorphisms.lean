@@ -106,10 +106,10 @@ theorem equalCharacteristicLubinTateScalarEndomorphismRingEquiv_mk_apply
       (equalCharacteristicSeparableUniformizer F) (n + 1)) :
     (equalCharacteristicLubinTateScalarEndomorphismRingEquiv F n
         (equalCharacteristicLubinTateTruncatedRingMk F n a)
-        x).1 =
+        x).val =
       equalCharacteristicLubinTateAmbientBracket F
         (equalCharacteristicSeparableCoefficientHom F)
-        (equalCharacteristicSeparableUniformizer F) (n + 1) a x.1 := by
+        (equalCharacteristicSeparableUniformizer F) (n + 1) a x.val := by
   rw [equalCharacteristicLubinTateScalarEndomorphismRingEquiv_apply]
   rfl
 
@@ -316,11 +316,11 @@ theorem equalCharacteristicLubinTateUnitQuotientAutomorphismEquiv_mk_apply
     (x : equalCharacteristicLubinTateAmbientTorsionAddSubgroup F
       (equalCharacteristicSeparableUniformizer F) (n + 1)) :
     (equalCharacteristicLubinTateUnitQuotientAutomorphismEquiv F n
-        (QuotientGroup.mk u) x).1 =
+        (QuotientGroup.mk u) x).val =
       equalCharacteristicLubinTateAmbientBracket F
         (equalCharacteristicSeparableCoefficientHom F)
         (equalCharacteristicSeparableUniformizer F) (n + 1)
-        (u : F.residueField⟦X⟧) x.1 := by
+        (u : F.residueField⟦X⟧) x.val := by
   rw [equalCharacteristicLubinTateUnitQuotientAutomorphismEquiv,
     MulEquiv.trans_apply,
     equalCharacteristicLubinTateUnitQuotientEquivTruncatedUnits_mk,

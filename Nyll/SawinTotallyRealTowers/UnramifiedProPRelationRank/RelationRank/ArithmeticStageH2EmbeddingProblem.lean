@@ -60,7 +60,7 @@ noncomputable def arithmeticStageH2Projection
     ProP.DegreeTwoCentralExtension xU →ₜ*
       ((openNormalArithmeticStage F p hpOdd U).field ≃ₐ[F]
         (openNormalArithmeticStage F p hpOdd U).field) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (openNormalQuotientContinuousEquivArithmeticStageGalois F p hpOdd U)).comp
       (ProP.H2CocycleExtension.projection
         (ProP.degreeTwoCocycleRepresentative xU))
@@ -128,7 +128,7 @@ theorem arithmeticStageH2Projection_no_section
           (U : Subgroup (MaxEverywhereUnramifiedProPGaloisGroup F p))) →ₜ*
         ((openNormalArithmeticStage F p hpOdd U).field ≃ₐ[F]
           (openNormalArithmeticStage F p hpOdd U).field) :=
-    ContinuousMonoidHom.toContinuousMonoidHom e
+    ContinuousMonoidHom.ofClass e
   refine ⟨s.comp eHom, ?_⟩
   ext q
   apply e.injective
@@ -147,30 +147,30 @@ theorem exists_arithmeticStage_finite_nonsplit_central_extension_of_degreeTwo_ne
         (MaxEverywhereUnramifiedProPGaloisGroup F p),
       ∃ xU : continuousCohomologyZModPLifted p
           (MaxEverywhereUnramifiedProPGaloisGroup F p ⧸
-            (U.1 : Subgroup (MaxEverywhereUnramifiedProPGaloisGroup F p))) 2,
+            (U.val : Subgroup (MaxEverywhereUnramifiedProPGaloisGroup F p))) 2,
         continuousCohomologyZModPMapLifted p
             (OpenNormalSubgroupInClass.quotientProj U) 2 xU = x ∧
           Finite (ProP.DegreeTwoCentralExtension xU) ∧
           IsPGroup p (ProP.DegreeTwoCentralExtension xU) ∧
           Function.Surjective
-            (arithmeticStageH2Projection F p hpOdd U.1 xU) ∧
-          (arithmeticStageH2Projection F p hpOdd U.1 xU).ker ≤
+            (arithmeticStageH2Projection F p hpOdd U.val xU) ∧
+          (arithmeticStageH2Projection F p hpOdd U.val xU).ker ≤
             Subgroup.center (ProP.DegreeTwoCentralExtension xU) ∧
           ¬ ∃ s :
-              ((openNormalArithmeticStage F p hpOdd U.1).field ≃ₐ[F]
-                (openNormalArithmeticStage F p hpOdd U.1).field) →ₜ*
+              ((openNormalArithmeticStage F p hpOdd U.val).field ≃ₐ[F]
+                (openNormalArithmeticStage F p hpOdd U.val).field) →ₜ*
                 ProP.DegreeTwoCentralExtension xU,
-            (arithmeticStageH2Projection F p hpOdd U.1 xU).comp s =
+            (arithmeticStageH2Projection F p hpOdd U.val xU).comp s =
               ContinuousMonoidHom.id _ := by
   obtain ⟨U, xU, hxUinflates, hxUnoSection⟩ :=
     exists_finite_nonsplit_extension_of_degree_two_ne_zero
       (maxEverywhereUnramifiedProPGaloisGroup_hasPGroupOpenNormalBasis
         F p hpOdd) hx
   refine ⟨U, xU, hxUinflates, inferInstance, ?_,
-    arithmeticStageH2Projection_surjective F p hpOdd U.1 xU,
-    arithmeticStageH2Projection_kernel_le_center F p hpOdd U.1 xU,
-    arithmeticStageH2Projection_no_section F p hpOdd U.1 hxUnoSection⟩
+    arithmeticStageH2Projection_surjective F p hpOdd U.val xU,
+    arithmeticStageH2Projection_kernel_le_center F p hpOdd U.val xU,
+    arithmeticStageH2Projection_no_section F p hpOdd U.val hxUnoSection⟩
   exact ProP.H2CocycleExtension.isPGroup
-    (ProP.degreeTwoCocycleRepresentative xU) U.2.2
+    (ProP.degreeTwoCocycleRepresentative xU) U.property.2
 
 end ClassFieldTower.Martinet.Shafarevich

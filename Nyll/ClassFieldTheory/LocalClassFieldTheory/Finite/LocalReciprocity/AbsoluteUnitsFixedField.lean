@@ -94,8 +94,8 @@ theorem mem_galoisAmbientUnits_fixed_iff
     convert hval using 1
     rfl
   · intro hx σ
-    have hσE : σ.1 ∈ E.fixingSubgroup := by
-      simpa only [closedFixingSubgroup] using σ.2
+    have hσE : σ.val ∈ E.fixingSubgroup := by
+      simpa only [closedFixingSubgroup] using σ.property
     have hρ :
         (Rep.ofAlgebraAutOnUnits K Ω).ρ
             (σ : Gal(Ω / K)) x =
@@ -107,7 +107,7 @@ theorem mem_galoisAmbientUnits_fixed_iff
     apply Additive.ext
     rw [toMul_ofMul]
     apply Units.ext
-    convert (IntermediateField.mem_fixingSubgroup_iff E σ.1).1 hσE _ hx using 1
+    convert (IntermediateField.mem_fixingSubgroup_iff E σ.val).1 hσE _ hx using 1
     rfl
 
 /-- The image of `Eˣ` in `Ωˣ` is precisely the abstract fixed
@@ -129,7 +129,7 @@ theorem intermediateFieldUnitsToGaloisAmbient_range
     apply (mem_galoisAmbientUnits_fixed_iff K Ω E _).2
     rw [← ofMul_toMul y, intermediateFieldUnitsToGaloisAmbient_apply,
       toMul_ofMul, Units.coe_map]
-    exact (Additive.toMul y : Eˣ).1.property
+    exact (Additive.toMul y : Eˣ).val.property
   · intro hx
     have hxE :
         ((Additive.toMul x : Ωˣ) : Ω) ∈ E :=
@@ -171,7 +171,7 @@ def intermediateFieldUnitsEquivGaloisFixed
 @[simp]
 theorem intermediateFieldUnitsEquivGaloisFixed_coe
     (E : IntermediateField K Ω) (x : Additive Eˣ) :
-    (intermediateFieldUnitsEquivGaloisFixed K Ω E x).1 =
+    (intermediateFieldUnitsEquivGaloisFixed K Ω E x).val =
         intermediateFieldUnitsToGaloisAmbient K Ω E x :=
   rfl
 
@@ -193,7 +193,7 @@ def embeddedFieldUnitsEquivGaloisFixed
 theorem embeddedFieldUnitsEquivGaloisFixed_coe
     (L : Type w) [Field L] [Algebra K L]
     (i : L →ₐ[K] Ω) (x : Lˣ) :
-    (embeddedFieldUnitsEquivGaloisFixed K Ω L i (Additive.ofMul x)).1 =
+    (embeddedFieldUnitsEquivGaloisFixed K Ω L i (Additive.ofMul x)).val =
       Additive.ofMul (Units.map i.toRingHom.toMonoidHom x) :=
   rfl
 

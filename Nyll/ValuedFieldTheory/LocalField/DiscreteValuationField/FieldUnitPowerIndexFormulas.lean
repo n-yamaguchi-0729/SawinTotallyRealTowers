@@ -73,8 +73,7 @@ theorem fieldIndex_eq_mul_unitIndex
     change Finite (IsLocalRing.ResidueField v.valuationSubring)
     infer_instance
   let hex := F.exists_uniformizer
-  let π := Classical.choose hex
-  have hπ : F.valuation.IsUniformizer (π : K) := Classical.choose_spec hex
+  obtain ⟨π, hπ⟩ := hex
   exact card_fieldUnits_nthPowerQuotient_eq_mul_unit_nthPowerQuotient
     F hπ n
 
@@ -103,15 +102,7 @@ theorem mixed_fieldIndex
         F.residueCharacteristic ^
           (d * padicValNat F.residueCharacteristic n)) := by
   intro F sharedOwner2 sharedOwner3 d
-  let hex :=
-    WithZeroValuation.exists_valuationSubring_valuation_eq_exp_neg_one_of_surjective
-      v hv
-  let π := Classical.choose hex
-  have hπval : v (π : K) = WithZero.exp (-1 : ℤ) :=
-    Classical.choose_spec hex
-  have hπ : v.IsUniformizer (π : K) :=
-    WithZeroValuation.isUniformizer_of_valuation_eq_exp_neg_one
-      v (π : K) hπval
+  obtain ⟨π, hπ⟩ := F.toCompleteDVF.exists_uniformizer
   obtain ⟨a, e⟩ :=
     chosenMixed_firstPrincipalUnitStructure_ofWithZeroValuation
       v hv
@@ -146,15 +137,7 @@ theorem mixed_unitIndex
         F.residueCharacteristic ^
           (d * padicValNat F.residueCharacteristic n) := by
   intro F sharedOwner2 sharedOwner3 d
-  let hex :=
-    WithZeroValuation.exists_valuationSubring_valuation_eq_exp_neg_one_of_surjective
-      v hv
-  let π := Classical.choose hex
-  have hπval : v (π : K) = WithZero.exp (-1 : ℤ) :=
-    Classical.choose_spec hex
-  have hπ : v.IsUniformizer (π : K) :=
-    WithZeroValuation.isUniformizer_of_valuation_eq_exp_neg_one
-      v (π : K) hπval
+  obtain ⟨π, hπ⟩ := F.toCompleteDVF.exists_uniformizer
   obtain ⟨a, e⟩ :=
     chosenMixed_firstPrincipalUnitStructure_ofWithZeroValuation
       v hv
@@ -236,15 +219,7 @@ theorem mixed_fieldIndex_rationalFormula
       (n * Nat.card ((powMonoidHom n : Kˣ →* Kˣ).ker) : ℕ) /
         normalizedLocalNatAbs F.residueCharacteristic d n := by
   intro F sharedOwner2 sharedOwner3 d
-  let hex :=
-    WithZeroValuation.exists_valuationSubring_valuation_eq_exp_neg_one_of_surjective
-      v hv
-  let π := Classical.choose hex
-  have hπval : v (π : K) = WithZero.exp (-1 : ℤ) :=
-    Classical.choose_spec hex
-  have hπ : v.IsUniformizer (π : K) :=
-    WithZeroValuation.isUniformizer_of_valuation_eq_exp_neg_one
-      v (π : K) hπval
+  obtain ⟨π, hπ⟩ := F.toCompleteDVF.exists_uniformizer
   obtain ⟨a, e⟩ :=
     chosenMixed_firstPrincipalUnitStructure_ofWithZeroValuation
       v hv
@@ -277,15 +252,7 @@ theorem mixed_unitIndex_rationalFormula
       Nat.card ((powMonoidHom n : Kˣ →* Kˣ).ker) /
         normalizedLocalNatAbs F.residueCharacteristic d n := by
   intro F sharedOwner2 sharedOwner3 d
-  let hex :=
-    WithZeroValuation.exists_valuationSubring_valuation_eq_exp_neg_one_of_surjective
-      v hv
-  let π := Classical.choose hex
-  have hπval : v (π : K) = WithZero.exp (-1 : ℤ) :=
-    Classical.choose_spec hex
-  have hπ : v.IsUniformizer (π : K) :=
-    WithZeroValuation.isUniformizer_of_valuation_eq_exp_neg_one
-      v (π : K) hπval
+  obtain ⟨π, hπ⟩ := F.toCompleteDVF.exists_uniformizer
   obtain ⟨a, e⟩ :=
     chosenMixed_firstPrincipalUnitStructure_ofWithZeroValuation
       v hv
@@ -315,8 +282,7 @@ theorem equal_fieldIndex
       n * Nat.card ((powMonoidHom n : Kˣ →* Kˣ).ker) := by
   let F : LocalField.{u, 0} K := ofWithZeroValuation v
   let hex := F.toCompleteDVF.exists_uniformizer
-  let π := Classical.choose hex
-  have hπ : v.IsUniformizer (π : K) := Classical.choose_spec hex
+  obtain ⟨π, hπ⟩ := hex
   let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
   let e := chosenFirstPrincipalUnitStructure_equalCharacteristic v
   exact
@@ -347,8 +313,7 @@ theorem equal_unitIndex
       Nat.card ((powMonoidHom n : Kˣ →* Kˣ).ker) := by
   intro F
   let hex := F.toCompleteDVF.exists_uniformizer
-  let π := Classical.choose hex
-  have hπ : v.IsUniformizer (π : K) := Classical.choose_spec hex
+  obtain ⟨π, hπ⟩ := hex
   let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
   let e := chosenFirstPrincipalUnitStructure_equalCharacteristic v
   exact
@@ -380,8 +345,7 @@ theorem equal_fieldIndex_rationalFormula
         normalizedLocalNatAbs F.residueCharacteristic 0 n := by
   intro F
   let hex := F.toCompleteDVF.exists_uniformizer
-  let π := Classical.choose hex
-  have hπ : v.IsUniformizer (π : K) := Classical.choose_spec hex
+  obtain ⟨π, hπ⟩ := hex
   let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
   let e := chosenFirstPrincipalUnitStructure_equalCharacteristic v
   exact
@@ -412,8 +376,7 @@ theorem equal_unitIndex_rationalFormula
         normalizedLocalNatAbs F.residueCharacteristic 0 n := by
   intro F
   let hex := F.toCompleteDVF.exists_uniformizer
-  let π := Classical.choose hex
-  have hπ : v.IsUniformizer (π : K) := Classical.choose_spec hex
+  obtain ⟨π, hπ⟩ := hex
   let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
   let e := chosenFirstPrincipalUnitStructure_equalCharacteristic v
   exact

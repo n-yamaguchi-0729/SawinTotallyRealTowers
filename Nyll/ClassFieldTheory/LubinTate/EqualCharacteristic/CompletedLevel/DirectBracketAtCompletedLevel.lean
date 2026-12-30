@@ -232,8 +232,9 @@ theorem equalCharacteristicCompletedDirectBracketAtSourceIterate_eq_ambient
           funext d
           cases d with
           | zero =>
-              simp [H, PowerSeries.coeff_zero_eq_constantCoeff_apply,
-                equalCharacteristicCompletedDirectBracket_constantCoeff]
+              simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
+                equalCharacteristicCompletedDirectBracket_constantCoeff, map_zero, pow_zero,
+                mul_one, H]
           | succ d => rw [zero_pow (Nat.succ_ne_zero d), mul_zero]
         rw [hterm]
         exact hasSum_zero

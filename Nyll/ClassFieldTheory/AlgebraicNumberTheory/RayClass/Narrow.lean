@@ -37,7 +37,7 @@ theorem finiteCongruenceSubgroup_zero :
       FiniteIdeleGroup.integralSubgroup (K := K) := by
   ext a
   simp only [mem_finiteCongruenceSubgroup_iff,
-    Finsupp.zero_apply, ClassFieldTheory.rayLocalHigherUnitGroup_zero,
+    zero_apply, ClassFieldTheory.rayLocalHigherUnitGroup_zero,
     FiniteIdeleGroup.mem_integralSubgroup_iff]
 
 theorem narrowIdeleCongruenceSubgroup_zero_le_integral :

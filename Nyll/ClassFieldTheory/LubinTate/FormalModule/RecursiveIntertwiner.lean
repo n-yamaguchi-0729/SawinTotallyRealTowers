@@ -70,7 +70,7 @@ private theorem mem_degreeIndexList
     (m : ℕ) (d : {d : sigma →₀ ℕ // d.degree = m}) :
     d ∈ intertwinerDegreeIndexList (sigma := sigma) m := by
   classical
-  simp [intertwinerDegreeIndexList]
+  simp only [intertwinerDegreeIndexList, Finset.mem_toList, Finset.mem_univ]
 
 /-- One step in a fixed-degree correction list, bundled with preservation of
 the prescribed linear term. -/
@@ -82,11 +82,11 @@ noncomputable def intertwinerCorrectionStep
     (H : IntertwinerApproximationData (F := F) L)
     (d : {d : sigma →₀ ℕ // d.degree = m}) :
     IntertwinerApproximationData (F := F) L := by
-  have hd : 2 ≤ d.1.degree := by
-    simpa only [d.2] using hm
+  have hd : 2 ≤ d.val.degree := by
+    simpa only [d.property] using hm
   exact
-    ⟨correctedIntertwiner hpi e ebar H.2 d.1 hd,
-      correctedIntertwiner_hasLinearTerm hpi e ebar H.2 d.1 hd⟩
+    ⟨correctedIntertwiner hpi e ebar H.property d.val hd,
+      correctedIntertwiner_hasLinearTerm hpi e ebar H.property d.val hd⟩
 
 /-- Apply a list of fixed-degree monomial corrections from left to right. -/
 noncomputable def intertwinerCorrectList
@@ -107,13 +107,13 @@ private theorem coeff_correctionStep_eq_of_degree_lt
     (H : IntertwinerApproximationData (F := F) L)
     (d : {d : sigma →₀ ℕ // d.degree = m})
     (q : sigma →₀ ℕ) (hq : q.degree < m) :
-    MvPowerSeries.coeff q (intertwinerCorrectionStep hpi e ebar hm H d).1 =
-      MvPowerSeries.coeff q H.1 := by
-  have hqd : q ≠ d.1 := by
+    MvPowerSeries.coeff q (intertwinerCorrectionStep hpi e ebar hm H d).val =
+      MvPowerSeries.coeff q H.val := by
+  have hqd : q ≠ d.val := by
     intro h
-    have hdegree : q.degree = d.1.degree :=
+    have hdegree : q.degree = d.val.degree :=
       congrArg (fun x : sigma →₀ ℕ => x.degree) h
-    rw [d.2] at hdegree
+    rw [d.property] at hdegree
     omega
   simp only [intertwinerCorrectionStep, correctedIntertwiner,
     monomialCorrection, map_add,
@@ -127,22 +127,22 @@ private theorem coeff_correctList_eq_of_degree_lt
     (ds : List {d : sigma →₀ ℕ // d.degree = m})
     (H : IntertwinerApproximationData (F := F) L)
     (q : sigma →₀ ℕ) (hq : q.degree < m) :
-    MvPowerSeries.coeff q (intertwinerCorrectList hpi e ebar hm ds H).1 =
-      MvPowerSeries.coeff q H.1 := by
+    MvPowerSeries.coeff q (intertwinerCorrectList hpi e ebar hm ds H).val =
+      MvPowerSeries.coeff q H.val := by
   induction ds generalizing H with
   | nil => rfl
   | cons d ds ih =>
       calc
         MvPowerSeries.coeff q
-              (intertwinerCorrectList hpi e ebar hm (d :: ds) H).1 =
+              (intertwinerCorrectList hpi e ebar hm (d :: ds) H).val =
             MvPowerSeries.coeff q
               (intertwinerCorrectList hpi e ebar hm ds
-                (intertwinerCorrectionStep hpi e ebar hm H d)).1 := by
+                (intertwinerCorrectionStep hpi e ebar hm H d)).val := by
               rfl
         _ = MvPowerSeries.coeff q
-              (intertwinerCorrectionStep hpi e ebar hm H d).1 :=
+              (intertwinerCorrectionStep hpi e ebar hm H d).val :=
           ih (intertwinerCorrectionStep hpi e ebar hm H d)
-        _ = MvPowerSeries.coeff q H.1 :=
+        _ = MvPowerSeries.coeff q H.val :=
           coeff_correctionStep_eq_of_degree_lt
             hpi e ebar hm H d q hq
 
@@ -154,19 +154,19 @@ private theorem coeff_defect_correctionStep_eq_of_ne
     (H : IntertwinerApproximationData (F := F) L)
     (q d : {d : sigma →₀ ℕ // d.degree = m})
     (hqd : q ≠ d) :
-    MvPowerSeries.coeff q.1
-        (defect e ebar (intertwinerCorrectionStep hpi e ebar hm H d).1) =
-      MvPowerSeries.coeff q.1 (defect e ebar H.1) := by
-  have hval : q.1 ≠ d.1 := by
+    MvPowerSeries.coeff q.val
+        (defect e ebar (intertwinerCorrectionStep hpi e ebar hm H d).val) =
+      MvPowerSeries.coeff q.val (defect e ebar H.val) := by
+  have hval : q.val ≠ d.val := by
     intro h
     exact hqd (Subtype.ext h)
   change
-    MvPowerSeries.coeff q.1
+    MvPowerSeries.coeff q.val
         (defect e ebar
-          (H.1 + MvPowerSeries.monomial d.1 _)) =
-      MvPowerSeries.coeff q.1 (defect e ebar H.1)
+          (H.val + MvPowerSeries.monomial d.val _)) =
+      MvPowerSeries.coeff q.val (defect e ebar H.val)
   rw [coeff_defect_add_monomial_eq_of_degree_le
-    e ebar H.2 q.1 d.1 (by omega) (by omega)]
+    e ebar H.property q.val d.val (by omega) (by omega)]
   rw [ite_eq_right hval, add_zero]
 
 private theorem coeff_defect_correctList_eq_of_not_mem
@@ -178,9 +178,9 @@ private theorem coeff_defect_correctList_eq_of_not_mem
     (H : IntertwinerApproximationData (F := F) L)
     (q : {d : sigma →₀ ℕ // d.degree = m})
     (hq : q ∉ ds) :
-    MvPowerSeries.coeff q.1
-        (defect e ebar (intertwinerCorrectList hpi e ebar hm ds H).1) =
-      MvPowerSeries.coeff q.1 (defect e ebar H.1) := by
+    MvPowerSeries.coeff q.val
+        (defect e ebar (intertwinerCorrectList hpi e ebar hm ds H).val) =
+      MvPowerSeries.coeff q.val (defect e ebar H.val) := by
   induction ds generalizing H with
   | nil => rfl
   | cons d ds ih =>
@@ -192,19 +192,19 @@ private theorem coeff_defect_correctList_eq_of_not_mem
         intro h
         exact hq (List.mem_cons_of_mem d h)
       calc
-        MvPowerSeries.coeff q.1
+        MvPowerSeries.coeff q.val
               (defect e ebar
-                (intertwinerCorrectList hpi e ebar hm (d :: ds) H).1) =
-            MvPowerSeries.coeff q.1
+                (intertwinerCorrectList hpi e ebar hm (d :: ds) H).val) =
+            MvPowerSeries.coeff q.val
               (defect e ebar
                 (intertwinerCorrectList hpi e ebar hm ds
-                  (intertwinerCorrectionStep hpi e ebar hm H d)).1) := by
+                  (intertwinerCorrectionStep hpi e ebar hm H d)).val) := by
               rfl
-        _ = MvPowerSeries.coeff q.1
+        _ = MvPowerSeries.coeff q.val
               (defect e ebar
-                (intertwinerCorrectionStep hpi e ebar hm H d).1) :=
+                (intertwinerCorrectionStep hpi e ebar hm H d).val) :=
           ih (intertwinerCorrectionStep hpi e ebar hm H d) hqds
-        _ = MvPowerSeries.coeff q.1 (defect e ebar H.1) :=
+        _ = MvPowerSeries.coeff q.val (defect e ebar H.val) :=
           coeff_defect_correctionStep_eq_of_ne
             hpi e ebar hm H q d hqd
 
@@ -218,8 +218,8 @@ private theorem coeff_defect_correctList_eq_zero_of_mem
     (hds : ds.Nodup)
     (q : {d : sigma →₀ ℕ // d.degree = m})
     (hq : q ∈ ds) :
-    MvPowerSeries.coeff q.1
-        (defect e ebar (intertwinerCorrectList hpi e ebar hm ds H).1) = 0 := by
+    MvPowerSeries.coeff q.val
+        (defect e ebar (intertwinerCorrectList hpi e ebar hm ds H).val) = 0 := by
   induction ds generalizing H with
   | nil => cases hq
   | cons d ds ih =>
@@ -228,35 +228,35 @@ private theorem coeff_defect_correctList_eq_zero_of_mem
       by_cases hqd : q = d
       · subst q
         calc
-          MvPowerSeries.coeff d.1
+          MvPowerSeries.coeff d.val
                 (defect e ebar
-                  (intertwinerCorrectList hpi e ebar hm (d :: ds) H).1) =
-              MvPowerSeries.coeff d.1
+                  (intertwinerCorrectList hpi e ebar hm (d :: ds) H).val) =
+              MvPowerSeries.coeff d.val
                 (defect e ebar
                   (intertwinerCorrectList hpi e ebar hm ds
-                    (intertwinerCorrectionStep hpi e ebar hm H d)).1) := by
+                    (intertwinerCorrectionStep hpi e ebar hm H d)).val) := by
                 rfl
-          _ = MvPowerSeries.coeff d.1
+          _ = MvPowerSeries.coeff d.val
                 (defect e ebar
-                  (intertwinerCorrectionStep hpi e ebar hm H d).1) :=
+                  (intertwinerCorrectionStep hpi e ebar hm H d).val) :=
             coeff_defect_correctList_eq_of_not_mem
               hpi e ebar hm ds
                 (intertwinerCorrectionStep hpi e ebar hm H d) d hdnot
           _ = 0 := by
             change
-              MvPowerSeries.coeff d.1
+              MvPowerSeries.coeff d.val
                 (defect e ebar
-                  (correctedIntertwiner hpi e ebar H.2 d.1 _)) = 0
+                  (correctedIntertwiner hpi e ebar H.property d.val _)) = 0
             exact
               coeff_defect_correctedIntertwiner_eq_zero
-                hpi e ebar H.2 d.1 (by omega)
+                hpi e ebar H.property d.val (by omega)
       · have hqds : q ∈ ds := by
           exact (List.mem_cons.mp hq).resolve_left hqd
         change
-          MvPowerSeries.coeff q.1
+          MvPowerSeries.coeff q.val
               (defect e ebar
                 (intertwinerCorrectList hpi e ebar hm ds
-                  (intertwinerCorrectionStep hpi e ebar hm H d)).1) = 0
+                  (intertwinerCorrectionStep hpi e ebar hm H d)).val) = 0
         exact
           ih (intertwinerCorrectionStep hpi e ebar hm H d) hds' hqds
 
@@ -277,8 +277,8 @@ private theorem coeff_correctDegree_eq_of_degree_lt
     (H : IntertwinerApproximationData (F := F) L)
     (m : ℕ) (hm : 2 ≤ m)
     (q : sigma →₀ ℕ) (hq : q.degree < m) :
-    MvPowerSeries.coeff q (intertwinerCorrectDegree hpi e ebar H m hm).1 =
-      MvPowerSeries.coeff q H.1 :=
+    MvPowerSeries.coeff q (intertwinerCorrectDegree hpi e ebar H m hm).val =
+      MvPowerSeries.coeff q H.val :=
   coeff_correctList_eq_of_degree_lt
     hpi e ebar hm (intertwinerDegreeIndexList (sigma := sigma) m) H q hq
 
@@ -290,13 +290,13 @@ private theorem coeff_defect_correctDegree_eq_zero
     (m : ℕ) (hm : 2 ≤ m)
     (q : sigma →₀ ℕ) (hq : q.degree = m) :
     MvPowerSeries.coeff q
-        (defect e ebar (intertwinerCorrectDegree hpi e ebar H m hm).1) = 0 := by
+        (defect e ebar (intertwinerCorrectDegree hpi e ebar H m hm).val) = 0 := by
   let q' : {d : sigma →₀ ℕ // d.degree = m} := ⟨q, hq⟩
   change
-    MvPowerSeries.coeff q'.1
+    MvPowerSeries.coeff q'.val
         (defect e ebar
           (intertwinerCorrectList hpi e ebar hm
-            (intertwinerDegreeIndexList (sigma := sigma) m) H).1) = 0
+            (intertwinerDegreeIndexList (sigma := sigma) m) H).val) = 0
   exact
     coeff_defect_correctList_eq_zero_of_mem
       hpi e ebar hm (intertwinerDegreeIndexList (sigma := sigma) m) H
@@ -322,7 +322,7 @@ noncomputable def intertwinerApproximation
     (e ebar : LubinTateSeries F pi)
     (L : sigma → F.valuationSubring) (n : ℕ) :
     MvPowerSeries sigma F.valuationSubring :=
-  (intertwinerApproximationData hpi e ebar L n).1
+  (intertwinerApproximationData hpi e ebar L n).val
 
 /-- Every finite-degree approximation retains the prescribed linear term. -/
 theorem intertwinerApproximation_hasLinearTerm
@@ -330,7 +330,7 @@ theorem intertwinerApproximation_hasLinearTerm
     (e ebar : LubinTateSeries F pi)
     (L : sigma → F.valuationSubring) (n : ℕ) :
     HasLinearTerm (intertwinerApproximation hpi e ebar L n) L :=
-  (intertwinerApproximationData hpi e ebar L n).2
+  (intertwinerApproximationData hpi e ebar L n).property
 
 /-- Stage zero is exactly the prescribed linear form. -/
 @[simp]
@@ -543,12 +543,12 @@ private noncomputable def replacementStep
     (H : IntertwinerApproximationData (F := F) L)
     (d : {d : sigma →₀ ℕ // d.degree = m}) :
     IntertwinerApproximationData (F := F) L :=
-  ⟨H.1 + MvPowerSeries.monomial d.1
-      (MvPowerSeries.coeff d.1 target -
-        MvPowerSeries.coeff d.1 H.1),
-    hasLinearTerm_add_monomial H.2 d.1 (by omega)
-      (MvPowerSeries.coeff d.1 target -
-        MvPowerSeries.coeff d.1 H.1)⟩
+  ⟨H.val + MvPowerSeries.monomial d.val
+      (MvPowerSeries.coeff d.val target -
+        MvPowerSeries.coeff d.val H.val),
+    hasLinearTerm_add_monomial H.property d.val (by omega)
+      (MvPowerSeries.coeff d.val target -
+        MvPowerSeries.coeff d.val H.val)⟩
 
 /-- Replace the coefficients indexed by a list in a fixed total degree. -/
 private noncomputable def replaceList
@@ -566,9 +566,9 @@ private theorem coeff_replacementStep_self
     (target : MvPowerSeries sigma F.valuationSubring)
     (H : IntertwinerApproximationData (F := F) L)
     (d : {d : sigma →₀ ℕ // d.degree = m}) :
-    MvPowerSeries.coeff d.1 (replacementStep hm target H d).1 =
-      MvPowerSeries.coeff d.1 target := by
-  simp [replacementStep, MvPowerSeries.coeff_monomial_same]
+    MvPowerSeries.coeff d.val (replacementStep hm target H d).val =
+      MvPowerSeries.coeff d.val target := by
+  simp only [replacementStep, map_sub, map_add, MvPowerSeries.coeff_monomial_same, add_sub_cancel]
 
 private theorem coeff_replacementStep_eq_of_ne
     {L : sigma → F.valuationSubring}
@@ -577,9 +577,9 @@ private theorem coeff_replacementStep_eq_of_ne
     (H : IntertwinerApproximationData (F := F) L)
     (q d : {d : sigma →₀ ℕ // d.degree = m})
     (hqd : q ≠ d) :
-    MvPowerSeries.coeff q.1 (replacementStep hm target H d).1 =
-      MvPowerSeries.coeff q.1 H.1 := by
-  have hval : q.1 ≠ d.1 := by
+    MvPowerSeries.coeff q.val (replacementStep hm target H d).val =
+      MvPowerSeries.coeff q.val H.val := by
+  have hval : q.val ≠ d.val := by
     intro h
     exact hqd (Subtype.ext h)
   simp only [replacementStep, map_add, MvPowerSeries.coeff_monomial_ne hval, add_zero]
@@ -591,27 +591,27 @@ private theorem coeff_replaceList_eq_of_degree_lt
     (ds : List {d : sigma →₀ ℕ // d.degree = m})
     (H : IntertwinerApproximationData (F := F) L)
     (q : sigma →₀ ℕ) (hq : q.degree < m) :
-    MvPowerSeries.coeff q (replaceList hm target ds H).1 =
-      MvPowerSeries.coeff q H.1 := by
+    MvPowerSeries.coeff q (replaceList hm target ds H).val =
+      MvPowerSeries.coeff q H.val := by
   induction ds generalizing H with
   | nil => rfl
   | cons d ds ih =>
-      have hqd : q ≠ d.1 := by
+      have hqd : q ≠ d.val := by
         intro h
         have hdegree :=
           congrArg (fun x : sigma →₀ ℕ => x.degree) h
         omega
       calc
         MvPowerSeries.coeff q
-              (replaceList hm target (d :: ds) H).1 =
+              (replaceList hm target (d :: ds) H).val =
             MvPowerSeries.coeff q
               (replaceList hm target ds
-                (replacementStep hm target H d)).1 := by
+                (replacementStep hm target H d)).val := by
               rfl
         _ = MvPowerSeries.coeff q
-              (replacementStep hm target H d).1 :=
+              (replacementStep hm target H d).val :=
           ih (replacementStep hm target H d)
-        _ = MvPowerSeries.coeff q H.1 := by
+        _ = MvPowerSeries.coeff q H.val := by
           simp only [replacementStep, map_add,
             MvPowerSeries.coeff_monomial_ne hqd, add_zero]
 
@@ -623,8 +623,8 @@ private theorem coeff_replaceList_eq_of_not_mem
     (H : IntertwinerApproximationData (F := F) L)
     (q : {d : sigma →₀ ℕ // d.degree = m})
     (hq : q ∉ ds) :
-    MvPowerSeries.coeff q.1 (replaceList hm target ds H).1 =
-      MvPowerSeries.coeff q.1 H.1 := by
+    MvPowerSeries.coeff q.val (replaceList hm target ds H).val =
+      MvPowerSeries.coeff q.val H.val := by
   induction ds generalizing H with
   | nil => rfl
   | cons d ds ih =>
@@ -636,16 +636,16 @@ private theorem coeff_replaceList_eq_of_not_mem
         intro h
         exact hq (List.mem_cons_of_mem d h)
       calc
-        MvPowerSeries.coeff q.1
-              (replaceList hm target (d :: ds) H).1 =
-            MvPowerSeries.coeff q.1
+        MvPowerSeries.coeff q.val
+              (replaceList hm target (d :: ds) H).val =
+            MvPowerSeries.coeff q.val
               (replaceList hm target ds
-                (replacementStep hm target H d)).1 := by
+                (replacementStep hm target H d)).val := by
               rfl
-        _ = MvPowerSeries.coeff q.1
-              (replacementStep hm target H d).1 :=
+        _ = MvPowerSeries.coeff q.val
+              (replacementStep hm target H d).val :=
           ih (replacementStep hm target H d) hqds
-        _ = MvPowerSeries.coeff q.1 H.1 :=
+        _ = MvPowerSeries.coeff q.val H.val :=
           coeff_replacementStep_eq_of_ne
             hm target H q d hqd
 
@@ -658,8 +658,8 @@ private theorem coeff_replaceList_eq_target_of_mem
     (hds : ds.Nodup)
     (q : {d : sigma →₀ ℕ // d.degree = m})
     (hq : q ∈ ds) :
-    MvPowerSeries.coeff q.1 (replaceList hm target ds H).1 =
-      MvPowerSeries.coeff q.1 target := by
+    MvPowerSeries.coeff q.val (replaceList hm target ds H).val =
+      MvPowerSeries.coeff q.val target := by
   induction ds generalizing H with
   | nil => cases hq
   | cons d ds ih =>
@@ -668,25 +668,25 @@ private theorem coeff_replaceList_eq_target_of_mem
       by_cases hqd : q = d
       · subst q
         calc
-          MvPowerSeries.coeff d.1
-                (replaceList hm target (d :: ds) H).1 =
-              MvPowerSeries.coeff d.1
+          MvPowerSeries.coeff d.val
+                (replaceList hm target (d :: ds) H).val =
+              MvPowerSeries.coeff d.val
                 (replaceList hm target ds
-                  (replacementStep hm target H d)).1 := by
+                  (replacementStep hm target H d)).val := by
                 rfl
-          _ = MvPowerSeries.coeff d.1
-                (replacementStep hm target H d).1 :=
+          _ = MvPowerSeries.coeff d.val
+                (replacementStep hm target H d).val :=
             coeff_replaceList_eq_of_not_mem
               hm target ds (replacementStep hm target H d) d hdnot
-          _ = MvPowerSeries.coeff d.1 target :=
+          _ = MvPowerSeries.coeff d.val target :=
             coeff_replacementStep_self hm target H d
       · have hqds : q ∈ ds :=
           (List.mem_cons.mp hq).resolve_left hqd
         change
-          MvPowerSeries.coeff q.1
+          MvPowerSeries.coeff q.val
               (replaceList hm target ds
-                (replacementStep hm target H d)).1 =
-            MvPowerSeries.coeff q.1 target
+                (replacementStep hm target H d)).val =
+            MvPowerSeries.coeff q.val target
         exact
           ih (replacementStep hm target H d) hds' hqds
 
@@ -698,19 +698,19 @@ private theorem coeff_defect_replacementStep_eq_of_ne
     (H : IntertwinerApproximationData (F := F) L)
     (q d : {d : sigma →₀ ℕ // d.degree = m})
     (hqd : q ≠ d) :
-    MvPowerSeries.coeff q.1
-        (defect e ebar (replacementStep hm target H d).1) =
-      MvPowerSeries.coeff q.1 (defect e ebar H.1) := by
-  have hval : q.1 ≠ d.1 := by
+    MvPowerSeries.coeff q.val
+        (defect e ebar (replacementStep hm target H d).val) =
+      MvPowerSeries.coeff q.val (defect e ebar H.val) := by
+  have hval : q.val ≠ d.val := by
     intro h
     exact hqd (Subtype.ext h)
   change
-    MvPowerSeries.coeff q.1
+    MvPowerSeries.coeff q.val
         (defect e ebar
-          (H.1 + MvPowerSeries.monomial d.1 _)) =
-      MvPowerSeries.coeff q.1 (defect e ebar H.1)
+          (H.val + MvPowerSeries.monomial d.val _)) =
+      MvPowerSeries.coeff q.val (defect e ebar H.val)
   rw [coeff_defect_add_monomial_eq_of_degree_le
-    e ebar H.2 q.1 d.1 (by omega) (by omega)]
+    e ebar H.property q.val d.val (by omega) (by omega)]
   rw [ite_eq_right hval, add_zero]
 
 private theorem coeff_defect_replaceList_eq_of_not_mem
@@ -722,9 +722,9 @@ private theorem coeff_defect_replaceList_eq_of_not_mem
     (H : IntertwinerApproximationData (F := F) L)
     (q : {d : sigma →₀ ℕ // d.degree = m})
     (hq : q ∉ ds) :
-    MvPowerSeries.coeff q.1
-        (defect e ebar (replaceList hm target ds H).1) =
-      MvPowerSeries.coeff q.1 (defect e ebar H.1) := by
+    MvPowerSeries.coeff q.val
+        (defect e ebar (replaceList hm target ds H).val) =
+      MvPowerSeries.coeff q.val (defect e ebar H.val) := by
   induction ds generalizing H with
   | nil => rfl
   | cons d ds ih =>
@@ -736,20 +736,20 @@ private theorem coeff_defect_replaceList_eq_of_not_mem
         intro h
         exact hq (List.mem_cons_of_mem d h)
       calc
-        MvPowerSeries.coeff q.1
+        MvPowerSeries.coeff q.val
               (defect e ebar
-                (replaceList hm target (d :: ds) H).1) =
-            MvPowerSeries.coeff q.1
+                (replaceList hm target (d :: ds) H).val) =
+            MvPowerSeries.coeff q.val
               (defect e ebar
                 (replaceList hm target ds
-                  (replacementStep hm target H d)).1) := by
+                  (replacementStep hm target H d)).val) := by
               rfl
-        _ = MvPowerSeries.coeff q.1
+        _ = MvPowerSeries.coeff q.val
               (defect e ebar
-                (replacementStep hm target H d).1) :=
+                (replacementStep hm target H d).val) :=
           ih (replacementStep hm target H d) hqds
-        _ = MvPowerSeries.coeff q.1
-              (defect e ebar H.1) :=
+        _ = MvPowerSeries.coeff q.val
+              (defect e ebar H.val) :=
           coeff_defect_replacementStep_eq_of_ne
             e ebar hm target H q d hqd
 
@@ -763,12 +763,12 @@ private theorem coeff_defect_replaceList_of_mem
     (hds : ds.Nodup)
     (q : {d : sigma →₀ ℕ // d.degree = m})
     (hq : q ∈ ds) :
-    MvPowerSeries.coeff q.1
-        (defect e ebar (replaceList hm target ds H).1) =
-      MvPowerSeries.coeff q.1 (defect e ebar H.1) +
+    MvPowerSeries.coeff q.val
+        (defect e ebar (replaceList hm target ds H).val) =
+      MvPowerSeries.coeff q.val (defect e ebar H.val) +
         pi * ((1 - pi ^ (m - 1)) *
-          (MvPowerSeries.coeff q.1 target -
-            MvPowerSeries.coeff q.1 H.1)) := by
+          (MvPowerSeries.coeff q.val target -
+            MvPowerSeries.coeff q.val H.val)) := by
   induction ds generalizing H with
   | nil => cases hq
   | cons d ds ih =>
@@ -777,64 +777,64 @@ private theorem coeff_defect_replaceList_of_mem
       by_cases hqd : q = d
       · subst q
         have htail :
-            MvPowerSeries.coeff d.1
+            MvPowerSeries.coeff d.val
                 (defect e ebar
                   (replaceList hm target ds
-                    (replacementStep hm target H d)).1) =
-              MvPowerSeries.coeff d.1
+                    (replacementStep hm target H d)).val) =
+              MvPowerSeries.coeff d.val
                 (defect e ebar
-                  (replacementStep hm target H d).1) := by
+                  (replacementStep hm target H d).val) := by
           exact
             coeff_defect_replaceList_eq_of_not_mem
               e ebar hm target ds
                 (replacementStep hm target H d) d hdnot
         calc
-          MvPowerSeries.coeff d.1
+          MvPowerSeries.coeff d.val
                 (defect e ebar
-                  (replaceList hm target (d :: ds) H).1) =
-              MvPowerSeries.coeff d.1
+                  (replaceList hm target (d :: ds) H).val) =
+              MvPowerSeries.coeff d.val
                 (defect e ebar
-                  (replacementStep hm target H d).1) := by
+                  (replacementStep hm target H d).val) := by
                 rw [show
                   replaceList hm target (d :: ds) H =
                     replaceList hm target ds
                       (replacementStep hm target H d) by rfl]
                 exact htail
-          _ = MvPowerSeries.coeff d.1 (defect e ebar H.1) +
+          _ = MvPowerSeries.coeff d.val (defect e ebar H.val) +
                 pi * ((1 - pi ^ (m - 1)) *
-                  (MvPowerSeries.coeff d.1 target -
-                    MvPowerSeries.coeff d.1 H.1)) := by
+                  (MvPowerSeries.coeff d.val target -
+                    MvPowerSeries.coeff d.val H.val)) := by
             change
-              MvPowerSeries.coeff d.1
+              MvPowerSeries.coeff d.val
                   (defect e ebar
-                    (H.1 + MvPowerSeries.monomial d.1 _)) =
+                    (H.val + MvPowerSeries.monomial d.val _)) =
                 _
             rw [coeff_defect_add_monomial_eq_of_degree_le
-              e ebar H.2 d.1 d.1 (by rfl) (by omega)]
-            rw [ite_eq_left rfl, d.2]
+              e ebar H.property d.val d.val (by rfl) (by omega)]
+            rw [ite_eq_left rfl, d.property]
       · have hqds : q ∈ ds :=
           (List.mem_cons.mp hq).resolve_left hqd
         calc
-          MvPowerSeries.coeff q.1
+          MvPowerSeries.coeff q.val
                 (defect e ebar
-                  (replaceList hm target (d :: ds) H).1) =
-              MvPowerSeries.coeff q.1
+                  (replaceList hm target (d :: ds) H).val) =
+              MvPowerSeries.coeff q.val
                 (defect e ebar
                   (replaceList hm target ds
-                    (replacementStep hm target H d)).1) := by
+                    (replacementStep hm target H d)).val) := by
                 rfl
-          _ = MvPowerSeries.coeff q.1
+          _ = MvPowerSeries.coeff q.val
                 (defect e ebar
-                  (replacementStep hm target H d).1) +
+                  (replacementStep hm target H d).val) +
               pi * ((1 - pi ^ (m - 1)) *
-                (MvPowerSeries.coeff q.1 target -
-                  MvPowerSeries.coeff q.1
-                    (replacementStep hm target H d).1)) :=
+                (MvPowerSeries.coeff q.val target -
+                  MvPowerSeries.coeff q.val
+                    (replacementStep hm target H d).val)) :=
             ih (replacementStep hm target H d) hds' hqds
-          _ = MvPowerSeries.coeff q.1 (defect e ebar H.1) +
+          _ = MvPowerSeries.coeff q.val (defect e ebar H.val) +
               pi * ((1 - pi ^ (m - 1)) *
-                (MvPowerSeries.coeff q.1 target -
-                  MvPowerSeries.coeff q.1 H.1)) := by
+                (MvPowerSeries.coeff q.val target -
+                  MvPowerSeries.coeff q.val H.val)) := by
             rw [
               coeff_defect_replacementStep_eq_of_ne
                 e ebar hm target H q d hqd,
@@ -857,15 +857,15 @@ private theorem coeff_replaceDegree_eq_target_of_degree_le
     (H : IntertwinerApproximationData (F := F) L)
     (m : ℕ) (hm : 2 ≤ m)
     (hlower : ∀ q : sigma →₀ ℕ, q.degree < m →
-      MvPowerSeries.coeff q H.1 =
+      MvPowerSeries.coeff q H.val =
         MvPowerSeries.coeff q target)
     (q : sigma →₀ ℕ) (hq : q.degree ≤ m) :
-    MvPowerSeries.coeff q (replaceDegree target H m hm).1 =
+    MvPowerSeries.coeff q (replaceDegree target H m hm).val =
       MvPowerSeries.coeff q target := by
   by_cases hlt : q.degree < m
   · calc
-      MvPowerSeries.coeff q (replaceDegree target H m hm).1 =
-          MvPowerSeries.coeff q H.1 :=
+      MvPowerSeries.coeff q (replaceDegree target H m hm).val =
+          MvPowerSeries.coeff q H.val :=
         coeff_replaceList_eq_of_degree_lt
           hm target (intertwinerDegreeIndexList (sigma := sigma) m) H q hlt
       _ = MvPowerSeries.coeff q target := hlower q hlt
@@ -885,11 +885,11 @@ private theorem coeff_defect_replaceDegree
     (m : ℕ) (hm : 2 ≤ m)
     (q : sigma →₀ ℕ) (hq : q.degree = m) :
     MvPowerSeries.coeff q
-        (defect e ebar (replaceDegree target H m hm).1) =
-      MvPowerSeries.coeff q (defect e ebar H.1) +
+        (defect e ebar (replaceDegree target H m hm).val) =
+      MvPowerSeries.coeff q (defect e ebar H.val) +
         pi * ((1 - pi ^ (m - 1)) *
           (MvPowerSeries.coeff q target -
-            MvPowerSeries.coeff q H.1)) := by
+            MvPowerSeries.coeff q H.val)) := by
   let q' : {d : sigma →₀ ℕ // d.degree = m} := ⟨q, hq⟩
   exact
     coeff_defect_replaceList_of_mem
@@ -959,21 +959,21 @@ theorem eq_recursiveIntertwiner_of_hasLinearTerm_of_intertwines
             exact ih r.degree hr r rfl
           have hthrough :
               ∀ r : sigma →₀ ℕ, r.degree ≤ m →
-                MvPowerSeries.coeff r J.1 =
+                MvPowerSeries.coeff r J.val =
                   MvPowerSeries.coeff r R := by
             intro r hr
             exact
               coeff_replaceDegree_eq_target_of_degree_le
                 R HA m hm2 hlower r hr
           have hdefeq :
-              MvPowerSeries.coeff q (defect e ebar J.1) =
+              MvPowerSeries.coeff q (defect e ebar J.val) =
                 MvPowerSeries.coeff q (defect e ebar R) :=
             coeff_defect_eq_of_coeff_eq_degree_le
-              e ebar J.2.constantCoeff_eq_zero
+              e ebar J.property.constantCoeff_eq_zero
                 hRlin.constantCoeff_eq_zero
                 (m := m) hthrough (d := q) (by omega)
           have hJzero :
-              MvPowerSeries.coeff q (defect e ebar J.1) = 0 := by
+              MvPowerSeries.coeff q (defect e ebar J.val) = 0 := by
             rw [hdefeq, hRdef, MvPowerSeries.coeff_zero]
           have hformula :=
             coeff_defect_replaceDegree

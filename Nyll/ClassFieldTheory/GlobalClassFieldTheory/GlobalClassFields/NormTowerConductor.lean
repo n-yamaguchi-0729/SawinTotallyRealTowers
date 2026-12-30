@@ -303,8 +303,10 @@ theorem
         (K := K) (M := M) (L := L)).comp
       (narrowFiniteConductorRayClassNormSubgroupQuotientEquivIdeleClassNormQuotient
         (K := K) (L := L)).toMonoidHom := by
-  ext q
-  simp [narrowFiniteConductorRayClassNormSubgroupQuotientTowerMap]
+  apply MonoidHom.ext
+  intro q
+  exact (narrowFiniteConductorRayClassNormSubgroupQuotientEquivIdeleClassNormQuotient
+    (K := K) (L := M)).apply_symm_apply _
 
 omit [IsGalois K M] [IsGalois K L] in
 /-- The order of the top norm quotient factors into the relative kernel

@@ -68,22 +68,22 @@ theorem frobeniusPowerSum_mul_action_sub (D : DegreeData G) (A : Rep.{uA} ℤ G)
       (D.fieldInertia_le_frobeniusFixedField K L hLK σ₄) π₄
     let τ₁ := D.frobeniusActionRemainder K L hLK φ σ₁
     let τ₄ := D.frobeniusActionRemainder K L hLK φ σ₄
-    let u := D.frobeniusPowerSum A K.field L hLK φ.1
+    let u := D.frobeniusPowerSum A K.field L hLK φ.val
         (D.frobeniusExponent K L hLK σ₄) p₄ +
-      D.frobeniusPowerSum A K.field L hLK φ.1
+      D.frobeniusPowerSum A K.field L hLK φ.val
         (D.frobeniusExponent K L hLK σ₁) p₁ -
-      D.frobeniusPowerSum A K.field L hLK φ.1
+      D.frobeniusPowerSum A K.field L hLK φ.val
         (D.frobeniusExponent K L hLK σ₃) p₃
-    D.frobeniusQuotientAction A K.field L hLK φ.1 u - u =
+    D.frobeniusQuotientAction A K.field L hLK φ.val u - u =
       (D.frobeniusQuotientAction A K.field L hLK τ₄ p₄ - p₄) +
       (D.frobeniusQuotientAction A K.field L hLK τ₁ p₁ - p₁) +
       (p₃ - D.frobeniusQuotientAction A K.field L hLK (τ₄ * τ₁) p₃) := by
   intro σ₃ σ₄ p₁ p₃ p₄
-  let s₁ := D.frobeniusPowerSum A K.field L hLK φ.1
+  let s₁ := D.frobeniusPowerSum A K.field L hLK φ.val
     (D.frobeniusExponent K L hLK σ₁) p₁
-  let s₃ := D.frobeniusPowerSum A K.field L hLK φ.1
+  let s₃ := D.frobeniusPowerSum A K.field L hLK φ.val
     (D.frobeniusExponent K L hLK σ₃) p₃
-  let s₄ := D.frobeniusPowerSum A K.field L hLK φ.1
+  let s₄ := D.frobeniusPowerSum A K.field L hLK φ.val
     (D.frobeniusExponent K L hLK σ₄) p₄
   let τ₁ := D.frobeniusActionRemainder K L hLK φ σ₁
   let τ₃ := D.frobeniusActionRemainder K L hLK φ σ₃
@@ -91,56 +91,56 @@ theorem frobeniusPowerSum_mul_action_sub (D : DegreeData G) (A : Rep.{uA} ℤ G)
   have h₁ :
       D.frobeniusQuotientAction A K.field L hLK τ₁ p₁ =
         D.frobeniusQuotientAction A K.field L hLK
-          (φ.1 ^ D.frobeniusExponent K L hLK σ₁) p₁ := by
+          (φ.val ^ D.frobeniusExponent K L hLK σ₁) p₁ := by
     exact D.frobeniusActionRemainder_apply_fixedField
       A K L hLK φ σ₁ π₁
   have h₃ :
       D.frobeniusQuotientAction A K.field L hLK τ₃ p₃ =
         D.frobeniusQuotientAction A K.field L hLK
-          (φ.1 ^ D.frobeniusExponent K L hLK σ₃) p₃ := by
+          (φ.val ^ D.frobeniusExponent K L hLK σ₃) p₃ := by
     exact D.frobeniusActionRemainder_apply_fixedField
       A K L hLK φ σ₃ π₃
   have h₄ :
       D.frobeniusQuotientAction A K.field L hLK τ₄ p₄ =
         D.frobeniusQuotientAction A K.field L hLK
-          (φ.1 ^ D.frobeniusExponent K L hLK σ₄) p₄ := by
+          (φ.val ^ D.frobeniusExponent K L hLK σ₄) p₄ := by
     exact D.frobeniusActionRemainder_apply_fixedField
       A K L hLK φ σ₄ π₄
   have hτ : τ₃ = τ₄ * τ₁ := by
     exact D.frobeniusActionRemainder_mul K L hLK φ σ₁ σ₂
   change
-    D.frobeniusQuotientAction A K.field L hLK φ.1
+    D.frobeniusQuotientAction A K.field L hLK φ.val
           (s₄ + s₁ - s₃) - (s₄ + s₁ - s₃) =
       (D.frobeniusQuotientAction A K.field L hLK τ₄ p₄ - p₄) +
         (D.frobeniusQuotientAction A K.field L hLK τ₁ p₁ - p₁) +
         (p₃ -
           D.frobeniusQuotientAction A K.field L hLK (τ₄ * τ₁) p₃)
   have hmap :
-      D.frobeniusQuotientAction A K.field L hLK φ.1 (s₄ + s₁ - s₃) =
-        D.frobeniusQuotientAction A K.field L hLK φ.1 s₄ +
-          D.frobeniusQuotientAction A K.field L hLK φ.1 s₁ -
-          D.frobeniusQuotientAction A K.field L hLK φ.1 s₃ := by
+      D.frobeniusQuotientAction A K.field L hLK φ.val (s₄ + s₁ - s₃) =
+        D.frobeniusQuotientAction A K.field L hLK φ.val s₄ +
+          D.frobeniusQuotientAction A K.field L hLK φ.val s₁ -
+          D.frobeniusQuotientAction A K.field L hLK φ.val s₃ := by
     change
-      D.frobeniusQuotientActionLinearMap A K.field L hLK φ.1
+      D.frobeniusQuotientActionLinearMap A K.field L hLK φ.val
           (s₄ + s₁ - s₃) =
-        D.frobeniusQuotientActionLinearMap A K.field L hLK φ.1 s₄ +
-          D.frobeniusQuotientActionLinearMap A K.field L hLK φ.1 s₁ -
-          D.frobeniusQuotientActionLinearMap A K.field L hLK φ.1 s₃
+        D.frobeniusQuotientActionLinearMap A K.field L hLK φ.val s₄ +
+          D.frobeniusQuotientActionLinearMap A K.field L hLK φ.val s₁ -
+          D.frobeniusQuotientActionLinearMap A K.field L hLK φ.val s₃
     rw [map_sub, map_add]
   rw [hmap]
   calc
     _ =
-        (D.frobeniusQuotientAction A K.field L hLK φ.1 s₄ - s₄) +
-          (D.frobeniusQuotientAction A K.field L hLK φ.1 s₁ - s₁) -
-          (D.frobeniusQuotientAction A K.field L hLK φ.1 s₃ - s₃) := by
+        (D.frobeniusQuotientAction A K.field L hLK φ.val s₄ - s₄) +
+          (D.frobeniusQuotientAction A K.field L hLK φ.val s₁ - s₁) -
+          (D.frobeniusQuotientAction A K.field L hLK φ.val s₃ - s₃) := by
       abel
     _ =
         (D.frobeniusQuotientAction A K.field L hLK
-            (φ.1 ^ D.frobeniusExponent K L hLK σ₄) p₄ - p₄) +
+            (φ.val ^ D.frobeniusExponent K L hLK σ₄) p₄ - p₄) +
           (D.frobeniusQuotientAction A K.field L hLK
-            (φ.1 ^ D.frobeniusExponent K L hLK σ₁) p₁ - p₁) -
+            (φ.val ^ D.frobeniusExponent K L hLK σ₁) p₁ - p₁) -
           (D.frobeniusQuotientAction A K.field L hLK
-            (φ.1 ^ D.frobeniusExponent K L hLK σ₃) p₃ - p₃) := by
+            (φ.val ^ D.frobeniusExponent K L hLK σ₃) p₃ - p₃) := by
       dsimp only [s₁, s₃, s₄]
       rw [D.frobeniusPowerSum_action_sub,
         D.frobeniusPowerSum_action_sub,

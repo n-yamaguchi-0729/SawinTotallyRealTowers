@@ -42,7 +42,8 @@ theorem standardLubinTatePrimitivePolynomialOverField_coeff_zero
     (F : LocalField.{u, v} K) (π : F.valuationSubring) (n : ℕ) :
     (standardLubinTatePrimitivePolynomialOverField F π n).coeff 0 =
       (π : K) := by
-  simp [standardLubinTatePrimitivePolynomialOverField]
+  simp only [standardLubinTatePrimitivePolynomialOverField, Polynomial.coeff_map,
+    standardLubinTatePrimitivePolynomial_coeff_zero, ValuationSubring.algebraMap_apply]
 
 /-- The norm of the negative primitive level generator is exactly the
 chosen base uniformizer. -/

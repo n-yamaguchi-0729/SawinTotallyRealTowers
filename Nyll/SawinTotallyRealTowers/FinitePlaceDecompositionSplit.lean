@@ -42,18 +42,18 @@ theorem finitePlaceAbsoluteDecomposition_restrictNormal_eq_one_of_splitsComplete
     (v : HeightOneSpectrum (𝓞 F))
     (hsplit : FinitePlaceSplitsCompletely (K := F) (L := M) v)
     (σ : finitePlaceAbsoluteDecompositionGroup F v) :
-    AlgEquiv.restrictNormalHom M σ.1 = 1 := by
+    AlgEquiv.restrictNormalHom M σ.val = 1 := by
   let w := finitePlaceAbsoluteValueExtension F v
   let wM := restrictAbsoluteValueExtensionToIntermediate
     (HeightOneSpectrum.adicAbv F v) w M.toIntermediateField
-  have hmem : σ.1.restrictNormal M ∈
-      HilbertRamification.absoluteValueDecompositionGroup F wM.1 := by
+  have hmem : σ.val.restrictNormal M ∈
+      HilbertRamification.absoluteValueDecompositionGroup F wM.val := by
     intro x
-    change w.1 (algebraMap M (AlgebraicClosure F) (σ.1.restrictNormal M x)) < 1 ↔
-      w.1 (algebraMap M (AlgebraicClosure F) x) < 1
+    change w.val (algebraMap M (AlgebraicClosure F) (σ.val.restrictNormal M x)) < 1 ↔
+      w.val (algebraMap M (AlgebraicClosure F) x) < 1
     rw [AlgEquiv.restrictNormal_commutes]
     exact σ.property (algebraMap M (AlgebraicClosure F) x)
-  have hbot : HilbertRamification.absoluteValueDecompositionGroup F wM.1 = ⊥ :=
+  have hbot : HilbertRamification.absoluteValueDecompositionGroup F wM.val = ⊥ :=
     absoluteValueDecompositionGroup_eq_bot_independent_extension
       (HeightOneSpectrum.adicAbv F v) (RayClass.adicAbv_isNontrivial v)
       (chosenFinitePlaceExtension (L := M) v) wM hsplit

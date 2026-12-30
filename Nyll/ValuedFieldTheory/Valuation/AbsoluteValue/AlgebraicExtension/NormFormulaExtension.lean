@@ -174,10 +174,8 @@ theorem normFormula_finite_normFormulaAbsoluteValue_eq_of_valuationSubring_eq_of
       intro hzero
       exact hnorm_ne ((v.eq_zero).1 hzero)
     have hr_pow : rAbs x ^ n = v (Algebra.norm K x) := by
-      simp [rAbs,
-        normFormula_finite_normFormulaAbsoluteValue_of_henselFactorization_apply,
-        normFormula_finiteExtensionNormFormulaValue_pow_finrank_eq_norm,
-        n]
+      simp only [normFormula_finite_normFormulaAbsoluteValue_of_henselFactorization_apply,
+        normFormula_finiteExtensionNormFormulaValue_pow_finrank_eq_norm, rAbs, n]
     have hrz : rAbs z = 1 := by
       dsimp [z]
       rw [map_div₀, AbsoluteValue.map_pow]

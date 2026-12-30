@@ -62,7 +62,8 @@ theorem equalCharacteristicDirectThetaGamma_constantCoeff
   have hq : 1 < Nat.card k := Finite.one_lt_card
   have hpow : 0 < Nat.card k ^ j - 1 :=
     Nat.sub_pos_of_lt (Nat.one_lt_pow hj.ne' hq)
-  simp [equalCharacteristicDirectThetaGamma, hpow.ne']
+  rw [equalCharacteristicDirectThetaGamma, PowerSeries.coeff_mul_X_pow',
+    ite_eq_right (not_le.mpr hpow)]
 
 /-- Clearing the direct gamma by the target prime `uT` gives
 `T^(q^j)`. -/
@@ -144,11 +145,8 @@ actual recursively constructed solutions of the contracting equations. -/
 noncomputable def equalCharacteristicDirectThetaCoefficient
     (u : k⟦X⟧ˣ) : ℕ → (AlgebraicClosure k)⟦X⟧
   | 0 => equalCharacteristicSemilinearUnit (u : k⟦X⟧)
-      (by
-        intro hzero
-        have hunit := PowerSeries.isUnit_constantCoeff (u : k⟦X⟧) u.isUnit
-        apply hunit.ne_zero
-        simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply] using hzero)
+      ((PowerSeries.coeff_zero_eq_constantCoeff_apply _).trans_ne
+        (PowerSeries.isUnit_constantCoeff (u : k⟦X⟧) u.isUnit).ne_zero)
   | j + 1 =>
       contractingFrobeniusEquationSolution
         (equalCharacteristicCoefficientFrobenius k).toRingHom
@@ -162,11 +160,8 @@ theorem equalCharacteristicDirectThetaCoefficient_zero
     (u : k⟦X⟧ˣ) :
     equalCharacteristicDirectThetaCoefficient u 0 =
       equalCharacteristicSemilinearUnit (u : k⟦X⟧)
-        (by
-          intro hzero
-          have hunit := PowerSeries.isUnit_constantCoeff (u : k⟦X⟧) u.isUnit
-          apply hunit.ne_zero
-          simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply] using hzero) :=
+        ((PowerSeries.coeff_zero_eq_constantCoeff_apply _).trans_ne
+          (PowerSeries.isUnit_constantCoeff (u : k⟦X⟧) u.isUnit).ne_zero) :=
   rfl
 
 /-- The direct contracting recursion
@@ -183,7 +178,8 @@ theorem equalCharacteristicDirectThetaCoefficient_succ_equation
   have hgamma := equalCharacteristicDirectThetaGamma_constantCoeff u
     (j + 1) (Nat.zero_lt_succ j)
   apply (sub_eq_iff_eq_add).2
-  simpa [equalCharacteristicPowerSeriesFrobenius] using
+  simpa only [RingEquiv.toRingHom_eq_coe, AlgEquiv.toRingEquiv_toRingHom,
+    equalCharacteristicPowerSeriesFrobenius] using
     (contractingFrobeniusEquationSolution_spec
       (equalCharacteristicCoefficientFrobenius k).toRingHom
       (equalCharacteristicDirectThetaGamma u (j + 1))
@@ -303,11 +299,8 @@ theorem equalCharacteristicDirectThetaSeries_coeff_one
     (u : k⟦X⟧ˣ) :
     PowerSeries.coeff 1 (equalCharacteristicDirectThetaSeries u) =
       equalCharacteristicSemilinearUnit (u : k⟦X⟧)
-        (by
-          intro hzero
-          have hunit := PowerSeries.isUnit_constantCoeff (u : k⟦X⟧) u.isUnit
-          apply hunit.ne_zero
-          simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply] using hzero) := by
+        ((PowerSeries.coeff_zero_eq_constantCoeff_apply _).trans_ne
+          (PowerSeries.isUnit_constantCoeff (u : k⟦X⟧) u.isUnit).ne_zero) := by
   calc
     PowerSeries.coeff 1 (equalCharacteristicDirectThetaSeries u) =
         equalCharacteristicDirectThetaCoefficient u 0 := by

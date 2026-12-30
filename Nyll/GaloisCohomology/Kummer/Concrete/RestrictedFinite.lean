@@ -40,28 +40,28 @@ variable {K L : Type*} [Field K] [Field L] [Algebra K L]
 
 /-- The copy of `Kˣ^n` inside an admissible subgroup `Delta`. -/
 def restrictedNthPowersSubgroup
-    (n : ℕ+) (Delta : KummerSubgroup K n) : Subgroup Delta.1 :=
-  (unitNthPowersSubgroup K n).comap Delta.1.subtype
+    (n : ℕ+) (Delta : KummerSubgroup K n) : Subgroup Delta.val :=
+  (unitNthPowersSubgroup K n).comap Delta.val.subtype
 
 /-- Restricted power-subgroup membership is characterized by an `n`th-power
 witness in the restricted group. -/
 @[simp] theorem mem_restrictedNthPowersSubgroup_iff
-    (n : ℕ+) (Delta : KummerSubgroup K n) {a : Delta.1} :
+    (n : ℕ+) (Delta : KummerSubgroup K n) {a : Delta.val} :
     a ∈ restrictedNthPowersSubgroup n Delta ↔
-      ∃ b : Kˣ, b ^ (n : ℕ) = a.1 :=
+      ∃ b : Kˣ, b ^ (n : ℕ) = a.val :=
   Iff.rfl
 
 /-- The subgroup-side quotient `Delta / Kˣ^n` from the Kummer correspondence. -/
 def RestrictedRadicalQuotient
     (n : ℕ+) (Delta : KummerSubgroup K n) :=
-  Delta.1 ⧸ restrictedNthPowersSubgroup n Delta
+  Delta.val ⧸ restrictedNthPowersSubgroup n Delta
 
 /-- The commutative group structure on the named restricted radical
 quotient. -/
 instance restrictedRadicalQuotient_commGroupInstance
     (n : ℕ+) (Delta : KummerSubgroup K n) :
     CommGroup (RestrictedRadicalQuotient n Delta) := by
-  change CommGroup (Delta.1 ⧸ restrictedNthPowersSubgroup n Delta)
+  change CommGroup (Delta.val ⧸ restrictedNthPowersSubgroup n Delta)
   infer_instance
 
 /-- Comparison with the group-library presentation of the restricted
@@ -69,20 +69,20 @@ radical quotient. -/
 def restrictedRadicalQuotientMulEquiv
     (n : ℕ+) (Delta : KummerSubgroup K n) :
     RestrictedRadicalQuotient n Delta ≃*
-      (Delta.1 ⧸ restrictedNthPowersSubgroup n Delta) :=
+      (Delta.val ⧸ restrictedNthPowersSubgroup n Delta) :=
   MulEquiv.refl _
 
 /-- The canonical projection to the named restricted radical quotient. -/
 def restrictedRadicalQuotientMk
     (n : ℕ+) (Delta : KummerSubgroup K n) :
-    Delta.1 →* RestrictedRadicalQuotient n Delta :=
+    Delta.val →* RestrictedRadicalQuotient n Delta :=
   QuotientGroup.mk' (restrictedNthPowersSubgroup n Delta)
 
 /-- A restricted radical class is trivial exactly when its representative is a
 restricted `n`th power. -/
 @[simp]
 theorem restrictedRadicalQuotientMk_eq_one_iff
-    (n : ℕ+) (Delta : KummerSubgroup K n) (a : Delta.1) :
+    (n : ℕ+) (Delta : KummerSubgroup K n) (a : Delta.val) :
     restrictedRadicalQuotientMk n Delta a = 1 ↔
       a ∈ restrictedNthPowersSubgroup n Delta := by
   change
@@ -92,7 +92,7 @@ theorem restrictedRadicalQuotientMk_eq_one_iff
 /-- Equality in the restricted radical quotient is characterized by a restricted power ratio. -/
 @[simp]
 theorem restrictedRadicalQuotientMk_eq_iff
-    (n : ℕ+) (Delta : KummerSubgroup K n) (a b : Delta.1) :
+    (n : ℕ+) (Delta : KummerSubgroup K n) (a b : Delta.val) :
     restrictedRadicalQuotientMk n Delta a =
         restrictedRadicalQuotientMk n Delta b ↔
       a / b ∈ restrictedNthPowersSubgroup n Delta := by
@@ -115,14 +115,14 @@ theorem restrictedRadicalQuotient_inductionOn
     (n : ℕ+) (Delta : KummerSubgroup K n)
     {motive : RestrictedRadicalQuotient n Delta → Prop}
     (q : RestrictedRadicalQuotient n Delta)
-    (mk : ∀ a : Delta.1,
+    (mk : ∀ a : Delta.val,
       motive (restrictedRadicalQuotientMk n Delta a)) :
     motive q := by
   exact QuotientGroup.induction_on' q mk
 
 /-- Descend a homomorphism through the named restricted radical quotient. -/
 def restrictedRadicalQuotientLift {M : Type*} [Group M]
-    (n : ℕ+) (Delta : KummerSubgroup K n) (f : Delta.1 →* M)
+    (n : ℕ+) (Delta : KummerSubgroup K n) (f : Delta.val →* M)
     (hf : restrictedNthPowersSubgroup n Delta ≤ MonoidHom.ker f) :
     RestrictedRadicalQuotient n Delta →* M :=
   (QuotientGroup.lift (restrictedNthPowersSubgroup n Delta) f hf).comp
@@ -131,9 +131,9 @@ def restrictedRadicalQuotientLift {M : Type*} [Group M]
 /-- The restricted radical lift evaluates on quotient representatives by the chosen lift. -/
 @[simp]
 theorem restrictedRadicalQuotientLift_mk {M : Type*} [Group M]
-    (n : ℕ+) (Delta : KummerSubgroup K n) (f : Delta.1 →* M)
+    (n : ℕ+) (Delta : KummerSubgroup K n) (f : Delta.val →* M)
     (hf : restrictedNthPowersSubgroup n Delta ≤ MonoidHom.ker f)
-    (a : Delta.1) :
+    (a : Delta.val) :
     restrictedRadicalQuotientLift n Delta f hf
         (restrictedRadicalQuotientMk n Delta a) = f a :=
   rfl
@@ -151,8 +151,8 @@ theorem restrictedKummerFixed
 `L/K`. -/
 def restrictedRadicalInclusion
     (n : ℕ+) (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
-    Delta.1 →* (chosenFiniteKummerRadicalDatum (K := K) (L := L) n).carrier :=
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
+    Delta.val →* (chosenFiniteKummerRadicalDatum (K := K) (L := L) n).carrier :=
   Subgroup.inclusion hDelta
 
 /-- The Kummer character restricted from the actual radical subgroup to
@@ -160,8 +160,8 @@ the prescribed subgroup `Delta`. -/
 def restrictedSubgroupKummerCharacter
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
-    Delta.1 →* (Gal(L/K) →* nthRootsSubgroup L (n : ℕ)) :=
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
+    Delta.val →* (Gal(L/K) →* nthRootsSubgroup L (n : ℕ)) :=
   ((chosenFiniteKummerRadicalDatum (K := K) (L := L) n).kummerCharacterWithoutSection
     (restrictedKummerFixed n hmu)).comp
       (restrictedRadicalInclusion n Delta hDelta)
@@ -173,7 +173,7 @@ theorem ker_restrictedSubgroupKummerCharacter
     [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
     MonoidHom.ker (restrictedSubgroupKummerCharacter n hmu Delta hDelta) =
       restrictedNthPowersSubgroup n Delta := by
   let D := chosenFiniteKummerRadicalDatum (K := K) (L := L) n
@@ -205,7 +205,7 @@ def restrictedQuotientKummerCharacter
     [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
     RestrictedRadicalQuotient n Delta →*
       (Gal(L/K) →* nthRootsSubgroup L (n : ℕ)) :=
   restrictedRadicalQuotientLift n Delta
@@ -218,8 +218,8 @@ its root character. -/
     [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
-    (a : Delta.1) :
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
+    (a : Delta.val) :
     restrictedQuotientKummerCharacter n hmu Delta hDelta
         (restrictedRadicalQuotientMk n Delta a) =
       restrictedSubgroupKummerCharacter n hmu Delta hDelta a :=
@@ -231,7 +231,7 @@ theorem restrictedQuotientKummerCharacter_injective
     [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
     Function.Injective (restrictedQuotientKummerCharacter n hmu Delta hDelta) := by
   intro q r hqr
   revert hqr
@@ -264,7 +264,7 @@ def restrictedKummerTranspose
     [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n) :
     Gal(L/K) →*
       (RestrictedRadicalQuotient n Delta →* nthRootsSubgroup L (n : ℕ)) where
   toFun sigma :=
@@ -291,7 +291,7 @@ corresponding character. -/
     [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (sigma : Gal(L/K)) (q : RestrictedRadicalQuotient n Delta) :
     restrictedKummerTranspose n hmu Delta hDelta sigma q =
       restrictedQuotientKummerCharacter n hmu Delta hDelta q sigma :=
@@ -304,20 +304,20 @@ theorem restrictedKummerTranspose_fixes_root
     [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (sigma : Gal(L/K))
     (hsigma : restrictedKummerTranspose n hmu Delta hDelta sigma = 1)
     {beta : L}
-    (hbeta : beta ∈ kummerRootSet (K := K) (Omega := L) n Delta.1) :
+    (hbeta : beta ∈ kummerRootSet (K := K) (Omega := L) n Delta.val) :
     sigma beta = beta := by
   let D := chosenFiniteKummerRadicalDatum (K := K) (L := L) n
   let hfixed := restrictedKummerFixed (K := K) (L := L) n hmu
-  have hbetaNe : beta ≠ 0 := kummerRootSet_ne_zero n Delta.1 hbeta
+  have hbetaNe : beta ≠ 0 := kummerRootSet_ne_zero n Delta.val hbeta
   obtain ⟨a, ha⟩ := hbeta
   let aD : D.carrier := restrictedRadicalInclusion n Delta hDelta a
   let betaUnit : Lˣ := Units.mk0 beta hbetaNe
   have hbetaPow : betaUnit ^ (n : ℕ) =
-      Units.map (algebraMap K L).toMonoidHom aD.1 := by
+      Units.map (algebraMap K L).toMonoidHom aD.val := by
     apply Units.ext
     exact ha
   let q : RestrictedRadicalQuotient n Delta :=
@@ -349,9 +349,9 @@ theorem restrictedKummerTranspose_injective_of_adjoin
     [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (hgenerate : IntermediateField.adjoin K
-      (kummerRootSet (K := K) (Omega := L) n Delta.1) = ⊤) :
+      (kummerRootSet (K := K) (Omega := L) n Delta.val) = ⊤) :
     Function.Injective (restrictedKummerTranspose n hmu Delta hDelta) := by
   intro sigma tau hsigmaTau
   apply div_eq_one.mp
@@ -364,7 +364,7 @@ theorem restrictedKummerTranspose_injective_of_adjoin
     intro x
     change rho x = x
     have hx : x ∈ IntermediateField.adjoin K
-        (kummerRootSet (K := K) (Omega := L) n Delta.1) := by
+        (kummerRootSet (K := K) (Omega := L) n Delta.val) := by
       rw [hgenerate]
       exact IntermediateField.mem_top
     induction hx using IntermediateField.adjoin_induction with
@@ -392,7 +392,7 @@ theorem restrictedRadicalQuotient_pow_eq_one
   rw [← map_pow]
   exact (restrictedRadicalQuotientMk_eq_one_iff
     n Delta (a ^ (n : ℕ))).2
-      ((mem_restrictedNthPowersSubgroup_iff n Delta).2 ⟨a.1, rfl⟩)
+      ((mem_restrictedNthPowersSubgroup_iff n Delta).2 ⟨a.val, rfl⟩)
 
 /-- At a finite stage, injectivity of the restricted character and of its
 transpose force equality of the two finite cardinalities.  Finite abelian
@@ -401,9 +401,9 @@ theorem restrictedQuotientKummerCharacter_surjective_of_adjoin
     [FiniteDimensional K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (hgenerate : IntermediateField.adjoin K
-      (kummerRootSet (K := K) (Omega := L) n Delta.1) = ⊤) :
+      (kummerRootSet (K := K) (Omega := L) n Delta.val) = ⊤) :
     Function.Surjective (restrictedQuotientKummerCharacter n hmu Delta hDelta) := by
   let G := Gal(L/K)
   let R := RestrictedRadicalQuotient n Delta
@@ -438,7 +438,7 @@ theorem restrictedQuotientKummerCharacter_surjective_of_adjoin
     apply MonoidHom.ext
     intro r
     apply Subtype.ext
-    exact (t sigma r).2
+    exact (t sigma r).property
   obtain ⟨dualG⟩ := finiteNthRootsCharacterDuality
     (G := G) (K := K) (L := L) n hmu hGExponent
   obtain ⟨dualR⟩ := finiteNthRootsCharacterDuality
@@ -464,9 +464,9 @@ def restrictedKummerCharacterMulEquivOfAdjoin
     [FiniteDimensional K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (hgenerate : IntermediateField.adjoin K
-      (kummerRootSet (K := K) (Omega := L) n Delta.1) = ⊤) :
+      (kummerRootSet (K := K) (Omega := L) n Delta.val) = ⊤) :
     RestrictedRadicalQuotient n Delta ≃*
       (Gal(L/K) →* nthRootsSubgroup L (n : ℕ)) :=
   MulEquiv.ofBijective (restrictedQuotientKummerCharacter n hmu Delta hDelta)
@@ -486,10 +486,10 @@ theorem finiteKummerRadicalSubgroup_eq_of_adjoin
     [FiniteDimensional K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
+    (hDelta : Delta.val ≤ finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (hgenerate : IntermediateField.adjoin K
-      (kummerRootSet (K := K) (Omega := L) n Delta.1) = ⊤) :
-    finiteKummerRadicalSubgroup (K := K) (L := L) n = Delta.1 := by
+      (kummerRootSet (K := K) (Omega := L) n Delta.val) = ⊤) :
+    finiteKummerRadicalSubgroup (K := K) (L := L) n = Delta.val := by
   apply le_antisymm
   · intro a ha
     let D := chosenFiniteKummerRadicalDatum (K := K) (L := L) n
@@ -516,21 +516,21 @@ theorem finiteKummerRadicalSubgroup_eq_of_adjoin
     have hdiv : deltaD / aD ∈ D.ambientNthPowersSubgroup :=
       (D.radicalQuotientMk_eq_iff deltaD aD).1 hclasses
     obtain ⟨b, hb⟩ := (D.mem_ambientNthPowersSubgroup_iff).1 hdiv
-    have hbDelta : b ^ (n : ℕ) ∈ Delta.1 :=
-      Delta.2 ((mem_unitNthPowersSubgroup_iff n).2 ⟨b, rfl⟩)
-    have hdeltaDiv : delta.1 / b ^ (n : ℕ) ∈ Delta.1 :=
-      div_mem delta.2 hbDelta
-    have hdeltaD_coe : (deltaD : Kˣ) = delta.1 := by
+    have hbDelta : b ^ (n : ℕ) ∈ Delta.val :=
+      Delta.property ((mem_unitNthPowersSubgroup_iff n).2 ⟨b, rfl⟩)
+    have hdeltaDiv : delta.val / b ^ (n : ℕ) ∈ Delta.val :=
+      div_mem delta.property hbDelta
+    have hdeltaD_coe : (deltaD : Kˣ) = delta.val := by
       exact Subgroup.coe_inclusion hDelta delta
     have haD_coe : (aD : Kˣ) = a := rfl
-    have hb' : b ^ (n : ℕ) = delta.1 / a := by
+    have hb' : b ^ (n : ℕ) = delta.val / a := by
       calc
         b ^ (n : ℕ) = (deltaD / aD : D.carrier) := hb
         _ = (deltaD : Kˣ) / (aD : Kˣ) := rfl
-        _ = delta.1 / a := by rw [hdeltaD_coe, haD_coe]
-    have haeq : a = delta.1 / b ^ (n : ℕ) := by
+        _ = delta.val / a := by rw [hdeltaD_coe, haD_coe]
+    have haeq : a = delta.val / b ^ (n : ℕ) := by
       rw [hb']
-      exact (div_div_self' delta.1 a).symm
+      exact (div_div_self' delta.val a).symm
     rw [haeq]
     exact hdeltaDiv
   · exact hDelta

@@ -414,7 +414,8 @@ theorem openSubgroupOfFiniteExtension_conjugateEmbedding_eq_map
   constructor
   · intro hτ
     refine ⟨σ⁻¹ * τ * σ, hτ, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
+    simp only [MulEquiv.toMonoidHom_eq_coe, mul_assoc, MonoidHom.coe_ofClass, MulAut.conj_apply,
+      mul_inv_cancel_left, mul_inv_cancel, mul_one]
   · rintro ⟨η, hη, rfl⟩
     simpa [MulAut.conj_apply, mul_assoc] using
       (mem_openSubgroupOfFiniteExtension_iff_forall_apply_eq K i η).1 hη
@@ -772,21 +773,15 @@ def automorphismsOverFieldRangeEquiv
     (AlgebraicClosure K ≃ₐ[L] AlgebraicClosure K) ≃*
       Gal(AlgebraicClosure K / AlgHom.fieldRange i) where
   toFun σ :=
-    { σ.toRingEquiv with
-      commutes' := by
-        intro y
-        obtain ⟨x, hx⟩ := (AlgHom.mem_fieldRange (f := i)).mp y.2
-        change σ y.1 = y.1
-        rw [← hx]
-        change σ (i x) = i x
-        rw [← hmap x]
-        exact σ.commutes x }
+    AlgEquiv.ofCommutes σ.toRingEquiv fun y => by
+      obtain ⟨x, hx⟩ := (AlgHom.mem_fieldRange (f := i)).mp y.property
+      change σ y.val = y.val
+      rw [← hx, ← hmap x]
+      exact σ.commutes x
   invFun σ :=
-    { σ.toRingEquiv with
-      commutes' := by
-        intro x
-        rw [hmap x]
-        exact σ.commutes ⟨i x, ⟨x, rfl⟩⟩ }
+    AlgEquiv.ofCommutes σ.toRingEquiv fun x => by
+      rw [hmap x]
+      exact σ.commutes ⟨i x, ⟨x, rfl⟩⟩
   left_inv σ := by
     ext x
     rfl
@@ -806,33 +801,10 @@ private theorem automorphismsOverFieldRangeEquiv_continuous
   let : Algebra L (AlgHom.fieldRange i) :=
     (AlgEquiv.ofInjectiveField i).toRingHom.toAlgebra
   have : IsScalarTower L (AlgHom.fieldRange i) (AlgebraicClosure K) :=
-    IsScalarTower.of_algebraMap_eq fun x => by
-      change algebraMap L (AlgebraicClosure K) x = i x
-      exact hmap x
-  have : Module.Finite L (AlgHom.fieldRange i) := by
-    let eLin : L ≃ₗ[L] AlgHom.fieldRange i :=
-      { toFun := fun x => algebraMap L (AlgHom.fieldRange i) x
-        invFun := fun y => (AlgEquiv.ofInjectiveField i).symm y
-        left_inv := by
-          intro x
-          change (AlgEquiv.ofInjectiveField i).symm
-            ((AlgEquiv.ofInjectiveField i) x) = x
-          exact (AlgEquiv.ofInjectiveField i).left_inv x
-        right_inv := by
-          intro y
-          change (AlgEquiv.ofInjectiveField i)
-            ((AlgEquiv.ofInjectiveField i).symm y) = y
-          exact (AlgEquiv.ofInjectiveField i).right_inv y
-        map_add' := by
-          intro x y
-          exact map_add (algebraMap L (AlgHom.fieldRange i)) x y
-        map_smul' := by
-          intro a x
-          change (algebraMap L (AlgHom.fieldRange i)) (a * x) =
-            (algebraMap L (AlgHom.fieldRange i)) a *
-              (algebraMap L (AlgHom.fieldRange i)) x
-          exact map_mul (algebraMap L (AlgHom.fieldRange i)) a x }
-    exact Module.Finite.equiv eLin
+    IsScalarTower.of_algebraMap_eq hmap
+  have : Module.Finite L (AlgHom.fieldRange i) :=
+    Module.Finite.of_surjective (Algebra.linearMap L (AlgHom.fieldRange i))
+      (AlgEquiv.ofInjectiveField i).surjective
   let e := automorphismsOverFieldRangeEquiv K i hmap
   refine continuous_of_continuousAt_one e.toMonoidHom ?_
   rw [ContinuousAt, MonoidHom.map_one, Filter.Tendsto]
@@ -847,8 +819,8 @@ private theorem automorphismsOverFieldRangeEquiv_continuous
     FiniteDimensional.trans L (AlgHom.fieldRange i) F
   have : Module.Finite L FL := by
     let eLin : FL ≃ₗ[L] F :=
-      { toFun := fun x => ⟨x.1, x.2⟩
-        invFun := fun x => ⟨x.1, x.2⟩
+      { toFun := fun x => ⟨x.val, x.property⟩
+        invFun := fun x => ⟨x.val, x.property⟩
         left_inv := by
           intro x
           ext
@@ -893,33 +865,10 @@ private theorem automorphismsOverFieldRangeEquiv_symm_continuous
   let : Algebra L (AlgHom.fieldRange i) :=
     (AlgEquiv.ofInjectiveField i).toRingHom.toAlgebra
   have : IsScalarTower L (AlgHom.fieldRange i) (AlgebraicClosure K) :=
-    IsScalarTower.of_algebraMap_eq fun x => by
-      change algebraMap L (AlgebraicClosure K) x = i x
-      exact hmap x
-  have : Module.Finite L (AlgHom.fieldRange i) := by
-    let eLin : L ≃ₗ[L] AlgHom.fieldRange i :=
-      { toFun := fun x => algebraMap L (AlgHom.fieldRange i) x
-        invFun := fun y => (AlgEquiv.ofInjectiveField i).symm y
-        left_inv := by
-          intro x
-          change (AlgEquiv.ofInjectiveField i).symm
-            ((AlgEquiv.ofInjectiveField i) x) = x
-          exact (AlgEquiv.ofInjectiveField i).left_inv x
-        right_inv := by
-          intro y
-          change (AlgEquiv.ofInjectiveField i)
-            ((AlgEquiv.ofInjectiveField i).symm y) = y
-          exact (AlgEquiv.ofInjectiveField i).right_inv y
-        map_add' := by
-          intro x y
-          exact map_add (algebraMap L (AlgHom.fieldRange i)) x y
-        map_smul' := by
-          intro a x
-          change (algebraMap L (AlgHom.fieldRange i)) (a * x) =
-            (algebraMap L (AlgHom.fieldRange i)) a *
-              (algebraMap L (AlgHom.fieldRange i)) x
-          exact map_mul (algebraMap L (AlgHom.fieldRange i)) a x }
-    exact Module.Finite.equiv eLin
+    IsScalarTower.of_algebraMap_eq hmap
+  have : Module.Finite L (AlgHom.fieldRange i) :=
+    Module.Finite.of_surjective (Algebra.linearMap L (AlgHom.fieldRange i))
+      (AlgEquiv.ofInjectiveField i).surjective
   let e := automorphismsOverFieldRangeEquiv K i hmap
   refine continuous_of_continuousAt_one e.symm.toMonoidHom ?_
   rw [ContinuousAt, MonoidHom.map_one, Filter.Tendsto]
@@ -940,8 +889,8 @@ private theorem automorphismsOverFieldRangeEquiv_symm_continuous
   have : FiniteDimensional L F := hF
   have : Module.Finite L FR := by
     let eLin : FR ≃ₗ[L] F :=
-      { toFun := fun x => ⟨x.1, x.2⟩
-        invFun := fun x => ⟨x.1, x.2⟩
+      { toFun := fun x => ⟨x.val, x.property⟩
+        invFun := fun x => ⟨x.val, x.property⟩
         left_inv := by
           intro x
           ext
@@ -1086,8 +1035,7 @@ as a continuous homomorphism. -/
 def toOpenSubgroupOfFiniteExtensionContinuous [FiniteDimensional K L]
     (i : L →ₐ[K] AlgebraicClosure K) :
     Field.absoluteGaloisGroup L →ₜ* openSubgroupOfFiniteExtension K i :=
-  (equivOpenSubgroupOfFiniteExtensionContinuousMulEquiv K i :
-    Field.absoluteGaloisGroup L →ₜ* openSubgroupOfFiniteExtension K i)
+  ContinuousMonoidHom.ofClass (equivOpenSubgroupOfFiniteExtensionContinuousMulEquiv K i)
 
 /-- States the theorem `toOpenSubgroupOfFiniteExtension_apply`. -/
 @[simp]
@@ -1142,7 +1090,7 @@ def ofFiniteExtensionAbsoluteContinuous [FiniteDimensional K L]
           openSubgroupOfFiniteExtension K i) :
           Field.absoluteGaloisGroup K)
       exact
-        (continuous_subtype_val.comp
+        (continuous_subtypeVal.comp
           (equivOpenSubgroupOfFiniteExtensionContinuousMulEquiv K i).continuous_toFun) }
 
 /-- States the theorem `ofFiniteExtensionAbsolute_apply`. -/
@@ -1523,11 +1471,15 @@ def ofFiniteExtensionAbsoluteTower
           hle (ofFiniteExtensionAbsolute_mem_openSubgroup K i σ)⟩
       map_one' := by
         ext
-        simp [ofFiniteExtensionAbsolute]
+        simp only [ofFiniteExtensionAbsolute, MulEquiv.toMonoidHom_eq_coe, map_one,
+          OneMemClass.coe_one]
       map_mul' := by
         intro σ τ
         ext
-        simp [ofFiniteExtensionAbsolute] }
+        simp only [ofFiniteExtensionAbsolute, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_comp,
+          Subgroup.coe_subtype, MonoidHom.coe_ofClass, Function.comp_apply, map_mul,
+          MulMemClass.coe_mul, coe_equivOpenSubgroupOfFiniteExtension_apply,
+          ofFiniteExtension_apply] }
   ((equivOpenSubgroupOfFiniteExtension K (i.comp j)).symm.toMonoidHom).comp φ
 
 /-- The tower map is natural with respect to the concrete inclusions into

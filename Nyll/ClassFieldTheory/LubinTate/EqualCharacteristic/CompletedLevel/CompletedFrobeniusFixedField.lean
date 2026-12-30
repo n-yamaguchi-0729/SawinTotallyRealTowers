@@ -135,7 +135,7 @@ private theorem algHom_adjoin_singleton_mem_intermediateField
           rw [ι.toRingHom.map_mul (⟨y, hy⟩ : M) (⟨z, hz⟩ : M)]
           exact S.mul_mem ihy ihz
         exact hmem
-  exact hall x.1 x.2
+  exact hall x.val x.property
 
 /-- Every element of the embedded finite target level is fixed by the
 prescribed completed lift. -/

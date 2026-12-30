@@ -63,7 +63,7 @@ underlying additive subgroups.  This instance is stated explicitly because
 `NormOpenAddSubgroup` is an opaque boundary type, not a transparent alias. -/
 instance normOpenAddSubgroupPartialOrder (A : Rep.{v} ℤ G)
     (K : ClosedSubgroup G) : PartialOrder (NormOpenAddSubgroup A K) :=
-  PartialOrder.lift (fun H => H.1) (fun _ _ h => Subtype.ext h)
+  PartialOrder.lift (fun H => H.val) (fun _ _ h => Subtype.ext h)
 
 /-- The actual map in the finite abelian classification theorem, `L ↦ N_{L/K} A_L`, with openness
 carried by the codomain rather than assumed. -/
@@ -79,7 +79,7 @@ def normSubgroupMap (A : Rep.{v} ℤ G)
 @[simp]
 theorem normSubgroupMap_val
     (A : Rep.{v} ℤ G) (L : FiniteAbelianSubextension K) :
-    (L.normSubgroupMap A).1 = L.normSubgroup A :=
+    (L.normSubgroupMap A).val = L.normSubgroup A :=
   rfl
 
 /-- The subgroup product `N_{L₁}N_{L₂}` (a supremum in additive
@@ -260,9 +260,8 @@ theorem restriction_mk
     {L₁ L₂ : FiniteAbelianSubextension K} (h₁₂ : L₁ ≤ L₂)
     (k : K.toSubgroup) :
     restriction h₁₂ (L₂.extensionQuotientMk k) =
-      L₁.extensionQuotientMk k := by
-  apply L₁.extensionQuotientMulEquiv.injective
-  simp [restriction]
+      L₁.extensionQuotientMk k :=
+  rfl
 
 /-- Restriction from the actual Galois quotient of `L₁L₂ / K` to that of
 `L₁ / K`. -/
@@ -575,9 +574,9 @@ theorem classFieldCandidate_restriction_eq_one_iff
   · intro hk
     have hkM : k ∈ extensionSubgroup K M.field M.below :=
       (QuotientGroup.eq_one_iff k).1 hk
-    have hkMfield : k.1 ∈ M.field.toSubgroup :=
+    have hkMfield : k.val ∈ M.field.toSubgroup :=
       (mem_extensionSubgroup_iff K M.field M.below k).1 hkM
-    have hkIntermediate : k.1 ∈ (E.intermediateField S).toSubgroup := by
+    have hkIntermediate : k.val ∈ (E.intermediateField S).toSubgroup := by
       rw [← classFieldCandidate_field A E H rE]
       exact hkMfield
     have hkIntermediateSubgroup :
@@ -593,10 +592,10 @@ theorem classFieldCandidate_restriction_eq_one_iff
       (E.extensionSubgroup_intermediateField_eq S)
     have hkIntermediateSubgroup : k ∈ extensionSubgroup K (E.intermediateField S)
         (E.intermediateField_le_base S) := hsub.mpr hkS
-    have hkIntermediate : k.1 ∈ (E.intermediateField S).toSubgroup :=
+    have hkIntermediate : k.val ∈ (E.intermediateField S).toSubgroup :=
       (mem_extensionSubgroup_iff K (E.intermediateField S)
         (E.intermediateField_le_base S) k).1 hkIntermediateSubgroup
-    have hkMfield : k.1 ∈ M.field.toSubgroup := by
+    have hkMfield : k.val ∈ M.field.toSubgroup := by
       rw [classFieldCandidate_field A E H rE]
       exact hkIntermediate
     apply (QuotientGroup.eq_one_iff k).2
@@ -884,16 +883,16 @@ theorem normSubgroupMap_surjective
       FiniteAbelianSubextension K.field → NormOpenAddSubgroup A K.field) := by
   intro H
   obtain ⟨E, hEH⟩ := normOpenAddSubgroup_contains_finiteNormSubgroup
-    A K.field H.1 H.2
+    A K.field H.val H.property
   let : (extensionSubgroup K.field E.field E.below).Normal := E.normal
   let : Finite
       (K.field.toSubgroup ⧸ extensionSubgroup K.field E.field E.below) := E.finite
   let rE := D.normResidueSymbol A v hcf K E
-  let M := ClassFormation.FiniteGaloisSubextension.classFieldCandidate A E H.1 rE
-  have hM : M.normSubgroup A = H.1 := by
+  let M := ClassFormation.FiniteGaloisSubextension.classFieldCandidate A E H.val rE
+  have hM : M.normSubgroup A = H.val := by
     simpa only [rE, M] using
       classFieldCandidate_normSubgroup_eq
-        v hcf K E H.1 hEH
+        v hcf K E H.val hEH
   refine ⟨M, ?_⟩
   apply Subtype.ext
   exact hM
@@ -936,7 +935,7 @@ theorem normSubgroupOrderIso_apply
     [TotallyDisconnectedSpace G]
     (K : FiniteAbstractField G)
     (L : FiniteAbelianSubextension K.field) :
-    (OrderDual.ofDual (normSubgroupOrderIso v hcf K L)).1 =
+    (OrderDual.ofDual (normSubgroupOrderIso v hcf K L)).val =
       L.normSubgroup A :=
   rfl
 

@@ -337,7 +337,8 @@ private theorem equalCharacteristicChangedLaurentUniformizer_valuation_le_exp_ne
   intro m hm
   have hm0 : m = 0 := Nat.lt_one_iff.mp hm
   subst m
-  simp [equalCharacteristicChangedIntegralUniformizer]
+  simp only [equalCharacteristicChangedIntegralUniformizer,
+    PowerSeries.coeff_zero_eq_constantCoeff, map_mul, PowerSeries.constantCoeff_X, mul_zero]
 
 /-- The completed source parameter `u⁻¹T` is topologically nilpotent. -/
 theorem equalCharacteristicChangedCompletedBaseUniformizer_norm_lt_one
@@ -417,7 +418,8 @@ private theorem equalCharacteristicChangedPiPolynomial_eval₂
         (φ (equalCharacteristicChangedLaurentUniformizer F
           (equalCharacteristicThetaSourceUnit u))) x := by
   rw [equalCharacteristicChangedPiPolynomial_eq]
-  simp [equalCharacteristicLubinTateAmbientPiEnd_apply]
+  simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_mul,
+    Polynomial.eval₂_C, Polynomial.eval₂_X, equalCharacteristicLubinTateAmbientPiEnd_apply]
 
 private theorem equalCharacteristicChangedPiPolynomialIterate_eval₂
     (F : LocalField.{u, v} K)
@@ -601,7 +603,7 @@ private theorem equalCharacteristicChangedCompletedAmbientPiIterate_norm_of_one_
       ‖x‖ ^ (Nat.card F.residueField ^ i) := by
   induction i generalizing x with
   | zero =>
-      simp [equalCharacteristicLubinTateAmbientPiIterate_zero]
+      simp only [equalCharacteristicLubinTateAmbientPiIterate_zero, pow_zero, pow_one]
   | succ i ih =>
       have hend := equalCharacteristicChangedCompletedAmbientPiEnd_norm_of_one_le
         F u level x hx

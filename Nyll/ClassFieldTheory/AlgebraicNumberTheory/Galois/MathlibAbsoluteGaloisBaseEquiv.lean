@@ -42,10 +42,8 @@ theorem semilinear_symm_algebraMap (e : K ≃+* M) (E : Ω ≃+* Ψ)
 /-- Conjugation transports a Galois automorphism along compatible field equivalences. -/
 def semilinearGaloisConjugate (e : K ≃+* M) (E : Ω ≃+* Ψ)
     (hE : ∀ x : K, E (algebraMap K Ω x) = algebraMap M Ψ (e x))
-    (σ : Gal(Ω/K)) : Gal(Ψ/M) where
-  toRingEquiv := (E.symm.trans σ.toRingEquiv).trans E
-  commutes' := by
-    intro y
+    (σ : Gal(Ω/K)) : Gal(Ψ/M) :=
+  AlgEquiv.ofCommutes (e := (E.symm.trans σ.toRingEquiv).trans E) fun y => by
     change E (σ (E.symm (algebraMap M Ψ y))) = algebraMap M Ψ y
     rw [semilinear_symm_algebraMap e E hE y, σ.commutes, hE,
       e.apply_symm_apply]
@@ -60,15 +58,17 @@ def semilinearGaloisEquiv (e : K ≃+* M) (E : Ω ≃+* Ψ)
   left_inv σ := by
     apply AlgEquiv.ext
     intro x
-    simp [semilinearGaloisConjugate]
+    change E.symm (E (σ (E.symm (E x)))) = σ x
+    rw [E.symm_apply_apply, E.symm_apply_apply]
   right_inv σ := by
     apply AlgEquiv.ext
     intro x
-    simp [semilinearGaloisConjugate]
+    change E (E.symm (σ (E (E.symm x)))) = σ x
+    rw [E.apply_symm_apply, E.apply_symm_apply]
   map_mul' σ τ := by
     apply AlgEquiv.ext
     intro x
-    simp [semilinearGaloisConjugate, AlgEquiv.mul_apply]
+    exact congrArg (fun y => E (σ y)) (E.symm_apply_apply (τ (E.symm x))).symm
 
 /-- Semilinear conjugation identifies the Krull topological Galois groups. -/
 def semilinearGaloisContinuousEquiv (e : K ≃+* M) (E : Ω ≃+* Ψ)
@@ -127,11 +127,9 @@ theorem semilinearGaloisAbelianizationEquiv_independent
       ProCGroups.Abelian.TopologicalAbelianization.congr
         (semilinearGaloisContinuousEquiv e F hF) := by
   let δ : Gal(Ψ/M) :=
-    { toRingEquiv := E.symm.trans F
-      commutes' := by
-        intro x
-        change F (E.symm (algebraMap M Ψ x)) = algebraMap M Ψ x
-        rw [semilinear_symm_algebraMap e E hE x, hF, e.apply_symm_apply] }
+    AlgEquiv.ofCommutes (e := E.symm.trans F) fun x => by
+      change F (E.symm (algebraMap M Ψ x)) = algebraMap M Ψ x
+      rw [semilinear_symm_algebraMap e E hE x, hF, e.apply_symm_apply]
   have hconj (σ : Gal(Ω/K)) :
       semilinearGaloisContinuousEquiv e F hF σ =
         δ * semilinearGaloisContinuousEquiv e E hE σ * δ⁻¹ := by

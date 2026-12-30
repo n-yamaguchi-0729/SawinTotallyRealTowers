@@ -51,7 +51,7 @@ theorem absoluteMuPHomogeneousZeroCochain_boundary_apply
     (x : AbsoluteMuP K p)
     (g h : Field.absoluteGaloisGroup K) :
     (((TopRep.homogeneousCochains (absoluteMuPTopRep K p)).d 0 1).hom
-        (absoluteMuPHomogeneousZeroCochain K p x)).1 g h =
+        (absoluteMuPHomogeneousZeroCochain K p x)).val g h =
       absoluteMuPActionContinuousLinearMap K p h x -
         absoluteMuPActionContinuousLinearMap K p g x :=
   absoluteMuNHomogeneousZeroCochain_boundary_apply K p x g h
@@ -65,7 +65,7 @@ omit [CharZero K] in
 /-- Evaluation of the multiplicativity correction in the ambient unit group. -/
 @[simp]
 theorem absoluteKummerMuPMulCorrection_apply_coe (a b : Kˣ) :
-    (absoluteKummerMuPMulCorrection K p a b).toMul.1 =
+    (absoluteKummerMuPMulCorrection K p a b).toMul.val =
       absoluteKummerChosenRoot K p (a * b) /
         (absoluteKummerChosenRoot K p a * absoluteKummerChosenRoot K p b) :=
   rfl

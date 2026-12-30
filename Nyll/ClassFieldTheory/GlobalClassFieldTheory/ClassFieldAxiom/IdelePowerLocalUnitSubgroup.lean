@@ -133,7 +133,7 @@ theorem mem_sUnitNthPowersInField_iff
         (MonoidHom.mem_range
           (G := SUnitGroup (K := K) U)).mpr
           ⟨zU, by rw [powMonoidHom_apply]⟩
-    · simp [zU]
+    · simp only [SubmonoidClass.mk_pow, Subgroup.subtype_apply, zU]
 
 open scoped Classical in
 /-- An `n`-th power of an `(S ∪ T)`-unit satisfies all local
@@ -181,7 +181,7 @@ theorem sUnitNthPowersInField_le_principalIdelePowerLocalUnitSubgroup
   · intro v hv
     have hxUnit :
         v.valuation K ((x : Kˣ) : K) = 1 :=
-      (mem_SUnitGroup_iff (K := K) (S ∪ T) x).mp x.2 v hv
+      (mem_SUnitGroup_iff (K := K) (S ∪ T) x).mp x.property v hv
     rw [HeightOneSpectrum.adicCompletionIntegers.mem_units_iff_valued_eq_one]
     rw [IdeleGroup.finiteComponent_principalIdele,
       HeightOneSpectrum.valuedAdicCompletion_eq_valuation']

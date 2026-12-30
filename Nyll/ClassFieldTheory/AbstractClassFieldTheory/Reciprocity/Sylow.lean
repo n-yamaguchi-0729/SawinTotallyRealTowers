@@ -156,9 +156,9 @@ theorem sylowAddSubgroup_le_nsmul_range_of_coprime
   let xS : S := ⟨Multiplicative.ofAdd x, hx⟩
   let e : S ≃ S := S.isPGroup.powEquiv hn.symm
   let yS : S := e.symm xS
-  refine ⟨yS.1.toAdd, ?_⟩
+  refine ⟨yS.val.toAdd, ?_⟩
   have hy : yS ^ n = xS := e.apply_symm_apply xS
-  have hyval : yS.1 ^ n = xS.1 := congrArg Subtype.val hy
+  have hyval : yS.val ^ n = xS.val := congrArg Subtype.val hy
   simpa [xS] using congrArg Multiplicative.toAdd hyval
 
 /-- The exact specialization: for `M = L^P`, every Sylow

@@ -36,8 +36,7 @@ noncomputable section
 namespace GlobalClassFieldTheory
 namespace Reciprocity
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+attribute [local instance] rationalCyclotomicPrimeFact
 
 attribute [local instance]
   KummerTheory.rationalCyclotomicPrimePowerNumberField
@@ -64,17 +63,17 @@ theorem rationalCyclotomicPrincipalFinitePlaceProduct_eq_sign
     (p : Nat.Primes) (k : ℕ) (x : ℚˣ) :
     (∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (chosenFinitePlaceArtinMonoidHom
             (K := ℚ)
             (L :=
               KummerTheory.rationalCyclotomicLevel
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v
               (IdeleGroup.principalIdele ℚ x)))) =

@@ -303,8 +303,10 @@ private theorem automorphismUnitQuotient_map
               decompositionGroup K (pulledValuationSubring tauL A')) x) =
       automorphismUnitQuotient K' A'
         (sigma : decompositionGroup K' A') (Units.map tauL x) := by
-  ext
-  simp [automorphismUnitQuotient, inertiaGroupMap_commutes]
+  unfold automorphismUnitQuotient
+  rw [map_div]
+  refine congrArg₂ (· / ·) ?_ rfl
+  exact Units.ext (inertiaGroupMap_commutes tauK tauL hsquare A' sigma x.val)
 
 /-- Pullback preserves the principal-unit condition defining the ramification group. -/
 theorem ramificationPredicate_map

@@ -115,7 +115,7 @@ def rayLocalIntegralValue
     (y : (v.adicCompletionIntegers K).units) :
     v.adicCompletionIntegers K :=
   ((v.adicCompletionIntegers K).toSubmonoid.unitsEquivUnitsType y :
-    (v.adicCompletionIntegers K)ˣ).1
+    (v.adicCompletionIntegers K)ˣ).val
 
 /-- Reduction modulo a maximal-ideal power maps a unit to one precisely when
 its integral representative differs from one by an element of that power. -/

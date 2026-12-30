@@ -50,11 +50,11 @@ variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
 rewritten
 as the induced integer-unit module at a chosen extension. -/
 noncomputable def completionProductIntegerUnitsEquivInducedModule :
-    let _ : Algebra K w.1.Completion :=
+    let _ : Algebra K w.val.Completion :=
       LocalInductionInternal.extensionCompletionAlgebra vK w
-    let _ : SMul K w.1.Completion :=
+    let _ : SMul K w.val.Completion :=
       LocalInductionInternal.extensionCompletionSMul vK w
-    let _ : Algebra vK.Completion w.1.Completion :=
+    let _ : Algebra vK.Completion w.val.Completion :=
       LocalInductionInternal.completionAlgebra vK w
     let _ : Valued vK.Completion ℝ≥0 :=
       LocalInductionInternal.baseValued vK hvKna
@@ -72,33 +72,33 @@ noncomputable def completionProductIntegerUnitsEquivInducedModule :
         𝒪[LocalizedCompletion vK w] 𝒪[vK.Completion] (LocalizedCompletion vK w) :=
       LocalInductionInternal.isIntegralClosure vK w hvK hvKna
     let _ : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1) 𝒪[LocalizedCompletion vK w]ˣ :=
+        (absoluteValueDecompositionGroup K w.val) 𝒪[LocalizedCompletion vK w]ˣ :=
       decompositionGroupLocalizedIntegerUnitsAction
         (vK := vK) (hvK := hvK) (hvKna := hvKna) (w := w)
     (∀ w' : AbsoluteValueExtension vK L,
-      (absoluteValueCompletionIntegers w'.1
+      (absoluteValueCompletionIntegers w'.val
         (absoluteValueExtension_isNonarchimedean vK hvKna w'))ˣ) ≃*
       CyclicCohomology.InducedModule
         (B := 𝒪[LocalizedCompletion vK w]ˣ)
-        (absoluteValueDecompositionGroup K w.1) := by
+        (absoluteValueDecompositionGroup K w.val) := by
   intro hBaseAlgebra hBaseSMul hCompletionAlgebra hBaseValued hBaseRel
     hLocalValued hLocalRel hExtension hClosure hIntegerAction
   let reindex :=
     Equiv.piCongrLeft'
       (fun w' : AbsoluteValueExtension vK L =>
-        (absoluteValueCompletionIntegers w'.1
+        (absoluteValueCompletionIntegers w'.val
           (absoluteValueExtension_isNonarchimedean
             vK hvKna w'))ˣ)
       (rightCosetExtensionEquiv vK hvK w).symm
   let reindexMul :
       (∀ w' : AbsoluteValueExtension vK L,
-        (absoluteValueCompletionIntegers w'.1
+        (absoluteValueCompletionIntegers w'.val
           (absoluteValueExtension_isNonarchimedean
             vK hvKna w'))ˣ) ≃*
         (∀ q : InducedRightCosets
-            (absoluteValueDecompositionGroup K w.1),
+            (absoluteValueDecompositionGroup K w.val),
           (absoluteValueCompletionIntegers
-            (rightCosetExtensionEquiv vK hvK w q).1
+            (rightCosetExtensionEquiv vK hvK w q).val
             (absoluteValueExtension_isNonarchimedean
               vK hvKna
               (rightCosetExtensionEquiv vK hvK w q)))ˣ) :=
@@ -110,11 +110,11 @@ noncomputable def completionProductIntegerUnitsEquivInducedModule :
   exact
     reindexMul.trans
       ((MulEquiv.piCongrRight fun q :
-          InducedRightCosets (absoluteValueDecompositionGroup K w.1) =>
+          InducedRightCosets (absoluteValueDecompositionGroup K w.val) =>
         Units.mapEquiv
           (rightCosetCompletionIntegersRingEquivLocalized
             vK hvK w hvKna q).toMulEquiv).trans
         (inducedRightCosetCoordinates
-          (absoluteValueDecompositionGroup K w.1)).symm)
+          (absoluteValueDecompositionGroup K w.val)).symm)
 
 end IntegralInduction

@@ -52,7 +52,7 @@ noncomputable def logSeriesTerm
 @[simp] theorem logSeriesTerm_zero
     (x : Kˣ) (hnK : ∀ n : ℕ, (((n + 1 : ℕ) : K) ≠ 0)) :
     logSeriesTerm x hnK 0 = (x : K) := by
-  simp [logSeriesTerm]
+  simp only [logSeriesTerm, zero_add, pow_one, Nat.cast_one, Units.mk0_one, div_one]
 
 /-- The signed `n`-th term `(-1)^n x^(n+1)/(n+1)` in the series for
 `log (1 + x)`. -/
@@ -103,7 +103,8 @@ noncomputable def logSeriesTermField
 @[simp] theorem logSeriesTermField_zero
     (x : K) (hnK : ∀ n : ℕ, (((n + 1 : ℕ) : K) ≠ 0)) :
     logSeriesTermField x hnK 0 = x := by
-  simp [logSeriesTermField]
+  simp only [logSeriesTermField, zero_add, pow_one, Nat.cast_one, Units.mk0_one, Units.val_one,
+    div_one]
 
 /-- The signed logarithm-series term for a field element. -/
 noncomputable def signedLogSeriesTermField
@@ -190,7 +191,8 @@ noncomputable def expSeriesTerm
 @[simp] theorem expSeriesTerm_zero
     (x : Kˣ) (hnK : ∀ n : ℕ, (((n.factorial : ℕ) : K) ≠ 0)) :
     expSeriesTerm x hnK 0 = 1 := by
-  simp [expSeriesTerm]
+  simp only [expSeriesTerm, pow_zero, Nat.factorial_zero, Nat.cast_one, Units.mk0_one, div_self',
+    Units.val_one]
 
 /-- The finite partial sum of the exponential series. -/
 noncomputable def expSeriesPartialSum
@@ -454,7 +456,7 @@ theorem nonarchimedeanRing_ofWithZeroValuation
     let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
     NonarchimedeanRing K := by
   intro sharedOwner1
-  simpa [Valued.mk'] using v.subgroups_basis.nonarchimedean
+  exact v.subgroups_basis.nonarchimedean
 
 /-- In the topology attached to a `ℤᵐ⁰`-valued valuation, every element of
 valuation strictly below one is topologically nilpotent. -/
@@ -480,9 +482,9 @@ theorem ofWithZeroValuation_val_mk0_pos_of_lt_one
           WithZero.log (1 : WithZero (Multiplicative ℤ)) := by
       rw [WithZero.log_lt_log hxv_ne one_ne_zero]
       exact hvx
-    simpa using hloglt
+    simpa only [gt_iff_lt, WithZero.log_one] using hloglt
   rw [ofWithZeroValuation_val]
-  simpa using (neg_pos.mpr hlogneg)
+  simpa only [Units.val_mk0, Int.neg_pos, gt_iff_lt] using (neg_pos.mpr hlogneg)
 
 /-- If a nonzero element lies below `exp (-1)` in the normalized
 `ℤᵐ⁰`-valuation, then its attached integer valuation is strictly bigger than
@@ -494,14 +496,14 @@ theorem ofWithZeroValuation_val_mk0_one_lt_of_lt_exp_neg_one
     1 < ((ofWithZeroValuation v).val (Units.mk0 x hx) : ℝ) := by
   have hxv_ne : v x ≠ 0 := (_root_.Valuation.ne_zero_iff v).2 hx
   have hloglt : WithZero.log (v x) < (-1 : ℤ) := by
-    simpa using
+    simpa only [Int.reduceNeg, WithZero.log_exp] using
       ((WithZero.log_lt_log hxv_ne
         (WithZero.exp_ne_zero (a := (-1 : ℤ)))).2 hvx)
   have hint : (1 : ℤ) < -WithZero.log (v x) := by
     linarith
   have hreal : (1 : ℝ) < ((-WithZero.log (v x) : ℤ) : ℝ) := by
     exact_mod_cast hint
-  simpa [ofWithZeroValuation_val] using hreal
+  simpa only [ofWithZeroValuation_val, Units.val_mk0, Int.cast_neg, gt_iff_lt] using hreal
 
 /-- Positive attached integer valuation is the same direction as lying in the
 open unit ball for the original `ℤᵐ⁰`-valued valuation. -/
@@ -515,7 +517,7 @@ theorem valuation_lt_one_of_ofWithZeroValuation_val_pos
     rw [ofWithZeroValuation_val] at hpos
     linarith
   rw [← WithZero.log_lt_log hxv_ne one_ne_zero]
-  simpa using hlogneg
+  simpa only [WithZero.log_one] using hlogneg
 
 /-- Integer-valued valuation comparison, translated back to the original
 `ℤᵐ⁰`-valued valuation.  Larger integer value means smaller `WithZero` value. -/
@@ -571,7 +573,7 @@ theorem ofWithZeroValuation_val_add_ge_min
     map_add_le_max v x y
   by_cases hxyv : v x ≤ v y
   · have hsum_y : v (x + y) ≤ v y := by
-      simpa [max_eq_right hxyv] using hsum
+      simpa only [max_eq_right hxyv] using hsum
     have hsum_ne : v (x + y) ≠ 0 :=
       (_root_.Valuation.ne_zero_iff v).2 hxy
     have hy_ne : v y ≠ 0 :=
@@ -586,7 +588,7 @@ theorem ofWithZeroValuation_val_add_ge_min
     exact le_trans (min_le_right _ _) hy_le_sum
   · have hyxv : v y ≤ v x := le_of_not_ge hxyv
     have hsum_x : v (x + y) ≤ v x := by
-      simpa [max_eq_left hyxv] using hsum
+      simpa only [max_eq_left hyxv] using hsum
     have hsum_ne : v (x + y) ≠ 0 :=
       (_root_.Valuation.ne_zero_iff v).2 hxy
     have hx_ne : v x ≠ 0 :=
@@ -619,15 +621,15 @@ theorem valuation_limit_lt_of_tendsto_of_eventually_lt
     intro hvz
     apply hγ
     apply le_antisymm
-    · simpa [hvz] using hzle
+    · simpa only [nonpos_iff_eq_zero, hvz] using hzle
     · exact zero_le
   have hdiff :
       Tendsto (fun n : ℕ => z - u n) atTop (𝓝 (0 : K)) := by
     have hz : Tendsto (fun _ : ℕ => z) atTop (𝓝 z) := tendsto_const_nhds
-    simpa using hz.sub hu
+    simpa only [sub_self] using hz.sub hu
   have hball : {w : K | v w < v z} ∈ 𝓝 (0 : K) := by
     rw [Valued.mem_nhds_zero]
-    refine ⟨Units.mk0 (v.restrict z) (by simpa using hvz0), ?_⟩
+    refine ⟨Units.mk0 (v.restrict z) (by simpa only [ne_eq, map_eq_zero] using hvz0), ?_⟩
     intro w hw
     change v.restrict w < v.restrict z at hw
     exact v.restrict_lt_iff.mp hw
@@ -799,9 +801,9 @@ theorem tendsto_zero_log_term_ofWithZeroValuation_of_pos
     simpa only [neg_neg] using neg_le_neg hn
   have hvle : v (y : K) ≤ WithZero.exp (-(N : ℤ)) :=
     WithZero.le_exp_of_log_le hlog
-  change v.restrict (y : K) < γ.1
+  change v.restrict (y : K) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding]
-  exact lt_of_le_of_lt hvle (by simpa [γ'] using hNγ)
+  exact lt_of_le_of_lt hvle (by simpa only [Units.coe_map, MonoidHom.coe_ofClass, γ'] using hNγ)
 
 /-- The signed logarithm-series terms also tend to zero.  This is the form
 matching the usual series for `log (1 + x)`. -/
@@ -850,9 +852,9 @@ theorem tendsto_zero_signed_log_term_ofWithZeroValuation_of_pos
       v ((-1 : K) ^ n * (y : K)) ≤ WithZero.exp (-(N : ℤ)) := by
     rw [v.map_mul, hsign, one_mul]
     exact hvle
-  change v.restrict ((-1 : K) ^ n * (y : K)) < γ.1
+  change v.restrict ((-1 : K) ^ n * (y : K)) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding]
-  exact lt_of_le_of_lt hvsigned (by simpa [γ'] using hNγ)
+  exact lt_of_le_of_lt hvsigned (by simpa only [Units.coe_map, MonoidHom.coe_ofClass, γ'] using hNγ)
 
 /-- In a complete nonarchimedean valuation topology, the logarithm-series terms
 are summable.  This is the convergence step of the field-unit logarithm theorem after the
@@ -890,7 +892,8 @@ theorem summable_log_term_ofWithZeroValuation_of_pos
           ((x ^ (n + 1) /
             Units.mk0 (((n + 1 : ℕ) : K)) (hnK n) : Kˣ) : K))
         cofinite (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cast_add, Nat.cast_one, Units.val_div_eq_div_val,
+      Units.val_pow_eq_pow_val, Units.val_mk0, Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -931,7 +934,8 @@ theorem summable_signed_log_term_ofWithZeroValuation_of_pos
             ((x ^ (n + 1) /
               Units.mk0 (((n + 1 : ℕ) : K)) (hnK n) : Kˣ) : K))
         cofinite (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cast_add, Nat.cast_one, Units.val_div_eq_div_val,
+      Units.val_pow_eq_pow_val, Units.val_mk0, Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -961,8 +965,7 @@ theorem hasSum_signedLogSeriesTerm_logOnePlusSeries_ofWithZeroValuation_of_pos
               Units.mk0 (((n + 1 : ℕ) : K)) (hnK n) : Kˣ) : K)) :=
     summable_signed_log_term_ofWithZeroValuation_of_pos
       (v := v) (p := p) x hnK hnval hxpos hcomplete
-  simpa [logOnePlusSeriesOfWithZeroValuation, signedLogSeriesTerm,
-    logSeriesTerm] using hs.hasSum
+  exact hs.hasSum
 
 /-- The finite principal-unit logarithm polynomials converge to the logarithm
 series value.  This is the convergence form used before proving additivity of
@@ -985,7 +988,7 @@ theorem tendsto_logOnePlusPartialSum_ofWithZeroValuation_of_pos
   have hsum :=
     hasSum_signedLogSeriesTerm_logOnePlusSeries_ofWithZeroValuation_of_pos
       (v := v) (p := p) x hnK hnval hxpos hcomplete
-  simpa [logOnePlusPartialSum] using hsum.tendsto_sum_nat
+  simpa only [logOnePlusPartialSum] using hsum.tendsto_sum_nat
 
 /-- Ramified-denominator version of the logarithm-series valuation estimate:
 if integer denominators have value `e * v_p(n)`, positive valuation of `x`
@@ -1090,9 +1093,9 @@ theorem tendsto_zero_signed_log_term_ofWithZeroValuation_scaled_of_pos
       v ((-1 : K) ^ n * (y : K)) ≤ WithZero.exp (-(N : ℤ)) := by
     rw [v.map_mul, hsign, one_mul]
     exact hvle
-  change v.restrict ((-1 : K) ^ n * (y : K)) < γ.1
+  change v.restrict ((-1 : K) ^ n * (y : K)) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding]
-  exact lt_of_le_of_lt hvsigned (by simpa [γ'] using hNγ)
+  exact lt_of_le_of_lt hvsigned (by simpa only [Units.coe_map, MonoidHom.coe_ofClass, γ'] using hNγ)
 
 /-- Summability of the signed logarithm series under a ramified denominator
 valuation hypothesis. -/
@@ -1132,7 +1135,8 @@ theorem summable_signed_log_term_ofWithZeroValuation_scaled_of_pos
             ((x ^ (n + 1) /
               Units.mk0 (((n + 1 : ℕ) : K)) (hnK n) : Kˣ) : K))
         cofinite (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cast_add, Nat.cast_one, Units.val_div_eq_div_val,
+      Units.val_pow_eq_pow_val, Units.val_mk0, Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -1161,8 +1165,7 @@ theorem hasSum_signedLogSeriesTerm_logOnePlusSeries_ofWithZeroValuation_scaled_o
               Units.mk0 (((n + 1 : ℕ) : K)) (hnK n) : Kˣ) : K)) :=
     summable_signed_log_term_ofWithZeroValuation_scaled_of_pos
       (v := v) (p := p) e x hnK hnval hxpos hcomplete
-  simpa [logOnePlusSeriesOfWithZeroValuation, signedLogSeriesTerm,
-    logSeriesTerm] using hs.hasSum
+  exact hs.hasSum
 
 /-- Finite logarithm polynomials converge to the logarithm-series value under
 the ramified denominator valuation hypothesis. -/
@@ -1184,7 +1187,7 @@ theorem tendsto_logOnePlusPartialSum_ofWithZeroValuation_scaled_of_pos
   have hsum :=
     hasSum_signedLogSeriesTerm_logOnePlusSeries_ofWithZeroValuation_scaled_of_pos
       (v := v) (p := p) e x hnK hnval hxpos hcomplete
-  simpa [logOnePlusPartialSum] using hsum.tendsto_sum_nat
+  simpa only [logOnePlusPartialSum] using hsum.tendsto_sum_nat
 
 end MultiplicativeIntegerValuation
 end LocalFieldTheory.DiscreteValuationField

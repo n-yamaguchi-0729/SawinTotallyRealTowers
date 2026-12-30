@@ -152,7 +152,7 @@ theorem residueField_tensor_includeRight_ker_eq_maximalIdeal_map
       R →ₐ[R] TensorProduct R R S).toRingHom
   let lid : TensorProduct R R S →+* S :=
     (Algebra.TensorProduct.lid R S).toRingEquiv.toRingHom
-  have hf_eq : (f : R →+* k) = IsLocalRing.residue R := by
+  have hf_eq : f.toRingHom = IsLocalRing.residue R := by
     change algebraMap R k = IsLocalRing.residue R
     dsimp only [k]
     exact IsLocalRing.ResidueField.algebraMap_eq R
@@ -161,14 +161,12 @@ theorem residueField_tensor_includeRight_ker_eq_maximalIdeal_map
     rw [IsLocalRing.ResidueField.algebraMap_eq]
     exact IsLocalRing.residue_surjective
   have hkerf :
-      RingHom.ker f = IsLocalRing.maximalIdeal R := by
-    rw [AlgHom.ker_coe, hf_eq]
+      RingHom.ker f.toRingHom = IsLocalRing.maximalIdeal R := by
+    rw [hf_eq]
     exact IsLocalRing.ker_residue
   have hkerF :
-      RingHom.ker F =
-        (RingHom.ker f).map
-          (Algebra.TensorProduct.includeLeft :
-            R →ₐ[R] TensorProduct R R S) :=
+      RingHom.ker F.toRingHom =
+        (RingHom.ker f.toRingHom).map inc :=
     Algebra.TensorProduct.rTensor_ker (R := R) (A := R) (B := k)
       (C := S) f hf
   have hcomp :
@@ -177,21 +175,8 @@ theorem residueField_tensor_includeRight_ker_eq_maximalIdeal_map
           (Algebra.TensorProduct.includeRight :
             S →ₐ[R] TensorProduct R k S) x := by
     intro x
-    simp [F, Algebra.TensorProduct.lid_symm_apply,
-      Algebra.TensorProduct.includeRight_apply]
-  have hmap_lid :
-      ((RingHom.ker f).map inc).map lid =
-        (RingHom.ker f).map (algebraMap R S) := by
-    calc
-      ((RingHom.ker f).map inc).map lid =
-          (RingHom.ker f).map (lid.comp inc) := by
-            exact Ideal.map_map inc lid
-              (I := RingHom.ker f)
-      _ = (RingHom.ker f).map (algebraMap R S) := by
-        congr 1
-        ext r
-        simp [inc, lid, Algebra.TensorProduct.includeLeft_apply,
-          Algebra.smul_def]
+    simp only [Algebra.TensorProduct.lid_symm_apply, Algebra.TensorProduct.map_tmul, map_one,
+      AlgHom.coe_id, id_eq, Algebra.TensorProduct.includeRight_apply, F]
   ext x
   rw [RingHom.mem_ker]
   change
@@ -200,16 +185,16 @@ theorem residueField_tensor_includeRight_ker_eq_maximalIdeal_map
         x ∈ (IsLocalRing.maximalIdeal R).map (algebraMap R S)
   rw [← hcomp x]
   change (Algebra.TensorProduct.lid R S).symm x ∈
-      RingHom.ker F ↔
+      RingHom.ker F.toRingHom ↔
     x ∈ (IsLocalRing.maximalIdeal R).map (algebraMap R S)
   rw [hkerF, hkerf]
-  change (Algebra.TensorProduct.lid R S).symm x ∈
-      (IsLocalRing.maximalIdeal R).map inc ↔
-    x ∈ (IsLocalRing.maximalIdeal R).map (algebraMap R S)
   have hmap_lid_m :
       ((IsLocalRing.maximalIdeal R).map inc).map lid =
         (IsLocalRing.maximalIdeal R).map (algebraMap R S) := by
-    simpa [hkerf] using hmap_lid
+    rw [Ideal.map_map]
+    congr 1
+    ext r
+    exact (Algebra.algebraMap_eq_smul_one (A := S) r).symm
   constructor
   · intro hx
     have hxmap :
@@ -245,7 +230,7 @@ theorem integralClosure_mem_target_valuationSubring_of_hasExtension
     (z : integralClosure base.toDVF.valuationSubring L) :
     (z : L) ∈ target.valuation.valuationSubring := by
   have hz_base : IsIntegral base.toDVF.valuationSubring (z : L) :=
-    z.2
+    z.property
   have hz_target : IsIntegral target.toDVF.valuationSubring (z : L) :=
     IsIntegral.tower_top (A := target.toDVF.valuationSubring) hz_base
   exact Valuation.Integers.mem_of_integral
@@ -414,8 +399,8 @@ noncomputable def integralClosureAlgEquivTargetValuationSubringOfModuleFinite
     [IsScalarTower base.toDVF.valuationSubring target.toDVF.valuationSubring L] :
     integralClosure base.toDVF.valuationSubring L ≃ₐ[base.toDVF.valuationSubring]
       target.toDVF.valuationSubring :=
-  AlgEquiv.ofRingEquiv
-    (f := integralClosureRingEquivTargetValuationSubringOfModuleFinite
+  AlgEquiv.ofCommutes
+    (e := integralClosureRingEquivTargetValuationSubringOfModuleFinite
       (K := K) (L := L) base target)
     (by
       intro x
@@ -984,8 +969,9 @@ theorem integralClosure_base_maximal_map_henselianRing
         (base.maximalIdeal.map
           (algebraMap base.toDVF.valuationSubring (integralClosureIntegers base target)))
         (integralClosureIntegers base target) :=
-    (isAdicComplete_map_algebraMap_iff
-      (I := base.maximalIdeal) (S := (integralClosureIntegers base target))).mpr hcomplete
+    (IsAdicComplete.map_algebraMap_iff
+      (I := base.maximalIdeal) (S := (integralClosureIntegers base target))
+      (M := (integralClosureIntegers base target))).mpr hcomplete
   have := hmapComplete
   infer_instance
 
@@ -1042,7 +1028,7 @@ theorem integralClosure_primesOver_base_maximal_eq_singleton_of_fiber_subsinglet
       (Ideal.primesOver base.maximalIdeal (integralClosureIntegers base target)) :=
     (integralClosure_primesOver_base_maximal_subsingleton_of_fiber_subsingleton base target)
   rcases (integralClosure_primesOver_base_maximal_nonempty base target) with ⟨P⟩
-  refine ⟨P, Set.eq_singleton_iff_unique_mem.mpr ⟨P.2, ?_⟩⟩
+  refine ⟨P, Set.eq_singleton_iff_unique_mem.mpr ⟨P.property, ?_⟩⟩
   intro Q hQ
   exact congrArg Subtype.val
     (Subsingleton.elim
@@ -1080,11 +1066,11 @@ theorem integralClosure_mem_or_inv_of_integralClosure_valuationRing
   · left
     rcases hz with ⟨y, hy⟩
     rw [← hy]
-    exact y.2
+    exact y.property
   · right
     rcases hz with ⟨y, hy⟩
     rw [← hy]
-    exact y.2
+    exact y.property
 
 omit [base.valuation.HasExtension target.valuation] in
 /-- If the base valuation ring is used as a fraction ring for `K` and the field
@@ -1609,7 +1595,7 @@ theorem integralClosure_primesOver_base_maximal_eq_singleton_of_fiber_subsinglet
       (Ideal.primesOver base.maximalIdeal (integralClosureIntegers base target)) :=
     (integralClosure_primesOver_base_maximal_subsingleton_of_fiber_subsingleton base target)
   rcases (integralClosure_primesOver_base_maximal_nonempty base target) with ⟨P⟩
-  refine ⟨P, Set.eq_singleton_iff_unique_mem.mpr ⟨P.2, ?_⟩⟩
+  refine ⟨P, Set.eq_singleton_iff_unique_mem.mpr ⟨P.property, ?_⟩⟩
   intro Q hQ
   exact congrArg Subtype.val
     (Subsingleton.elim
@@ -1642,11 +1628,11 @@ theorem integralClosure_mem_or_inv_of_integralClosure_valuationRing
   · left
     rcases hz with ⟨y, hy⟩
     rw [← hy]
-    exact y.2
+    exact y.property
   · right
     rcases hz with ⟨y, hy⟩
     rw [← hy]
-    exact y.2
+    exact y.property
 
 omit [base.toDVF.valuation.HasExtension target.toDVF.valuation] in
 /-- If the base valuation ring is used as a fraction ring for `K` and the field

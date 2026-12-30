@@ -114,16 +114,6 @@ theorem everywhereUnramified_iff_explicitClauses
         (∀ w : NumberField.InfinitePlace K, w.IsReal →
           ∀ w' : NumberField.InfinitePlace L,
             w'.comap (algebraMap K L) = w → w'.IsReal) := by
-  constructor
-  · intro h
-    exact
-      ⟨finitePlaceUnramifiedness_iff_explicitRamificationIdx.mp
-          h.1,
-        infinitePlaceUnramifiedness_iff_explicitRealLifts.mp
-          h.2⟩
-  · rintro ⟨hFinite, hInfinite⟩
-    exact everywhereUnramified_of_finitePlaces_of_infinitePlaces
-      (finitePlaceUnramifiedness_iff_explicitRamificationIdx.mpr hFinite)
-      (infinitePlaceUnramifiedness_iff_explicitRealLifts.mpr hInfinite)
+  exact isEverywhereUnramified_iff_explicit (K := K) (L := L)
 
 end ClassFieldTower.Martinet

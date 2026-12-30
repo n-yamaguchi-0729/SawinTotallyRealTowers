@@ -214,9 +214,9 @@ theorem presentationPulledCocycle_apply
     (x : Cohomology.continuousCohomologyZModPLifted p G 2)
     (f₀ f₁ f₂ : sourceData.carrier) :
     (((Cohomology.trivialZModPCochainsLifted p sourceData.carrier).iCycles 2).hom
-        (presentationPulledCocycle P x)).1 f₀ f₁ f₂ =
+        (presentationPulledCocycle P x)).val f₀ f₁ f₂ =
       (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom
-        (targetCocycleSection x)).1 (P.quotient f₀) (P.quotient f₁) (P.quotient f₂) := by
+        (targetCocycleSection x)).val (P.quotient f₀) (P.quotient f₁) (P.quotient f₂) := by
   have h := ConcreteCategory.congr_hom
     (HomologicalComplex.cyclesMap_i
       (Cohomology.trivialZModPCochainsMapLifted p P.quotient) 2)
@@ -234,10 +234,10 @@ omit [Fact p.Prime] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 theorem homogeneousTwoCocycleEquation
     (z : Cohomology.trivialZModPCocyclesLifted p G 2)
     (x₀ x₁ x₂ x₃ : G) :
-    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 x₁ x₂ x₃ -
-        (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 x₀ x₂ x₃ +
-        (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 x₀ x₁ x₃ -
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 x₀ x₁ x₂ = 0 := by
+    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val x₁ x₂ x₃ -
+        (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val x₀ x₂ x₃ +
+        (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val x₀ x₁ x₃ -
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val x₀ x₁ x₂ = 0 := by
   let C := Cohomology.trivialZModPCochainsLifted p G
   let z₀ : C.X 2 := (C.iCycles 2).hom z
   have hz : (C.d 2 3).hom z₀ = 0 := by
@@ -245,13 +245,13 @@ theorem homogeneousTwoCocycleEquation
       (C.iCycles_d (i := 2) (j := 3)) z
     change (C.d 2 3).hom ((C.iCycles 2).hom z) = 0 at hzRaw
     simpa only [z₀] using hzRaw
-  have hzEval := congrArg (fun τ : C.X 3 ↦ τ.1 x₀ x₁ x₂ x₃) hz
+  have hzEval := congrArg (fun τ : C.X 3 ↦ τ.val x₀ x₁ x₂ x₃) hz
   have hd := TopRep.homogeneousCochains.d_apply
     (Cohomology.trivialZModPLifted p G) 2 z₀
   have hdEval := congrArg (fun τ ↦ τ x₀ x₁ x₂ x₃) hd
   rw [hdEval] at hzEval
-  simp [C, z₀, TopRep.d_succ, TopRep.d_zero, TopRep.hom_sub,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun] at hzEval
+  change z₀.val x₁ x₂ x₃ - (z₀.val x₀ x₂ x₃ -
+    (z₀.val x₀ x₁ x₃ - z₀.val x₀ x₁ x₂)) = 0 at hzEval
   abel_nf at hzEval ⊢
   exact hzEval
 
@@ -259,39 +259,39 @@ omit [Fact p.Prime] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 theorem homogeneousTwoCocycle_leftInvariant
     (z : Cohomology.trivialZModPCocyclesLifted p G 2)
     (g x₀ x₁ x₂ : G) :
-    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1
+    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val
         (g * x₀) (g * x₁) (g * x₂) =
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 x₀ x₁ x₂ := by
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val x₀ x₁ x₂ := by
   let X := Cohomology.trivialZModPLifted p G
   let C := Cohomology.trivialZModPCochainsLifted p G
   let z₀ := (C.iCycles 2).hom z
   change (TopRep.resolutionX X 3).ρ.invariants at z₀
-  have h := congrArg (fun τ ↦ τ (g * x₀) (g * x₁) (g * x₂)) (z₀.2 g)
-  change z₀.1 (g⁻¹ * (g * x₀)) (g⁻¹ * (g * x₁)) (g⁻¹ * (g * x₂)) =
-    z₀.1 (g * x₀) (g * x₁) (g * x₂) at h
+  have h := congrArg (fun τ ↦ τ (g * x₀) (g * x₁) (g * x₂)) (z₀.property g)
+  change z₀.val (g⁻¹ * (g * x₀)) (g⁻¹ * (g * x₁)) (g⁻¹ * (g * x₂)) =
+    z₀.val (g * x₀) (g * x₁) (g * x₂) at h
   simpa only [inv_mul_cancel_left] using h.symm
 
 omit [Fact p.Prime] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 theorem homogeneousTwoCocycle_one_one
     (z : Cohomology.trivialZModPCocyclesLifted p G 2) (g : G) :
-    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 1 g =
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 1 1 := by
+    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 1 g =
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 1 1 := by
   have h := homogeneousTwoCocycleEquation z 1 1 1 g
   simpa only [sub_self, zero_add, sub_eq_zero] using h
 
 omit [Fact p.Prime] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 theorem homogeneousTwoCocycle_one_diag
     (z : Cohomology.trivialZModPCocyclesLifted p G 2) (g : G) :
-    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 g g =
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 1 1 := by
+    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 g g =
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 1 1 := by
   have h := homogeneousTwoCocycleEquation z 1 g g g
   have hinv := homogeneousTwoCocycle_leftInvariant z g 1 1 1
   simp only [mul_one] at hinv
   rw [hinv] at h
   abel_nf at h
   have hz :
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 1 1 -
-        (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 g g = 0 := by
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 1 1 -
+        (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 g g = 0 := by
     simpa [sub_eq_add_neg] using h
   exact (sub_eq_zero.mp hz).symm
 
@@ -299,12 +299,12 @@ theorem presentationPrimitive_boundary_apply
     (P : FiniteProPPresentation p d r sourceData G)
     (x : Cohomology.continuousCohomologyZModPLifted p G 2)
     (f₀ f₁ f₂ : sourceData.carrier) :
-    (presentationPrimitive P x).1 f₁ f₂ -
-        ((presentationPrimitive P x).1 f₀ f₂ -
-          (presentationPrimitive P x).1 f₀ f₁) =
+    (presentationPrimitive P x).val f₁ f₂ -
+        ((presentationPrimitive P x).val f₀ f₂ -
+          (presentationPrimitive P x).val f₀ f₁) =
       (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom
-        (targetCocycleSection x)).1 (P.quotient f₀) (P.quotient f₁) (P.quotient f₂) := by
-  have hb := congrArg (fun τ ↦ τ.1 f₀ f₁ f₂)
+        (targetCocycleSection x)).val (P.quotient f₀) (P.quotient f₁) (P.quotient f₂) := by
+  have hb := congrArg (fun τ ↦ τ.val f₀ f₁ f₂)
     (presentationPrimitive_boundary P x)
   have hd := TopRep.homogeneousCochains.d_apply
     (Cohomology.trivialZModPLifted p sourceData.carrier) 1
@@ -312,20 +312,20 @@ theorem presentationPrimitive_boundary_apply
   have hdpoint := congrArg (fun τ ↦ τ f₀ f₁ f₂) hd
   rw [hdpoint, presentationPulledCocycle_apply P x f₀ f₁ f₂] at hb
   simpa [TopRep.d_succ, TopRep.d_zero, TopRep.hom_sub,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun] using hb
+    sub_apply, coind₁ι_toFun, coind₁Map_toFun] using hb
 
 theorem presentationPrimitive_leftInvariant
     (P : FiniteProPPresentation p d r sourceData G)
     (x : Cohomology.continuousCohomologyZModPLifted p G 2)
     (a f g : sourceData.carrier) :
-    (presentationPrimitive P x).1 (a⁻¹ * f) (a⁻¹ * g) =
-      (presentationPrimitive P x).1 f g := by
-  have hc := (presentationPrimitive P x).2 a
+    (presentationPrimitive P x).val (a⁻¹ * f) (a⁻¹ * g) =
+      (presentationPrimitive P x).val f g := by
+  have hc := (presentationPrimitive P x).property a
   have h := congrArg (fun τ ↦ τ f g) hc
   have h' :
       (Cohomology.trivialZModPLifted p sourceData.carrier).ρ a
-          ((presentationPrimitive P x).1 (a⁻¹ * f) (a⁻¹ * g)) =
-        (presentationPrimitive P x).1 f g := by
+          ((presentationPrimitive P x).val (a⁻¹ * f) (a⁻¹ * g)) =
+        (presentationPrimitive P x).val f g := by
     simpa only [ContRepresentation.coind₁_apply_apply] using h
   exact
     (Cohomology.trivialZModPLifted_action

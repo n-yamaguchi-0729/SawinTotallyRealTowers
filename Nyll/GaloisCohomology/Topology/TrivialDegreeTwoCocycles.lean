@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -36,7 +36,7 @@ variable (hX : ∀ (g : F) (x : X), X.ρ g x = x)
 def cocycleValue
     (z : ContinuousCohomology.cocycles X 2)
     (x₀ x₁ x₂ : F) : X :=
-  (((homogeneousCochains X).iCycles 2).hom z).1 x₀ x₁ x₂
+  (((homogeneousCochains X).iCycles 2).hom z).val x₀ x₁ x₂
 
 /-- The normalized inhomogeneous cocycle associated to a homogeneous
 degree-two cocycle. -/
@@ -51,7 +51,7 @@ theorem normalizedCocycle_continuous
     Continuous fun gh : F × F => normalizedCocycle X z gh.1 gh.2 := by
   let z₀ := ((homogeneousCochains X).iCycles 2).hom z
   change (TopRep.resolutionX X 3).ρ.invariants at z₀
-  let zfun : C(F, C(F, C(F, X))) := z₀.1
+  let zfun : C(F, C(F, C(F, X))) := z₀.val
   change Continuous fun gh : F × F => zfun 1 gh.1 (gh.1 * gh.2) - zfun 1 1 1
   fun_prop
 
@@ -59,9 +59,9 @@ private theorem homogeneousCocycle_leftInvariant
     (hX : ∀ (g : F) (x : X), X.ρ g x = x)
     (z : ContinuousCohomology.cocycles X 2)
     (g x₀ x₁ x₂ : F) :
-    (((homogeneousCochains X).iCycles 2).hom z).1
+    (((homogeneousCochains X).iCycles 2).hom z).val
         (g * x₀) (g * x₁) (g * x₂) =
-      (((homogeneousCochains X).iCycles 2).hom z).1
+      (((homogeneousCochains X).iCycles 2).hom z).val
         x₀ x₁ x₂ := by
   have h := ContinuousCohomology.degreeTwo_equivariant X z g x₀ x₁ x₂
   rw [hX] at h
@@ -79,7 +79,7 @@ theorem normalizedCocycle_cocycle
   simp only [mul_one, mul_assoc] at hz hinv
   rw [hinv] at hz
   let q (x y w : F) : X :=
-    (((homogeneousCochains X).iCycles 2).hom z).1 x y w
+    (((homogeneousCochains X).iCycles 2).hom z).val x y w
   let a := q 1 h (h * k)
   let b := q 1 (g * h) (g * (h * k))
   let c := q 1 g (g * (h * k))
@@ -164,7 +164,7 @@ private theorem homogeneousPrimitive_apply
     [LocallyCompactSpace F]
     (z : ContinuousCohomology.cocycles X 2)
     (b : C(F, X)) (x y : F) :
-    (((homogeneousPrimitive X hX z b).1 : C(F, C(F, X))) x y) =
+    (((homogeneousPrimitive X hX z b).val : C(F, C(F, X))) x y) =
       cocycleValue X z 1 1 1 - b (x⁻¹ * y) :=
   rfl
 
@@ -185,10 +185,8 @@ theorem homogeneousPrimitive_boundary
   have hd := TopRep.homogeneousCochains.d_apply X 1 t
   have hdpoint := congrArg (fun τ => τ x₀ x₁ x₂) hd
   rw [hdpoint]
-  simp only [Nat.reduceAdd, hom_d_succ, d_zero, hom_ofHom,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun,
-    ContinuousMap.sub_apply, ContinuousMap.const_apply, ContinuousMap.comp_apply,
-    ContinuousMap.coe_mk]
+  change t.val x₁ x₂ - (t.val x₀ x₂ - t.val x₀ x₁) = _
+  dsimp only [t]
   rw [homogeneousPrimitive_apply X hX z b x₁ x₂,
     homogeneousPrimitive_apply X hX z b x₀ x₂,
     homogeneousPrimitive_apply X hX z b x₀ x₁]

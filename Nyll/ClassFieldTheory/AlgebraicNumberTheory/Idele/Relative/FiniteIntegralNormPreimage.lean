@@ -188,29 +188,29 @@ theorem exists_absoluteValueCompletionIntegerUnit_of_localizedCompletion_norm_bo
       ‖((y⁻¹ : (LocalizedCompletion vK w)ˣ) :
         LocalizedCompletion vK w)‖ ≤ 1) :
     ∃ yO :
-        (absoluteValueCompletionIntegers w.1
+        (absoluteValueCompletionIntegers w.val
           (absoluteValueExtension_isNonarchimedean
             vK hvKna w))ˣ,
       ((Units.map
-        (absoluteValueCompletionIntegers w.1
+        (absoluteValueCompletionIntegers w.val
           (absoluteValueExtension_isNonarchimedean
             vK hvKna w)).subtype yO :
-          w.1.Completionˣ) :
-        w.1.Completion) =
+          w.val.Completionˣ) :
+        w.val.Completion) =
       ((y : LocalizedCompletion vK w) :
-        w.1.Completion) := by
+        w.val.Completion) := by
   let hK :=
-    AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+    AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let eW :=
     localizedCompletionEquivCompletion vK hvK w
-  let yW : w.1.Completionˣ :=
+  let yW : w.val.Completionˣ :=
     Units.mapEquiv eW.toMulEquiv y
   have hyWMem :
-      (yW : w.1.Completion) ∈
-        absoluteValueCompletionIntegers w.1
+      (yW : w.val.Completion) ∈
+        absoluteValueCompletionIntegers w.val
           (absoluteValueExtension_isNonarchimedean
             vK hvKna w) := by
     rw [mem_absoluteValueCompletionIntegers_iff]
@@ -218,8 +218,8 @@ theorem exists_absoluteValueCompletionIntegerUnit_of_localizedCompletion_norm_bo
     change ‖(y : LocalizedCompletion vK w)‖ ≤ 1
     exact hy
   have hyWInvMem :
-      ((yW⁻¹ : w.1.Completionˣ) : w.1.Completion) ∈
-        absoluteValueCompletionIntegers w.1
+      ((yW⁻¹ : w.val.Completionˣ) : w.val.Completion) ∈
+        absoluteValueCompletionIntegers w.val
           (absoluteValueExtension_isNonarchimedean
             vK hvKna w) := by
     rw [mem_absoluteValueCompletionIntegers_iff]
@@ -232,11 +232,11 @@ theorem exists_absoluteValueCompletionIntegerUnit_of_localizedCompletion_norm_bo
         LocalizedCompletion vK w)‖ ≤ 1
     exact hyInv
   let yO :
-      (absoluteValueCompletionIntegers w.1
+      (absoluteValueCompletionIntegers w.val
         (absoluteValueExtension_isNonarchimedean
           vK hvKna w))ˣ :=
     { val := ⟨yW, hyWMem⟩
-      inv := ⟨((yW⁻¹ : w.1.Completionˣ) : w.1.Completion), hyWInvMem⟩
+      inv := ⟨((yW⁻¹ : w.val.Completionˣ) : w.val.Completion), hyWInvMem⟩
       val_inv := Subtype.ext (congrArg Units.val (mul_inv_cancel yW))
       inv_val := Subtype.ext (congrArg Units.val (inv_mul_cancel yW)) }
   refine ⟨yO, ?_⟩
@@ -250,7 +250,7 @@ noncomputable def singleFinitePlaceIntegralUnitFamily
       AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K v₀) L)
     (y :
-      (absoluteValueCompletionIntegers w.1
+      (absoluteValueCompletionIntegers w.val
         (absoluteValueExtension_isNonarchimedean
           (HeightOneSpectrum.adicAbv K v₀)
           (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
@@ -258,7 +258,7 @@ noncomputable def singleFinitePlaceIntegralUnitFamily
     ∀ u :
         AbsoluteValueExtension
           (HeightOneSpectrum.adicAbv K v₀) L,
-      (absoluteValueCompletionIntegers u.1
+      (absoluteValueCompletionIntegers u.val
         (absoluteValueExtension_isNonarchimedean
           (HeightOneSpectrum.adicAbv K v₀)
           (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
@@ -277,7 +277,7 @@ noncomputable def singleRelativeLocalTensorDecompositionIntegralUnit
       AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K v₀) L)
     (y :
-      (absoluteValueCompletionIntegers w.1
+      (absoluteValueCompletionIntegers w.val
         (absoluteValueExtension_isNonarchimedean
           (HeightOneSpectrum.adicAbv K v₀)
           (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
@@ -298,7 +298,7 @@ theorem finitePlaceLocalTensorDecompositionUnitsComponent_single
       AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K v₀) L)
     (y :
-      (absoluteValueCompletionIntegers w.1
+      (absoluteValueCompletionIntegers w.val
         (absoluteValueExtension_isNonarchimedean
           (HeightOneSpectrum.adicAbv K v₀)
           (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
@@ -311,7 +311,7 @@ theorem finitePlaceLocalTensorDecompositionUnitsComponent_single
         (singleRelativeLocalTensorDecompositionIntegralUnit
           (K := K) (L := L) v₀ w y) =
       Units.map
-        (absoluteValueCompletionIntegers u.1
+        (absoluteValueCompletionIntegers u.val
           (absoluteValueExtension_isNonarchimedean
             (HeightOneSpectrum.adicAbv K v₀)
             (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
@@ -337,7 +337,7 @@ theorem singleRelativeLocalTensorDecompositionIntegralUnit_isIntegral
       AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K v₀) L)
     (y :
-      (absoluteValueCompletionIntegers w.1
+      (absoluteValueCompletionIntegers w.val
         (absoluteValueExtension_isNonarchimedean
           (HeightOneSpectrum.adicAbv K v₀)
           (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
@@ -362,7 +362,7 @@ theorem prod_norm_finitePlaceLocalTensorDecompositionUnitsComponent_single_eq
       AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K v₀) L)
     (y :
-      (absoluteValueCompletionIntegers w.1
+      (absoluteValueCompletionIntegers w.val
         (absoluteValueExtension_isNonarchimedean
           (HeightOneSpectrum.adicAbv K v₀)
           (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
@@ -377,24 +377,24 @@ theorem prod_norm_finitePlaceLocalTensorDecompositionUnitsComponent_single_eq
           (HeightOneSpectrum.adicAbv K v₀) L,
       Algebra
         (HeightOneSpectrum.adicAbv K v₀).Completion
-        u.1.Completion]
+        u.val.Completion]
     [∀ u :
         AbsoluteValueExtension
           (HeightOneSpectrum.adicAbv K v₀) L,
       Module.Finite
         (HeightOneSpectrum.adicAbv K v₀).Completion
-        u.1.Completion]
+        u.val.Completion]
     (hNorm :
       Algebra.norm
           (HeightOneSpectrum.adicAbv K v₀).Completion
           ((Units.map
-            (absoluteValueCompletionIntegers w.1
+            (absoluteValueCompletionIntegers w.val
               (absoluteValueExtension_isNonarchimedean
                 (HeightOneSpectrum.adicAbv K v₀)
                 (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
                 w)).subtype y :
-              w.1.Completionˣ) :
-            w.1.Completion) =
+              w.val.Completionˣ) :
+            w.val.Completion) =
         (x₀ : (HeightOneSpectrum.adicAbv K v₀).Completion)) :
     (∏ u :
         AbsoluteValueExtension
@@ -405,7 +405,7 @@ theorem prod_norm_finitePlaceLocalTensorDecompositionUnitsComponent_single_eq
           (K := K) (L := L) v₀ u
           (singleRelativeLocalTensorDecompositionIntegralUnit
             (K := K) (L := L) v₀ w y) :
-          u.1.Completion)) =
+          u.val.Completion)) =
       (x₀ : (HeightOneSpectrum.adicAbv K v₀).Completion) := by
   classical
   let vK := HeightOneSpectrum.adicAbv K v₀
@@ -420,7 +420,7 @@ theorem prod_norm_finitePlaceLocalTensorDecompositionUnitsComponent_single_eq
         finitePlaceLocalTensorDecompositionUnitsComponent
             (K := K) (L := L) v₀ u z =
           Units.map
-            (absoluteValueCompletionIntegers u.1
+            (absoluteValueCompletionIntegers u.val
               (absoluteValueExtension_isNonarchimedean
                 vK hvKna u)).subtype
             (singleFinitePlaceIntegralUnitFamily
@@ -467,7 +467,7 @@ theorem localTensorDetNorm_singleRelativeLocalTensorDecompositionIntegralUnit_eq
       AbsoluteValueExtension
         (HeightOneSpectrum.adicAbv K v₀) L)
     (y :
-      (absoluteValueCompletionIntegers w.1
+      (absoluteValueCompletionIntegers w.val
         (absoluteValueExtension_isNonarchimedean
           (HeightOneSpectrum.adicAbv K v₀)
           (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
@@ -477,19 +477,19 @@ theorem localTensorDetNorm_singleRelativeLocalTensorDecompositionIntegralUnit_eq
     (hNorm :
       let vK := HeightOneSpectrum.adicAbv K v₀
       letI hK :=
-        AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-      letI : SMul K w.1.Completion := hK.toSMul
-      letI : Algebra vK.Completion w.1.Completion :=
-        AbsoluteValue.completionAlgebra vK w.1 w.2
+        AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+      letI : SMul K w.val.Completion := hK.toSMul
+      letI : Algebra vK.Completion w.val.Completion :=
+        AbsoluteValue.completionAlgebra vK w.val w.property
       Algebra.norm vK.Completion
         ((Units.map
-          (absoluteValueCompletionIntegers w.1
+          (absoluteValueCompletionIntegers w.val
             (absoluteValueExtension_isNonarchimedean
               vK
               (HeightOneSpectrum.isNonarchimedean_adicAbv K v₀)
               w)).subtype y :
-            w.1.Completionˣ) :
-          w.1.Completion) =
+            w.val.Completionˣ) :
+          w.val.Completion) =
         (x₀ : vK.Completion)) :
     localTensorDetNorm
         (K := K) (L := L)
@@ -503,20 +503,20 @@ theorem localTensorDetNorm_singleRelativeLocalTensorDecompositionIntegralUnit_eq
   let vK := HeightOneSpectrum.adicAbv K v₀
   let hvK := RayClass.adicAbv_isNontrivial v₀
   let hK :=
-    AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+    AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   dsimp only at hNorm
   let :=
     completionTensorDecomposition_extensionFintype
       (K := K) (L := L) vK hvK
   let : ∀ u : AbsoluteValueExtension vK L,
-      Algebra vK.Completion u.1.Completion :=
+      Algebra vK.Completion u.val.Completion :=
     fun u =>
-      AbsoluteValue.completionAlgebra vK u.1 u.2
+      AbsoluteValue.completionAlgebra vK u.val u.property
   let : ∀ u : AbsoluteValueExtension vK L,
-      Module.Finite vK.Completion u.1.Completion :=
+      Module.Finite vK.Completion u.val.Completion :=
     fun u =>
       completionModuleFinite vK hvK u
   let z :
@@ -535,7 +535,7 @@ theorem localTensorDetNorm_singleRelativeLocalTensorDecompositionIntegralUnit_eq
         Algebra.norm vK.Completion
           (finitePlaceLocalTensorDecompositionUnitsComponent
             (K := K) (L := L) v₀ u z :
-              u.1.Completion)) =
+              u.val.Completion)) =
         (x₀ : vK.Completion) :=
     prod_norm_finitePlaceLocalTensorDecompositionUnitsComponent_single_eq
       (K := K) (L := L) v₀ w y x₀ hNorm
@@ -552,7 +552,7 @@ theorem localTensorDetNorm_singleRelativeLocalTensorDecompositionIntegralUnit_eq
               (zA : LocalTensorAlgebra (L := L) vK) u =
           (finitePlaceLocalTensorDecompositionUnitsComponent
             (K := K) (L := L) v₀ u z :
-              u.1.Completion) := by
+              u.val.Completion) := by
     intro u
     rfl
   simpa only [hComponentEq] using hProduct
@@ -568,10 +568,10 @@ private theorem exists_localizedCompletionNormPreimage_with_norm_bounds
       x ∈ (v₀.adicCompletionIntegers K).units) :
     let vK := HeightOneSpectrum.adicAbv K v₀
     let w := chosenFinitePlaceExtension (L := L) v₀
-    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    letI : SMul K w.1.Completion := hK.toSMul
-    letI : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    letI : SMul K w.val.Completion := hK.toSMul
+    letI : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let E := LocalizedCompletion vK w
     ∃ x₀ : vK.Completionˣ,
       ∃ y : Eˣ,
@@ -585,10 +585,10 @@ private theorem exists_localizedCompletionNormPreimage_with_norm_bounds
     RayClass.adicAbv_isNontrivial v₀
   let hvKna : IsNonarchimedean (vK : K → ℝ) :=
     HeightOneSpectrum.isNonarchimedean_adicAbv K v₀
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E := LocalizedCompletion vK w
   let : FiniteDimensional vK.Completion E :=
     localizedCompletionModuleFinite vK hvK w
@@ -622,15 +622,15 @@ private theorem exists_localizedCompletionNormPreimage_with_norm_bounds
     { toIsValuativeTopology := inferInstance
       toLocallyCompactSpace := inferInstance
       toIsNontrivial := inferInstance }
-  let : FiniteDimensional vK.Completion w.1.Completion :=
+  let : FiniteDimensional vK.Completion w.val.Completion :=
     completionModuleFinite vK hvK w
-  let : ContinuousSMul vK.Completion w.1.Completion :=
+  let : ContinuousSMul vK.Completion w.val.Completion :=
     continuousSMul_of_algebraMap _ _
-      (AbsoluteValue.completionMap_isometry vK w.1 w.2).continuous
-  let : LocallyCompactSpace w.1.Completion :=
+      (AbsoluteValue.completionMap_isometry vK w.val w.property).continuous
+  let : LocallyCompactSpace w.val.Completion :=
     LocallyCompactSpace.of_finiteDimensional_of_complete
-      vK.Completion w.1.Completion
-  let eE : E ≃ᵢ w.1.Completion :=
+      vK.Completion w.val.Completion
+  let eE : E ≃ᵢ w.val.Completion :=
     { toEquiv :=
         (localizedCompletionEquivCompletion vK hvK w).toEquiv
       isometry_toFun := Isometry.of_dist_eq fun _ _ => rfl }
@@ -739,22 +739,22 @@ private theorem exists_singleFinitePlaceIntegralUnit_norm_eq
     let w := chosenFinitePlaceExtension (L := L) v₀
     let hvKna : IsNonarchimedean (vK : K → ℝ) :=
       HeightOneSpectrum.isNonarchimedean_adicAbv K v₀
-    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    letI : SMul K w.1.Completion := hK.toSMul
-    letI : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    letI : SMul K w.val.Completion := hK.toSMul
+    letI : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     ∃ x₀ : vK.Completionˣ,
       ∃ yO :
-          (absoluteValueCompletionIntegers w.1
+          (absoluteValueCompletionIntegers w.val
             (absoluteValueExtension_isNonarchimedean
               vK hvKna w))ˣ,
         Algebra.norm vK.Completion
             ((Units.map
-              (absoluteValueCompletionIntegers w.1
+              (absoluteValueCompletionIntegers w.val
                 (absoluteValueExtension_isNonarchimedean
                   vK hvKna w)).subtype yO :
-                w.1.Completionˣ) :
-              w.1.Completion) =
+                w.val.Completionˣ) :
+              w.val.Completion) =
             (x₀ : vK.Completion) ∧
           finitePlaceCompletionUnitsContinuousMulEquiv v₀ x₀ = x := by
   intro vK w
@@ -763,10 +763,10 @@ private theorem exists_singleFinitePlaceIntegralUnit_norm_eq
     RayClass.adicAbv_isNontrivial v₀
   let hvKna : IsNonarchimedean (vK : K → ℝ) :=
     HeightOneSpectrum.isNonarchimedean_adicAbv K v₀
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E := LocalizedCompletion vK w
   obtain ⟨x₀, y, hy, hx₀val, hyNorm, hyInvNorm⟩ :=
     exists_localizedCompletionNormPreimage_with_norm_bounds
@@ -778,7 +778,7 @@ private theorem exists_singleFinitePlaceIntegralUnit_norm_eq
     localizedCompletionEquivCompletion vK hvK w
   have hNormTransport :
       Algebra.norm vK.Completion
-          ((y : E) : w.1.Completion) =
+          ((y : E) : w.val.Completion) =
         (x₀ : vK.Completion) := by
     change
       Algebra.norm vK.Completion
@@ -789,15 +789,15 @@ private theorem exists_singleFinitePlaceIntegralUnit_norm_eq
   have hNorm :
       Algebra.norm vK.Completion
           ((Units.map
-            (absoluteValueCompletionIntegers w.1
+            (absoluteValueCompletionIntegers w.val
               (absoluteValueExtension_isNonarchimedean
                 vK hvKna w)).subtype yO :
-              w.1.Completionˣ) :
-            w.1.Completion) =
+              w.val.Completionˣ) :
+            w.val.Completion) =
         (x₀ : vK.Completion) := by
     calc
       _ = Algebra.norm vK.Completion
-          ((y : E) : w.1.Completion) :=
+          ((y : E) : w.val.Completion) :=
         congrArg (Algebra.norm vK.Completion) hyO
       _ = (x₀ : vK.Completion) := hNormTransport
   exact ⟨x₀, yO, hNorm, hx₀val⟩
@@ -826,10 +826,10 @@ theorem exists_localTensorDecompositionIntegralUnit_localTensorNorm_eq
     RayClass.adicAbv_isNontrivial v₀
   let hvKna : IsNonarchimedean (vK : K → ℝ) :=
     HeightOneSpectrum.isNonarchimedean_adicAbv K v₀
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   obtain ⟨x₀, yWO, hNorm, hx₀val⟩ :=
     exists_singleFinitePlaceIntegralUnit_norm_eq
       (K := K) (L := L) v₀ x hxNorm hxUnit

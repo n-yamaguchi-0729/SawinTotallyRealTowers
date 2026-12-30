@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -38,8 +38,8 @@ def coefficientRingCoindIso (A : Rep.{uA} S G) :
   let X := (coefficientRingEquivalence e H).functor.obj (coind φ A)
   let Y := coind φ ((coefficientRingEquivalence e G).functor.obj A)
   let l : X ≃ₗ[R] Y := {
-    toFun := fun f => ⟨f.1, f.2⟩
-    invFun := fun f => ⟨f.1, f.2⟩
+    toFun := fun f => ⟨f.val, f.property⟩
+    invFun := fun f => ⟨f.val, f.property⟩
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl
     map_add' := fun _ _ => rfl
@@ -54,12 +54,12 @@ def coefficientRingCoindIso (A : Rep.{uA} S G) :
 /-- The coinduction comparison evaluates to the original equivariant function. -/
 theorem coefficientRingCoindIso_hom_apply (A : Rep.{uA} S G)
     (f : (coefficientRingEquivalence e H).functor.obj (coind φ A)) (h : H) :
-    ((coefficientRingCoindIso e φ A).hom f).1 h = f.1 h := rfl
+    ((coefficientRingCoindIso e φ A).hom f).val h = f.val h := rfl
 
 /-- The inverse coinduction comparison also keeps the same function. -/
 theorem coefficientRingCoindIso_inv_apply (A : Rep.{uA} S G)
     (f : coind φ ((coefficientRingEquivalence e G).functor.obj A)) (h : H) :
-    ((coefficientRingCoindIso e φ A).inv f).1 h = f.1 h := rfl
+    ((coefficientRingCoindIso e φ A).inv f).val h = f.val h := rfl
 
 /-- The pointwise coinduction comparison commutes with each original coefficient morphism. -/
 def coefficientRingCoindNatIso :

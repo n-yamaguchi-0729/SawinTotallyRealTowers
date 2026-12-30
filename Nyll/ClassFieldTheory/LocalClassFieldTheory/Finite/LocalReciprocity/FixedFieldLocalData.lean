@@ -97,7 +97,8 @@ private def valuationSubringEquivOfComapEq
   map_mul' x y := Subtype.ext (map_mul e (x : L) (y : L))
   map_add' x y := Subtype.ext (map_add e (x : L) (y : L))
 
-private theorem semilinearConjugate_commutes
+/-- A semilinear equivalence conjugates base-fixing automorphisms to base-fixing ones. -/
+theorem semilinearConjugate_commutes
     {k : Type u} {k' : Type v} {Omega : Type w} {Omega' : Type z}
     [Field k] [Field k'] [Field Omega] [Field Omega']
     [Algebra k Omega] [Algebra k' Omega']
@@ -487,7 +488,7 @@ theorem
     have htau :
         tau (eAF (IsLocalRing.residue C a)) =
           eA (IsLocalRing.residue C a) := by
-      simp [tau]
+      simp only [RingEquiv.coe_trans, Function.comp_apply, RingEquiv.symm_apply_apply, tau]
     rw [htau]
     change IsLocalRing.ResidueField.map r
         (IsLocalRing.residue AF _) =
@@ -504,19 +505,9 @@ theorem
     residueAlgActionOfEqTop F A hAtop
       (AlgEquiv.autCongr e sigma)
   let conjugate : OmegaA ≃ₐ[kA] OmegaA :=
-    { eResidue.symm.trans (rhoF.toRingEquiv.trans eResidue) with
-      commutes' := fun x => by
-        change eResidue
-            (rhoF (eResidue.symm (algebraMap kA OmegaA x))) =
-          algebraMap kA OmegaA x
-        have hpre :
-            eResidue.symm (algebraMap kA OmegaA x) =
-              algebraMap kAF OmegaF (tau.symm x) := by
-          apply eResidue.injective
-          rw [eResidue.apply_symm_apply, heResidue,
-            tau.apply_symm_apply]
-        rw [hpre, rhoF.commutes, heResidue,
-          tau.apply_symm_apply] }
+    AlgEquiv.ofCommutes
+      (e := eResidue.symm.trans (rhoF.toRingEquiv.trans eResidue))
+      (semilinearConjugate_commutes tau eResidue heResidue rhoF)
   have hconjugate : conjugate = rhoA := by
     apply AlgEquiv.ext
     intro x
@@ -544,7 +535,7 @@ theorem
     apply Subtype.ext
     change e (sigma (a : SeparableClosure F)) =
       AlgEquiv.autCongr e sigma (e (a : SeparableClosure F))
-    simp [AlgEquiv.autCongr_apply]
+    simp only [AlgEquiv.autCongr_apply, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply]
   change residueAbsoluteDegreeIn kAF OmegaF rhoF =
     residueAbsoluteDegreeIn kA OmegaA rhoA
   rw [← hconjugate]
@@ -571,8 +562,9 @@ theorem localResidueDegree_semilinear_conjugation
         (localSeparableValuationSubring F).comap e.toRingHom)
     (sigma : Gal(SeparableClosure K / K)) :
     let sigmaF : Gal(SeparableClosure F / F) :=
-      { e.symm.trans (sigma.toRingEquiv.trans e) with
-        commutes' := fun x => by
+      AlgEquiv.ofCommutes
+        (e := e.symm.trans (sigma.toRingEquiv.trans e))
+        (fun x => by
           change e (sigma (e.symm
             (algebraMap F (SeparableClosure F) x))) =
               algebraMap F (SeparableClosure F) x
@@ -581,7 +573,7 @@ theorem localResidueDegree_semilinear_conjugation
                 algebraMap K (SeparableClosure K) (phi.symm x) := by
             apply e.injective
             rw [e.apply_symm_apply, he, phi.apply_symm_apply]
-          rw [hpre, sigma.commutes, he, phi.apply_symm_apply] }
+          rw [hpre, sigma.commutes, he, phi.apply_symm_apply])
     localResidueDegree F sigmaF =
       localResidueDegree K sigma := by
   dsimp only
@@ -642,7 +634,7 @@ theorem localResidueDegree_semilinear_conjugation
     have htau :
         tau (bK (IsLocalRing.residue CK a)) =
           bF (eBaseResidue (IsLocalRing.residue CK a)) := by
-      simp [tau]
+      simp only [RingEquiv.coe_trans, Function.comp_apply, RingEquiv.symm_apply_apply, tau]
     rw [htau]
     change IsLocalRing.ResidueField.map r
         (IsLocalRing.residue AK _) =
@@ -656,35 +648,17 @@ theorem localResidueDegree_semilinear_conjugation
     apply Subtype.ext
     exact (hr _).trans (he (a : K))
   let sigmaF : Gal(SeparableClosure F / F) :=
-    { e.symm.trans (sigma.toRingEquiv.trans e) with
-      commutes' := fun x => by
-        change e (sigma (e.symm
-          (algebraMap F (SeparableClosure F) x))) =
-            algebraMap F (SeparableClosure F) x
-        have hpre :
-            e.symm (algebraMap F (SeparableClosure F) x) =
-              algebraMap K (SeparableClosure K) (phi.symm x) := by
-          apply e.injective
-          rw [e.apply_symm_apply, he, phi.apply_symm_apply]
-        rw [hpre, sigma.commutes, he, phi.apply_symm_apply] }
+    AlgEquiv.ofCommutes
+      (e := e.symm.trans (sigma.toRingEquiv.trans e))
+      (semilinearConjugate_commutes phi e he sigma)
   let rhoK : OmegaK ≃ₐ[kAK] OmegaK :=
     localSeparableResidueAlgAction K sigma
   let rhoF : OmegaF ≃ₐ[kAF] OmegaF :=
     localSeparableResidueAlgAction F sigmaF
   let conjugate : OmegaF ≃ₐ[kAF] OmegaF :=
-    { eResidue.symm.trans (rhoK.toRingEquiv.trans eResidue) with
-      commutes' := fun x => by
-        change eResidue
-            (rhoK (eResidue.symm (algebraMap kAF OmegaF x))) =
-          algebraMap kAF OmegaF x
-        have hpre :
-            eResidue.symm (algebraMap kAF OmegaF x) =
-              algebraMap kAK OmegaK (tau.symm x) := by
-          apply eResidue.injective
-          rw [eResidue.apply_symm_apply, heResidue,
-            tau.apply_symm_apply]
-        rw [hpre, rhoK.commutes, heResidue,
-          tau.apply_symm_apply] }
+    AlgEquiv.ofCommutes
+      (e := eResidue.symm.trans (rhoK.toRingEquiv.trans eResidue))
+      (semilinearConjugate_commutes tau eResidue heResidue rhoK)
   have hconjugate : conjugate = rhoF := by
     apply AlgEquiv.ext
     intro x
@@ -711,9 +685,7 @@ theorem localResidueDegree_semilinear_conjugation
       decompositionGroupResidueAction_residue]
     congr 1
     apply Subtype.ext
-    change e (sigma (a : SeparableClosure K)) =
-      sigmaF (e (a : SeparableClosure K))
-    simp [sigmaF]
+    exact congrArg (fun y => e (sigma y)) (e.symm_apply_apply (a : SeparableClosure K)).symm
   change residueAbsoluteDegreeIn kAF OmegaF rhoF =
     residueAbsoluteDegreeIn kAK OmegaK rhoK
   rw [← hconjugate]
@@ -928,7 +900,7 @@ private theorem exists_abstractFixedFieldResidueEquiv
   change algebraMap kA Omega x =
     algebraMap R Omega (eTop (eA.symm x))
   rw [heTop]
-  simp [bar]
+  exact congrArg (algebraMap kA Omega) (eA.apply_symm_apply x).symm
 
 private theorem residueAbsoluteDegreeIn_eq_normalizedDegree_abstractFixedFieldEquiv
     (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
@@ -1002,16 +974,16 @@ private theorem residueAbsoluteDegreeIn_eq_normalizedDegree_abstractFixedFieldEq
     localAbstractFixedResidueActionOverIntermediateField
       K H.field sigmaH
   let conjugate : Omega ≃ₐ[R] Omega :=
-    { eOmega.symm.trans (rhoA.toRingEquiv.trans eOmega) with
-      commutes' :=
-        semilinearConjugate_commutes
-          tau eOmega heOmega rhoA }
+    AlgEquiv.ofCommutes
+      (e := eOmega.symm.trans (rhoA.toRingEquiv.trans eOmega))
+      (semilinearConjugate_commutes
+          tau eOmega heOmega rhoA)
   have hconjugate : conjugate = rhoH := by
     apply AlgEquiv.ext
     intro x
     change residueAlgActionOfEqTop F A htop
         (AlgEquiv.autCongr e sigma) x =
-      localSeparableResidueAlgAction K sigmaH.1 x
+      localSeparableResidueAlgAction K sigmaH.val x
     have hsigmaH :
         abstractSubgroupEquivGaloisGroup
             K (SeparableClosure K) H.field sigmaH =
@@ -1154,7 +1126,7 @@ theorem
         let Bbase : Bases :=
           ⟨baseField G, le_baseField H₀⟩
         let Q : Bases → Type u := fun B =>
-          B.1.toSubgroup ⧸ extensionSubgroup B.1 H₀ B.2
+          B.val.toSubgroup ⧸ extensionSubgroup B.val H₀ B.property
         have hBase : Bfix = Bbase := by
           apply Subtype.ext
           exact closedFixingSubgroup_bot_eq_baseField
@@ -1186,9 +1158,10 @@ theorem
         ((i.equivFieldRange).trans
           (IntermediateField.equivOfEq hfixed.symm)).toRingEquiv
       let rho : Gal(SeparableClosure K / F₀) :=
-        { e.symm.toRingEquiv.trans
-            (sigma.toRingEquiv.trans e.toRingEquiv) with
-          commutes' := fun x => by
+        AlgEquiv.ofCommutes
+          (e := e.symm.toRingEquiv.trans
+            (sigma.toRingEquiv.trans e.toRingEquiv))
+          (fun x => by
             change e (sigma (e.symm
               (algebraMap F₀ (SeparableClosure K) x))) =
                 algebraMap F₀ (SeparableClosure K) x
@@ -1211,7 +1184,7 @@ theorem
               ((phi (phi.symm x) : F₀) :
                   SeparableClosure K) =
                 i (phi.symm x) by rfl,
-              phi.apply_symm_apply] }
+              phi.apply_symm_apply])
       localResidueDegree F sigma =
         (localResidueDatum K).normalizedDegree
           (H.toFiniteResidueAbstractField
@@ -1270,20 +1243,9 @@ theorem
         e₀ (e₀.symm (e x)) ∈ localSeparableValuationSubring K
     rw [e₀.apply_symm_apply]
   let sigma₀ : Gal(SeparableClosure F₀ / F₀) :=
-    { c.symm.trans (sigma.toRingEquiv.trans c) with
-      commutes' := fun x => by
-        change c (sigma (c.symm
-          (algebraMap F₀ (SeparableClosure F₀) x))) =
-            algebraMap F₀ (SeparableClosure F₀) x
-        have hc' :
-            c.symm
-                (algebraMap F₀ (SeparableClosure F₀) x) =
-              algebraMap F (SeparableClosure F) (phi.symm x) := by
-          apply c.injective
-          rw [c.apply_symm_apply, hc, phi.apply_symm_apply]
-        rw [hc', sigma.commutes, hc, phi.apply_symm_apply] }
-  have hrho :
-      AlgEquiv.autCongr e₀ sigma₀ = rho := by
+    AlgEquiv.ofCommutes (e := c.symm.trans (sigma.toRingEquiv.trans c))
+      (semilinearConjugate_commutes phi c hc sigma)
+  have hrho : AlgEquiv.autCongr e₀ sigma₀ = rho := by
     apply AlgEquiv.ext
     intro x
     simp only [AlgEquiv.autCongr_apply]

@@ -54,8 +54,8 @@ theorem equalCharacteristicCoefficientFrobenius_apply
     (x : AlgebraicClosure k) :
     equalCharacteristicCoefficientFrobenius k x = x ^ Nat.card k := by
   let : Fintype k := Fintype.ofFinite k
-  simp [equalCharacteristicCoefficientFrobenius,
-    Nat.card_eq_fintype_card]
+  simp only [equalCharacteristicCoefficientFrobenius,
+    FiniteField.frobeniusAlgEquivOfAlgebraic_apply, Nat.card_eq_fintype_card]
 
 /-- Arithmetic Frobenius on the completed maximal-unramified coefficient
 ring, acting coefficientwise and fixing `T`. -/
@@ -69,8 +69,7 @@ theorem equalCharacteristicPowerSeriesFrobenius_coeff
     (f : (AlgebraicClosure k)⟦X⟧) (n : ℕ) :
     PowerSeries.coeff n (equalCharacteristicPowerSeriesFrobenius k f) =
       (PowerSeries.coeff n f) ^ Nat.card k := by
-  simp [equalCharacteristicPowerSeriesFrobenius,
-    equalCharacteristicCoefficientFrobenius_apply]
+  exact equalCharacteristicCoefficientFrobenius_apply k (PowerSeries.coeff n f)
 
 /-- States the theorem `equalCharacteristicPowerSeriesFrobenius_X`. -/
 @[simp]
@@ -78,7 +77,7 @@ theorem equalCharacteristicPowerSeriesFrobenius_X :
     equalCharacteristicPowerSeriesFrobenius k
         (PowerSeries.X : (AlgebraicClosure k)⟦X⟧) =
       PowerSeries.X := by
-  simp [equalCharacteristicPowerSeriesFrobenius]
+  exact PowerSeries.map_X (equalCharacteristicCoefficientFrobenius k).toRingHom
 
 end EqualCharacteristic
 end LubinTate

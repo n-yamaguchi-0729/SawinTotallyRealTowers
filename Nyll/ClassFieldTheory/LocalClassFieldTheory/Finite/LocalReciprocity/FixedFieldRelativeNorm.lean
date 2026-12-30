@@ -63,24 +63,22 @@ def abstractFixedFieldCosetToAlgHom
       intro σ τ hστ
       have hmem : σ⁻¹ * τ ∈ extensionSubgroup K L hLK :=
         QuotientGroup.leftRel_apply.mp hστ
-      let η : L.toSubgroup := ⟨(σ⁻¹ * τ).1, hmem⟩
+      let η : L.toSubgroup := ⟨(σ⁻¹ * τ).val, hmem⟩
       have hτ : τ = σ * Subgroup.inclusion hLK η := by
-        apply Subtype.ext
-        change τ.1 = σ.1 * η.1
-        simp [η]
+        exact (mul_inv_cancel_left σ τ).symm
       apply AlgHom.ext
       intro x
-      have hηfix : η.1 (x : Ω) = (x : Ω) :=
+      have hηfix : η.val (x : Ω) = (x : Ω) :=
         (IntermediateField.mem_fixedField_iff L.toSubgroup
-          (x : Ω)).1 x.property η.1 η.2
-      change σ.1 (x : Ω) = τ.1 (x : Ω)
+          (x : Ω)).1 x.property η.val η.property
+      change σ.val (x : Ω) = τ.val (x : Ω)
       calc
-        σ.1 (x : Ω) = σ.1 (η.1 (x : Ω)) :=
-          congrArg σ.1 hηfix.symm
-        _ = (σ.1 * η.1) (x : Ω) := rfl
-        _ = τ.1 (x : Ω) := by
+        σ.val (x : Ω) = σ.val (η.val (x : Ω)) :=
+          congrArg σ.val hηfix.symm
+        _ = (σ.val * η.val) (x : Ω) := rfl
+        _ = τ.val (x : Ω) := by
           have hτ' := congrArg Subtype.val hτ
-          change τ.1 = σ.1 * η.1 at hτ'
+          change τ.val = σ.val * η.val at hτ'
           rw [hτ'])
 
 omit [IsSepClosed Ω] in
@@ -147,7 +145,7 @@ theorem abstractFixedFieldCosetToAlgHom_injective
   apply QuotientGroup.leftRel_apply.mpr
   apply (mem_extensionSubgroup_iff K L hLK
     ((Quotient.out q)⁻¹ * Quotient.out r)).2
-  have hfix : (Quotient.out q).1⁻¹ * (Quotient.out r).1 ∈
+  have hfix : (Quotient.out q).val⁻¹ * (Quotient.out r).val ∈
       (abstractFixedField k Ω L).fixingSubgroup := by
     rw [IntermediateField.mem_fixingSubgroup_iff]
     intro x hx
@@ -155,13 +153,13 @@ theorem abstractFixedFieldCosetToAlgHom_injective
     have hy := congrArg
       (fun ψ : abstractRelativeFixedField k Ω hLK →ₐ[
         abstractFixedField k Ω K] Ω => ψ y) hqr
-    change (Quotient.out q).1 (y : Ω) =
-      (Quotient.out r).1 (y : Ω) at hy
-    change (Quotient.out q).1⁻¹ ((Quotient.out r).1 x) = x
+    change (Quotient.out q).val (y : Ω) =
+      (Quotient.out r).val (y : Ω) at hy
+    change (Quotient.out q).val⁻¹ ((Quotient.out r).val x) = x
     rw [← hy]
-    simp [y]
+    exact (Quotient.out q).val.symm_apply_apply x
   rw [InfiniteGalois.fixingSubgroup_fixedField L] at hfix
-  change (Quotient.out q).1⁻¹ * (Quotient.out r).1 ∈ L.toSubgroup
+  change (Quotient.out q).val⁻¹ * (Quotient.out r).val ∈ L.toSubgroup
   exact hfix
 
 /-- Abstract relative left cosets are precisely the embeddings of the upper
@@ -192,7 +190,7 @@ theorem relativeCosetAction_abstractFixedFieldUnit_val
           k Ω K L hLK (Additive.ofMul x)) q) : Ωˣ) : Ω) =
       abstractFixedFieldCosetToAlgHom k Ω K L hLK q
         (x : abstractRelativeFixedField k Ω hLK) := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   rfl
 

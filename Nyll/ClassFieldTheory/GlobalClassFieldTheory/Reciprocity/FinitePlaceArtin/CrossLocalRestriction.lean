@@ -61,10 +61,10 @@ private theorem finitePlaceArtinLocalizedCompletion_algebraMap
       RayClass.adicAbv_isNontrivial v
     let hMF :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := F) w.1
-    let : SMul F w.1.Completion := hMF.toSMul
-    let : Algebra vF.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vF w.1 w.2
+        (K := F) w.val
+    let : SMul F w.val.Completion := hMF.toSMul
+    let : Algebra vF.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vF w.val w.property
     let E := AlgebraicNumberTheory.Valuations.LocalizedCompletion vF w
     let U := finitePlaceExtensionEquivAbove
       (K := F) (L := M) v w
@@ -72,7 +72,7 @@ private theorem finitePlaceArtinLocalizedCompletion_algebraMap
         vF.Completion ≃+* v.adicCompletion F :=
       (finitePlaceCompletionAlgEquiv v).toRingEquiv
     let eE :
-        E ≃+* U.1.adicCompletion M :=
+        E ≃+* U.val.adicCompletion M :=
       (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
           vF hvF w).toRingEquiv.trans
         (finitePlaceExtensionAdicCompletionRingEquiv
@@ -98,10 +98,10 @@ private theorem finitePlaceArtinLocalizedCompletion_algebraMap
   change
     finitePlaceExtensionAdicCompletionRingEquiv
         (K := F) (L := M) v w
-        (algebraMap vF.Completion w.1.Completion x) =
+        (algebraMap vF.Completion w.val.Completion x) =
       finitePlaceExtensionAdicCompletionRingEquiv
         (K := F) (L := M) v w
-        (AbsoluteValue.completionMap vF w.1 w.2
+        (AbsoluteValue.completionMap vF w.val w.property
           ((finitePlaceCompletionAlgEquiv v).symm
             (finitePlaceCompletionAlgEquiv v x)))
   rw [
@@ -174,10 +174,10 @@ noncomputable def finitePlaceArtinLocalizedCompletionBaseRingHom
   let vF := NumberField.HeightOneSpectrum.adicAbv F v
   letI hwF :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := F) w.1
-  letI : SMul F w.1.Completion := hwF.toSMul
-  letI : Algebra vF.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vF w.1 w.2
+      (K := F) w.val
+  letI : SMul F w.val.Completion := hwF.toSMul
+  letI : Algebra vF.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vF w.val w.property
   exact algebraMap vF.Completion
     (AlgebraicNumberTheory.Valuations.LocalizedCompletion vF w)
 
@@ -212,37 +212,37 @@ noncomputable def finitePlaceArtinLocalizedCompletionRingHom
     RayClass.adicAbv_isNontrivial W
   letI hwK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  letI : SMul K w.1.Completion := hwK.toSMul
-  letI : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  letI : SMul K w.val.Completion := hwK.toSMul
+  letI : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   letI hwK' :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K') w'.1
-  letI : SMul K' w'.1.Completion := hwK'.toSMul
-  letI : Algebra vK'.Completion w'.1.Completion :=
-    AbsoluteValue.completionAlgebra vK' w'.1 w'.2
+      (K := K') w'.val
+  letI : SMul K' w'.val.Completion := hwK'.toSMul
+  letI : Algebra vK'.Completion w'.val.Completion :=
+    AbsoluteValue.completionAlgebra vK' w'.val w'.property
   let U :=
     finitePlaceExtensionEquivAbove
       (K := K) (L := L) v w
   let U' :=
     finitePlaceExtensionEquivAbove
       (K := K') (L := L') W w'
-  have hU'L : finitePlaceBelow (K := L) U'.1 = U.1 := by
+  have hU'L : finitePlaceBelow (K := L) U'.val = U.val := by
     simpa only [
       U, U',
       finitePlaceExtensionEquivAbove_coe
     ] using hcentres
   let eE :
       AlgebraicNumberTheory.Valuations.LocalizedCompletion vK w ≃+*
-        U.1.adicCompletion L :=
+        U.val.adicCompletion L :=
     (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
         vK hvK w).toRingEquiv.trans
       (finitePlaceExtensionAdicCompletionRingEquiv
         (K := K) (L := L) v w)
   let eE' :
       AlgebraicNumberTheory.Valuations.LocalizedCompletion vK' w' ≃+*
-        U'.1.adicCompletion L' :=
+        U'.val.adicCompletion L' :=
     (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
         vK' hvK' w').toRingEquiv.trans
       (finitePlaceExtensionAdicCompletionRingEquiv
@@ -250,7 +250,7 @@ noncomputable def finitePlaceArtinLocalizedCompletionRingHom
   exact
     eE'.symm.toRingHom.comp
       ((finitePlaceAdicCompletionMap
-        L L' U.1 ⟨U'.1, hU'L⟩).comp eE.toRingHom)
+        L L' U.val ⟨U'.val, hU'L⟩).comp eE.toRingHom)
 
 omit [IsAbelianGalois K L] in
 /-- The localized-completion map agrees with the scalar-tower embedding on global elements. -/
@@ -291,18 +291,18 @@ theorem finitePlaceArtinLocalizedCompletion_towerPoint
     RayClass.adicAbv_isNontrivial W
   let hwK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hwK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hwK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let :=
     LocalClassFieldTheory.localizedCompletionGlobalAlgebra vK w
   let hwK' :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K') w'.1
-  let : SMul K' w'.1.Completion := hwK'.toSMul
-  let : Algebra vK'.Completion w'.1.Completion :=
-    AbsoluteValue.completionAlgebra vK' w'.1 w'.2
+      (K := K') w'.val
+  let : SMul K' w'.val.Completion := hwK'.toSMul
+  let : Algebra vK'.Completion w'.val.Completion :=
+    AbsoluteValue.completionAlgebra vK' w'.val w'.property
   let :=
     LocalClassFieldTheory.localizedCompletionGlobalAlgebra vK' w'
   let C := vK.Completion
@@ -326,20 +326,20 @@ theorem finitePlaceArtinLocalizedCompletion_towerPoint
   let U' :=
     finitePlaceExtensionEquivAbove
       (K := K') (L := L') W w'
-  have hU'L : finitePlaceBelow (K := L) U'.1 = U.1 := by
+  have hU'L : finitePlaceBelow (K := L) U'.val = U.val := by
     simpa only [
       U, U',
       finitePlaceExtensionEquivAbove_coe
     ] using hcentres
   have hU'K :
-      finitePlaceBelow (K := K) U'.1 = v := by
+      finitePlaceBelow (K := K) U'.val = v := by
     calc
-      finitePlaceBelow (K := K) U'.1 =
+      finitePlaceBelow (K := K) U'.val =
           finitePlaceBelow (K := K)
-            (finitePlaceBelow (K := K') U'.1) := by
+            (finitePlaceBelow (K := K') U'.val) := by
         rw [finitePlaceBelow_finitePlaceBelow]
       _ = finitePlaceBelow (K := K) W := by
-        rw [U'.2]
+        rw [U'.property]
       _ = v := hW
   let eC :
       C ≃+* v.adicCompletion K :=
@@ -348,13 +348,13 @@ theorem finitePlaceArtinLocalizedCompletion_towerPoint
       D ≃+* W.adicCompletion K' :=
     (finitePlaceCompletionAlgEquiv W).toRingEquiv
   let eE :
-      E ≃+* U.1.adicCompletion L :=
+      E ≃+* U.val.adicCompletion L :=
     (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
         vK hvK w).toRingEquiv.trans
       (finitePlaceExtensionAdicCompletionRingEquiv
         (K := K) (L := L) v w)
   let eE' :
-      E' ≃+* U'.1.adicCompletion L' :=
+      E' ≃+* U'.val.adicCompletion L' :=
     (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
         vK' hvK' w').toRingEquiv.trans
       (finitePlaceExtensionAdicCompletionRingEquiv
@@ -393,25 +393,25 @@ theorem finitePlaceArtinLocalizedCompletion_towerPoint
       rw [hUpperBase, hBaseMap]
     _ =
         finitePlaceAdicCompletionMap
-          K L' v ⟨U'.1, hU'K⟩ (eC x) :=
+          K L' v ⟨U'.val, hU'K⟩ (eC x) :=
       finitePlaceAdicCompletionMap_comp
-        K L' (M := K') v W U'.1 hW U'.2 hU'K (eC x)
+        K L' (M := K') v W U'.val hW U'.property hU'K (eC x)
     _ =
         finitePlaceAdicCompletionMap
-          L L' U.1 ⟨U'.1, hU'L⟩
+          L L' U.val ⟨U'.val, hU'L⟩
           (finitePlaceAdicCompletionMap
             K L v U (eC x)) := by
       symm
       exact
         finitePlaceAdicCompletionMap_comp
-          K L' (M := L) v U.1 U'.1 U.2 hU'L hU'K (eC x)
+          K L' (M := L) v U.val U'.val U.property hU'L hU'K (eC x)
     _ = eE' (algebraMap E E' (algebraMap C E x)) := by
       change
         _ =
           eE'
             (eE'.symm
               (finitePlaceAdicCompletionMap
-                L L' U.1 ⟨U'.1, hU'L⟩
+                L L' U.val ⟨U'.val, hU'L⟩
                 (eE (algebraMap C E x))))
       rw [eE'.apply_symm_apply, hLowerBase]
 
@@ -441,16 +441,16 @@ private theorem finitePlaceArtinLocalizedCompletion_globalEmbedding
     let vK' := NumberField.HeightOneSpectrum.adicAbv K' W
     letI hwK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) w.1
-    letI : SMul K w.1.Completion := hwK.toSMul
-    letI : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := K) w.val
+    letI : SMul K w.val.Completion := hwK.toSMul
+    letI : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     letI hwK' :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K') w'.1
-    letI : SMul K' w'.1.Completion := hwK'.toSMul
-    letI : Algebra vK'.Completion w'.1.Completion :=
-      AbsoluteValue.completionAlgebra vK' w'.1 w'.2
+        (K := K') w'.val
+    letI : SMul K' w'.val.Completion := hwK'.toSMul
+    letI : Algebra vK'.Completion w'.val.Completion :=
+      AbsoluteValue.completionAlgebra vK' w'.val w'.property
     let E := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK w
     let E' := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK' w'
     letI : Algebra E E' :=
@@ -459,9 +459,9 @@ private theorem finitePlaceArtinLocalizedCompletion_globalEmbedding
         v W w w' hcentres).toAlgebra
     algebraMap E E'
         (AbsoluteValue.toAlgebraicLocalization
-          vK w.1 w.2 x) =
+          vK w.val w.property x) =
       AbsoluteValue.toAlgebraicLocalization
-        vK' w'.1 w'.2 (algebraMap L L' x) := by
+        vK' w'.val w'.property (algebraMap L L' x) := by
   intro vK vK'
   let hvK : vK.IsNontrivial :=
     RayClass.adicAbv_isNontrivial v
@@ -469,16 +469,16 @@ private theorem finitePlaceArtinLocalizedCompletion_globalEmbedding
     RayClass.adicAbv_isNontrivial W
   let hwK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hwK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hwK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let hwK' :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K') w'.1
-  let : SMul K' w'.1.Completion := hwK'.toSMul
-  let : Algebra vK'.Completion w'.1.Completion :=
-    AbsoluteValue.completionAlgebra vK' w'.1 w'.2
+      (K := K') w'.val
+  let : SMul K' w'.val.Completion := hwK'.toSMul
+  let : Algebra vK'.Completion w'.val.Completion :=
+    AbsoluteValue.completionAlgebra vK' w'.val w'.property
   let E := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK w
   let E' := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK' w'
   let : Algebra E E' :=
@@ -491,19 +491,19 @@ private theorem finitePlaceArtinLocalizedCompletion_globalEmbedding
   let U' :=
     finitePlaceExtensionEquivAbove
       (K := K') (L := L') W w'
-  have hU'L : finitePlaceBelow (K := L) U'.1 = U.1 := by
+  have hU'L : finitePlaceBelow (K := L) U'.val = U.val := by
     simpa only [
       U, U',
       finitePlaceExtensionEquivAbove_coe
     ] using hcentres
   let eE :
-      E ≃+* U.1.adicCompletion L :=
+      E ≃+* U.val.adicCompletion L :=
     (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
         vK hvK w).toRingEquiv.trans
       (finitePlaceExtensionAdicCompletionRingEquiv
         (K := K) (L := L) v w)
   let eE' :
-      E' ≃+* U'.1.adicCompletion L' :=
+      E' ≃+* U'.val.adicCompletion L' :=
     (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
         vK' hvK' w').toRingEquiv.trans
       (finitePlaceExtensionAdicCompletionRingEquiv
@@ -511,22 +511,22 @@ private theorem finitePlaceArtinLocalizedCompletion_globalEmbedding
   have hLowerConcrete :
       eE
           (AbsoluteValue.toAlgebraicLocalization
-            vK w.1 w.2 x) =
-        FinitePlace.embedding U.1 x := by
+            vK w.val w.property x) =
+        FinitePlace.embedding U.val x := by
     change
       finitePlaceExtensionAdicCompletionRingEquiv
           (K := K) (L := L) v w
           (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
             vK hvK w
             (AbsoluteValue.toAlgebraicLocalization
-              vK w.1 w.2 x)) =
-        FinitePlace.embedding U.1 x
+              vK w.val w.property x)) =
+        FinitePlace.embedding U.val x
     rw [
       AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion_coe]
     change
       finitePlaceExtensionAdicCompletionRingEquiv
           (K := K) (L := L) v w
-          (AbsoluteValue.toCompletion w.1 x) =
+          (AbsoluteValue.toCompletion w.val x) =
         FinitePlace.embedding
           (finitePlaceExtensionCentre
             (K := K) (L := L) v w) x
@@ -536,22 +536,22 @@ private theorem finitePlaceArtinLocalizedCompletion_globalEmbedding
   have hUpperConcrete :
       eE'
           (AbsoluteValue.toAlgebraicLocalization
-            vK' w'.1 w'.2 (algebraMap L L' x)) =
-        FinitePlace.embedding U'.1 (algebraMap L L' x) := by
+            vK' w'.val w'.property (algebraMap L L' x)) =
+        FinitePlace.embedding U'.val (algebraMap L L' x) := by
     change
       finitePlaceExtensionAdicCompletionRingEquiv
           (K := K') (L := L') W w'
           (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
             vK' hvK' w'
             (AbsoluteValue.toAlgebraicLocalization
-              vK' w'.1 w'.2 (algebraMap L L' x))) =
-        FinitePlace.embedding U'.1 (algebraMap L L' x)
+              vK' w'.val w'.property (algebraMap L L' x))) =
+        FinitePlace.embedding U'.val (algebraMap L L' x)
     rw [
       AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion_coe]
     change
       finitePlaceExtensionAdicCompletionRingEquiv
           (K := K') (L := L') W w'
-          (AbsoluteValue.toCompletion w'.1 (algebraMap L L' x)) =
+          (AbsoluteValue.toCompletion w'.val (algebraMap L L' x)) =
         FinitePlace.embedding
           (finitePlaceExtensionCentre
             (K := K') (L := L') W w')
@@ -564,22 +564,22 @@ private theorem finitePlaceArtinLocalizedCompletion_globalEmbedding
     eE'
         (eE'.symm
           (finitePlaceAdicCompletionMap
-            L L' U.1 ⟨U'.1, hU'L⟩
+            L L' U.val ⟨U'.val, hU'L⟩
             (eE
               (AbsoluteValue.toAlgebraicLocalization
-                vK w.1 w.2 x)))) =
+                vK w.val w.property x)))) =
       eE'
         (AbsoluteValue.toAlgebraicLocalization
-          vK' w'.1 w'.2 (algebraMap L L' x))
+          vK' w'.val w'.property (algebraMap L L' x))
   rw [eE'.apply_symm_apply, hLowerConcrete, hUpperConcrete]
   change
     finitePlaceAdicCompletionMap
-        L L' U.1 ⟨U'.1, hU'L⟩
-        (x : U.1.adicCompletion L) =
-      (algebraMap L L' x : U'.1.adicCompletion L')
+        L L' U.val ⟨U'.val, hU'L⟩
+        (x : U.val.adicCompletion L) =
+      (algebraMap L L' x : U'.val.adicCompletion L')
   exact
     finitePlaceAdicCompletionMap_coe
-      L L' U.1 ⟨U'.1, hU'L⟩ x
+      L L' U.val ⟨U'.val, hU'L⟩ x
 
 /-- Localized automorphisms with the completion tower hidden behind one named
 type. -/
@@ -724,34 +724,34 @@ private theorem finitePlaceDecompositionEquiv_symm_action
     (tau :
       letI hwF :=
         AbsoluteValue.extensionCompletionAlgebra
-          (K := F) wF.1
-      letI : SMul F wF.1.Completion := hwF.toSMul
-      letI : Algebra vF.Completion wF.1.Completion :=
-        AbsoluteValue.completionAlgebra vF wF.1 wF.2
+          (K := F) wF.val
+      letI : SMul F wF.val.Completion := hwF.toSMul
+      letI : Algebra vF.Completion wF.val.Completion :=
+        AbsoluteValue.completionAlgebra vF wF.val wF.property
       let E :=
         AlgebraicNumberTheory.Valuations.LocalizedCompletion vF wF
       E ≃ₐ[vF.Completion] E)
     (z : M) :
     let hwF :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := F) wF.1
-    let : SMul F wF.1.Completion := hwF.toSMul
-    let : Algebra vF.Completion wF.1.Completion :=
-      AbsoluteValue.completionAlgebra vF wF.1 wF.2
+        (K := F) wF.val
+    let : SMul F wF.val.Completion := hwF.toSMul
+    let : Algebra vF.Completion wF.val.Completion :=
+      AbsoluteValue.completionAlgebra vF wF.val wF.property
     let E :=
       AlgebraicNumberTheory.Valuations.LocalizedCompletion vF wF
     let e :
-        absoluteValueDecompositionGroup F wF.1 ≃*
+        absoluteValueDecompositionGroup F wF.val ≃*
           (E ≃ₐ[vF.Completion] E) :=
       decompositionGroupEquivAlgebraicLocalizationAut
         vF hvF wF
     let embedding : M →+* E :=
-      AbsoluteValue.toAlgebraicLocalization vF wF.1 wF.2
-    embedding (((e.symm tau).1 : M ≃ₐ[F] M) z) =
+      AbsoluteValue.toAlgebraicLocalization vF wF.val wF.property
+    embedding (((e.symm tau).val : M ≃ₐ[F] M) z) =
       tau (embedding z) := by
   intro hwF sharedOwner2 sharedOwner3 E e embedding
   calc
-    embedding (((e.symm tau).1 : M ≃ₐ[F] M) z) =
+    embedding (((e.symm tau).val : M ≃ₐ[F] M) z) =
         e (e.symm tau) (embedding z) := by
       rw [
         localizationRamificationGroups_decompositionGroupEquiv_toLocalization]
@@ -870,9 +870,9 @@ theorem finitePlaceCrossDecompositionTransport
     let dLower := finitePlaceLocalToGlobalMonoidHom (K := K) (L := L) v w
     let dUpper := finitePlaceLocalToGlobalMonoidHom (K := K') (L := L') W w'
     let lowerEmbedding : L →+* E :=
-      AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+      AbsoluteValue.toAlgebraicLocalization vK w.val w.property
     let upperEmbedding : L' →+* E' :=
-      AbsoluteValue.toAlgebraicLocalization vK' w'.1 w'.2
+      AbsoluteValue.toAlgebraicLocalization vK' w'.val w'.property
     let localEmbedding := finitePlaceArtinLocalizedCompletionRingHom v W w w' hcentres
     let restrict := finitePlaceCrossLocalRestrictionMonoidHom v W hW w w' hcentres
     have hEmbedding := finitePlaceArtinLocalizedCompletion_globalEmbedding v W w w' hcentres

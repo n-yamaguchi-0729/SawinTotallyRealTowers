@@ -87,7 +87,7 @@ theorem residueField_card_eq_residueCharacteristic_pow_iwasawaResidueRank
     (F : LocalField.{u, v} K) :
     Nat.card F.residueField =
       F.residueCharacteristic ^ iwasawaResidueRank F := by
-  simpa [iwasawaResidueRank, Nat.card_zmod] using
+  simpa only [iwasawaResidueRank, Nat.card_eq_fintype_card, ZMod.card] using
     (Module.natCard_eq_pow_finrank
       (K := ZMod F.residueCharacteristic) (V := F.residueField))
 
@@ -201,9 +201,9 @@ i) * pi ^ n`.
     principalUnitSuccQuotAddEquivResidueOfUniformizer_symm_residue
       F.toCompleteDVF hpi n hn r
   have he := congrArg e hs
-  simpa [e, r, iwasawaSeedAtLevel, iwasawaSeedIdeal,
-    principalUnitSuccQuotOfIdealPow_apply,
-    residueMap_residueTeichmullerLift] using he.symm
+  simpa only [e, r, iwasawaSeedAtLevel, iwasawaSeedIdeal,
+    principalUnitSuccQuotOfIdealPow_apply, residueMap_residueTeichmullerLift,
+    AddEquiv.apply_symm_apply] using he.symm
 
 /-- The basis-coordinate form of the leading-layer calculation.  This is the
 linear algebra behind formula (1) at `s = 0`: the chosen `f` seed units give
@@ -264,7 +264,7 @@ theorem iwasawaLeadingLayerAddEquiv_eq_zero_iff
   constructor
   · intro ha
     apply (iwasawaLeadingLayerAddEquiv F hpi n hn).injective
-    simpa using ha
+    simpa only [map_zero, EmbeddingLike.map_eq_zero_iff] using ha
   · rintro rfl
     exact map_zero _
 
@@ -284,7 +284,7 @@ theorem exists_padicInt_sub_toZMod_val_eq_residueCharacteristic_mul
   obtain ⟨b, hb⟩ := h
   refine ⟨b, ?_⟩
   rw [ZMod.cast_eq_val] at hb
-  simpa [mul_comm] using hb
+  simpa only [PadicInt.val_toZMod_eq_zmodRepr, mul_comm] using hb
 
 /-- A p-adic power of a first principal unit, remembered at a specified
 higher-unit level. -/
@@ -386,13 +386,13 @@ theorem principalUnitLeadingCoefficientAddHom_eq_zero_iff_mem_succ
   · intro h
     have hqadd : Additive.ofMul q = 0 := by
       apply e.injective
-      simpa using h
+      simpa only [map_zero, EmbeddingLike.map_eq_zero_iff, ofMul_eq_zero] using h
     have hq : q = 1 := Additive.ofMul.injective hqadd
     exact (principalUnitSuccQuotMk_eq_one_iff F.toCompleteDVF n x).1 hq
   · intro hx
     have hq : q = 1 :=
       (principalUnitSuccQuotMk_eq_one_iff F.toCompleteDVF n x).2 hx
-    simp [hq]
+    simp only [hq, ofMul_one, map_zero]
 
 /-- Reduction modulo `p` detects divisibility by `p` in `Z_p`. -/
 theorem padicInt_toZMod_eq_zero_iff_exists_residueCharacteristic_mul
@@ -408,7 +408,7 @@ theorem padicInt_toZMod_eq_zero_iff_exists_residueCharacteristic_mul
     rw [PadicInt.ker_toZMod, PadicInt.maximalIdeal_eq_span_p,
       Ideal.mem_span_singleton] at hker
     obtain ⟨b, hb⟩ := hker
-    exact ⟨b, by simpa [mul_comm] using hb⟩
+    exact ⟨b, by simpa only [mul_comm] using hb⟩
   · rintro ⟨b, rfl⟩
     rw [map_mul, map_natCast, ZMod.natCast_self, zero_mul]
 
@@ -446,7 +446,8 @@ theorem iwasawa_residue_combination_eq_zero_iff
   · intro h i
     have hf : (fun j => PadicInt.toZMod (a j)) = 0 := by
       apply (iwasawaResidueBasis F).equivFun.symm.injective
-      simpa using h
+      simpa only [Module.Basis.equivFun_symm_apply, Pi.zero_apply, zero_smul,
+        Finset.sum_const_zero] using h
     exact congrFun hf i
   · intro h
     have hf : (fun i => PadicInt.toZMod (a i)) = 0 :=
@@ -529,7 +530,7 @@ theorem pow_residueCharacteristic_pow_mem_higher_mul
           (F.residueCharacteristic ^ s)) ∈
         F.maximalIdeal ^ (n * F.residueCharacteristic ^ s) := by
     have h := Ideal.pow_mem_pow ha (F.residueCharacteristic ^ s)
-    simpa [pow_mul] using h
+    simpa only [pow_mul] using h
   have heq :
       ((((x ^ (F.residueCharacteristic ^ s) :
           ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) : F.valuationSubringˣ) :
@@ -655,14 +656,14 @@ theorem principalUnitLeadingCoefficientAddHom_frobenius
   have hlevel : m + 1 ≤ (n + 1) * q := by
     calc
       m + 1 ≤ m + q := Nat.add_le_add_left hq m
-      _ = (n + 1) * q := by simp [m, Nat.add_mul]
+      _ = (n + 1) * q := by simp only [Nat.add_mul, one_mul, m]
   have hdPow' :
       ((((higherUnitToFirst F (n + 1)
           (Nat.succ_le_succ (Nat.zero_le n)) d) ^ q :
           ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) : F.valuationSubringˣ) :
         F.valuationSubringˣ) ∈ ((higherPrincipalUnitGroup F.toCompleteDVF)) (m + 1) :=
     antitone F.toCompleteDVF hlevel (by
-      simpa [q] using hdPow)
+      simpa only [SubmonoidClass.coe_pow, mem_iff, Units.val_pow_eq_pow_val, q] using hdPow)
   have hpowQuot :
       principalUnitSuccQuotMk F.toCompleteDVF m
           (principalUnitFrobeniusAtLevel F n hn s x) =
@@ -674,8 +675,8 @@ theorem principalUnitLeadingCoefficientAddHom_frobenius
           principalUnitFrobeniusAtLevel F n hn s y :
         ((higherPrincipalUnitGroup F.toCompleteDVF)) m) : F.valuationSubringˣ) :
         F.valuationSubringˣ) ∈ ((higherPrincipalUnitGroup F.toCompleteDVF)) (m + 1)
-    simpa [principalUnitFrobeniusAtLevel, higherUnitToFirst, d, q, m,
-      div_pow] using hdPow'
+    simpa only [d, q, m, principalUnitFrobeniusAtLevel, higherUnitToFirst,
+      SubmonoidClass.mk_pow, SubgroupClass.coe_div, mem_iff, div_pow] using hdPow'
   have hleadEq :
       principalUnitLeadingCoefficientAddHom F hpi m hm
           (Additive.ofMul (principalUnitFrobeniusAtLevel F n hn s x)) =
@@ -732,7 +733,7 @@ theorem principalUnitLeadingCoefficientAddHom_padicSmul_iwasawaSeed
   have hquot :
       principalUnitSuccQuotMk F.toCompleteDVF r xa =
         principalUnitSuccQuotMk F.toCompleteDVF r xk := by
-    simpa [xa, xk, k] using
+    exact
       principalUnitSuccQuotMk_padicSmulAtLevel_eq_toZMod_val
         F r hr a (iwasawaSeed F hpi r hr i)
           (iwasawaSeedAtLevel F hpi r hr i).property
@@ -1053,7 +1054,7 @@ theorem exists_iwasawaGnScaled_mul_mem_succ
       rw [map_natCast]
       exact ZMod.natCast_zmod_val (c i)
     simp_rw [hcmod]
-    simp [c, beta]
+    simp only [Module.Basis.equivFun_apply, Module.Basis.sum_repr, c, beta]
   have hscaledLead :
       principalUnitLeadingCoefficientAddHom F hpi m hm
           (Additive.ofMul (iwasawaGnScaledAtLevel F hpi n hn s a)) =
@@ -1106,10 +1107,9 @@ theorem iwasawaGnScaled_mem_succ_iff_exists_residueCharacteristic_smul
   have hlead :
       principalUnitLeadingCoefficientAddHom F hpi m hm
           (Additive.ofMul (iwasawaGnScaledAtLevel F hpi n hn s a)) =
-        omega ^ (F.residueCharacteristic ^ s) := by
-    simpa [m, omega] using
-      principalUnitLeadingCoefficientAddHom_iwasawaGnScaledAtLevel
-        F hpi n hn s a
+        omega ^ (F.residueCharacteristic ^ s) :=
+    principalUnitLeadingCoefficientAddHom_iwasawaGnScaledAtLevel
+      F hpi n hn s a
   have hq0 : F.residueCharacteristic ^ s ≠ 0 :=
     pow_ne_zero s F.residueCharacteristic_prime.ne_zero
   constructor
@@ -1123,7 +1123,7 @@ theorem iwasawaGnScaled_mem_succ_iff_exists_residueCharacteristic_smul
     have homega : omega = 0 := (pow_eq_zero_iff hq0).1 hzero
     have hall : ∀ i, PadicInt.toZMod (a i) = 0 :=
       (iwasawa_residue_combination_eq_zero_iff F a).1 (by
-        simpa [omega] using homega)
+        simpa only [omega] using homega)
     exact (exists_residueCharacteristic_smul_eq_iff_toZMod_eq_zero F a).2 hall
   · intro ha
     have hall : ∀ i, PadicInt.toZMod (a i) = 0 :=
@@ -1205,12 +1205,13 @@ theorem principalUnit_residueCharacteristic_smul_eq_zero
     Additive.ofMul.injective hpowAdd
   let z : K := (((u : F.valuationSubringˣ) : F.valuationSubring) : K)
   have hpowK : z ^ F.residueCharacteristic = 1 := by
-    simpa [z] using congrArg
+    simpa only [SubmonoidClass.coe_pow, Units.val_pow_eq_pow_val, OneMemClass.coe_one,
+      Units.val_one] using congrArg
       (fun w : ((higherPrincipalUnitGroup F.toCompleteDVF)) 1 =>
         ((((w : F.valuationSubringˣ) : F.valuationSubring) : K))) hpow
   have hdiffpow : (z - 1) ^ F.residueCharacteristic = 0 := by
     have hf := sub_pow_char_pow z 1 1
-    simpa [hpowK] using hf
+    simpa only [pow_eq_zero_iff', ne_eq, pow_one, hpowK, one_pow, sub_self] using hf
   have hdiff : z - 1 = 0 :=
     (pow_eq_zero_iff F.residueCharacteristic_prime.ne_zero).1 hdiffpow
   have hz : z = 1 := sub_eq_zero.mp hdiff
@@ -1218,7 +1219,7 @@ theorem principalUnit_residueCharacteristic_smul_eq_zero
   apply Subtype.ext
   apply Units.ext
   apply Subtype.ext
-  simpa [u, z] using hz
+  exact hz
 
 /-- If `g_n(a)=1`, then all coordinates of `a` are divisible by every
 power of `p`. -/
@@ -1252,7 +1253,8 @@ theorem forall_exists_iwasawaGn_eq_pow_smul_of_eq_zero
               F.valuationSubringˣ) ∈
                 ((higherPrincipalUnitGroup F.toCompleteDVF))
                   (n * F.residueCharacteristic ^ 0 + 1) := by
-          simp [iwasawaGnScaledAtLevel, hb]
+          simp only [pow_zero, mul_one, Nat.pow_zero, iwasawaGnScaledAtLevel, one_smul, hb,
+            toMul_zero, OneMemClass.coe_one, one_mem]
         obtain ⟨c, hbc⟩ :=
           (iwasawaGnScaled_mem_succ_iff_exists_residueCharacteristic_smul
             F hpi n hn 0 b).1 hscaledMem
@@ -1301,7 +1303,7 @@ theorem iwasawaGn_injective
         F hpi n hn (a - b) hzero r
     refine ⟨c i, ?_⟩
     have hi := congrFun hc i
-    simpa [Pi.smul_apply] using hi
+    simpa only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul] using hi
   exact sub_eq_zero.mp habzero
 
 /-- A vector of p-adic coefficients is primitive when it is not divisible
@@ -1340,13 +1342,13 @@ theorem exists_pow_smul_iwasawaPrimitive_of_ne_zero
     intro r
     obtain ⟨c, hc⟩ := h r
     refine ⟨c i, ?_⟩
-    simpa [Pi.smul_apply] using congrFun hc i
+    simpa only [Pi.smul_apply, smul_eq_mul] using congrFun hc i
   let r : ℕ := Nat.find hex
   have hrSpec : ¬ ∃ c : Fin (iwasawaResidueRank F) →
       ℤ_[F.residueCharacteristic],
       a = (F.residueCharacteristic ^ r :
         ℤ_[F.residueCharacteristic]) • c := by
-    simpa [r] using Nat.find_spec hex
+    exact Nat.find_spec hex
   have hr0 : r ≠ 0 := by
     intro hr
     apply hrSpec
@@ -1360,7 +1362,8 @@ theorem exists_pow_smul_iwasawaPrimitive_of_ne_zero
       ℤ_[F.residueCharacteristic],
       a = (F.residueCharacteristic ^ s :
         ℤ_[F.residueCharacteristic]) • c) := by
-    exact Nat.find_min hex (by simpa [r] using hslt)
+    exact Nat.find_min hex (by simpa only [not_exists, Nat.lt_find_iff, not_forall,
+      Decidable.not_not, r] using hslt)
   obtain ⟨b, hab⟩ := not_not.mp hsNot
   refine ⟨s, b, hab, ?_⟩
   intro hdiv
@@ -1414,7 +1417,7 @@ theorem exists_iwasawaGn_mul_mem_succ
       rw [map_natCast]
       exact ZMod.natCast_zmod_val (c i)
     simp_rw [hcmod]
-    simp [c, lead]
+    simp only [Module.Basis.equivFun_apply, Module.Basis.sum_repr, c, lead]
   change (x / iwasawaGnAtLevel F hpi n hn a) ∈
     (((higherPrincipalUnitGroup F.toCompleteDVF)) (n + 1)).subgroupOf
       (((higherPrincipalUnitGroup F.toCompleteDVF)) n)
@@ -1483,7 +1486,7 @@ def IwasawaDepthWitness
           (F.residueCharacteristic ^ s :
             ℤ_[F.residueCharacteristic]) • b ∧
         IwasawaPrimitive F b ∧
-        m = d.1 * F.residueCharacteristic ^ s
+        m = d.val * F.residueCharacteristic ^ s
 
 /-- A nonzero coefficient family has a least depth `n*p^s`. -/
 theorem exists_minimal_iwasawaDepthWitness_of_ne_zero
@@ -1495,7 +1498,7 @@ theorem exists_minimal_iwasawaDepthWitness_of_ne_zero
             (F.residueCharacteristic ^ s :
               ℤ_[F.residueCharacteristic]) • b ∧
           IwasawaPrimitive F b ∧
-          m = d.1 * F.residueCharacteristic ^ s ∧
+          m = d.val * F.residueCharacteristic ^ s ∧
           ∀ e : IwasawaDegree F.residueCharacteristic,
             ∀ t : ℕ, ∀ c : Fin (iwasawaResidueRank F) →
                 ℤ_[F.residueCharacteristic],
@@ -1503,7 +1506,7 @@ theorem exists_minimal_iwasawaDepthWitness_of_ne_zero
                   (F.residueCharacteristic ^ t :
                     ℤ_[F.residueCharacteristic]) • c →
                 IwasawaPrimitive F c →
-                m ≤ e.1 * F.residueCharacteristic ^ t := by
+                m ≤ e.val * F.residueCharacteristic ^ t := by
   classical
   have hnonzeroBlock : ∃ d : IwasawaDegree F.residueCharacteristic,
       iwasawaBlock F a d ≠ 0 := by
@@ -1517,7 +1520,7 @@ theorem exists_minimal_iwasawaDepthWitness_of_ne_zero
     obtain ⟨s, b, hab, hb⟩ :=
       exists_pow_smul_iwasawaPrimitive_of_ne_zero F
         (iwasawaBlock F a d) hd
-    exact ⟨d.1 * F.residueCharacteristic ^ s,
+    exact ⟨d.val * F.residueCharacteristic ^ s,
       d, s, b, hab, hb, rfl⟩
   let m : ℕ := Nat.find hex
   obtain ⟨d, s, b, hab, hb, hm⟩ := Nat.find_spec hex
@@ -1543,7 +1546,7 @@ noncomputable def iwasawaSingleBlock
     (i : Fin (iwasawaResidueRank F)) :
     iwasawaSingleBlock F d b (d, i) = b i := by
   classical
-  simp [iwasawaSingleBlock]
+  simp only [iwasawaSingleBlock, ↓reduceIte]
 
 /-- Establishes the identity `iwasawaSingleBlock F d b (e, i) = 0`. -/
 @[simp] theorem iwasawaSingleBlock_apply_ne
@@ -1553,7 +1556,7 @@ noncomputable def iwasawaSingleBlock
     (i : Fin (iwasawaResidueRank F)) :
     iwasawaSingleBlock F d b (e, i) = 0 := by
   classical
-  simp [iwasawaSingleBlock, hde]
+  simp only [iwasawaSingleBlock, hde, ↓reduceIte]
 
 /-- Remove the largest residue-characteristic power from a positive depth. -/
 def iwasawaPrimeToPPart (F : LocalField.{u, v} K) (m : ℕ) : ℕ :=
@@ -1592,7 +1595,7 @@ theorem iwasawaPrimeToPPart_spec
       _ = p ^ (s + 1) * c := by rw [pow_succ]; ring
   have hcop : Nat.Coprime n p :=
     (F.residueCharacteristic_prime.coprime_iff_not_dvd.mpr hnot).symm
-  simpa [iwasawaPrimeToPPart, p, s, n] using ⟨hnpos, hcop, heq⟩
+  simpa only [iwasawaPrimeToPPart] using ⟨hnpos, hcop, heq⟩
 
 /-- The depths `n*p^s` attached to distinct prime-to-`p` factors are
 distinct.  This is the uniqueness assertion used in Iwasawa's injectivity
@@ -1600,23 +1603,23 @@ coefficient-lifting argument. -/
 theorem iwasawaDepth_eq_iff
     (F : LocalField.{u, v} K)
     (d e : IwasawaDegree F.residueCharacteristic) (s t : ℕ) :
-    d.1 * F.residueCharacteristic ^ s =
-        e.1 * F.residueCharacteristic ^ t ↔
+    d.val * F.residueCharacteristic ^ s =
+        e.val * F.residueCharacteristic ^ t ↔
       d = e ∧ s = t := by
   let p : ℕ := F.residueCharacteristic
-  have hd0 : d.1 ≠ 0 :=
+  have hd0 : d.val ≠ 0 :=
     Nat.ne_zero_of_lt (lt_of_lt_of_le Nat.zero_lt_one d.property.1)
-  have he0 : e.1 ≠ 0 :=
+  have he0 : e.val ≠ 0 :=
     Nat.ne_zero_of_lt (lt_of_lt_of_le Nat.zero_lt_one e.property.1)
-  have hpd : ¬ p ∣ d.1 :=
+  have hpd : ¬ p ∣ d.val :=
     F.residueCharacteristic_prime.coprime_iff_not_dvd.mp d.property.2.symm
-  have hpe : ¬ p ∣ e.1 :=
+  have hpe : ¬ p ∣ e.val :=
     F.residueCharacteristic_prime.coprime_iff_not_dvd.mp e.property.2.symm
-  have hvd : padicValNat p (d.1 * p ^ s) = s := by
+  have hvd : padicValNat p (d.val * p ^ s) = s := by
     rw [Nat.padicValNat_def, Nat.multiplicity_mul hd0 (pow_ne_zero s
       F.residueCharacteristic_prime.ne_zero),
       multiplicity_eq_zero_of_not_dvd hpd, Nat.multiplicity_prime_pow, zero_add]
-  have hve : padicValNat p (e.1 * p ^ t) = t := by
+  have hve : padicValNat p (e.val * p ^ t) = t := by
     rw [Nat.padicValNat_def, Nat.multiplicity_mul he0 (pow_ne_zero t
       F.residueCharacteristic_prime.ne_zero),
       multiplicity_eq_zero_of_not_dvd hpe, Nat.multiplicity_prime_pow, zero_add]
@@ -1625,7 +1628,7 @@ theorem iwasawaDepth_eq_iff
     have hst : s = t := by
       rw [← hvd, ← hve, hdepth]
     subst t
-    have hde : d.1 = e.1 :=
+    have hde : d.val = e.val :=
       Nat.mul_right_cancel
         (pow_pos F.residueCharacteristic_prime.pos s) hdepth
     exact ⟨Subtype.ext hde, rfl⟩
@@ -1660,19 +1663,19 @@ theorem iwasawaDegreeTerm_eq_iwasawaGnScaled
     (hab : iwasawaBlock F a d =
       (F.residueCharacteristic ^ s :
         ℤ_[F.residueCharacteristic]) • b) :
-    ((iwasawaDegreeTerm F hpi a d.1 :
+    ((iwasawaDegreeTerm F hpi a d.val :
         ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) : F.valuationSubringˣ) =
-      ((iwasawaGnScaledAtLevel F hpi d.1 d.property.1 s b :
+      ((iwasawaGnScaledAtLevel F hpi d.val d.property.1 s b :
         ((higherPrincipalUnitGroup F.toCompleteDVF))
-          (d.1 * F.residueCharacteristic ^ s)) : F.valuationSubringˣ) := by
+          (d.val * F.residueCharacteristic ^ s)) : F.valuationSubringˣ) := by
   classical
   rw [iwasawaDegreeTerm]
   split_ifs with hvalid
   · have he :
-        (⟨d.1, hvalid⟩ : IwasawaDegree F.residueCharacteristic) = d :=
+        (⟨d.val, hvalid⟩ : IwasawaDegree F.residueCharacteristic) = d :=
       Subtype.ext rfl
     have hvec :
-        (fun i => a (⟨d.1, hvalid⟩, i)) =
+        (fun i => a (⟨d.val, hvalid⟩, i)) =
           (F.residueCharacteristic ^ s :
             ℤ_[F.residueCharacteristic]) • b := by
       rw [he]
@@ -1757,16 +1760,16 @@ theorem iwasawaPartialProduct_singleBlock
     (hpi : F.valuation.IsUniformizer (pi : K))
     (d : IwasawaDegree F.residueCharacteristic)
     (b : Fin (iwasawaResidueRank F) → ℤ_[F.residueCharacteristic])
-    {r : ℕ} (hdr : d.1 ≤ r) :
+    {r : ℕ} (hdr : d.val ≤ r) :
     iwasawaPartialProduct F hpi (iwasawaSingleBlock F d b) r =
-      Additive.toMul (iwasawaGn F hpi d.1 d.property.1 b) := by
+      Additive.toMul (iwasawaGn F hpi d.val d.property.1 b) := by
   classical
   rw [iwasawaPartialProduct]
   calc
     ∏ k ∈ Finset.range (r + 1),
         iwasawaDegreeTerm F hpi (iwasawaSingleBlock F d b) k =
-      iwasawaDegreeTerm F hpi (iwasawaSingleBlock F d b) d.1 := by
-        apply Finset.prod_eq_single d.1
+      iwasawaDegreeTerm F hpi (iwasawaSingleBlock F d b) d.val := by
+        apply Finset.prod_eq_single d.val
         · intro k hk hkd
           rw [iwasawaDegreeTerm]
           split_ifs with hkvalid
@@ -1784,15 +1787,15 @@ theorem iwasawaPartialProduct_singleBlock
         · intro hdnot
           exact (hdnot (Finset.mem_range.mpr
             (Nat.lt_succ_of_le hdr))).elim
-    _ = Additive.toMul (iwasawaGn F hpi d.1 d.property.1 b) := by
+    _ = Additive.toMul (iwasawaGn F hpi d.val d.property.1 b) := by
       rw [iwasawaDegreeTerm]
       split_ifs with hvalid
       · have he :
-            (⟨d.1, hvalid⟩ : IwasawaDegree F.residueCharacteristic) = d :=
+            (⟨d.val, hvalid⟩ : IwasawaDegree F.residueCharacteristic) = d :=
           Subtype.ext rfl
         have hvec :
             (fun i => iwasawaSingleBlock F d b
-              (⟨d.1, hvalid⟩, i)) = b := by
+              (⟨d.val, hvalid⟩, i)) = b := by
           funext i
           rw [he]
           exact iwasawaSingleBlock_apply_same F d b i
@@ -1806,7 +1809,7 @@ theorem iwasawaPartialProduct_singleBlock
     (hpi : F.valuation.IsUniformizer (pi : K)) (r : ℕ) :
     iwasawaPartialProduct F hpi (0 : iwasawaDomain F) r = 1 := by
   classical
-  simp [iwasawaPartialProduct]
+  simp only [iwasawaPartialProduct, iwasawaDegreeTerm_zero, Finset.prod_const_one]
 
 /--
 `iwasawaPartialProduct` satisfies the addition formula `iwasawaPartialProduct F hpi (a + b) r =
@@ -1874,7 +1877,7 @@ theorem exists_iwasawaPartialProduct_div_mem_higher
     (hpi : F.valuation.IsUniformizer (pi : K))
     (x : ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) (r : ℕ) :
     ∃ a : iwasawaDomain F,
-      (∀ j, r < j.1.1 → a j = 0) ∧
+      (∀ j, r < j.1.val → a j = 0) ∧
       (((x / iwasawaPartialProduct F hpi a r :
           ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) : F.valuationSubringˣ) :
         F.valuationSubringˣ) ∈ ((higherPrincipalUnitGroup F.toCompleteDVF)) (r + 1) := by
@@ -1884,18 +1887,19 @@ theorem exists_iwasawaPartialProduct_div_mem_higher
       refine ⟨0, ?_, ?_⟩
       · intro j _hj
         rfl
-      · simp [iwasawaPartialProduct]
+      · simp only [zero_add, iwasawaPartialProduct, Finset.range_one, iwasawaDegreeTerm_zero,
+          Finset.prod_const_one, div_one, SetLike.coe_mem]
   | succ r ih =>
       obtain ⟨a, haSupport, haDeep⟩ := ih
       let n : ℕ := iwasawaPrimeToPPart F (r + 1)
       let s : ℕ := padicValNat F.residueCharacteristic (r + 1)
       have hm : 1 ≤ r + 1 := Nat.succ_le_succ (Nat.zero_le r)
       have hspec := iwasawaPrimeToPPart_spec F hm
-      have hn : 1 ≤ n := by simpa [n] using hspec.1
+      have hn : 1 ≤ n := by exact hspec.1
       have hcop : Nat.Coprime n F.residueCharacteristic := by
-        simpa [n] using hspec.2.1
+        exact hspec.2.1
       have hdepth : n * F.residueCharacteristic ^ s = r + 1 := by
-        simpa [n, s] using hspec.2.2
+        exact hspec.2.2
       let d : IwasawaDegree F.residueCharacteristic := ⟨n, hn, hcop⟩
       have hnle : n ≤ r + 1 := by
         rw [← hdepth]
@@ -1905,7 +1909,7 @@ theorem exists_iwasawaPartialProduct_div_mem_higher
           (n * F.residueCharacteristic ^ s) :=
         ⟨((x / iwasawaPartialProduct F hpi a r :
             ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) : F.valuationSubringˣ), by
-          simpa [hdepth] using haDeep⟩
+          simpa only [hdepth, SubgroupClass.coe_div, mem_iff] using haDeep⟩
       obtain ⟨beta, hbeta⟩ :=
         exists_iwasawaGnScaled_mul_mem_succ F hpi n hn s z
       let b : Fin (iwasawaResidueRank F) →
@@ -1918,11 +1922,11 @@ theorem exists_iwasawaPartialProduct_div_mem_higher
         have haj : a j = 0 := haSupport j (by omega)
         have hjd : j.1 ≠ d := by
           intro hjd
-          have hjval : j.1.1 = n := congrArg Subtype.val hjd
+          have hjval : j.1.val = n := congrArg Subtype.val hjd
           omega
         change a j + iwasawaSingleBlock F d b j = 0
         rw [haj]
-        simpa using iwasawaSingleBlock_apply_ne F hjd b j.2
+        simpa only [zero_add, Prod.mk.eta] using iwasawaSingleBlock_apply_ne F hjd b j.2
       · have hterm : iwasawaDegreeTerm F hpi a (r + 1) = 1 := by
           apply iwasawaDegreeTerm_eq_one_of_block_eq_zero F hpi
           intro hvalid i
@@ -2049,7 +2053,7 @@ The defining evaluation formula for `Internal.iwasawaGlobalInverseLimitCarrier` 
     {pi : F.valuationSubring}
     (hpi : F.valuation.IsUniformizer (pi : K))
     (a : iwasawaDomain F) (r : ℕ) :
-    (iwasawaGlobalInverseLimitCarrier F hpi a).1 r =
+    (iwasawaGlobalInverseLimitCarrier F hpi a).val r =
       (higherPrincipalUnitGroup.toPrincipalUnitFiltration
         F.toCompleteDVF).principalUnitSubquotientMk
           1 (r + 1) (iwasawaPartialProduct F hpi a r) :=
@@ -2064,7 +2068,7 @@ theorem Internal.surjective_iwasawaGlobalInverseLimitCarrier_coordinate
     {pi : F.valuationSubring}
     (hpi : F.valuation.IsUniformizer (pi : K)) (r : ℕ) :
     Function.Surjective (fun a : iwasawaDomain F =>
-      (iwasawaGlobalInverseLimitCarrier F hpi a).1 r) := by
+      (iwasawaGlobalInverseLimitCarrier F hpi a).val r) := by
   intro q
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective
     ((((higherPrincipalUnitGroup F.toCompleteDVF)) (r + 1)).subgroupOf
@@ -2236,8 +2240,8 @@ theorem Internal.continuous_iwasawaGlobalInverseLimitCarrier
   exact Continuous.subtype_mk
     (continuous_pi fun r => by
       have hcoord : Continuous fun x : ((higherPrincipalUnitGroup F.toCompleteDVF)) 1 =>
-          (E x).1 r :=
-        ((continuous_apply r).comp continuous_subtype_val).comp E.continuous
+          (E x).val r :=
+        ((continuous_apply r).comp continuous_subtypeVal).comp E.continuous
       change Continuous fun x : ((higherPrincipalUnitGroup F.toCompleteDVF)) 1 =>
         Internal.principalUnitInverseLimitCarrierEval F.toCompleteDVF r
           (Internal.principalUnitMulEquivInverseLimitCarrier
@@ -2402,7 +2406,7 @@ theorem iwasawaDegreeTerm_mem_succ_of_ne_minimal
     (hpi : F.valuation.IsUniformizer (pi : K))
     (a : iwasawaDomain F) (m : ℕ)
     (d : IwasawaDegree F.residueCharacteristic) (s : ℕ)
-    (hm : m = d.1 * F.residueCharacteristic ^ s)
+    (hm : m = d.val * F.residueCharacteristic ^ s)
     (hmin : ∀ e : IwasawaDegree F.residueCharacteristic,
       ∀ t : ℕ, ∀ c : Fin (iwasawaResidueRank F) →
           ℤ_[F.residueCharacteristic],
@@ -2410,10 +2414,10 @@ theorem iwasawaDegreeTerm_mem_succ_of_ne_minimal
             (F.residueCharacteristic ^ t :
               ℤ_[F.residueCharacteristic]) • c →
           IwasawaPrimitive F c →
-          m ≤ e.1 * F.residueCharacteristic ^ t)
+          m ≤ e.val * F.residueCharacteristic ^ t)
     (k : ℕ)
     (hk : 1 ≤ k ∧ Nat.Coprime k F.residueCharacteristic)
-    (hkd : k ≠ d.1) :
+    (hkd : k ≠ d.val) :
     ((iwasawaDegreeTerm F hpi a k :
         ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) : F.valuationSubringˣ) ∈
       ((higherPrincipalUnitGroup F.toCompleteDVF)) (m + 1) := by
@@ -2435,31 +2439,31 @@ theorem iwasawaDegreeTerm_mem_succ_of_ne_minimal
   · obtain ⟨t, c, hec, hc⟩ :=
       exists_pow_smul_iwasawaPrimitive_of_ne_zero F
         (iwasawaBlock F a e) he0
-    have hle : m ≤ e.1 * F.residueCharacteristic ^ t :=
+    have hle : m ≤ e.val * F.residueCharacteristic ^ t :=
       hmin e t c hec hc
-    have hne : m ≠ e.1 * F.residueCharacteristic ^ t := by
+    have hne : m ≠ e.val * F.residueCharacteristic ^ t := by
       intro heqDepth
       have hdepth :
-          d.1 * F.residueCharacteristic ^ s =
-            e.1 * F.residueCharacteristic ^ t := by
+          d.val * F.residueCharacteristic ^ s =
+            e.val * F.residueCharacteristic ^ t := by
         rw [← hm, heqDepth]
       have hde := (iwasawaDepth_eq_iff F d e s t).1 hdepth
       apply hkd
       exact congrArg Subtype.val hde.1.symm
-    have hlevel : m + 1 ≤ e.1 * F.residueCharacteristic ^ t :=
+    have hlevel : m + 1 ≤ e.val * F.residueCharacteristic ^ t :=
       Nat.succ_le_of_lt (lt_of_le_of_ne hle hne)
     have hscaled :
-        (((iwasawaGnScaledAtLevel F hpi e.1 e.property.1 t c :
+        (((iwasawaGnScaledAtLevel F hpi e.val e.property.1 t c :
             ((higherPrincipalUnitGroup F.toCompleteDVF))
-              (e.1 * F.residueCharacteristic ^ t)) :
+              (e.val * F.residueCharacteristic ^ t)) :
           F.valuationSubringˣ) : F.valuationSubringˣ) ∈
             ((higherPrincipalUnitGroup F.toCompleteDVF)) (m + 1) :=
       antitone F.toCompleteDVF hlevel
-        (iwasawaGnScaledAtLevel F hpi e.1 e.property.1 t c).property
+        (iwasawaGnScaledAtLevel F hpi e.val e.property.1 t c).property
     have hterm :=
       iwasawaDegreeTerm_eq_iwasawaGnScaled F hpi a e t c hec
     change
-      ((iwasawaDegreeTerm F hpi a e.1 :
+      ((iwasawaDegreeTerm F hpi a e.val :
           ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) : F.valuationSubringˣ) ∈
         ((higherPrincipalUnitGroup F.toCompleteDVF)) (m + 1)
     rw [hterm]
@@ -2479,12 +2483,12 @@ theorem iwasawaDegreeTerm_not_mem_succ_of_primitive
       (F.residueCharacteristic ^ s :
         ℤ_[F.residueCharacteristic]) • b)
     (hb : IwasawaPrimitive F b)
-    (hm : m = d.1 * F.residueCharacteristic ^ s) :
-    ¬ (((iwasawaDegreeTerm F hpi a d.1 :
+    (hm : m = d.val * F.residueCharacteristic ^ s) :
+    ¬ (((iwasawaDegreeTerm F hpi a d.val :
           ((higherPrincipalUnitGroup F.toCompleteDVF)) 1) : F.valuationSubringˣ) ∈
         ((higherPrincipalUnitGroup F.toCompleteDVF)) (m + 1)) := by
   have hnotScaled :=
-    (iwasawa_formula_two F hpi d.1 d.property.1 s b).1 hb
+    (iwasawa_formula_two F hpi d.val d.property.1 s b).1 hb
   intro htermMem
   apply hnotScaled
   have hterm :=
@@ -2504,11 +2508,11 @@ theorem Internal.iwasawaGlobalInverseLimitCarrierAddHom_ne_zero_of_ne_zero
   classical
   obtain ⟨m, d, s, b, hab, hb, hm, hmin⟩ :=
     exists_minimal_iwasawaDepthWitness_of_ne_zero F a ha
-  have hdle : d.1 ≤ m := by
+  have hdle : d.val ≤ m := by
     rw [hm]
-    exact Nat.le_mul_of_pos_right d.1
+    exact Nat.le_mul_of_pos_right d.val
       (pow_pos F.residueCharacteristic_prime.pos s)
-  have hdmem : d.1 ∈ Finset.range (m + 1) :=
+  have hdmem : d.val ∈ Finset.range (m + 1) :=
     Finset.mem_range.mpr (Nat.lt_succ_of_le hdle)
   have hchosenNot :=
     iwasawaDegreeTerm_not_mem_succ_of_primitive
@@ -2516,16 +2520,16 @@ theorem Internal.iwasawaGlobalInverseLimitCarrierAddHom_ne_zero_of_ne_zero
   have hpartialEq :
       (QuotientGroup.mk (iwasawaPartialProduct F hpi a m) :
           Internal.principalUnitQuotientCarrier F.toCompleteDVF m) =
-        QuotientGroup.mk (iwasawaDegreeTerm F hpi a d.1) := by
+        QuotientGroup.mk (iwasawaDegreeTerm F hpi a d.val) := by
     change
       (QuotientGroup.mk'
         ((((higherPrincipalUnitGroup F.toCompleteDVF)) (m + 1)).subgroupOf
           (((higherPrincipalUnitGroup F.toCompleteDVF)) 1)))
           (∏ k ∈ Finset.range (m + 1),
             iwasawaDegreeTerm F hpi a k) =
-        QuotientGroup.mk (iwasawaDegreeTerm F hpi a d.1)
+        QuotientGroup.mk (iwasawaDegreeTerm F hpi a d.val)
     rw [map_prod]
-    apply Finset.prod_eq_single d.1
+    apply Finset.prod_eq_single d.val
     · intro k hk hkd
       by_cases hvalid :
           1 ≤ k ∧ Nat.Coprime k F.residueCharacteristic
@@ -2540,7 +2544,7 @@ theorem Internal.iwasawaGlobalInverseLimitCarrierAddHom_ne_zero_of_ne_zero
         exact iwasawaDegreeTerm_mem_succ_of_ne_minimal
           F hpi a m d s hm hmin k hvalid hkd
       · have hterm : iwasawaDegreeTerm F hpi a k = 1 := by
-          simp [iwasawaDegreeTerm, hvalid]
+          simp only [iwasawaDegreeTerm, hvalid, ↓reduceDIte]
         rw [hterm, map_one]
     · intro hdnot
       exact (hdnot hdmem).elim
@@ -2548,7 +2552,7 @@ theorem Internal.iwasawaGlobalInverseLimitCarrierAddHom_ne_zero_of_ne_zero
   have hcoord := congrArg
     (fun z : Additive
         (Internal.principalUnitInverseLimitCarrier F.toCompleteDVF) =>
-      Additive.ofMul ((Additive.toMul z).1 m)) hzero
+      Additive.ofMul ((Additive.toMul z).val m)) hzero
   have hpartialOne :
       (QuotientGroup.mk (iwasawaPartialProduct F hpi a m) :
           Internal.principalUnitQuotientCarrier F.toCompleteDVF m) = 1 := by
@@ -2562,7 +2566,7 @@ theorem Internal.iwasawaGlobalInverseLimitCarrierAddHom_ne_zero_of_ne_zero
         F.toCompleteDVF)) (m + 1)).subgroupOf
         (((LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup
           F.toCompleteDVF)) 1)))
-    (iwasawaDegreeTerm F hpi a d.1)).1 hpartialOne
+    (iwasawaDegreeTerm F hpi a d.val)).1 hpartialOne
 
 /--
 The specified map is injective: `Function.Injective (iwasawaGlobalInverseLimitCarrierAddHom F

@@ -49,11 +49,11 @@ variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
 /-- Pointwise inclusion of integer units embeds the integral induced
 block into the ordinary local multiplicative induced block. -/
 noncomputable def inducedIntegerUnitsToLocalPlaceBlock :
-    let _ : Algebra K w.1.Completion :=
+    let _ : Algebra K w.val.Completion :=
       LocalInductionInternal.extensionCompletionAlgebra vK w
-    let _ : SMul K w.1.Completion :=
+    let _ : SMul K w.val.Completion :=
       LocalInductionInternal.extensionCompletionSMul vK w
-    let _ : Algebra vK.Completion w.1.Completion :=
+    let _ : Algebra vK.Completion w.val.Completion :=
       LocalInductionInternal.completionAlgebra vK w
     let _ : Valued vK.Completion ℝ≥0 :=
       LocalInductionInternal.baseValued vK hvKna
@@ -73,38 +73,38 @@ noncomputable def inducedIntegerUnitsToLocalPlaceBlock :
         𝒪[LocalizedCompletion vK w] 𝒪[vK.Completion] (LocalizedCompletion vK w) :=
       LocalInductionInternal.isIntegralClosure vK w hvK hvKna
     let _ : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1) 𝒪[LocalizedCompletion vK w]ˣ :=
+        (absoluteValueDecompositionGroup K w.val) 𝒪[LocalizedCompletion vK w]ˣ :=
       decompositionGroupLocalizedIntegerUnitsAction
         (vK := vK) (hvK := hvK) (hvKna := hvKna) (w := w)
     CyclicCohomology.InducedModule
         (B := 𝒪[LocalizedCompletion vK w]ˣ)
-        (absoluteValueDecompositionGroup K w.1) →*
+        (absoluteValueDecompositionGroup K w.val) →*
       LocalPlaceBlock vK hvK w := by
   intro hBaseAlgebra hBaseSMul hCompletionAlgebra hBaseValued hBaseRel
     hLocalValued hLocalRel hIntegerAlgebra hExtension hClosure hIntegerAction
   let hFieldAction : MulDistribMulAction
-      (absoluteValueDecompositionGroup K w.1) (LocalizedCompletion vK w)ˣ :=
+      (absoluteValueDecompositionGroup K w.val) (LocalizedCompletion vK w)ˣ :=
     decompositionGroupLocalUnitsAction vK hvK w
   refine
     { toFun := fun f =>
         ⟨fun g =>
             LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-              (LocalizedCompletion vK w) (f.1 g),
+              (LocalizedCompletion vK w) (f.val g),
           by
             intro h g
             change
               LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-                    (LocalizedCompletion vK w) (f.1 (h.1 * g)) =
+                    (LocalizedCompletion vK w) (f.val (h.val * g)) =
                 h •
                   LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-                    (LocalizedCompletion vK w) (f.1 g)
-            rw [f.2 h g]
+                    (LocalizedCompletion vK w) (f.val g)
+            rw [f.property h g]
             exact
               integerUnitsToFieldUnits_galoisGroup_equivariant
                 vK.Completion (LocalizedCompletion vK w)
                 (decompositionGroupEquivAlgebraicLocalizationAut
                   vK hvK w h)
-                (f.1 g)⟩
+                (f.val g)⟩
       map_one' := by
         apply Subtype.ext
         funext g
@@ -118,11 +118,11 @@ omit [NumberField K] [NumberField L] in
 /-- The map from induced localized integer units to the corresponding
 local-place block is injective. -/
 theorem inducedIntegerUnitsToLocalPlaceBlock_injective :
-    let _ : Algebra K w.1.Completion :=
+    let _ : Algebra K w.val.Completion :=
       LocalInductionInternal.extensionCompletionAlgebra vK w
-    let _ : SMul K w.1.Completion :=
+    let _ : SMul K w.val.Completion :=
       LocalInductionInternal.extensionCompletionSMul vK w
-    let _ : Algebra vK.Completion w.1.Completion :=
+    let _ : Algebra vK.Completion w.val.Completion :=
       LocalInductionInternal.completionAlgebra vK w
     let _ : Valued vK.Completion ℝ≥0 :=
       LocalInductionInternal.baseValued vK hvKna
@@ -142,7 +142,7 @@ theorem inducedIntegerUnitsToLocalPlaceBlock_injective :
         𝒪[LocalizedCompletion vK w] 𝒪[vK.Completion] (LocalizedCompletion vK w) :=
       LocalInductionInternal.isIntegralClosure vK w hvK hvKna
     let _ : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1) 𝒪[LocalizedCompletion vK w]ˣ :=
+        (absoluteValueDecompositionGroup K w.val) 𝒪[LocalizedCompletion vK w]ˣ :=
       decompositionGroupLocalizedIntegerUnitsAction
         (vK := vK) (hvK := hvK) (hvKna := hvKna) (w := w)
     Function.Injective
@@ -156,7 +156,7 @@ theorem inducedIntegerUnitsToLocalPlaceBlock_injective :
     LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits_injective
       (LocalizedCompletion vK w)
   exact congrArg
-    (fun z : LocalPlaceBlock vK hvK w => z.1 g) h
+    (fun z : LocalPlaceBlock vK hvK w => z.val g) h
 
 
 end IntegralInduction

@@ -120,12 +120,7 @@ theorem card_finitePlace_nthPowerQuotient
         (powMonoidHom (n : ℕ) : U →* U).range) :=
     LocalFieldTheory.finite_nthPowerQuotient_of_mulEquiv
       U (Multiplicative A) (n : ℕ) emul
-  let hex := F.toCompleteDVF.exists_uniformizer
-  let π := Classical.choose hex
-  have hπ :
-      F.toCompleteDVF.valuation.IsUniformizer
-        (π : v₀.adicCompletion K) :=
-    Classical.choose_spec hex
+  obtain ⟨π, hπ⟩ := F.toCompleteDVF.exists_uniformizer
   let : Finite
       ((v₀.adicCompletion K)ˣ ⧸
         (powMonoidHom (n : ℕ) :
@@ -220,26 +215,18 @@ theorem finitePlaceNthPowerDefect_eq_absNorm_maxPowDividing
       F.toCompleteDVF.toDVF
   let k := padicValNat p (n : ℕ)
   let x : 𝓞 K := ((n : ℕ) : 𝓞 K)
-  have hx : x ≠ 0 := by
-    exact Nat.cast_ne_zero.mpr n.ne_zero
-  have hI :
-      Ideal.span {x} ≠ 0 :=
-    Submodule.span_singleton_eq_bot.mp.mt hx
-  have hd : d = e * f := by
-    simpa [F, p, d, e, f] using
-      finrank_qp_eq_ramificationIndex_mul_residueDegree
-        ν (v.valuedAdicCompletion_surjective K)
-  have hq : Ideal.absNorm v.asIdeal = p ^ f := by
-    simpa [ν, F, p, f] using
-      absNorm_eq_residueCharacteristic_pow_residueDegree
-        (K := K) v
+  have hx : x ≠ 0 := Nat.cast_ne_zero.mpr n.ne_zero
+  have hd : d = e * f :=
+    finrank_qp_eq_ramificationIndex_mul_residueDegree
+      ν (v.valuedAdicCompletion_surjective K)
+  have hq : Ideal.absNorm v.asIdeal = p ^ f :=
+    absNorm_eq_residueCharacteristic_pow_residueDegree (K := K) v
   have hcomp :
       ν ((n : ℕ) : v.adicCompletion K) =
         WithZero.exp
-          (-((e : ℤ) * (k : ℤ))) := by
-    simpa [F, e, k] using
-      valuation_natCast_eq_exp_neg_ramificationIndex_mul_padicValNat
-        ν (n : ℕ) n.ne_zero
+          (-((e : ℤ) * (k : ℤ))) :=
+    valuation_natCast_eq_exp_neg_ramificationIndex_mul_padicValNat
+      ν (n : ℕ) n.ne_zero
   have hval :
       v.intValuation x =
         WithZero.exp
@@ -260,7 +247,7 @@ theorem finitePlaceNthPowerDefect_eq_absNorm_maxPowDividing
         change
           algebraMap K (v.adicCompletion K) (x : K) =
             ((n : ℕ) : v.adicCompletion K)
-        simp [x]
+        simp only [map_natCast, x]
       _ = _ := hcomp
   have hexp :
       WithZero.exp
@@ -302,10 +289,7 @@ theorem finitePlaceNthPowerDefect_eq_absNorm_maxPowDividing
         Ideal.absNorm
           (v.maxPowDividing
             (Ideal.span {x})) := by
-      rw [
-        HeightOneSpectrum.maxPowDividing_eq_pow_multiplicity
-          hI,
-        hmult]
+      rw [HeightOneSpectrum.maxPowDividing_eq_pow_multiplicity, hmult]
 
 /-- The finite local power-index formula with the
 residue-characteristic contribution packaged as
@@ -321,10 +305,8 @@ theorem card_finitePlace_nthPowerQuotient_eq_defect
               (v₀.adicCompletion K)ˣ).range) =
       (n : ℕ) *
         ((n : ℕ) *
-          finitePlaceNthPowerDefect (K := K) n v₀) := by
-  simpa [finitePlaceNthPowerDefect] using
-    card_finitePlace_nthPowerQuotient
-      (K := K) n hmu v₀
+          finitePlaceNthPowerDefect (K := K) n v₀) :=
+  card_finitePlace_nthPowerQuotient (K := K) n hmu v₀
 
 
 end GlobalClassFieldTheory.ClassFieldAxiom

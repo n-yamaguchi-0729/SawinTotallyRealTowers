@@ -120,7 +120,7 @@ theorem finiteNormSubgroup_le_canonicalUnramifiedValuationHom_ker
       (v.valuationAt E.base
         (relativeNorm A E.base.field E.field.field E.below a) : ZHat) = 0
   rw [← htower', map_nsmul]
-  simp [n]
+  simp only [valuationAt_coe, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul, n]
 
 /-- The canonical valuation induced on the finite unramified norm
 quotient. -/
@@ -255,10 +255,10 @@ theorem canonicalUnramifiedNormQuotientValuation_injective
           Euc.toFiniteAbstractFieldExtension_isUnramified
           g hg hzero.1 u
     change v.unitAddSubgroup E.field at ε
-    change relativeNorm A E.base.field E.field.field E.below ε.1 = u.1 at hε
+    change relativeNorm A E.base.field E.field.field E.below ε.val = u.val at hε
     apply (finiteNormClass_eq_zero_iff A E.base.field E.field.field
       E.below a).2
-    refine ⟨b + ε.1, ?_⟩
+    refine ⟨b + ε.val, ?_⟩
     rw [map_add, hε]
     change normb + (a - normb) = a
     abel

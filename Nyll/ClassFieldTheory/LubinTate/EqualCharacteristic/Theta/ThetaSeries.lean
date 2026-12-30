@@ -435,7 +435,9 @@ theorem equalCharacteristicCompletedLubinTateSeries_constantCoeff
     PowerSeries.constantCoeff
         (equalCharacteristicCompletedLubinTateSeries (k := k) pi) = 0 := by
   have hq : Nat.card k ≠ 0 := Nat.card_pos.ne'
-  simp [equalCharacteristicCompletedLubinTateSeries, hq]
+  rw [equalCharacteristicCompletedLubinTateSeries, map_add, map_pow,
+    PowerSeries.constantCoeff_X, zero_pow hq, map_mul, PowerSeries.constantCoeff_X,
+    mul_zero, zero_add]
 
 /-- A Lubin--Tate series has zero constant coefficient and can therefore be
 substituted into theta. -/
@@ -503,7 +505,8 @@ theorem equalCharacteristicQAdditiveSeries_subst_coeff_eq_zero
     have hnSelf : n ≠ Nat.card k ^ j := by
       intro h
       exact hn ⟨j, h.symm⟩
-    simp [hnSucc, hnSelf]
+    simp only [equalCharacteristicQAdditiveSeries_coeff_pow, hnSucc, ↓reduceIte, hnSelf, add_zero,
+      smul_eq_mul, mul_zero]
   · rw [equalCharacteristicQAdditiveSeries_coeff_eq_zero k b d hd]
     exact zero_smul _ _
 
@@ -526,7 +529,7 @@ theorem equalCharacteristicQAdditiveSeries_subst_coeff_one
         equalCharacteristicCompletedLubinTateSeries_pow_card_pow_coeff]
     have hq : (1 : ℕ) ≠ Nat.card k :=
       ne_of_lt (Finite.one_lt_card : 1 < Nat.card k)
-    simp [hq]
+    simp only [pow_zero, zero_add, pow_one, hq, ↓reduceIte, smul_eq_mul]
   · intro d hd
     by_cases hde : IsEqualCharacteristicAdditiveExponent k d
     · obtain ⟨j, rfl⟩ := hde
@@ -543,7 +546,8 @@ theorem equalCharacteristicQAdditiveSeries_subst_coeff_one
         have : j + 1 = 0 :=
           (natCard_pow_eq_one_iff k (j + 1)).1 h.symm
         omega
-      simp [hSelf, hSucc]
+      simp only [equalCharacteristicQAdditiveSeries_coeff_pow, hSucc, ↓reduceIte, hSelf, add_zero,
+        smul_eq_mul, mul_zero]
     · rw [equalCharacteristicQAdditiveSeries_coeff_eq_zero k b d hde]
       exact zero_smul _ _
 
@@ -573,15 +577,13 @@ theorem equalCharacteristicQAdditiveSeries_subst_coeff_pow_succ
       dsimp only [F] at hd
       rw [equalCharacteristicCompletedLubinTateSeries_pow_card_pow_coeff] at hd
       by_cases hHigh : Nat.card k ^ (r + 1) = Nat.card k ^ (j + 1)
-      · have hrj : r = j := by
-          have := natCard_pow_injective k hHigh
-          omega
-        simp [hrj]
+      · have hrj : r = j := Nat.succ.inj (natCard_pow_injective k hHigh)
+        subst j
+        exact Finset.mem_insert_self _ _
       · by_cases hLow : Nat.card k ^ (r + 1) = Nat.card k ^ j
-        · have hj : j = r + 1 :=
-            (natCard_pow_injective k hLow).symm
-          simp [hj]
-        · simp [hHigh, hLow] at hd
+        · exact Finset.mem_insert_of_mem (Finset.mem_singleton.mpr hLow.symm)
+        · exact False.elim (hd (by
+            rw [ite_eq_right hHigh, ite_eq_right hLow, add_zero, smul_zero]))
     · dsimp only [F] at hd
       rw [equalCharacteristicQAdditiveSeries_coeff_eq_zero k b d hde] at hd
       exact False.elim (hd (zero_smul _ _))
@@ -601,7 +603,7 @@ theorem equalCharacteristicQAdditiveSeries_subst_coeff_pow_succ
     intro h
     have := natCard_pow_injective k h
     omega
-  simp [hSelf, hNext]
+  simp only [↓reduceIte, hSelf, add_zero, smul_eq_mul, mul_one, hNext, zero_add]
 
 /-- Formal substitution formula for a `q`-additive series. -/
 theorem equalCharacteristicQAdditiveSeries_subst_completedLubinTateSeries
@@ -663,9 +665,9 @@ theorem equalCharacteristicCompletedLubinTateSeries_subst_qAdditiveSeries
     equalCharacteristicQAdditiveSeries_add]
   congr 2
   funext j
-  cases j <;>
-    simp [equalCharacteristicQAdditiveShift,
-      equalCharacteristicLubinTatePostcompositionCoefficient]
+  cases j
+  · exact zero_add (pi * b 0)
+  · rfl
 
 /-- The completed theta-intertwining theorem, the second theta identity
 `theta^phi o e_bar_pi = e_T o theta`.

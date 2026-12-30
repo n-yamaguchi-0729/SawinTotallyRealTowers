@@ -102,8 +102,10 @@ instance ramificationGroup_normal (A : _root_.ValuationSubring L) :
             (Units.mapEquiv
               ((((τ⁻¹ : inertiaGroup K A) : decompositionGroup K A) :
                 L ≃ₐ[K] L).toMulEquiv) x)) := by
-    ext
-    simp [automorphismUnitQuotient, div_eq_mul_inv, mul_assoc]
+    unfold automorphismUnitQuotient
+    rw [map_div]
+    refine congrArg₂ (· / ·) rfl ?_
+    exact Units.ext (τ.val.val.apply_symm_apply x.val).symm
   rw [hquot]
   exact decompositionGroup_mapEquiv_mem_principalUnitGroup (K := K) A
     (τ : decompositionGroup K A)

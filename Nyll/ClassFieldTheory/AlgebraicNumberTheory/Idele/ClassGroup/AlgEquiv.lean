@@ -515,8 +515,7 @@ private theorem finitePlaceCongr_ramificationIdx
     (e : K ≃ₐ[ℚ] M)
     (W : HeightOneSpectrum (𝓞 M)) :
     let : Algebra K M := e.toRingHom.toAlgebra
-    ((finitePlaceCongr e).symm W).asIdeal.ramificationIdx'
-        W.asIdeal = 1 := by
+    W.asIdeal.ramificationIdx (𝓞 K) = 1 := by
   intro sharedOwner1
   let w : HeightOneSpectrum (𝓞 K) :=
     (finitePlaceCongr e).symm W
@@ -529,13 +528,11 @@ private theorem finitePlaceCongr_ramificationIdx
             e.toRingEquiv) =
         W.asIdeal
     rw [← finitePlaceCongr_asIdeal e w]
-    simp [w]
-  rw [← hmap]
-  exact
-    Ideal.ramificationIdx'_map_self_eq_one
-      (p := w.asIdeal)
-      (by rw [hmap]; exact W.isPrime.ne_top)
-      (by rw [hmap]; exact W.ne_bot)
+    simp only [Equiv.apply_symm_apply, w]
+  let : W.asIdeal.LiesOver w.asIdeal := ⟨rfl⟩
+  rw [Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity w.asIdeal W.asIdeal
+    (by rw [hmap]; exact W.ne_bot), hmap]
+  exact multiplicity_self (Ideal.finiteMultiplicity W.isPrime.ne_top W.ne_bot)
 
 /-- Normalized local orders are unchanged by transport along a
 number-field equivalence. -/
@@ -558,7 +555,7 @@ theorem ideleCongr_localOrder
     finitePlaceBelow_eq_finitePlaceCongr_symm e W
   rw [ideleCongr_finiteComponent]
   have hr :
-      w.asIdeal.ramificationIdx' W.asIdeal = 1 :=
+      W.asIdeal.ramificationIdx (𝓞 K) = 1 :=
     finitePlaceCongr_ramificationIdx e W
   change
     (FiniteIdeleGroup.localOrder W
@@ -596,7 +593,7 @@ theorem ideleCongr_mem_integralAtFinitePlaces_iff
         (IdeleGroup.finiteComponent w a)).1
     have horder := ideleCongr_localOrder e a W
     rw [show (finitePlaceCongr e).symm W = w by
-      simp [W]] at horder
+      simp only [Equiv.symm_apply_apply, W]] at horder
     rw [← horder]
     exact
       (FiniteIdeleGroup.localOrder_eq_zero_iff W
@@ -815,10 +812,10 @@ private theorem
     let V := infinitePlaceBelow (K := K) W
     have hV : V = W :=
       infinitePlaceBelow_self (K := K) W
-    let : W.1.LiesOver V.1 := ⟨rfl⟩
+    let : W.val.LiesOver V.val := ⟨rfl⟩
     change
       AbsoluteValue.Completion.map
-          V.1 W.1 (a.1 V) =
+          V.val W.val (a.1 V) =
         a.1 W
     subst V
     exact
@@ -956,7 +953,7 @@ noncomputable def relativeAdeleMapOfCompatibleEquiv
             algebraMap K'
               (RelativeAdeleRing K' L') (eK x)
         rw [hA]
-        simp [RelativeIdeleGroup.adeleInclusion] }
+        exact Algebra.TensorProduct.includeLeft.commutes (eK x) }
   let fL : L →ₐ[K] RelativeAdeleRing K' L' :=
     { __ :=
         (RelativeIdeleGroup.fieldInclusion K' L').comp
@@ -969,7 +966,7 @@ noncomputable def relativeAdeleMapOfCompatibleEquiv
             algebraMap K'
               (RelativeAdeleRing K' L') (eK x)
         rw [hL]
-        simp [RelativeIdeleGroup.fieldInclusion] }
+        exact Algebra.TensorProduct.includeRight.commutes (eK x) }
   exact
     (Algebra.TensorProduct.lift
       fA fL (fun _ _ ↦ Commute.all _ _)).toRingHom

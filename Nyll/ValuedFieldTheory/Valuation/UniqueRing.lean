@@ -109,10 +109,10 @@ def valuationSubringEquivOfUniqueExtension
     (σ : L ≃ₐ[K] L) : W ≃+* W where
   toFun x := ⟨σ (x : L),
     (algEquiv_mem_valuationSubring_iff_of_unique_extension
-      V W hW huniq σ (x : L)).2 x.2⟩
+      V W hW huniq σ (x : L)).2 x.property⟩
   invFun x := ⟨σ⁻¹ (x : L),
     (algEquiv_mem_valuationSubring_iff_of_unique_extension
-      V W hW huniq σ⁻¹ (x : L)).2 x.2⟩
+      V W hW huniq σ⁻¹ (x : L)).2 x.property⟩
   left_inv x := Subtype.ext (σ.symm_apply_apply (x : L))
   right_inv x := Subtype.ext (σ.apply_symm_apply (x : L))
   map_mul' x y := Subtype.ext (map_mul σ (x : L) (y : L))
@@ -158,7 +158,7 @@ theorem residueFieldEquivOfUniqueExtension_residue
       IsLocalRing.residue W
         ⟨σ (x : L),
           (algEquiv_mem_valuationSubring_iff_of_unique_extension
-            V W hW huniq σ (x : L)).2 x.2⟩ := by
+            V W hW huniq σ (x : L)).2 x.property⟩ := by
   change
     IsLocalRing.ResidueField.map
         (valuationSubringEquivOfUniqueExtension V W hW huniq σ : W →+* W)
@@ -261,9 +261,8 @@ theorem minpoly_residue_eq_of_minpoly_eq_of_unique_extension
   obtain ⟨σ, hσ⟩ := (Normal.minpoly_eq_iff_mem_orbit L).1 hxy
   let e : IsLocalRing.ResidueField W ≃ₐ[IsLocalRing.ResidueField V]
       IsLocalRing.ResidueField W :=
-    { residueFieldEquivOfUniqueExtension V W hW huniq σ with
-      commutes' := fun z =>
-        residueFieldEquivOfUniqueExtension_algebraMap V W huniq σ z }
+    AlgEquiv.ofCommutes (residueFieldEquivOfUniqueExtension V W hW huniq σ)
+      (residueFieldEquivOfUniqueExtension_algebraMap V W huniq σ)
   have hred :
       e (IsLocalRing.residue W ⟨y, hy⟩) =
         IsLocalRing.residue W ⟨x, hx⟩ := by

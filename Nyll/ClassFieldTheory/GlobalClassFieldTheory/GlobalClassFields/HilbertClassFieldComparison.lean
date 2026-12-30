@@ -242,20 +242,20 @@ theorem bigHilbertQuotientEquiv_mem_narrowClassKernel
       (bigHilbertClassFieldQuotientToSmallHilbertClassFieldQuotient
         (K := K))) :
     bigHilbertClassFieldQuotientEquivNarrowClassGroup
-        (K := K) q.1 ∈
+        (K := K) q.val ∈
       MonoidHom.ker (RayClass.narrowToClassGroup (K := K)) := by
   rw [MonoidHom.mem_ker]
   rw [←
     bigToSmallHilbertQuotient_compatible_with_narrowToClassGroup
-      (K := K) q.1]
-  rw [MonoidHom.mem_ker.mp q.2, map_one]
+      (K := K) q.val]
+  rw [MonoidHom.mem_ker.mp q.property, map_one]
 
 /-- The inverse Hilbert quotient equivalence preserves the transition kernel. -/
 theorem bigHilbertQuotientEquiv_symm_mem_bigToSmallKernel
     (c : MonoidHom.ker
       (RayClass.narrowToClassGroup (K := K))) :
     (bigHilbertClassFieldQuotientEquivNarrowClassGroup
-        (K := K)).symm c.1 ∈
+        (K := K)).symm c.val ∈
       MonoidHom.ker
         (bigHilbertClassFieldQuotientToSmallHilbertClassFieldQuotient
           (K := K)) := by
@@ -267,7 +267,7 @@ theorem bigHilbertQuotientEquiv_symm_mem_bigToSmallKernel
     bigToSmallHilbertQuotient_compatible_with_narrowToClassGroup,
     (bigHilbertClassFieldQuotientEquivNarrowClassGroup
       (K := K)).apply_symm_apply,
-    MonoidHom.mem_ker.mp c.2, map_one]
+    MonoidHom.mem_ker.mp c.property, map_one]
 
 /-- The kernel of the big-to-small Hilbert quotient transition is
 canonically the kernel of the map from narrow to ordinary ideal classes. -/
@@ -278,29 +278,29 @@ def bigToSmallHilbertKernelEquivNarrowClassKernel :
       MonoidHom.ker (RayClass.narrowToClassGroup (K := K)) where
   toFun q :=
     ⟨bigHilbertClassFieldQuotientEquivNarrowClassGroup
-        (K := K) q.1,
+        (K := K) q.val,
       bigHilbertQuotientEquiv_mem_narrowClassKernel
         (K := K) q⟩
   invFun c :=
     ⟨(bigHilbertClassFieldQuotientEquivNarrowClassGroup
-        (K := K)).symm c.1,
+        (K := K)).symm c.val,
       bigHilbertQuotientEquiv_symm_mem_bigToSmallKernel
         (K := K) c⟩
   left_inv q := by
     apply Subtype.ext
     exact
       (bigHilbertClassFieldQuotientEquivNarrowClassGroup
-        (K := K)).symm_apply_apply q.1
+        (K := K)).symm_apply_apply q.val
   right_inv c := by
     apply Subtype.ext
     exact
       (bigHilbertClassFieldQuotientEquivNarrowClassGroup
-        (K := K)).apply_symm_apply c.1
+        (K := K)).apply_symm_apply c.val
   map_mul' q r := by
     apply Subtype.ext
     exact
       (bigHilbertClassFieldQuotientEquivNarrowClassGroup
-        (K := K)).map_mul q.1 r.1
+        (K := K)).map_mul q.val r.val
 
 /-- Real-sign classes lie in the kernel of the narrow-to-ordinary class map. -/
 theorem signToNarrow_mem_narrowClassKernel
@@ -344,9 +344,9 @@ theorem realSignToNarrowClassKernel_surjective :
       (realSignToNarrowClassKernel (K := K)) := by
   intro c
   have hc :
-      c.1 ∈ (RayClass.signToNarrow (K := K)).range := by
+      c.val ∈ (RayClass.signToNarrow (K := K)).range := by
     rw [RayClass.signToNarrow_range_eq_narrowToClassGroup_ker]
-    exact c.2
+    exact c.property
   obtain ⟨s, hs⟩ := hc
   refine ⟨s, ?_⟩
   apply Subtype.ext

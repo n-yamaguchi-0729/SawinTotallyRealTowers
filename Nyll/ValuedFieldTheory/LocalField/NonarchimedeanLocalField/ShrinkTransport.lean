@@ -92,7 +92,7 @@ theorem shrinkLocalField_valuation_lt_iff :
     _ ↔ v x < v y := v.vlt_iff_lt
     _ ↔ valuation K (Shrink.ringEquiv K x) <
         valuation K (Shrink.ringEquiv K y) := by
-          simp [v, shrinkLocalFieldValuation]
+          rfl
 
 /-- The transported topology is compatible with the transported additive
 group structure. -/

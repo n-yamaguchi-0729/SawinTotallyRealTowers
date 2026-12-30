@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -86,16 +86,16 @@ omit [Fintype G] in
 def cyclicFixedCyclesAddEquiv (σ : G) (hgen : ∀ g : G, g ∈ Subgroup.zpowers σ) :
     LinearMap.ker ((Rep.ofMulDistribMulAction G A).ρ σ - LinearMap.id) ≃+
       Additive (fixedSubgroup G A) where
-  toFun x := Additive.ofMul ⟨x.1.toMul, by
-    have hx : (Rep.ofMulDistribMulAction G A).ρ σ x.1 = x.1 :=
-      sub_eq_zero.mp x.2
-    have hσ : sigmaMinusOne G A σ x.1.toMul = 1 := by
+  toFun x := Additive.ofMul ⟨x.val.toMul, by
+    have hx : (Rep.ofMulDistribMulAction G A).ρ σ x.val = x.val :=
+      sub_eq_zero.mp x.property
+    have hσ : sigmaMinusOne G A σ x.val.toMul = 1 := by
       unfold sigmaMinusOne
       exact mul_inv_eq_one.mpr (congrArg (@Additive.toMul A) hx)
     exact fixed_of_forall_mem_zpowers_of_sigmaMinusOne_eq_one hgen hσ⟩
-  invFun x := ⟨Additive.ofMul x.toMul.1, by
-    change Additive.ofMul (σ • x.toMul.1) - Additive.ofMul x.toMul.1 = 0
-    rw [x.toMul.2 σ, sub_self]⟩
+  invFun x := ⟨Additive.ofMul x.toMul.val, by
+    change Additive.ofMul (σ • x.toMul.val) - Additive.ofMul x.toMul.val = 0
+    rw [x.toMul.property σ, sub_self]⟩
   left_inv x := by
     apply Subtype.ext
     rfl
@@ -117,7 +117,7 @@ def normConcreteHomologyEquivHerbrandH0 (σ : G) (hgen : ∀ g : G, g ∈ Subgro
   let eK : S.moduleCatLeftHomologyData.K ≃ₗ[ℤ] Additive (fixedSubgroup G A) :=
     (cyclicFixedCyclesAddEquiv (G := G) (A := A) σ hgen).toIntLinearEquiv
   have eK_boundary_value (a : Additive A) :
-      (eK (S.moduleCatToCycles a)).toMul.1 = tateNorm G A a.toMul := by
+      (eK (S.moduleCatToCycles a)).toMul.val = tateNorm G A a.toMul := by
     change Additive.toMul ((Rep.ofMulDistribMulAction G A).ρ.norm a) = _
     exact repNorm_toMul a
   let q : Additive (fixedSubgroup G A) →+ Additive (HerbrandH0 G A) :=
@@ -173,7 +173,7 @@ def subNormConcreteHomologyEquivHerbrandHMinusOne (σ : G) :
   let eK : S.moduleCatLeftHomologyData.K ≃ₗ[ℤ] Additive (normKernelSubgroup G A) :=
     (normKernelCyclesAddEquiv (G := G) (A := A)).toIntLinearEquiv
   have eK_boundary_value (a : Additive A) :
-      (eK (S.moduleCatToCycles a)).toMul.1 = sigmaMinusOne G A σ a.toMul := by
+      (eK (S.moduleCatToCycles a)).toMul.val = sigmaMinusOne G A σ a.toMul := by
     change Additive.toMul (Additive.ofMul (σ • a.toMul) - a) = _
     rw [toMul_sub]
     exact div_eq_mul_inv _ _

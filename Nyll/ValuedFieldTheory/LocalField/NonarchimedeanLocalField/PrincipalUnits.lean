@@ -102,7 +102,8 @@ theorem principalUnits_integerRingEquiv_mem (K : Type u) [Field K] [ValuativeRel
 @[simp] theorem principalUnits_zero (K : Type u) [Field K] [ValuativeRel K] :
     principalUnits K 0 = ⊤ := by
   ext u
-  simp [principalUnits]
+  simp only [mem_principalUnits_iff, pow_zero, Ideal.one_eq_top, Submodule.mem_top,
+    Subgroup.mem_top]
 
 /-- Principal-unit groups decrease as the filtration index increases. -/
 theorem principalUnits_antitone (K : Type u) [Field K] [ValuativeRel K]

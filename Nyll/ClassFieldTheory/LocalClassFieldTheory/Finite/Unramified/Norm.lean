@@ -61,7 +61,7 @@ theorem normIntegerUnits_surjective_unramified_of_isIntegralClosure
   have hres : y / normIntegerUnits K L u ∈ principalUnits K 1 := by
     have hinv : (normIntegerUnits K L u / y)⁻¹ ∈ principalUnits K 1 :=
       (principalUnits K 1).inv_mem hresInv
-    simpa [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using hinv
+    simpa only [div_eq_mul_inv, mul_comm, mul_inv_rev, inv_inv] using hinv
   let r : principalUnits K 1 := ⟨y / normIntegerUnits K L u, hres⟩
   obtain ⟨z, hz⟩ :=
     principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_surjective
@@ -69,8 +69,8 @@ theorem normIntegerUnits_surjective_unramified_of_isIntegralClosure
   refine ⟨u * (z : 𝒪[L]ˣ), ?_⟩
   have hzUnits : normIntegerUnits K L (z : 𝒪[L]ˣ) = y / normIntegerUnits K L u := by
     have hzUnitsSub := congrArg (fun w : principalUnits K 1 => (w : 𝒪[K]ˣ)) hz
-    simpa [principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_apply, r]
-      using hzUnitsSub
+    simpa only [r, principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_apply] using
+      hzUnitsSub
   calc
     normIntegerUnits K L (u * (z : 𝒪[L]ˣ))
         = normIntegerUnits K L u * normIntegerUnits K L (z : 𝒪[L]ˣ) := by
@@ -97,7 +97,8 @@ theorem v_normUnits_integerUnitsToFieldUnits
         (Additive.ofMul (integerUnitsToFieldUnits K (normIntegerUnits K L u))) = 0 :=
     LocalFieldTheory.IsNonarchimedeanLocalField.v_integerUnitsToFieldUnits K (normIntegerUnits K
       L u)
-  simpa [LocalFieldTheory.normUnits,
+  simpa only [normUnits, v_apply, toMul_ofMul, Units.coe_map,
+    integerUnitsToFieldUnits_apply, toAdd_eq_zero,
     normIntegerUnits_to_fieldUnits K L u] using hval
 
 /-- The norm of a base-field inverse uniformizer power has the expected
@@ -122,7 +123,7 @@ theorem v_normUnits_mapBase_inverseIntegerRingUniformizerFieldUnit_zpow
     rw [← (mapBaseUnitsToExtensionUnits K L).map_zpow]
     have hnorm := LocalFieldTheory.IsNonarchimedeanLocalField.normUnits_algebraMap_base
       (K := K) (L := L) ((inverseIntegerRingUniformizerFieldUnit K) ^ m)
-    simpa [LocalFieldTheory.normUnits] using hnorm
+    simpa only [normUnits, map_zpow, Units.map_id, MonoidHom.id_apply] using hnorm
   rw [hbase]
   rw [LocalFieldTheory.IsNonarchimedeanLocalField.v_pow,
     LocalFieldTheory.IsNonarchimedeanLocalField.v_zpow,
@@ -173,28 +174,13 @@ theorem v_normUnits_unramifiedValuation
         LocalFieldTheory.IsNonarchimedeanLocalField.v L (Additive.ofMul x) := by
   let ϖL : Lˣ :=
     mapBaseUnitsToExtensionUnits K L (inverseIntegerRingUniformizerFieldUnit K)
-  have hGenerator : valuationMap L (Additive.ofMul ϖL) = 1 := by
-    simpa [valuationMap_apply, ϖL] using
-      v_mapBaseUnitsToExtensionUnits_inverseIntegerRingUniformizerFieldUnit_of_unramifiedValuation
-        K L
-  rcases exists_integerUnit_mul_uniformizer_zpow L ϖL hGenerator x with ⟨u, hdecomp⟩
-  have hnorm :
-      LocalFieldTheory.IsNonarchimedeanLocalField.v K
-        (Additive.ofMul (LocalFieldTheory.normUnits K L x)) =
-        LocalFieldTheory.IsNonarchimedeanLocalField.v K
-          (Additive.ofMul
-            (LocalFieldTheory.normUnits K L
-              (integerUnitsToFieldUnits L u *
-                ϖL ^ valuationMap L (Additive.ofMul x)))) := by
-    exact congrArg
-      (fun y : Lˣ =>
-        LocalFieldTheory.IsNonarchimedeanLocalField.v K
-          (Additive.ofMul (LocalFieldTheory.normUnits K L y)))
-      hdecomp.symm
-  rw [hnorm]
-  simpa [ϖL, valuationMap_apply] using
-    v_normUnits_integerUnit_mul_mapBase_inverseIntegerRingUniformizer_zpow
-      K L u (valuationMap L (Additive.ofMul x))
+  have hGenerator : valuationMap L (Additive.ofMul ϖL) = 1 :=
+    v_mapBaseUnitsToExtensionUnits_inverseIntegerRingUniformizerFieldUnit_of_unramifiedValuation
+      K L
+  obtain ⟨u, hu⟩ := exists_integerUnit_mul_uniformizer_zpow L ϖL hGenerator x
+  conv_lhs => rw [← hu]
+  exact v_normUnits_integerUnit_mul_mapBase_inverseIntegerRingUniformizer_zpow
+    K L u (valuationMap L (Additive.ofMul x))
 
 /-- For a finite unramified extension, reverse containment source: every field norm has
 valuation divisible by `[L : K]` in the actual unramified valuation case. -/
@@ -248,7 +234,7 @@ theorem mem_normSubgroup_of_finrank_dvd_valuation_unramified_of_isIntegralClosur
         LocalFieldTheory.normUnits K L (integerUnitsToFieldUnits L uL) =
           integerUnitsToFieldUnits K u := by
       rw [← normIntegerUnits_to_fieldUnits K L uL, huL]
-    simpa [LocalFieldTheory.normUnits] using hfield
+    simpa only [normUnits] using hfield
   have hbaseNorm :
       LocalFieldTheory.normUnits K L
           (mapBaseUnitsToExtensionUnits K L (ϖ ^ m)) =
@@ -259,7 +245,7 @@ theorem mem_normSubgroup_of_finrank_dvd_valuation_unramified_of_isIntegralClosur
           (ϖ ^ m) ^ Module.finrank K L := by
       have hnorm := LocalFieldTheory.IsNonarchimedeanLocalField.normUnits_algebraMap_base
         (K := K) (L := L) (ϖ ^ m)
-      simpa [LocalFieldTheory.normUnits] using hnorm
+      simpa only [normUnits, map_zpow, Units.map_id, MonoidHom.id_apply] using hnorm
     calc
       LocalFieldTheory.normUnits K L
           (mapBaseUnitsToExtensionUnits K L (ϖ ^ m))

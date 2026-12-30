@@ -84,8 +84,9 @@ theorem exists_finset_maximalIdeals_of_finitePlaceSplitsCompletely
     obtain ⟨σ, _, rfl⟩ := Finset.mem_image.mp hP
     refine ⟨(finitePlaceEquiv ℚ F σ W).isMaximal, ?_⟩
     rw [finitePlaceEquiv_asIdeal]
-    simpa only [map_natCast] using
-      Ideal.mem_map_of_mem
-        (NumberField.RingOfIntegers.mapAlgEquiv σ).toRingEquiv hWq
+    have h := Ideal.mem_map_of_mem
+      (NumberField.RingOfIntegers.mapAlgEquiv σ).toRingEquiv.toRingHom hWq
+    rw [map_natCast] at h
+    exact h
 
 end AlgebraicNumberTheory.PrimeSelection

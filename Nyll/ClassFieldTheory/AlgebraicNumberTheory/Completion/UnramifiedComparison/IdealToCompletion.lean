@@ -6,6 +6,8 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import Nyll.SchemeTheory.RingTheory.Localization.InertiaDegree
+
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Completion.FinitePlaceModel
 
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Completion.IntegerRingComparison
@@ -209,10 +211,8 @@ theorem chosenFinitePlace_integral_uniformizer_not_mem_maximalIdeal_sq
           (ChosenFinitePlaceBaseCompletion (K := K) v)
           (π : K))
     (hglobal :
-      v.asIdeal.ramificationIdx'
-          (finitePlaceExtensionCentre
-            (K := K) (L := L) v
-            (chosenFinitePlaceExtension (L := L) v)).asIdeal =
+      (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) =
         1) :
     algebraMap
         𝒪[ChosenFinitePlaceBaseCompletion (K := K) v]
@@ -267,7 +267,7 @@ theorem chosenFinitePlace_integral_uniformizer_not_mem_maximalIdeal_sq
       finitePlaceExtensionAdicCompletionRingEquiv
             (K := K) (L := L) v w
             (AbsoluteValue.completionMap
-              vK w.1 w.2
+              vK w.val w.property
               (algebraMap K vK.Completion
                 (π : K))) =
         _
@@ -298,8 +298,7 @@ theorem chosenFinitePlace_integral_uniformizer_not_mem_maximalIdeal_sq
           W (algebraMap K L (π : K))
       _ =
           (v.valuation K (π : K)) ^
-            v.asIdeal.ramificationIdx' W.asIdeal := by
-        rw [Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal W.asIdeal v.ne_bot]
+            W.asIdeal.ramificationIdx (𝓞 K) := by
         symm
         exact HeightOneSpectrum.valuation_liesOver
           L v W (π : K)
@@ -323,10 +322,8 @@ ideal. -/
 theorem chosenFinitePlace_maximalIdeal_map_not_le_sq_of_centre_ramificationIdx_eq_one
     (v : HeightOneSpectrum (𝓞 K))
     (hglobal :
-      v.asIdeal.ramificationIdx'
-          (finitePlaceExtensionCentre
-            (K := K) (L := L) v
-            (chosenFinitePlaceExtension (L := L) v)).asIdeal =
+      (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) =
         1) :
     ¬ (𝓂[ChosenFinitePlaceBaseCompletion (K := K) v] :
           Ideal
@@ -363,28 +360,19 @@ for the completed maximal ideals in the multiplicity formulation. -/
 theorem chosenFinitePlace_maximalIdeal_ramificationIdx'_eq_one_of_centre_ramificationIdx_eq_one
     (v : HeightOneSpectrum (𝓞 K))
     (hglobal :
-      v.asIdeal.ramificationIdx'
-          (finitePlaceExtensionCentre
-            (K := K) (L := L) v
-            (chosenFinitePlaceExtension (L := L) v)).asIdeal =
+      (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) =
         1) :
-    (𝓂[ChosenFinitePlaceBaseCompletion (K := K) v] :
-        Ideal
-          𝒪[ChosenFinitePlaceBaseCompletion (K := K) v]).ramificationIdx'
-      (𝓂[ChosenFinitePlaceLocalizedCompletion
-        (K := K) (L := L) v] :
-          Ideal
-            𝒪[ChosenFinitePlaceLocalizedCompletion
-              (K := K) (L := L) v]) =
-      1 := by
+    let C := ChosenFinitePlaceBaseCompletion (K := K) v
+    let E := ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v
+    sSup {n : ℕ | Ideal.map (algebraMap 𝒪[C] 𝒪[E]) (𝓂[C] : Ideal 𝒪[C]) ≤
+      (𝓂[E] : Ideal 𝒪[E]) ^ n} = 1 := by
   let vK := HeightOneSpectrum.adicAbv K v
   let E :=
     ChosenFinitePlaceLocalizedCompletion
       (K := K) (L := L) v
-  change
-    (𝓂[vK.Completion] :
-        Ideal 𝒪[vK.Completion]).ramificationIdx'
-      (𝓂[E] : Ideal 𝒪[E]) = 1
+  change sSup {n : ℕ | Ideal.map (algebraMap 𝒪[vK.Completion] 𝒪[E])
+    (𝓂[vK.Completion] : Ideal 𝒪[vK.Completion]) ≤ (𝓂[E] : Ideal 𝒪[E]) ^ n} = 1
   let :
       IsLocalHom (algebraMap vK.Completion E) :=
     IsLocalRing.instIsLocalHomRingHomOfNontrivial
@@ -393,13 +381,12 @@ theorem chosenFinitePlace_maximalIdeal_ramificationIdx'_eq_one_of_centre_ramific
       IsLocalHom
         (algebraMap 𝒪[vK.Completion] 𝒪[E]) :=
     Valuation.HasExtension.instIsLocalHomValuationInteger
-  rw [← not_ne_iff,
-    Ideal.ramificationIdx'_ne_one_iff
-      (IsLocalRing.map_maximalIdeal_le
-        (algebraMap 𝒪[vK.Completion] 𝒪[E]))]
-  exact
-    chosenFinitePlace_maximalIdeal_map_not_le_sq_of_centre_ramificationIdx_eq_one
-      (K := K) (L := L) v hglobal
+  apply IsGreatest.csSup_eq
+  refine ⟨?_, fun n hn => le_of_not_gt fun h => ?_⟩
+  · simpa only [Set.mem_ofPred_eq, pow_one] using
+      IsLocalRing.map_maximalIdeal_le (algebraMap 𝒪[vK.Completion] 𝒪[E])
+  · exact chosenFinitePlace_maximalIdeal_map_not_le_sq_of_centre_ramificationIdx_eq_one
+      (K := K) (L := L) v hglobal (le_trans hn (Ideal.pow_le_pow_right h))
 
 omit [FiniteDimensional K L] in
 /-- Ideal-theoretic unramifiedness gives ramification index one at the actual
@@ -411,10 +398,8 @@ theorem finitePlaceExtensionCentre_ramificationIdx_eq_one_of_isUnramifiedAt
         (finitePlaceExtensionCentre
           (K := K) (L := L) v
           (chosenFinitePlaceExtension (L := L) v)).asIdeal) :
-    v.asIdeal.ramificationIdx'
-        (finitePlaceExtensionCentre
-          (K := K) (L := L) v
-          (chosenFinitePlaceExtension (L := L) v)).asIdeal =
+    (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) =
       1 := by
   let w := chosenFinitePlaceExtension (L := L) v
   let W :=
@@ -423,8 +408,6 @@ theorem finitePlaceExtensionCentre_ramificationIdx_eq_one_of_isUnramifiedAt
   let : W.asIdeal.LiesOver v.asIdeal :=
     finitePlaceExtensionCentre_liesOver
       (K := K) (L := L) v w
-  rw [Ideal.ramificationIdx'_eq_ramificationIdx
-    v.asIdeal W.asIdeal v.ne_bot]
   let : Algebra.IsUnramifiedAt (𝓞 K) W.asIdeal := hunram
   exact Ideal.ramificationIdx_eq_one W.asIdeal (𝓞 K)
 
@@ -434,10 +417,8 @@ extension. -/
 theorem chosenFinitePlace_maximalIdeal_ramificationIdx_eq_one_of_centre_ramificationIdx_eq_one
     (v : HeightOneSpectrum (𝓞 K))
     (hglobal :
-      v.asIdeal.ramificationIdx'
-          (finitePlaceExtensionCentre
-            (K := K) (L := L) v
-            (chosenFinitePlaceExtension (L := L) v)).asIdeal =
+      (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) =
         1) :
     (𝓂[ChosenFinitePlaceLocalizedCompletion
         (K := K) (L := L) v] :
@@ -474,9 +455,10 @@ theorem chosenFinitePlace_maximalIdeal_ramificationIdx_eq_one_of_centre_ramifica
       ⟨(Valuation.HasExtension.maximalIdeal_comap_algebraMap_eq_maximalIdeal
         (ValuativeRel.valuation vK.Completion)
         (ValuativeRel.valuation E)).symm⟩
-  rw [← Ideal.ramificationIdx'_eq_ramificationIdx
-    (𝓂[vK.Completion] : Ideal 𝒪[vK.Completion])
-    (𝓂[E] : Ideal 𝒪[E]) hbaseBot]
+  have hmap := Ideal.map_ne_bot_of_ne_bot (S := 𝒪[E]) hbaseBot
+  rw [Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity
+    (𝓂[vK.Completion] : Ideal 𝒪[vK.Completion]) (𝓂[E] : Ideal 𝒪[E]) hmap,
+    ← Ideal.sSup_pow_eq_multiplicity (IsLocalRing.maximalIdeal.isMaximal 𝒪[E]).ne_top hmap]
   exact
     chosenFinitePlace_maximalIdeal_ramificationIdx'_eq_one_of_centre_ramificationIdx_eq_one
       (K := K) (L := L) v hglobal
@@ -486,10 +468,8 @@ unramifiedness of the corresponding completed valued-field extension. -/
 theorem chosenFinitePlaceIsUnramified_of_centre_ramificationIdx_eq_one
     (v : HeightOneSpectrum (𝓞 K))
     (hglobal :
-      v.asIdeal.ramificationIdx'
-          (finitePlaceExtensionCentre
-            (K := K) (L := L) v
-            (chosenFinitePlaceExtension (L := L) v)).asIdeal =
+      (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) =
         1) :
     ChosenFinitePlaceIsUnramified
       (K := K) (L := L) v := by

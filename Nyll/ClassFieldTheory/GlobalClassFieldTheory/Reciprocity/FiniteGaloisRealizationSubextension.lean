@@ -208,7 +208,7 @@ theorem
             (numberFieldTowerSeparableClosureEquivBaseSubgroup
               K L σ)) x) =
         (numberFieldTowerSeparableClosureEquivBaseSubgroup
-          K L σ).1.1 (j x) := by
+          K L σ).val.toEquiv (j x) := by
       convert
         (ambientEmbeddedExtensionQuotientEquivGaloisGroup_mk_apply
           ℚ K L j e

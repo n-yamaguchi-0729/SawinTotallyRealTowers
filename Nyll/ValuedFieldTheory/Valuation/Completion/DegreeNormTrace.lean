@@ -40,18 +40,18 @@ theorem completionModuleFinite
     [FiniteDimensional K L] [Algebra.IsSeparable K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-    Module.Finite vK.Completion w.1.Completion := by
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
+    Module.Finite vK.Completion w.val.Completion := by
   let : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
   let : Module.Finite vK.Completion (vK.Completion ⊗[K] L) :=
     inferInstance
   let : Module.Finite vK.Completion
-      (∀ w : AbsoluteValueExtension vK L, w.1.Completion) :=
+      (∀ w : AbsoluteValueExtension vK L, w.val.Completion) :=
     Module.Finite.equiv (completionTensorDecomposition_left vK hvK).toLinearEquiv
   exact moduleFiniteOfPi
-    (fun w : AbsoluteValueExtension vK L ↦ w.1.Completion) w
+    (fun w : AbsoluteValueExtension vK L ↦ w.val.Completion) w
 
 /-- the local degree, norm, and trace formulas, degree formula. -/
 theorem completionDegreeNormTrace_degree
@@ -60,17 +60,17 @@ theorem completionDegreeNormTrace_degree
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) :
     let := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w : AbsoluteValueExtension vK L,
-        Module.Finite vK.Completion w.1.Completion :=
+        Module.Finite vK.Completion w.val.Completion :=
       fun w ↦ completionModuleFinite vK hvK w
     Module.finrank K L =
       ∑ w : AbsoluteValueExtension vK L,
-        Module.finrank vK.Completion w.1.Completion := by
+        Module.finrank vK.Completion w.val.Completion := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   exact baseChange_pi_finrank_eq_sum
-    (fun w : AbsoluteValueExtension vK L ↦ w.1.Completion)
+    (fun w : AbsoluteValueExtension vK L ↦ w.val.Completion)
     (completionTensorDecomposition_left vK hvK)
 
 /-- the local degree, norm, and trace formulas, norm formula, written in `K_v`. -/
@@ -80,18 +80,18 @@ theorem completionDegreeNormTrace_norm
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) (x : L) :
     let := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w : AbsoluteValueExtension vK L,
-        Module.Finite vK.Completion w.1.Completion :=
+        Module.Finite vK.Completion w.val.Completion :=
       fun w ↦ completionModuleFinite vK hvK w
     algebraMap K vK.Completion (Algebra.norm K x) =
       ∏ w : AbsoluteValueExtension vK L,
         Algebra.norm vK.Completion
-          (AbsoluteValue.toCompletionAlgHom (K := K) w.1 x) := by
+          (AbsoluteValue.toCompletionAlgHom (K := K) w.val x) := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   simpa using baseChange_pi_norm_eq_prod
-    (fun w : AbsoluteValueExtension vK L ↦ w.1.Completion)
+    (fun w : AbsoluteValueExtension vK L ↦ w.val.Completion)
     (completionTensorDecomposition_left vK hvK) x
 
 /-- the local degree, norm, and trace formulas, trace formula, written in `K_v`. -/
@@ -101,18 +101,18 @@ theorem completionDegreeNormTrace_trace
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) (x : L) :
     let := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w : AbsoluteValueExtension vK L,
-        Module.Finite vK.Completion w.1.Completion :=
+        Module.Finite vK.Completion w.val.Completion :=
       fun w ↦ completionModuleFinite vK hvK w
     algebraMap K vK.Completion (Algebra.trace K L x) =
       ∑ w : AbsoluteValueExtension vK L,
-        Algebra.trace vK.Completion w.1.Completion
-          (AbsoluteValue.toCompletionAlgHom (K := K) w.1 x) := by
+        Algebra.trace vK.Completion w.val.Completion
+          (AbsoluteValue.toCompletionAlgHom (K := K) w.val x) := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   simpa using baseChange_pi_trace_eq_sum
-    (fun w : AbsoluteValueExtension vK L ↦ w.1.Completion)
+    (fun w : AbsoluteValueExtension vK L ↦ w.val.Completion)
     (completionTensorDecomposition_left vK hvK) x
 
 /-- **the local degree, norm, and trace formulas.**  The degree, norm, and trace formulas obtained
@@ -123,24 +123,24 @@ theorem completionDegreeNormTrace
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) :
     let := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w : AbsoluteValueExtension vK L,
-        Module.Finite vK.Completion w.1.Completion :=
+        Module.Finite vK.Completion w.val.Completion :=
       fun w ↦ completionModuleFinite vK hvK w
     (Module.finrank K L =
       ∑ w : AbsoluteValueExtension vK L,
-        Module.finrank vK.Completion w.1.Completion) ∧
+        Module.finrank vK.Completion w.val.Completion) ∧
     (∀ x : L,
       algebraMap K vK.Completion (Algebra.norm K x) =
         ∏ w : AbsoluteValueExtension vK L,
           Algebra.norm vK.Completion
-            (AbsoluteValue.toCompletionAlgHom (K := K) w.1 x)) ∧
+            (AbsoluteValue.toCompletionAlgHom (K := K) w.val x)) ∧
     (∀ x : L,
       algebraMap K vK.Completion (Algebra.trace K L x) =
         ∑ w : AbsoluteValueExtension vK L,
-          Algebra.trace vK.Completion w.1.Completion
-            (AbsoluteValue.toCompletionAlgHom (K := K) w.1 x)) := by
+          Algebra.trace vK.Completion w.val.Completion
+            (AbsoluteValue.toCompletionAlgHom (K := K) w.val x)) := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   exact ⟨completionDegreeNormTrace_degree (K := K) (L := L) vK hvK,
     fun x ↦ completionDegreeNormTrace_norm (K := K) (L := L) vK hvK x,

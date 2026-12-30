@@ -54,7 +54,7 @@ theorem absoluteValueDecompositionGroup_eq_finitePlaceStabilizer
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L) :
     let := finitePlaceMulAction K L
-    absoluteValueDecompositionGroup K w.1 =
+    absoluteValueDecompositionGroup K w.val =
       MulAction.stabilizer (L ≃ₐ[K] L)
         (finitePlaceExtensionCentre (K := K) (L := L) v w) := by
   intro sharedOwner1
@@ -113,7 +113,7 @@ theorem finitePlaceSplitsCompletely_iff_centre_stabilizer_eq_bot
   constructor
   · intro h
     have hw :
-        absoluteValueDecompositionGroup K w.1 = ⊥ :=
+        absoluteValueDecompositionGroup K w.val = ⊥ :=
       absoluteValueDecompositionGroup_eq_bot_independent_extension
         (HeightOneSpectrum.adicAbv K v)
         (RayClass.adicAbv_isNontrivial v)
@@ -122,7 +122,7 @@ theorem finitePlaceSplitsCompletely_iff_centre_stabilizer_eq_bot
       (K := K) (L := L) v w] at hw
   · intro h
     have hw :
-        absoluteValueDecompositionGroup K w.1 = ⊥ := by
+        absoluteValueDecompositionGroup K w.val = ⊥ := by
       rwa [absoluteValueDecompositionGroup_eq_finitePlaceStabilizer
         (K := K) (L := L) v w]
     exact

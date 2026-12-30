@@ -95,10 +95,10 @@ noncomputable def chosenFinitePlaceLocalNormSubgroup
   let w := chosenFinitePlaceExtension (L := L) v
   letI hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  letI : SMul K w.1.Completion := hK.toSMul
-  letI : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  letI : SMul K w.val.Completion := hK.toSMul
+  letI : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E := LocalizedCompletion vK w
   let e :
       vK.Completionˣ ≃ₜ* (v.adicCompletion K)ˣ :=
@@ -122,10 +122,10 @@ theorem chosenFinitePlaceLocalNormSubgroup_isOpen
     RayClass.adicAbv_isNontrivial v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let := localizedCompletionGlobalAlgebra vK w
   let := localizedCompletionIsScalarTower vK w
   let E := LocalizedCompletion vK w
@@ -197,10 +197,10 @@ noncomputable def ChosenFinitePlaceIntrinsicNormQuotient
   let w := chosenFinitePlaceExtension (L := L) v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   exact
     NormQuotient vK.Completion
       (LocalizedCompletion vK w)
@@ -227,10 +227,10 @@ noncomputable def chosenFinitePlaceNormQuotientEquiv
   let w := chosenFinitePlaceExtension (L := L) v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E := LocalizedCompletion vK w
   let e :
       vK.Completionˣ ≃* (v.adicCompletion K)ˣ :=
@@ -259,10 +259,10 @@ theorem chosenFinitePlaceNormQuotientEquiv_normClass
     let w := chosenFinitePlaceExtension (L := L) v
     let hK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     chosenFinitePlaceNormQuotientEquiv
         (K := K) (L := L) v
         (normClass vK.Completion
@@ -279,13 +279,13 @@ noncomputable def chosenFinitePlaceNormQuotientFamilyEquiv
     (S : Finset (HeightOneSpectrum (𝓞 K))) :
     (∀ v : ↥S,
         ChosenFinitePlaceIntrinsicNormQuotient
-          (K := K) (L := L) v.1) ≃*
+          (K := K) (L := L) v.val) ≃*
       (∀ v : ↥S,
         ChosenFinitePlaceNormQuotient
-          (K := K) (L := L) v.1) :=
+          (K := K) (L := L) v.val) :=
   MulEquiv.piCongrRight fun v ↦
     chosenFinitePlaceNormQuotientEquiv
-      (K := K) (L := L) v.1
+      (K := K) (L := L) v.val
 
 /-- The diagonal map from global units to the chosen finite family of
 actual local norm quotients. -/
@@ -294,10 +294,10 @@ noncomputable def principalLocalNormQuotientMap
     Kˣ →*
       (∀ v : ↥S,
         ChosenFinitePlaceNormQuotient
-          (K := K) (L := L) v.1) :=
+          (K := K) (L := L) v.val) :=
   IdeleGroup.principalLocalQuotientMap S
     (fun v ↦ chosenFinitePlaceLocalNormSubgroup
-      (K := K) (L := L) v.1)
+      (K := K) (L := L) v.val)
 
 omit [FiniteDimensional K L] in
 @[simp]
@@ -308,8 +308,8 @@ theorem principalLocalNormQuotientMap_apply
         (K := K) (L := L) S x v =
       QuotientGroup.mk'
         (chosenFinitePlaceLocalNormSubgroup
-          (K := K) (L := L) v.1)
-        ((IdeleGroup.finiteCoordinates (IdeleGroup.principalIdele K x)) v.1) :=
+          (K := K) (L := L) v.val)
+        ((IdeleGroup.finiteCoordinates (IdeleGroup.principalIdele K x)) v.val) :=
   rfl
 
 /-- Actual multiplicative local norm approximation: every prescribed
@@ -323,10 +323,10 @@ theorem principalLocalNormQuotientMap_surjective
   IdeleGroup.principalLocalQuotientMap_surjective
     S
     (fun v ↦ chosenFinitePlaceLocalNormSubgroup
-      (K := K) (L := L) v.1)
+      (K := K) (L := L) v.val)
     (fun v ↦
       chosenFinitePlaceLocalNormSubgroup_isOpen
-        (K := K) (L := L) v.1)
+        (K := K) (L := L) v.val)
 
 /-- The same diagonal approximation map with target written directly as
 a product of `LocalFieldTheory.NormQuotient`s. -/
@@ -335,7 +335,7 @@ noncomputable def principalIntrinsicLocalNormQuotientMap
     Kˣ →*
       (∀ v : ↥S,
         ChosenFinitePlaceIntrinsicNormQuotient
-          (K := K) (L := L) v.1) :=
+          (K := K) (L := L) v.val) :=
   (chosenFinitePlaceNormQuotientFamilyEquiv
     (K := K) (L := L) S).symm.toMonoidHom.comp
       (principalLocalNormQuotientMap
@@ -370,9 +370,9 @@ theorem mem_ker_principalLocalNormQuotientMap_iff
         (principalLocalNormQuotientMap
           (K := K) (L := L) S).ker ↔
       ∀ v : ↥S,
-        (IdeleGroup.finiteCoordinates (IdeleGroup.principalIdele K x)) v.1 ∈
+        (IdeleGroup.finiteCoordinates (IdeleGroup.principalIdele K x)) v.val ∈
           chosenFinitePlaceLocalNormSubgroup
-            (K := K) (L := L) v.1 := by
+            (K := K) (L := L) v.val := by
   rw [MonoidHom.mem_ker]
   constructor
   · intro hx v
@@ -394,8 +394,8 @@ theorem principalLocalNormQuotientMap_ker
       (K := K) (L := L) S).ker =
       ⨅ v : ↥S,
         (chosenFinitePlaceLocalNormSubgroup
-          (K := K) (L := L) v.1).comap
-          ((IdeleGroup.finiteComponent v.1).comp
+          (K := K) (L := L) v.val).comap
+          ((IdeleGroup.finiteComponent v.val).comp
             (IdeleGroup.principalIdele K)) := by
   ext x
   rw [mem_ker_principalLocalNormQuotientMap_iff]

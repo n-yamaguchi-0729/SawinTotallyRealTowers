@@ -78,7 +78,7 @@ theorem valuationSubring_residueField_isAlgClosed
     simpa [xA] using hxrootEval₂
   refine ⟨IsLocalRing.residue A xA, ?_⟩
   rw [← hqmap]
-  simp [Polynomial.eval_map, hxrootA]
+  simp only [Polynomial.eval_map, Polynomial.eval₂_at_apply, hxrootA, map_zero]
 
 /-! ## Residue maps for pullback valuation rings -/
 
@@ -105,8 +105,7 @@ theorem valuationSubringComapMap_isLocalHom (A : ValuationSubring Omega) :
   have hx0 : (x : F) ≠ 0 := by
     intro hzero
     have hmapZero : valuationSubringComapMap (F := F) A x = 0 := by
-      apply Subtype.ext
-      simp [valuationSubringComapMap, hzero]
+      rw [show x = 0 from Subtype.ext hzero, map_zero]
     exact Units.ne_zero u (hu.trans hmapZero)
   let xinv : A.comap (algebraMap F Omega) :=
     ⟨(x : F)⁻¹, by

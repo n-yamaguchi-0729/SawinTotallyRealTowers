@@ -96,12 +96,12 @@ variable (psi : IdeleGroup F →ₜ* Multiplicative (ZMod (n : ℕ)))
 /-- The finite product of the given idele character's one-place restrictions. -/
 def finiteSupportIdeleRestrictionCharacter :
     IdeleGroup F →ₜ* Multiplicative (ZMod (n : ℕ)) where
-  toFun x := ∏ v : ↥S, psi (IdeleGroup.finitePlaceIdele v.1 (IdeleGroup.finiteComponent v.1 x))
+  toFun x := ∏ v : ↥S, psi (IdeleGroup.finitePlaceIdele v.val (IdeleGroup.finiteComponent v.val x))
   map_one' := by simp only [map_one, Finset.prod_const_one]
   map_mul' x y := by simp only [map_mul, Finset.prod_mul_distrib]
   continuous_toFun := continuous_finsetProd Finset.univ fun v _ =>
-    psi.continuous.comp ((finitePlaceIdele_continuous F v.1).comp
-      (IdeleGroup.finiteComponentContinuous v.1).continuous)
+    psi.continuous.comp ((finitePlaceIdele_continuous F v.val).comp
+      (IdeleGroup.finiteComponentContinuous v.val).continuous)
 
 open scoped Classical in
 /-- A one-place restriction is retained exactly when its place is in the set. -/
@@ -111,20 +111,20 @@ theorem finiteSupportIdeleRestrictionCharacter_finitePlace
       if v ∈ S then psi (IdeleGroup.finitePlaceIdele v a) else 1 := by
   by_cases hv : v ∈ S
   · rw [ite_eq_left hv]
-    change (∏ w : ↥S, psi (IdeleGroup.finitePlaceIdele w.1
-      (IdeleGroup.finiteComponent w.1 (IdeleGroup.finitePlaceIdele v a)))) = _
+    change (∏ w : ↥S, psi (IdeleGroup.finitePlaceIdele w.val
+      (IdeleGroup.finiteComponent w.val (IdeleGroup.finitePlaceIdele v a)))) = _
     rw [Finset.prod_eq_single (⟨v, hv⟩ : ↥S)]
     · rw [IdeleGroup.finitePlaceIdele_finiteComponent_same]
     · intro w _ hw
-      rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v w.1 a
+      rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v w.val a
         (fun h => hw (Subtype.ext h)), map_one, map_one]
     · intro h
       exact (h (Finset.mem_univ _)).elim
   · rw [ite_eq_right hv]
     apply Finset.prod_eq_one
     intro w _
-    rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v w.1 a
-      (fun h => hv (h ▸ w.2)), map_one, map_one]
+    rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v w.val a
+      (fun h => hv (h ▸ w.property)), map_one, map_one]
 
 include hpOdd
 
@@ -135,9 +135,9 @@ theorem finiteSupportIdeleRestrictionCharacter_principal_radical
     (houtside : ∀ (v : HeightOneSpectrum (𝓞 F)), v ∉ S →
       ∀ a : (v.adicCompletion F)ˣ, a ∈ (v.adicCompletionIntegers F).units →
         psi (IdeleGroup.finitePlaceIdele v a) = 1)
-    (a : (idealNthPowerRadicalKummerSubgroup F n).1) :
+    (a : (idealNthPowerRadicalKummerSubgroup F n).val) :
     finiteSupportIdeleRestrictionCharacter F n S psi
-      (IdeleGroup.principalIdele F a.1) = 1 := by
+      (IdeleGroup.principalIdele F a.val) = 1 := by
   classical
   let d := psi / finiteSupportIdeleRestrictionCharacter F n S psi
   have hd : ∀ (v : HeightOneSpectrum (𝓞 F)) (u : (v.adicCompletion F)ˣ),
@@ -150,9 +150,9 @@ theorem finiteSupportIdeleRestrictionCharacter_principal_radical
     · rw [ite_eq_left hv, div_self']
     · rw [ite_eq_right hv, houtside v hv u hu, div_one]
   have h := ideleCharacter_principal_radical_eq_one_of_integral_local F n hpOdd d hd a
-  change psi (IdeleGroup.principalIdele F a.1) /
-    finiteSupportIdeleRestrictionCharacter F n S psi (IdeleGroup.principalIdele F a.1) = 1 at h
-  exact (div_eq_one.mp h).symm.trans (hprincipal a.1)
+  change psi (IdeleGroup.principalIdele F a.val) /
+    finiteSupportIdeleRestrictionCharacter F n S psi (IdeleGroup.principalIdele F a.val) = 1 at h
+  exact (div_eq_one.mp h).symm.trans (hprincipal a.val)
 
 /-- The finite local evaluation product of a principal-trivial character
 is one on the ideal-power radical when it is unramified outside that set. -/
@@ -161,9 +161,9 @@ theorem principalTrivialIdeleCharacter_finite_product_radical
     (houtside : ∀ (v : HeightOneSpectrum (𝓞 F)), v ∉ S →
       ∀ a : (v.adicCompletion F)ˣ, a ∈ (v.adicCompletionIntegers F).units →
         psi (IdeleGroup.finitePlaceIdele v a) = 1)
-    (a : (idealNthPowerRadicalKummerSubgroup F n).1) :
-    (∏ v : ↥S, psi (IdeleGroup.finitePlaceIdele v.1
-      (Units.map (algebraMap F (v.1.adicCompletion F)).toMonoidHom a.1))) = 1 :=
+    (a : (idealNthPowerRadicalKummerSubgroup F n).val) :
+    (∏ v : ↥S, psi (IdeleGroup.finitePlaceIdele v.val
+      (Units.map (algebraMap F (v.val.adicCompletion F)).toMonoidHom a.val))) = 1 :=
   finiteSupportIdeleRestrictionCharacter_principal_radical F n hpOdd S psi hprincipal houtside a
 
 end ClassFieldTower.Martinet.Shafarevich

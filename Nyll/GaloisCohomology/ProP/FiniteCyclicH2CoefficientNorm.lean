@@ -64,7 +64,7 @@ theorem finiteCyclicH2_coefficientMap_eq_zero_of_norm
     (A B : Rep R G) (g : G) (hg : ∀ x : G, x ∈ Subgroup.zpowers g)
     (φ : A ⟶ B)
     (hNorm : ∀ a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap,
-      ∃ b : B, B.norm.asHom.hom b = φ.hom a.1) :
+      ∃ b : B, B.norm.asHom.hom b = φ.hom a.val) :
     groupCohomology.map (MonoidHom.id G) φ 2 = 0 := by
   ext x
   obtain ⟨a, rfl⟩ := finiteCyclicGroupH2_piEven_surjective A g hg x

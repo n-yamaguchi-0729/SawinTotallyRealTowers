@@ -82,10 +82,8 @@ theorem ofWithZeroValuation_val_unit_mul_pow
     (hu : v (u : K) = 1)
     (hπ : v (π : K) = WithZero.exp (-1 : ℤ)) :
     (ofWithZeroValuation v).val (u * π ^ n) = n := by
-  refine
-    ofWithZeroValuation_val_eq_of_valuation_eq_exp_neg
-      v (u * π ^ n) ?_
-  simp [map_pow, hu, hπ, ← WithZero.exp_nsmul]
+  rw [val_mul, val_pow, ofWithZeroValuation_val_eq_of_valuation_eq_exp_neg v π hπ, mul_one,
+    ofWithZeroValuation_val, hu, WithZero.log_one, neg_zero, zero_add]
 
 /-- The special case of
 `ofWithZeroValuation_val_unit_mul_pow` with the valuation-one unit equal to

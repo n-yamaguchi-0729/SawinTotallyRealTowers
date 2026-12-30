@@ -127,7 +127,7 @@ theorem primeNormClass_eq_zero_exists_unit_norm_eq
       finiteNormClass A K.field L.field hLK
           (relativeNorm A K.field S.field hSK (k • piS)) = 0) :
     ∃ w : v.unitAddSubgroup L,
-      relativeNorm A K.field L.field hLK (k • piL + w.1) =
+      relativeNorm A K.field L.field hLK (k • piL + w.val) =
         relativeNorm A K.field S.field hSK (k • piS) := by
   obtain ⟨b, hb⟩ :=
     (finiteNormClass_eq_zero_iff
@@ -143,34 +143,14 @@ theorem primeNormClass_eq_zero_exists_unit_norm_eq
     apply Subtype.ext
     have hL := v.normalizedValuation_tower EL b
     have hS := v.normalizedValuation_tower ES (k • piS)
-    have hTotEL : EL.IsTotallyRamified D := by
-      simpa [EL, FiniteAbstractFieldExtension.IsTotallyRamified,
-        FiniteAbstractFieldExtension.toFiniteAbstractExtension] using hTot
     have hresidue : (EL.residueDegree D : ℕ) = 1 :=
-      EL.toFiniteAbstractExtension.residueDegree_eq_one_of_isTotallyRamified
-        D hTotEL
+      EL.toFiniteAbstractExtension.residueDegree_eq_one_of_isTotallyRamified D hTot
     change (EL.residueDegree D : ℕ) •
         ((v.valuationAt L b : v.valueGroup) : ZHat) =
       ((v.valuationAt K (relativeNorm A K.field L.field hLK b) :
         v.valueGroup) : ZHat) at hL
     rw [hresidue, one_nsmul] at hL
-    have hSigmaResidue' : (ES.residueDegree D : ℕ) = 1 := by
-      let ES₀ :=
-        DegreeData.FiniteAbstractExtension.ofInclusion S.field K.field hSK
-      have hSigmaCard :
-          ES₀.toAbstractExtension.relativeResidueDegreeCardinal D = 1 := by
-        calc
-          ES₀.toAbstractExtension.relativeResidueDegreeCardinal D =
-              ((ES₀.residueDegree D : ℕ) : Cardinal) :=
-            ES₀.relativeResidueDegreeCardinal_eq_coe D
-          _ = 1 := by rw [hSigmaResidue, Nat.cast_one]
-      apply Nat.cast_injective (R := Cardinal)
-      unfold FiniteAbstractFieldExtension.residueDegree
-      rw [← ES.toFiniteAbstractExtension.relativeResidueDegreeCardinal_eq_coe D]
-      simpa [ES, ES₀, FiniteAbstractFieldExtension.toFiniteAbstractExtension,
-        FiniteAbstractFieldExtension.ofInclusion,
-        DegreeData.FiniteAbstractExtension.toAbstractExtension,
-        DegreeData.FiniteAbstractExtension.ofInclusion] using hSigmaCard
+    have hSigmaResidue' : (ES.residueDegree D : ℕ) = 1 := hSigmaResidue
     change (ES.residueDegree D : ℕ) •
         ((v.valuationAt S (k • piS) : v.valueGroup) : ZHat) =
       ((v.valuationAt K
@@ -196,7 +176,7 @@ theorem primeNormClass_eq_zero_exists_unit_norm_eq
     ⟨wL, (v.mem_unitAddSubgroup_iff L wL).2 hw⟩
   refine ⟨w, ?_⟩
   calc
-    relativeNorm A K.field L.field hLK (k • piL + w.1) =
+    relativeNorm A K.field L.field hLK (k • piL + w.val) =
         relativeNorm A K.field L.field hLK b := by
       congr 1
       apply Subtype.ext
@@ -225,7 +205,7 @@ theorem valuationAt_extensionFixedRepresentation_action
         (extensionFixedRepresentationEquiv A E.base.field E.field.field
           E.below hnormal a) := by
   let := hnormal
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro r
   let aL : ambientFixedAddSubgroup A E.field.field :=
     extensionFixedRepresentationEquiv A E.base.field E.field.field
@@ -276,7 +256,7 @@ theorem abstractReciprocity_exists_hMinusOne_primitive
   have hzNorm : M.norm.asHom.hom z = 0 := by
     apply Subtype.ext
     calc
-      (M.norm.asHom.hom z).1 =
+      (M.norm.asHom.hom z).val =
           ((relativeNorm A E.base.field E.field.field E.below (w - u) :
             ambientFixedAddSubgroup A E.base.field) : A.V) :=
         extensionFixedRepresentation_norm_coe A E.base.field E.field.field
@@ -323,14 +303,14 @@ theorem abstractReciprocity_totallyRamified_fixedSource
     (w : v.unitAddSubgroup E.field)
     (hpiL : v.IsPrimeElement E.field piL)
     (hprime : k • piSigma = u + k • piL)
-    (hnorm : relativeNorm A E.base.field E.field.field E.below w.1 =
+    (hnorm : relativeNorm A E.base.field E.field.field E.below w.val =
       relativeNorm A E.base.field E.field.field E.below u)
     (htSigma : relativeCosetAction A E.base.field E.field.field
-      E.below piSigma t = piSigma.1)
+      E.below piSigma t = piSigma.val)
     (hgt : relativeCosetAction A E.base.field E.field.field E.below
-        (k • piL + w.1) g =
+        (k • piL + w.val) g =
       relativeCosetAction A E.base.field E.field.field E.below
-        (k • piL + w.1) t) :
+        (k • piL + w.val) t) :
     let M := extensionFixedRepresentation A E.base.field E.field.field
       E.below hnormal
     ∃ (a : M.V) (x : ambientFixedAddSubgroup A E.base.field),
@@ -339,7 +319,7 @@ theorem abstractReciprocity_totallyRamified_fixedSource
             E.below hnormal
             ((extensionFixedRepresentationEquiv A E.base.field E.field.field
               E.below hnormal).symm
-                (k • piL + w.1) + a - M.ρ t a) ∧
+                (k • piL + w.val) + a - M.ρ t a) ∧
         ((v.valuationAt E.field
           (fixedFieldInclusion A E.base.field E.field.field E.below x) :
           v.valueGroup) : ZHat) =
@@ -364,20 +344,20 @@ theorem abstractReciprocity_totallyRamified_fixedSource
   let piSigmaM : M.V := e.symm piSigma
   let piLM : M.V := e.symm piL
   let uM : M.V := e.symm u
-  let wM : M.V := e.symm w.1
+  let wM : M.V := e.symm w.val
   obtain ⟨a, ha⟩ :=
     abstractReciprocity_exists_hMinusOne_primitive hcf E hnormal
-      g hg u w.1 hnorm
+      g hg u w.val hnorm
   have hSigmaM : M.ρ t piSigmaM = piSigmaM := by
     apply Subtype.ext
     calc
-      (M.ρ t piSigmaM).1 =
+      (M.ρ t piSigmaM).val =
           relativeCosetAction A E.base.field E.field.field E.below piSigma t := by
-        simpa [M, e, piSigmaM] using
+        simpa only [Rep.res_obj_ρ, AddEquiv.apply_symm_apply, M, piSigmaM, e] using
           extensionFixedRepresentation_action_coe
             A E.base.field E.field.field E.below hnormal t piSigmaM
-      _ = piSigma.1 := htSigma
-      _ = piSigmaM.1 := rfl
+      _ = piSigma.val := htSigma
+      _ = piSigmaM.val := rfl
   have hSigmaPow : M.ρ t (k • piSigmaM) = k • piSigmaM := by
     calc
       M.ρ t (k • piSigmaM) = k • M.ρ t piSigmaM :=
@@ -387,25 +367,27 @@ theorem abstractReciprocity_totallyRamified_fixedSource
   have hbAction : M.ρ g bM = M.ρ t bM := by
     apply Subtype.ext
     calc
-      (M.ρ g bM).1 =
+      (M.ρ g bM).val =
           relativeCosetAction A E.base.field E.field.field E.below
-            (k • piL + w.1) g := by
-        simpa [M, e, bM, piLM, wM] using
+            (k • piL + w.val) g := by
+        simpa only [Rep.res_obj_ρ, map_add, LinearMap.map_smul_of_tower, map_nsmul,
+          AddEquiv.apply_symm_apply, M, bM, piLM, e, wM] using
           extensionFixedRepresentation_action_coe A E.base.field E.field.field
             E.below hnormal g bM
       _ = relativeCosetAction A E.base.field E.field.field E.below
-          (k • piL + w.1) t := hgt
-      _ = (M.ρ t bM).1 := by
-        simpa [M, e, bM, piLM, wM] using
+          (k • piL + w.val) t := hgt
+      _ = (M.ρ t bM).val := by
+        simpa only [Rep.res_obj_ρ, map_add, LinearMap.map_smul_of_tower, map_nsmul,
+          AddEquiv.apply_symm_apply, M, bM, piLM, e, wM] using
           (extensionFixedRepresentation_action_coe
             A E.base.field E.field.field E.below hnormal t bM).symm
   have hbc : bM - k • piSigmaM = M.ρ g a - a := by
     rw [ha]
     apply Subtype.ext
-    have hprime' : k • piSigma.1 = u.1 + k • piL.1 := by
-      simpa using congrArg
+    have hprime' : k • piSigma.val = u.val + k • piL.val := by
+      simpa only [AddSubmonoidClass.coe_nsmul, AddSubgroup.coe_add] using congrArg
         (fun z : ambientFixedAddSubgroup A E.field.field ↦ (z : A.V)) hprime
-    change k • piL.1 + w.1.1 - k • piSigma.1 = w.1.1 - u.1
+    change k • piL.val + w.val.val - k • piSigma.val = w.val.val - u.val
     rw [hprime']
     abel
   let xM : M.V := bM + a - M.ρ t a
@@ -426,7 +408,7 @@ theorem abstractReciprocity_totallyRamified_fixedSource
       v.valuationAt_extensionFixedRepresentation_action
         E hnormal t a
     have hxFormula : fixedFieldInclusion A E.base.field E.field.field E.below x =
-        k • piL + w.1 + e a - e (M.ρ t a) := by
+        k • piL + w.val + e a - e (M.ρ t a) := by
       apply Subtype.ext
       rfl
     have hval :
@@ -434,7 +416,7 @@ theorem abstractReciprocity_totallyRamified_fixedSource
           (fixedFieldInclusion A E.base.field E.field.field E.below x) =
           k • v.oneValue := by
       rw [hxFormula, map_sub, map_add, map_add, map_nsmul,
-        hpiL, w.2, hActionVal]
+        hpiL, w.property, hActionVal]
       abel
     calc
       ((v.valuationAt E.field

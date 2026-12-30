@@ -115,19 +115,19 @@ theorem localOrder_normUnits
     (v₀ : HeightOneSpectrum (𝓞 K))
     (W : {W : HeightOneSpectrum (𝓞 L) //
       _root_.finitePlaceBelow (K := K) W = v₀})
-    (x : (W.1.adicCompletion L)ˣ) :
+    (x : (W.val.adicCompletion L)ˣ) :
     let _ : Algebra
-        (v₀.adicCompletion K) (W.1.adicCompletion L) :=
+        (v₀.adicCompletion K) (W.val.adicCompletion L) :=
       (finitePlaceAdicCompletionMap K L v₀ W).toAlgebra
     (localOrder v₀
       (LocalFieldTheory.normUnits
-        (v₀.adicCompletion K) (W.1.adicCompletion L) x)).toAdd =
-      (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
-        (localOrder W.1 x).toAdd := by
+        (v₀.adicCompletion K) (W.val.adicCompletion L) x)).toAdd =
+      (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+        (localOrder W.val x).toAdd := by
   intro completionAlgebra
   classical
   let F := v₀.adicCompletion K
-  let E := W.1.adicCompletion L
+  let E := W.val.adicCompletion L
   let : IsScalarTower K F E :=
     finitePlaceAdicCompletionMap_isScalarTower K L v₀ W
   let : FiniteDimensional F E :=
@@ -148,22 +148,22 @@ theorem localOrder_normUnits
       v₀.valuedAdicCompletion_surjective K
   have hνE : Function.Surjective νE := by
     simpa [E, νE] using
-      W.1.valuedAdicCompletion_surjective L
+      W.val.valuedAdicCompletion_surjective L
   let : ValuativeRel F :=
     ClassFieldTheory.finitePlaceCompletionValuativeRel K v₀
   let : ValuativeRel E :=
-    ClassFieldTheory.finitePlaceCompletionValuativeRel L W.1
+    ClassFieldTheory.finitePlaceCompletionValuativeRel L W.val
   let : νF.Compatible := Valuation.Compatible.ofValuation νF
   let : νE.Compatible := Valuation.Compatible.ofValuation νE
   let : IsNonarchimedeanLocalField F :=
     ClassFieldTheory.finitePlaceCompletionIsNonarchimedeanLocalField K v₀
   let : IsNonarchimedeanLocalField E :=
-    ClassFieldTheory.finitePlaceCompletionIsNonarchimedeanLocalField L W.1
+    ClassFieldTheory.finitePlaceCompletionIsNonarchimedeanLocalField L W.val
   let ν₀F := ValuativeRel.valuation F
   let ν₀E := ValuativeRel.valuation E
-  let : W.1.asIdeal.LiesOver v₀.asIdeal := by
+  let : W.val.asIdeal.LiesOver v₀.asIdeal := by
     constructor
-    exact congrArg HeightOneSpectrum.asIdeal W.2.symm
+    exact congrArg HeightOneSpectrum.asIdeal W.property.symm
   let : ν₀F.HasExtension ν₀E :=
     ClassFieldTheory.finitePlaceCompletion_hasExtension K L v₀ W
   let : Algebra 𝒪[F] E :=
@@ -182,7 +182,7 @@ theorem localOrder_normUnits
   ] at hNormValue
   have hResidueDegree :
       Module.finrank 𝓀[F] 𝓀[E] =
-        W.1.asIdeal.inertiaDeg (𝓞 K) := by
+        W.val.asIdeal.inertiaDeg (𝓞 K) := by
     apply
       Nat.pow_right_injective
         (Nat.succ_le_iff.mpr
@@ -198,34 +198,34 @@ theorem localOrder_normUnits
               ]
       _ = Nat.card 𝓀[E] :=
         Module.natCard_eq_pow_finrank.symm
-      _ = Ideal.absNorm W.1.asIdeal := by
+      _ = Ideal.absNorm W.val.asIdeal := by
         rw [
           absNorm_eq_card_intrinsicAdicResidueField
-            L W.1
+            L W.val
         ]
       _ =
           Ideal.absNorm v₀.asIdeal ^
-            W.1.asIdeal.inertiaDeg (𝓞 K) := by
+            W.val.asIdeal.inertiaDeg (𝓞 K) := by
         exact
           (Ideal.absNorm_pow_inertiaDeg
-            v₀.asIdeal W.1.asIdeal).symm
+            v₀.asIdeal W.val.asIdeal).symm
   rw [hResidueDegree] at hNormValue
   rw [localOrder_apply, localOrder_apply]
   change
     -WithZero.log
         (νF
           (LocalFieldTheory.normUnits F E x : F)) =
-      (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+      (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
         -WithZero.log (νE (x : E))
   calc
     -WithZero.log
           (νF
             (LocalFieldTheory.normUnits F E x : F)) =
-        -((W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+        -((W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
           WithZero.log (νE (x : E))) := by
             rw [hNormValue]
     _ =
-        (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+        (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
           -WithZero.log (νE (x : E)) := by
             ring
 

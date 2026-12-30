@@ -81,9 +81,9 @@ noncomputable def valuationSubringEquivMrangeRestrict
     (v : _root_.Valuation R Gamma) :
     v.valuationSubring ≃+* (mrangeRestrict v).valuationSubring where
   toFun x :=
-    ⟨x, (mem_mrangeRestrict_valuationSubring_iff v x).2 x.2⟩
+    ⟨x, (mem_mrangeRestrict_valuationSubring_iff v x).2 x.property⟩
   invFun x :=
-    ⟨x, (mem_mrangeRestrict_valuationSubring_iff v x).1 x.2⟩
+    ⟨x, (mem_mrangeRestrict_valuationSubring_iff v x).1 x.property⟩
   left_inv x := by ext; rfl
   right_inv x := by ext; rfl
   map_mul' x y := by ext; rfl

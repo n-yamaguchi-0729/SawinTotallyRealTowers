@@ -130,7 +130,7 @@ theorem chosenNormalBasisPrincipalUnitSuccQuotMulEquiv_galoisGroup
       Phi (chosenNormalBasisPrincipalUnitSuccQuotMk (L := L) hV u) =
         Multiplicative.ofAdd
           (chosenNormalBasisPrincipalUnitLatticeClass K L n (u : 𝒪[L]ˣ)
-            (by exact hVn ▸ u.2)))
+            (by exact hVn ▸ u.property)))
     (sigma : Gal(L / K))
     (q : chosenNormalBasisPrincipalUnitSuccQuot (L := L) hV) :
     letI := chosenNormalBasisPrincipalUnitSubgroupMulDistribMulAction
@@ -159,7 +159,7 @@ theorem chosenNormalBasisPrincipalUnitSuccQuotMulEquiv_galoisGroup
     hPhi, hPhi]
   exact congrArg Multiplicative.ofAdd
     (chosenNormalBasisPrincipalUnitLatticeClass_galoisGroup
-      (K := K) (L := L) n sigma (u : 𝒪[L]ˣ) (by exact hVn ▸ u.2))
+      (K := K) (L := L) n sigma (u : 𝒪[L]ˣ) (by exact hVn ▸ u.property))
 
 /-- One-step `H⁰` lifting: sufficiently deep fixed units are
 a norm from the same level times a fixed unit one level deeper. -/
@@ -294,7 +294,7 @@ theorem exists_chosenNormalBasisPrincipalUnit_h0_oneStep_lifting
     change (MulDistribMulAction.toMonoidHom Vn sigma) (av / bn) = av / bn
     rw [map_div, ha', hb']
   refine ⟨(bv : 𝒪[L]ˣ), (aprimev : 𝒪[L]ˣ), ?_, ?_, ?_, ?_⟩
-  · exact hVn ▸ bv.2
+  · exact hVn ▸ bv.property
   · exact hVsucc ▸ haprimeSucc
   · intro sigma
     exact congrArg (fun z : Vn => (z : 𝒪[L]ˣ)) (haprimefixed sigma)
@@ -471,7 +471,7 @@ theorem exists_chosenNormalBasisPrincipalUnit_hMinusOne_oneStep_lifting
       (chosenNormalBasisPrincipalUnitSubgroupInclusion_apply
         (L := L) Vn aprimev)).symm.trans (hmap.symm.trans hleft)
   refine ⟨(bv : 𝒪[L]ˣ), (aprimev : 𝒪[L]ˣ), ?_, ?_, haprimeNorm, ?_⟩
-  · exact hVn ▸ bv.2
+  · exact hVn ▸ bv.property
   · exact hVsucc ▸ haprimeSucc
   · have hcobval : (cobv : 𝒪[L]ˣ) =
         sigmaMinusOne (Gal(L / K)) 𝒪[L]ˣ g (bv : 𝒪[L]ˣ) := by

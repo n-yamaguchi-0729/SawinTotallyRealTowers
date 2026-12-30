@@ -112,8 +112,8 @@ theorem free_ker_of_surjective_linearMap_of_isLocalRing
       projection.comp (LinearMap.ker f).subtype =
         LinearMap.id := by
     ext x
-    change x.1 - sec (f x.1) = x.1
-    rw [show f x.1 = 0 from x.2, map_zero, sub_zero]
+    change x.val - sec (f x.val) = x.val
+    rw [show f x.val = 0 from x.property, map_zero, sub_zero]
   let : Module.Projective R (LinearMap.ker f) :=
     Module.Projective.of_split
       (LinearMap.ker f).subtype projection hprojection
@@ -199,14 +199,14 @@ noncomputable def monoidKerEquivMultiplicativeLinearKer
           (f.toAdditive.toZModLinearMap n)) where
   toFun x :=
     Multiplicative.ofAdd
-      ⟨Additive.ofMul x.1, by
+      ⟨Additive.ofMul x.val, by
         rw [LinearMap.mem_ker]
         apply Additive.toMul.injective
-        exact x.2⟩
+        exact x.property⟩
   invFun x :=
-    ⟨Additive.toMul (Multiplicative.toAdd x).1, by
-      change f (Additive.toMul (Multiplicative.toAdd x).1) = 1
-      have hx := (Multiplicative.toAdd x).2
+    ⟨Additive.toMul (Multiplicative.toAdd x).val, by
+      change f (Additive.toMul (Multiplicative.toAdd x).val) = 1
+      have hx := (Multiplicative.toAdd x).property
       rw [LinearMap.mem_ker] at hx
       exact congrArg Additive.toMul hx⟩
   left_inv x := by

@@ -66,12 +66,10 @@ noncomputable def padicChangedUniformizerApproximation
         constantCoeff_eq_zero := by
           rw [map_add, A.constantCoeff_eq_zero,
             ← PowerSeries.coeff_zero_eq_constantCoeff,
-            PowerSeries.coeff_monomial]
-          simp [m]
+            PowerSeries.coeff_monomial, ite_eq_right (show 0 ≠ m by omega), add_zero]
         coeff_one_eq := by
           rw [map_add, A.coeff_one_eq,
-            PowerSeries.coeff_monomial]
-          simp [m] }
+            PowerSeries.coeff_monomial, ite_eq_right (show 1 ≠ m by omega), add_zero] }
 
 private theorem padicChangedUniformizerApproximation_succ
     (p : ℕ) [Fact p.Prime]
@@ -151,7 +149,7 @@ theorem padicChangedUniformizerIntertwiner_coeff
         (padicChangedUniformizerIntertwiner p u) =
       PowerSeries.coeff m
         (padicChangedUniformizerApproximation p u m).series := by
-  simp [padicChangedUniformizerIntertwiner]
+  simp only [padicChangedUniformizerIntertwiner, PowerSeries.coeff_mk]
 
 theorem padicChangedUniformizerIntertwiner_constantCoeff
     (p : ℕ) [Fact p.Prime]
@@ -273,18 +271,7 @@ private theorem padicChangedUniformizerDefect_coeff_one
   have hΦP :
       PowerSeries.map WittVector.frobenius P =
         PowerSeries.monomial 1 (WittVector.frobenius ε) := by
-    apply PowerSeries.ext
-    intro q
-    rw [PowerSeries.coeff_map]
-    change
-      WittVector.frobenius
-          (PowerSeries.coeff q (PowerSeries.monomial 1 ε)) =
-        PowerSeries.coeff q
-          (PowerSeries.monomial 1 (WittVector.frobenius ε))
-    rw [PowerSeries.coeff_monomial, PowerSeries.coeff_monomial]
-    by_cases hq : q = 1
-    · simp [hq]
-    · simp [hq]
+    exact MvPowerSeries.map_monomial WittVector.frobenius (Finsupp.single () 1) ε
   have hright :
       PowerSeries.coeff 1
           (PowerSeries.subst (padicCompletedMultiplicativeSeries p)

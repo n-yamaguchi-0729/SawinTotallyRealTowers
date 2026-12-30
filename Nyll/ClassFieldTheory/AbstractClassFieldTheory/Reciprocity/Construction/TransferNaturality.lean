@@ -43,8 +43,8 @@ noncomputable def leftCosetEquivMapOfSurjective
       exact ⟨x⁻¹ * y, (QuotientGroup.leftRel_apply).1 hxy, rfl⟩
   apply Equiv.ofBijective mapCoset
   constructor
-  · refine Quotient.ind' fun x => ?_
-    refine Quotient.ind' fun y hxy => ?_
+  · refine Quotient.ind fun x => ?_
+    refine Quotient.ind fun y hxy => ?_
     apply Quotient.sound'
     rw [QuotientGroup.leftRel_apply]
     have hrel : QuotientGroup.leftRel (H.map f) (f x) (f y) :=
@@ -54,7 +54,7 @@ noncomputable def leftCosetEquivMapOfSurjective
       exact (QuotientGroup.leftRel_apply).1 hrel
     have hcomap : x⁻¹ * y ∈ (H.map f).comap f := hmap
     rwa [Subgroup.comap_map_eq_self hker] at hcomap
-  · refine Quotient.ind' fun q => ?_
+  · refine Quotient.ind fun q => ?_
     obtain ⟨p, rfl⟩ := hf q
     exact ⟨QuotientGroup.mk p, rfl⟩
 
@@ -81,7 +81,7 @@ theorem leftCosetEquivMapOfSurjective_smul
     (p : P) (q : P ⧸ H) :
     leftCosetEquivMapOfSurjective f hf H hker (p • q) =
       f p • leftCosetEquivMapOfSurjective f hf H hker q := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro x
   simp only [MulAction.Quotient.smul_mk, leftCosetEquivMapOfSurjective_mk,
     smul_eq_mul, map_mul]
@@ -95,13 +95,13 @@ noncomputable def leftTransversalMapOfSurjective
     (T : H.LeftTransversal) : (H.map f).LeftTransversal := by
   let e := leftCosetEquivMapOfSurjective f hf H hker
   let u : Q ⧸ H.map f → Q := fun q =>
-    f (T.2.leftQuotientEquiv (e.symm q) : P)
+    f (T.property.leftQuotientEquiv (e.symm q) : P)
   have hu (q : Q ⧸ H.map f) : (u q : Q ⧸ H.map f) = q := by
     change e (QuotientGroup.mk
-      (T.2.leftQuotientEquiv (e.symm q) : P)) = q
+      (T.property.leftQuotientEquiv (e.symm q) : P)) = q
     have hrep : QuotientGroup.mk
-        (T.2.leftQuotientEquiv (e.symm q) : P) = e.symm q :=
-      T.2.quotientGroupMk_leftQuotientEquiv (e.symm q)
+        (T.property.leftQuotientEquiv (e.symm q) : P) = e.symm q :=
+      T.property.quotientGroupMk_leftQuotientEquiv (e.symm q)
     exact (congrArg e hrep).trans (e.apply_symm_apply q)
   exact ⟨Set.range u, Subgroup.isComplement_range_left hu⟩
 
@@ -115,18 +115,18 @@ theorem leftTransversalMapOfSurjective_apply
     (f : P →* Q) (hf : Function.Surjective f)
     (H : Subgroup P) (hker : f.ker ≤ H)
     (T : H.LeftTransversal) (q : Q ⧸ H.map f) :
-    ((leftTransversalMapOfSurjective f hf H hker T).2.leftQuotientEquiv q : Q) =
-      f (T.2.leftQuotientEquiv
+    ((leftTransversalMapOfSurjective f hf H hker T).property.leftQuotientEquiv q : Q) =
+      f (T.property.leftQuotientEquiv
         ((leftCosetEquivMapOfSurjective f hf H hker).symm q) : P) := by
   let e := leftCosetEquivMapOfSurjective f hf H hker
   let u : Q ⧸ H.map f → Q := fun r =>
-    f (T.2.leftQuotientEquiv (e.symm r) : P)
+    f (T.property.leftQuotientEquiv (e.symm r) : P)
   have hu (r : Q ⧸ H.map f) : (u r : Q ⧸ H.map f) = r := by
     change e (QuotientGroup.mk
-      (T.2.leftQuotientEquiv (e.symm r) : P)) = r
+      (T.property.leftQuotientEquiv (e.symm r) : P)) = r
     have hrep : QuotientGroup.mk
-        (T.2.leftQuotientEquiv (e.symm r) : P) = e.symm r :=
-      T.2.quotientGroupMk_leftQuotientEquiv (e.symm r)
+        (T.property.leftQuotientEquiv (e.symm r) : P) = e.symm r :=
+      T.property.quotientGroupMk_leftQuotientEquiv (e.symm r)
     exact (congrArg e hrep).trans (e.apply_symm_apply r)
   change ((Subgroup.isComplement_range_left hu).leftQuotientEquiv q : Q) = u q
   exact Subgroup.IsComplement.leftQuotientEquiv_apply hu q
@@ -134,11 +134,11 @@ theorem leftTransversalMapOfSurjective_apply
 private theorem leftQuotientEquiv_mk_of_mem
     (H : Subgroup P) (T : H.LeftTransversal) (p : P)
     (hp : p ∈ (T : Set P)) :
-    (T.2.leftQuotientEquiv (QuotientGroup.mk p) : P) = p := by
-  have heq : T.2.leftQuotientEquiv (QuotientGroup.mk p) =
+    (T.property.leftQuotientEquiv (QuotientGroup.mk p) : P) = p := by
+  have heq : T.property.leftQuotientEquiv (QuotientGroup.mk p) =
       (⟨p, hp⟩ : (T : Set P)) := by
-    apply T.2.leftQuotientEquiv.symm.injective
-    rw [T.2.leftQuotientEquiv.symm_apply_apply]
+    apply T.property.leftQuotientEquiv.symm.injective
+    rw [T.property.leftQuotientEquiv.symm_apply_apply]
     rfl
   exact congrArg Subtype.val heq
 
@@ -150,14 +150,14 @@ private theorem mem_leftTransversalMapOfSurjective_iff
       ∃ p ∈ (T : Set P), f p = q := by
   let e := leftCosetEquivMapOfSurjective f hf H hker
   change q ∈ Set.range (fun r : Q ⧸ H.map f =>
-      f (T.2.leftQuotientEquiv (e.symm r) : P)) ↔ _
+      f (T.property.leftQuotientEquiv (e.symm r) : P)) ↔ _
   constructor
   · rintro ⟨r, rfl⟩
-    exact ⟨T.2.leftQuotientEquiv (e.symm r),
-      (T.2.leftQuotientEquiv (e.symm r)).2, rfl⟩
+    exact ⟨T.property.leftQuotientEquiv (e.symm r),
+      (T.property.leftQuotientEquiv (e.symm r)).property, rfl⟩
   · rintro ⟨p, hp, rfl⟩
     refine ⟨e (QuotientGroup.mk p), ?_⟩
-    change f (T.2.leftQuotientEquiv
+    change f (T.property.leftQuotientEquiv
       (e.symm (e (QuotientGroup.mk p))) : P) = f p
     rw [e.symm_apply_apply, leftQuotientEquiv_mk_of_mem H T p hp]
 

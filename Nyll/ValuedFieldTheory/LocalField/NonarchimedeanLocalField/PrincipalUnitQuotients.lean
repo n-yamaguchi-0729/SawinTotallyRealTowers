@@ -215,7 +215,7 @@ theorem isClosed_maximalIdeal_pow
           (ValuativeRel.valuation K).restrict ((ϖ : K) ^ n)} :=
     ((ValuativeRel.valuation K).isClosed_closedBall
       ((ValuativeRel.valuation K).restrict ((ϖ : K) ^ n))).preimage
-        (continuous_subtype_val : Continuous (fun x : 𝒪[K] => (x : K)))
+        (continuous_subtypeVal : Continuous (fun x : 𝒪[K] => (x : K)))
   convert hclosed using 1
   ext x
   simp only [Set.mem_ofPred_eq]
@@ -339,11 +339,11 @@ theorem principalUnitsCorrectionProduct_mem
     principalUnitsCorrectionProduct K n z d ∈ principalUnits K n := by
   induction d with
   | zero =>
-      simp [principalUnitsCorrectionProduct]
+      simp only [principalUnitsCorrectionProduct, one_mem]
   | succ d ih =>
       rw [principalUnitsCorrectionProduct_succ]
       exact (principalUnits K n).mul_mem ih
-        (principalUnits_antitone K (Nat.le_add_right n d) (z d).2)
+        (principalUnits_antitone K (Nat.le_add_right n d) (z d).property)
 
 /-- The tail quotient of two finite correction products lies in the principal
 unit level controlled by the earlier index. This is the filtration input for
@@ -369,7 +369,7 @@ theorem principalUnitsCorrectionProduct_div_mem
       have hz :
           (z (m + d) : 𝒪[K]ˣ) ∈ principalUnits K (n + m) := by
         exact principalUnits_antitone K
-          (Nat.add_le_add_left (Nat.le_add_right m d) n) (z (m + d)).2
+          (Nat.add_le_add_left (Nat.le_add_right m d) n) (z (m + d)).property
       have hEq :
           principalUnitsCorrectionProduct K n z (m + d) *
               (z (m + d) : 𝒪[K]ˣ) /
@@ -377,7 +377,7 @@ theorem principalUnitsCorrectionProduct_div_mem
             (principalUnitsCorrectionProduct K n z (m + d) /
               principalUnitsCorrectionProduct K n z m) *
               (z (m + d) : 𝒪[K]ˣ) := by
-        simp [div_eq_mul_inv, mul_assoc, mul_comm]
+        simp only [mul_comm, div_eq_mul_inv, mul_assoc]
       rw [hEq]
       exact (principalUnits K (n + m)).mul_mem ih hz
 
@@ -538,7 +538,7 @@ theorem principalUnitsSuccQuotConcreteEquiv_mk
 /-- The actual inclusion `U^(n+1) → U^n` of principal units. -/
 def principalUnitsSuccIncl (K : Type u) [Field K] [ValuativeRel K] (n : Nat) :
     principalUnits K (n + 1) →* principalUnits K n where
-  toFun u := ⟨u.1, principalUnits_succ_le K n u.2⟩
+  toFun u := ⟨u.val, principalUnits_succ_le K n u.property⟩
   map_one' := rfl
   map_mul' := by
     intro a b
@@ -550,7 +550,7 @@ theorem principalUnitsSuccIncl_apply
     (K : Type u) [Field K] [ValuativeRel K] (n : Nat)
     (u : principalUnits K (n + 1)) :
     principalUnitsSuccIncl K n u =
-      ⟨u.1, principalUnits_succ_le K n u.2⟩ :=
+      ⟨u.val, principalUnits_succ_le K n u.property⟩ :=
   rfl
 
 /-- The inclusion `U^(n+1) → U^n` does not change the underlying valuation-ring unit. -/
@@ -581,9 +581,9 @@ theorem principalUnitsSuccIncl_range
   · intro hu
     rcases hu with ⟨v, hv⟩
     rw [← hv]
-    exact v.2
+    exact v.property
   · intro hu
-    exact ⟨⟨u.1, hu⟩, by ext; rfl⟩
+    exact ⟨⟨u.val, hu⟩, by ext; rfl⟩
 
 /-- A principal unit lies in the range of `U^(n+1) → U^n` exactly when it belongs to the next
 filtration subgroup. -/
@@ -643,7 +643,7 @@ theorem principalUnitsSuccQuotMk_range_card_eq
       Nat.card (PrincipalUnitsSuccQuot K n) := by
   refine Nat.card_congr ?_
   exact
-    { toFun := fun x => x.1
+    { toFun := fun x => x.val
       invFun := fun x =>
         ⟨x, by
           rcases principalUnitsSuccQuotMk_surjective K n x with ⟨u, hu⟩
@@ -981,7 +981,7 @@ noncomputable def principalUnitOneAddOfMemPowSubgroup
     (a : 𝒪[K]) (ha : a ∈ (𝓂[K] ^ n : Ideal 𝒪[K])) : principalUnits K n :=
   ⟨principalUnitOneAddOfMemPow K hn a ha, by
     rw [mem_principalUnits_iff]
-    simp [principalUnitOneAddOfMemPow_val, ha]
+    simp only [principalUnitOneAddOfMemPow_val, add_sub_cancel_left, ha]
   ⟩
 
 /-- Viewing the unit `1 + a` in `U^n` preserves its underlying valuation-ring unit. -/
@@ -1019,7 +1019,7 @@ noncomputable def principalUnitsSuccQuotOfIdealPow
     (𝓂[K] ^ n : Ideal 𝒪[K]) → PrincipalUnitsSuccQuot K n :=
   fun a =>
     principalUnitsSuccQuotMk K n
-      (principalUnitOneAddOfMemPowSubgroup K hn a.1 a.2)
+      (principalUnitOneAddOfMemPowSubgroup K hn a.val a.property)
 
 /-- The map from `𝓂^n` sends `a` to the successive principal-unit class represented by `1 + a`. -/
 @[simp]
@@ -1028,7 +1028,7 @@ theorem principalUnitsSuccQuotOfIdealPow_apply
     (a : (𝓂[K] ^ n : Ideal 𝒪[K])) :
     principalUnitsSuccQuotOfIdealPow K n hn a =
       principalUnitsSuccQuotMk K n
-        (principalUnitOneAddOfMemPowSubgroup K hn a.1 a.2) :=
+        (principalUnitOneAddOfMemPowSubgroup K hn a.val a.property) :=
   rfl
 
 /-- If a principal unit has the same first-order term as `1 + a` modulo
@@ -1044,28 +1044,28 @@ theorem principalUnitsSuccQuotMk_eq_oneAdd_of_sub_one_sub_mem_succ
   apply (principalUnitsSuccQuotMk_eq_iff_div_mem K n _ _).2
   rw [mem_principalUnits_succ_subgroupOf_iff]
   change ((((u : 𝒪[K]ˣ) /
-        principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2 : 𝒪[K]ˣ) : 𝒪[K]) - 1) ∈
+        principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property : 𝒪[K]ˣ) : 𝒪[K]) - 1) ∈
     (𝓂[K] ^ (n + 1) : Ideal 𝒪[K])
   rw [show ((((u : 𝒪[K]ˣ) /
-        principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2 : 𝒪[K]ˣ) : 𝒪[K]) - 1) =
+        principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property : 𝒪[K]ˣ) : 𝒪[K]) - 1) =
       (((u : 𝒪[K]ˣ) : 𝒪[K]) - 1 - (a : 𝒪[K])) *
-        ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2)⁻¹ by
+        ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property)⁻¹ by
     simp only [div_eq_mul_inv, Units.val_mul]
     have hunit :
-        ((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2 : 𝒪[K]ˣ) : 𝒪[K]) *
-          ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2)⁻¹ = 1 :=
+        ((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property : 𝒪[K]ˣ) : 𝒪[K]) *
+          ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property)⁻¹ = 1 :=
       Units.mul_inv _
     calc
       ((u : 𝒪[K]ˣ) : 𝒪[K]) *
-            ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2)⁻¹ - 1 =
+            ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property)⁻¹ - 1 =
           ((u : 𝒪[K]ˣ) : 𝒪[K]) *
-              ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2)⁻¹ -
-            ((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2 : 𝒪[K]ˣ) : 𝒪[K]) *
-              ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2)⁻¹ := by
+              ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property)⁻¹ -
+            ((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property : 𝒪[K]ˣ) : 𝒪[K]) *
+              ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property)⁻¹ := by
         rw [hunit]
       _ = (((u : 𝒪[K]ˣ) : 𝒪[K]) - 1 - (a : 𝒪[K])) *
-          ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2)⁻¹ := by
-        rw [principalUnitOneAddOfMemPow_val K hn (a : 𝒪[K]) a.2]
+          ↑(principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property)⁻¹ := by
+        rw [principalUnitOneAddOfMemPow_val K hn (a : 𝒪[K]) a.property]
         ring]
   exact (𝓂[K] ^ (n + 1) : Ideal 𝒪[K]).mul_mem_right _ h
 
@@ -1077,7 +1077,8 @@ theorem principalUnitsSuccQuotOfIdealPow_eq_one_of_mem_succ
     principalUnitsSuccQuotOfIdealPow K n hn a = 1 := by
   apply (principalUnitsSuccQuotMk_eq_one_iff K n _).2
   rw [mem_principalUnits_succ_subgroupOf_iff]
-  simp [principalUnitOneAddOfMemPowSubgroup, principalUnitOneAddOfMemPow_val, ha]
+  simp only [principalUnitOneAddOfMemPowSubgroup, principalUnitOneAddOfMemPow_val,
+    add_sub_cancel_left, ha]
 
 /-- A representative of the zero class in `𝓂^n/𝓂^(n+1)` maps to the identity class in `U^n/U^(n+1)`.
 A representative of the zero class in `𝓂^n/𝓂^(n+1)` maps to the identity class in `U^n/U^(n+1)`. -/
@@ -1098,30 +1099,30 @@ theorem principalUnitsSuccQuotOfIdealPow_eq_of_sub_mem_succ
       principalUnitsSuccQuotOfIdealPow K n hn b := by
   apply (principalUnitsSuccQuotMk_eq_iff_div_mem K n _ _).2
   rw [mem_principalUnits_succ_subgroupOf_iff]
-  change (((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2 /
-            principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.2 : 𝒪[K]ˣ) : 𝒪[K]) - 1) ∈
+  change (((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property /
+            principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.property : 𝒪[K]ˣ) : 𝒪[K]) - 1) ∈
     (𝓂[K] ^ (n + 1) : Ideal 𝒪[K])
-  rw [show (((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2 /
-            principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.2 : 𝒪[K]ˣ) : 𝒪[K]) - 1) =
+  rw [show (((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property /
+            principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.property : 𝒪[K]ˣ) : 𝒪[K]) - 1) =
       ((a : 𝒪[K]) - (b : 𝒪[K])) *
-        ↑(principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.2)⁻¹ by
+        ↑(principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.property)⁻¹ by
     simp only [div_eq_mul_inv, Units.val_mul]
-    rw [principalUnitOneAddOfMemPow_val K hn (a : 𝒪[K]) a.2]
+    rw [principalUnitOneAddOfMemPow_val K hn (a : 𝒪[K]) a.property]
     have hbval :
-        ((principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.2 : 𝒪[K]ˣ) : 𝒪[K]) =
+        ((principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.property : 𝒪[K]ˣ) : 𝒪[K]) =
           1 + (b : 𝒪[K]) :=
-      principalUnitOneAddOfMemPow_val K hn (b : 𝒪[K]) b.2
+      principalUnitOneAddOfMemPow_val K hn (b : 𝒪[K]) b.property
     have hbinv :
-        ((principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.2 : 𝒪[K]ˣ) : 𝒪[K]) *
-          ↑(principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.2)⁻¹ = 1 :=
+        ((principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.property : 𝒪[K]ˣ) : 𝒪[K]) *
+          ↑(principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.property)⁻¹ = 1 :=
       Units.mul_inv _
     calc
-      (1 + (a : 𝒪[K])) * ↑(principalUnitOneAddOfMemPow K hn ↑b b.2)⁻¹ - 1 =
-          (1 + (a : 𝒪[K])) * ↑(principalUnitOneAddOfMemPow K hn ↑b b.2)⁻¹ -
-            ((principalUnitOneAddOfMemPow K hn ↑b b.2 : 𝒪[K]ˣ) : 𝒪[K]) *
-              ↑(principalUnitOneAddOfMemPow K hn ↑b b.2)⁻¹ := by
+      (1 + (a : 𝒪[K])) * ↑(principalUnitOneAddOfMemPow K hn ↑b b.property)⁻¹ - 1 =
+          (1 + (a : 𝒪[K])) * ↑(principalUnitOneAddOfMemPow K hn ↑b b.property)⁻¹ -
+            ((principalUnitOneAddOfMemPow K hn ↑b b.property : 𝒪[K]ˣ) : 𝒪[K]) *
+              ↑(principalUnitOneAddOfMemPow K hn ↑b b.property)⁻¹ := by
         rw [hbinv]
-      _ = (↑a - ↑b) * ↑(principalUnitOneAddOfMemPow K hn ↑b b.2)⁻¹ := by
+      _ = (↑a - ↑b) * ↑(principalUnitOneAddOfMemPow K hn ↑b b.property)⁻¹ := by
         rw [hbval]
         ring]
   exact (𝓂[K] ^ (n + 1) : Ideal 𝒪[K]).mul_mem_right _ hab
@@ -1167,7 +1168,7 @@ theorem maximalIdealPow_mul_mem_succ
     (a b : (𝓂[K] ^ n : Ideal 𝒪[K])) :
     ((a : 𝒪[K]) * (b : 𝒪[K])) ∈ (𝓂[K] ^ (n + 1) : Ideal 𝒪[K]) := by
   have hmul : ((a : 𝒪[K]) * (b : 𝒪[K])) ∈ (𝓂[K] ^ (n + n) : Ideal 𝒪[K]) := by
-    simpa [pow_add] using (Ideal.mul_mem_mul a.2 b.2)
+    simpa [pow_add] using (Ideal.mul_mem_mul a.property b.property)
   have hle : (𝓂[K] ^ (n + n) : Ideal 𝒪[K]) ≤
       (𝓂[K] ^ (n + 1) : Ideal 𝒪[K]) :=
     Ideal.pow_le_pow_right (Nat.add_le_add_left hn n)
@@ -1272,55 +1273,55 @@ theorem principalUnitsSuccQuotOfIdealPow_add
   symm
   apply (principalUnitsSuccQuotMk_eq_iff_div_mem K n _ _).2
   rw [mem_principalUnits_succ_subgroupOf_iff]
-  change ((((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2 *
-              principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.2 : 𝒪[K]ˣ) /
+  change ((((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property *
+              principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.property : 𝒪[K]ˣ) /
             principalUnitOneAddOfMemPow K hn
-              ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2 :
+              ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property :
               𝒪[K]ˣ) : 𝒪[K]) - 1) ∈
     (𝓂[K] ^ (n + 1) : Ideal 𝒪[K])
-  rw [show ((((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.2 *
-              principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.2 : 𝒪[K]ˣ) /
+  rw [show ((((principalUnitOneAddOfMemPow K hn (a : 𝒪[K]) a.property *
+              principalUnitOneAddOfMemPow K hn (b : 𝒪[K]) b.property : 𝒪[K]ˣ) /
             principalUnitOneAddOfMemPow K hn
-              ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2 :
+              ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property :
               𝒪[K]ˣ) : 𝒪[K]) - 1) =
       ((a : 𝒪[K]) * (b : 𝒪[K])) *
         ↑(principalUnitOneAddOfMemPow K hn
-          ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2)⁻¹ by
+          ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property)⁻¹ by
     simp only [div_eq_mul_inv, Units.val_mul]
-    rw [principalUnitOneAddOfMemPow_val K hn (a : 𝒪[K]) a.2,
-      principalUnitOneAddOfMemPow_val K hn (b : 𝒪[K]) b.2]
+    rw [principalUnitOneAddOfMemPow_val K hn (a : 𝒪[K]) a.property,
+      principalUnitOneAddOfMemPow_val K hn (b : 𝒪[K]) b.property]
     have habval :
         ((principalUnitOneAddOfMemPow K hn
-            ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2 : 𝒪[K]ˣ) :
+            ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property : 𝒪[K]ˣ) :
             𝒪[K]) =
           1 + (a : 𝒪[K]) + (b : 𝒪[K]) := by
       rw [principalUnitOneAddOfMemPow_val K hn
-        ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2]
+        ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property]
       change 1 + ((a : 𝒪[K]) + (b : 𝒪[K])) = 1 + (a : 𝒪[K]) + (b : 𝒪[K])
       ring
     have habinv :
         ((principalUnitOneAddOfMemPow K hn
-            ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2 : 𝒪[K]ˣ) :
+            ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property : 𝒪[K]ˣ) :
             𝒪[K]) *
           ↑(principalUnitOneAddOfMemPow K hn
-            ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2)⁻¹ = 1 :=
+            ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property)⁻¹ = 1 :=
       Units.mul_inv _
     calc
       ((1 + (a : 𝒪[K])) * (1 + (b : 𝒪[K]))) *
             ↑(principalUnitOneAddOfMemPow K hn
-              ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2)⁻¹ - 1 =
+              ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property)⁻¹ - 1 =
           ((1 + (a : 𝒪[K])) * (1 + (b : 𝒪[K]))) *
               ↑(principalUnitOneAddOfMemPow K hn
-                ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2)⁻¹ -
+                ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property)⁻¹ -
             ((principalUnitOneAddOfMemPow K hn
-                ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2 :
+                ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property :
                 𝒪[K]ˣ) : 𝒪[K]) *
               ↑(principalUnitOneAddOfMemPow K hn
-                ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2)⁻¹ := by
+                ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property)⁻¹ := by
         rw [habinv]
       _ = ((a : 𝒪[K]) * (b : 𝒪[K])) *
           ↑(principalUnitOneAddOfMemPow K hn
-            ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).2)⁻¹ := by
+            ((a + b : (𝓂[K] ^ n : Ideal 𝒪[K])) : 𝒪[K]) (a + b).property)⁻¹ := by
         rw [habval]
         ring]
   exact (𝓂[K] ^ (n + 1) : Ideal 𝒪[K]).mul_mem_right _
@@ -1384,7 +1385,7 @@ noncomputable def principalUnitsSuccQuotOfMaximalIdealPowSuccQuotAdd
   toFun x := Additive.ofMul (principalUnitsSuccQuotOfMaximalIdealPowSuccQuot K n hn x)
   map_zero' := by
     change Additive.ofMul (principalUnitsSuccQuotOfMaximalIdealPowSuccQuot K n hn 0) = 0
-    simp [principalUnitsSuccQuotOfMaximalIdealPowSuccQuot_map_zero]
+    simp only [principalUnitsSuccQuotOfMaximalIdealPowSuccQuot_map_zero, ofMul_one]
   map_add' x y := by
     change Additive.ofMul (principalUnitsSuccQuotOfMaximalIdealPowSuccQuot K n hn (x + y)) =
       Additive.ofMul (principalUnitsSuccQuotOfMaximalIdealPowSuccQuot K n hn x *
@@ -1444,7 +1445,7 @@ theorem principalUnitsSuccQuotOfMaximalIdealPowSuccQuot_surjective
   let a0 : 𝒪[K] := ((u : 𝒪[K]ˣ) : 𝒪[K]) - 1
   have ha0 : a0 ∈ (𝓂[K] ^ n : Ideal 𝒪[K]) := by
     dsimp [a0]
-    exact (mem_principalUnits_iff K (u : 𝒪[K]ˣ) n).1 u.2
+    exact (mem_principalUnits_iff K (u : 𝒪[K]ˣ) n).1 u.property
   let a : (𝓂[K] ^ n : Ideal 𝒪[K]) := ⟨a0, ha0⟩
   refine ⟨maximalIdealPowSuccQuotMk K n a, ?_⟩
   rw [principalUnitsSuccQuotOfMaximalIdealPowSuccQuot_mk,

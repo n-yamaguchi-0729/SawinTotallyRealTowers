@@ -40,8 +40,8 @@ noncomputable def continuousCohomologyZModPLiftedLinearEquiv
     (e : H ≃ₜ* G) (n : ℕ) :
     continuousCohomologyZModPLifted p G n ≃ₗ[ZMod p]
       continuousCohomologyZModPLifted p H n := by
-  let f : H →ₜ* G := e
-  let g : G →ₜ* H := e.symm
+  let f : H →ₜ* G := ContinuousMonoidHom.ofClass e
+  let g : G →ₜ* H := ContinuousMonoidHom.ofClass e.symm
   let lf : continuousCohomologyZModPLifted p G n →ₗ[ZMod p]
       continuousCohomologyZModPLifted p H n :=
     (continuousCohomologyZModPMapLifted p f n).hom.toLinearMap
@@ -106,7 +106,7 @@ noncomputable def FiniteProPPresentation.quotientKerContinuousMulEquiv
       simpa [q] using isCompact_range P.quotient.continuous_toFun
   let er : q.toMonoidHom.range ≃ₜ* G :=
     ProCGroups.ContinuousMulEquiv.ofBijectiveCompactToT2
-      (Subgroup.subtype q.toMonoidHom.range) continuous_subtype_val
+      (Subgroup.subtype q.toMonoidHom.range) continuous_subtypeVal
       ⟨Subtype.coe_injective, by
         intro g
         rcases P.quotient_surjective g with ⟨f, rfl⟩

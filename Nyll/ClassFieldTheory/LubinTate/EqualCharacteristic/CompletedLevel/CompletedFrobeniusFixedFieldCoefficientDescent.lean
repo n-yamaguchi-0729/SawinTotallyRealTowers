@@ -92,7 +92,7 @@ theorem equalCharacteristicCompletedFrobenius_fixed_mem_adjoin_directTheta
     have hi := congrArg (fun c ↦ c i) hrepr
     simp only [map_sum, map_smul, Module.Basis.repr_self,
       Finsupp.smul_single', mul_one] at hi
-    rw [Finsupp.finsetSum_apply] at hi
+    rw [sum_apply] at hi
     rw [Finset.sum_eq_single i] at hi
     · simpa only [Finsupp.single_eq_same] using hi
     · intro j hj hji

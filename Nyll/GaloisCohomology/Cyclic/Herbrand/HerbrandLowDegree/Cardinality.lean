@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -259,34 +259,34 @@ noncomputable def moduleCatRangeEquivOfConjugate
     rw [← cancel_mono eY.hom]
     simpa only [Category.assoc, eY.inv_hom_id, Category.comp_id] using h
   refine
-    { toFun := fun y => ⟨Multiplicative.ofAdd (eY.hom y.1.toAdd), ?_⟩
-      invFun := fun y => ⟨Multiplicative.ofAdd (eY.inv y.1.toAdd), ?_⟩
+    { toFun := fun y => ⟨Multiplicative.ofAdd (eY.hom y.val.toAdd), ?_⟩
+      invFun := fun y => ⟨Multiplicative.ofAdd (eY.inv y.val.toAdd), ?_⟩
       left_inv := ?_
       right_inv := ?_ }
-  · rcases y.2 with ⟨x, hx⟩
+  · rcases y.property with ⟨x, hx⟩
     refine ⟨Multiplicative.ofAdd (eX.hom x.toAdd), ?_⟩
     apply Multiplicative.toAdd.injective
-    change g (eX.hom x.toAdd) = eY.hom y.1.toAdd
-    have hx' : f x.toAdd = y.1.toAdd :=
+    change g (eX.hom x.toAdd) = eY.hom y.val.toAdd
+    have hx' : f x.toAdd = y.val.toAdd :=
       congrArg Multiplicative.toAdd hx
     rw [← hx']
     exact (congrArg (fun k : X ⟶ Y' => k x.toAdd) hnat).symm
-  · rcases y.2 with ⟨x, hx⟩
+  · rcases y.property with ⟨x, hx⟩
     refine ⟨Multiplicative.ofAdd (eX.inv x.toAdd), ?_⟩
     apply Multiplicative.toAdd.injective
-    change f (eX.inv x.toAdd) = eY.inv y.1.toAdd
-    have hx' : g x.toAdd = y.1.toAdd :=
+    change f (eX.inv x.toAdd) = eY.inv y.val.toAdd
+    have hx' : g x.toAdd = y.val.toAdd :=
       congrArg Multiplicative.toAdd hx
     rw [← hx']
     exact congrArg (fun k : X' ⟶ Y => k x.toAdd) hinv
   · intro y
     apply Subtype.ext
     apply Multiplicative.toAdd.injective
-    exact eY.hom_inv_id_apply y.1.toAdd
+    exact eY.hom_inv_id_apply y.val.toAdd
   · intro y
     apply Subtype.ext
     apply Multiplicative.toAdd.injective
-    exact eY.inv_hom_id_apply y.1.toAdd
+    exact eY.inv_hom_id_apply y.val.toAdd
 
 /-- Conjugate `ModuleCat ℤ` morphisms have ranges of the same cardinality
 after multiplicatively tagging their underlying additive groups. -/

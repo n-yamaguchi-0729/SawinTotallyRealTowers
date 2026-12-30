@@ -37,11 +37,10 @@ namespace ClassFieldTower.Sawin
 private theorem frattini_eq_bot_of_card_two
     (Q : Type v) [Group Q] (hCard : Nat.card Q = 2) : frattini Q = ⊥ := by
   let : Fact (Nat.Prime (Nat.card Q)) := ⟨hCard.symm ▸ Nat.prime_two⟩
-  let : Nontrivial Q := not_subsingleton_iff_nontrivial.mp (by
-    intro hSubsingleton
-    have hOne : Nat.card Q = 1 :=
-      Nat.card_eq_one_iff_unique.mpr ⟨hSubsingleton, ⟨1⟩⟩
-    exact (by decide : (2 : ℕ) ≠ 1) (hCard.symm.trans hOne))
+  let : Finite Q :=
+    Nat.finite_of_card_ne_zero (hCard.symm ▸ (by decide : (2 : ℕ) ≠ 0))
+  let : Nontrivial Q :=
+    Finite.one_lt_card_iff_nontrivial.mp (hCard.symm ▸ (by decide : 1 < (2 : ℕ)))
   have hCoatom : IsCoatom (⊥ : Subgroup Q) := by
     refine ⟨bot_ne_top, fun N hN ↦ ?_⟩
     exact N.eq_bot_or_eq_top_of_prime_card.resolve_left (ne_of_gt hN)

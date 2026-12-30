@@ -93,7 +93,7 @@ noncomputable def ambientEmbeddedPrimeWitness
   letI : Algebra F (SeparableClosure K) :=
     i.toRingHom.toAlgebra
   let jF : E →ₐ[F] SeparableClosure K :=
-    { j with commutes' := fun x => rfl }
+    { j.toRingHom with commutes' := fun x => rfl }
   let jI : E →ₐ[F] SeparableClosure F :=
     e.symm.toAlgHom.comp jF
   let EI :=
@@ -190,7 +190,7 @@ noncomputable def ambientEmbeddedPrimeWitness
   let LH :=
     abstractRelativeFixedField K (SeparableClosure K) hSHH
   let phi : LF ≃+* LH :=
-    @AlgEquiv.toRingEquiv F LF LH (_) (_) (_) (_) (_)
+    @AlgEquiv.toRingEquiv F LF LH (_) (_) (_) (_) (_) (_)
       (intrinsicFrobeniusFixedFieldEquivAmbientEmbeddedField K F E j e sigma)
   have hphi (x : LF) :
       ((phi x : LH) : SeparableClosure K) =
@@ -271,7 +271,7 @@ noncomputable def ambientEmbeddedPrimeTarget
   letI : Algebra F (SeparableClosure K) :=
     i.toRingHom.toAlgebra
   let jF : E →ₐ[F] SeparableClosure K :=
-    { j with commutes' := fun x => rfl }
+    { j.toRingHom with commutes' := fun x => rfl }
   let jI : E →ₐ[F] SeparableClosure F :=
     e.symm.toAlgHom.comp jF
   let EI :=

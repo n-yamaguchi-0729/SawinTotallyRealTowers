@@ -280,11 +280,7 @@ theorem normalizedCyclotomicZHatIdeleValue_normOne_denseRange :
           (Additive.ofMul (b : IdeleGroup K))) := by
   apply (normalizedCyclotomicZHatIdeleValue_denseRange K).mono
   rintro z ⟨a, rfl⟩
-  obtain ⟨b, hb⟩ :=
-    exists_normOneIdele_same_normalizedCyclotomicZHatIdeleValue
-      K (Additive.toMul a)
-  refine ⟨b, ?_⟩
-  simpa using hb
+  exact exists_normOneIdele_same_normalizedCyclotomicZHatIdeleValue K (Additive.toMul a)
 
 end Reciprocity
 end GlobalClassFieldTheory

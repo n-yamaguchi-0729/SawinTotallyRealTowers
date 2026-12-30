@@ -52,12 +52,12 @@ theorem localHerbrandH0Finite
       τ ∈ Subgroup.zpowers σ)
     [ValuativeRel vK.Completion]
     [IsNonarchimedeanLocalField vK.Completion] :
-    let hK : Algebra k w.1.Completion :=
+    let hK : Algebra k w.val.Completion :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := k) w.1
-    let _ : SMul k w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := k) w.val
+    let _ : SMul k w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra k (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower k vK.Completion (LocalizedCompletion vK w) :=
@@ -68,13 +68,13 @@ theorem localHerbrandH0Finite
     let _ : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    let _ : Fintype (absoluteValueDecompositionGroup k w.1) :=
+    let _ : Fintype (absoluteValueDecompositionGroup k w.val) :=
       Fintype.ofFinite _
-    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.1)
+    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
     Finite
-      (HerbrandH0 (absoluteValueDecompositionGroup k w.1)
+      (HerbrandH0 (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ) := by
   intro hK hSMulK hCompletion hGlobal hTower hFinite hGalois hFintype hAction
   let g :=
@@ -108,12 +108,12 @@ theorem localHerbrandHMinusOneFinite
       τ ∈ Subgroup.zpowers σ)
     [ValuativeRel vK.Completion]
     [IsNonarchimedeanLocalField vK.Completion] :
-    let hK : Algebra k w.1.Completion :=
+    let hK : Algebra k w.val.Completion :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := k) w.1
-    let _ : SMul k w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := k) w.val
+    let _ : SMul k w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra k (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower k vK.Completion (LocalizedCompletion vK w) :=
@@ -124,17 +124,17 @@ theorem localHerbrandHMinusOneFinite
     let _ : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    let _ : Fintype (absoluteValueDecompositionGroup k w.1) :=
+    let _ : Fintype (absoluteValueDecompositionGroup k w.val) :=
       Fintype.ofFinite _
-    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.1)
+    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
     Finite
       (HerbrandHMinusOne
-        (absoluteValueDecompositionGroup k w.1)
+        (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ
         (subgroupGeneratorOfGenerator
-          (absoluteValueDecompositionGroup k w.1)
+          (absoluteValueDecompositionGroup k w.val)
           σ hgen)) := by
   intro hK hSMulK hCompletion hGlobal hTower hFinite hGalois hFintype hAction
   let g :=

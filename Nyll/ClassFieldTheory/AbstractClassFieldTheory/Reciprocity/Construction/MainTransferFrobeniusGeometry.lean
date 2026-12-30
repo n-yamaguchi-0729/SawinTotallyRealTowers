@@ -48,10 +48,10 @@ noncomputable def transferNormNaturalityIntermediateAbsoluteEquiv
     K'.toSubgroup ≃* extensionSubgroup K K' hK'K :=
   MulEquiv.ofBijective
     ((Subgroup.inclusion hK'K).codRestrict
-      (extensionSubgroup K K' hK'K) (fun k' => k'.2))
-    ⟨fun _ _ h => Subtype.ext (congrArg (fun z => z.1.1) h), by
+      (extensionSubgroup K K' hK'K) (fun k' => k'.property))
+    ⟨fun _ _ h => Subtype.ext (congrArg (fun z => z.val.val) h), by
       rintro ⟨k, hk'⟩
-      let k' : K'.toSubgroup := ⟨k.1, hk'⟩
+      let k' : K'.toSubgroup := ⟨k.val, hk'⟩
       exact ⟨k', Subtype.ext rfl⟩⟩
 
 /-- The absolute intermediate-field equivalence evaluates by the underlying transfer map. -/
@@ -60,7 +60,7 @@ theorem transferNormNaturalityIntermediateAbsoluteEquiv_apply
     (K K' : ClosedSubgroup G)
     (hK'K : K'.toSubgroup ≤ K.toSubgroup)
     (k' : K'.toSubgroup) :
-    ((transferNormNaturalityIntermediateAbsoluteEquiv K K' hK'K k').1 : G) = k'.1 :=
+    ((transferNormNaturalityIntermediateAbsoluteEquiv K K' hK'K k').val : G) = k'.val :=
   rfl
 
 /-- Normality of `L | K` restricts to every intermediate field `K'`. -/
@@ -154,9 +154,9 @@ theorem transferNormNaturalityFrobeniusIntermediateSubgroup_eq_map
     refine QuotientGroup.induction_on x ?_
     intro k'
     refine ⟨Subgroup.inclusion E.below k', ?_, rfl⟩
-    exact k'.2
+    exact k'.property
   · rintro ⟨k, hk', rfl⟩
-    let k' : E.field.field.toSubgroup := ⟨k.1, hk'⟩
+    let k' : E.field.field.toSubgroup := ⟨k.val, hk'⟩
     refine ⟨QuotientGroup.mk k', ?_⟩
     change QuotientGroup.mk (Subgroup.inclusion E.below k') =
       QuotientGroup.mk k
@@ -178,11 +178,11 @@ noncomputable def transferNormNaturalityIntermediateToFrobeniusSubgroup
       (extensionSubgroup E.base.field E.field.field E.below).subtype).codRestrict
         (D.transferNormNaturalityFrobeniusIntermediateSubgroup E L hL) ?_
   intro m
-  change QuotientGroup.mk m.1 ∈
+  change QuotientGroup.mk m.val ∈
     D.transferNormNaturalityFrobeniusIntermediateSubgroup E L hL
   rw [D.transferNormNaturalityFrobeniusIntermediateSubgroup_eq_map
     E L hL]
-  exact ⟨m.1, m.2, rfl⟩
+  exact ⟨m.val, m.property, rfl⟩
 
 /-- The map from the intermediate quotient onto the Frobenius subgroup is surjective. -/
 theorem transferNormNaturalityIntermediateToFrobeniusSubgroup_surjective
@@ -196,13 +196,13 @@ theorem transferNormNaturalityIntermediateToFrobeniusSubgroup_surjective
       (D.transferNormNaturalityIntermediateToFrobeniusSubgroup
         E L hL) := by
   intro h
-  have hh : h.1 ∈
+  have hh : h.val ∈
       (extensionSubgroup E.base.field E.field.field E.below).map
       (QuotientGroup.mk'
         (D.extensionInertiaWithin E.base.field L (hL.trans E.below))) := by
     rw [← D.transferNormNaturalityFrobeniusIntermediateSubgroup_eq_map
       E L hL]
-    exact h.2
+    exact h.property
   obtain ⟨m, hm, hval⟩ := hh
   refine ⟨⟨m, hm⟩, ?_⟩
   apply Subtype.ext
@@ -221,8 +221,8 @@ theorem transferNormNaturalityIntermediateToFrobeniusSubgroup_apply
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (m : extensionSubgroup E.base.field E.field.field E.below) :
     (D.transferNormNaturalityIntermediateToFrobeniusSubgroup
-      E L hL m).1 =
-        (QuotientGroup.mk m.1 : E.base.field.toSubgroup ⧸
+      E L hL m).val =
+        (QuotientGroup.mk m.val : E.base.field.toSubgroup ⧸
           D.extensionInertiaWithin E.base.field L (hL.trans E.below)) := by
   rfl
 
@@ -245,12 +245,12 @@ theorem frobeniusFixedCosetClosureEquiv_equivariant
         E L hL m) •
         D.frobeniusFixedCosetClosureEquiv E.base L
           (hL.trans E.below) σ x := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro k
-  change QuotientGroup.mk (QuotientGroup.mk (m.1 * k)) =
+  change QuotientGroup.mk (QuotientGroup.mk (m.val * k)) =
     QuotientGroup.mk
       ((D.transferNormNaturalityIntermediateToFrobeniusSubgroup
-        E L hL m).1 * QuotientGroup.mk k)
+        E L hL m).val * QuotientGroup.mk k)
   rw [D.transferNormNaturalityIntermediateToFrobeniusSubgroup_apply]
   rfl
 
@@ -372,7 +372,7 @@ noncomputable def transferNormNaturalityTransferNormOrbitEquiv
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below)) :
-    Quotient (orbitRel (Subgroup.zpowers σ.1)
+    Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -399,14 +399,14 @@ noncomputable def transferNormNaturalityTransferNormOrbitEquiv
   have hHclosed : IsClosed (H : Set P) :=
     D.transferNormNaturalityFrobeniusIntermediate_isClosed E L hL
   have hΓ :
-      (closedSubgroupGenerated ({σ.1} : Set P)).toSubgroup = Γ.toSubgroup := by
-    simp [Γ, DegreeData.frobeniusClosure]
-  let eΓ : P ⧸ (closedSubgroupGenerated ({σ.1} : Set P)).toSubgroup ≃
+      (closedSubgroupGenerated ({σ.val} : Set P)).toSubgroup = Γ.toSubgroup := by
+    simp only [frobeniusClosure, Set.range_const, Γ]
+  let eΓ : P ⧸ (closedSubgroupGenerated ({σ.val} : Set P)).toSubgroup ≃
       P ⧸ Γ.toSubgroup := Subgroup.quotientEquivOfEq hΓ
   have heΓ (h : H)
-      (x : P ⧸ (closedSubgroupGenerated ({σ.1} : Set P)).toSubgroup) :
+      (x : P ⧸ (closedSubgroupGenerated ({σ.val} : Set P)).toSubgroup) :
       eΓ (h • x) = h • eΓ x := by
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro p
     rfl
   let eΓorbit := orbitQuotientEquivOfSurjectiveEquivariant
@@ -420,8 +420,8 @@ noncomputable def transferNormNaturalityTransferNormOrbitEquiv
     exact D.frobeniusFixedCosetClosureEquiv_equivariant
       E L hL σ m x
   let eAction := orbitQuotientEquivOfSurjectiveEquivariant f hf e he
-  exact (orbitQuotientSwapEquiv (Subgroup.zpowers σ.1) H).trans
-    ((orbitQuotientClosedCyclicEquiv H hHclosed σ.1).trans
+  exact (orbitQuotientSwapEquiv (Subgroup.zpowers σ.val) H).trans
+    ((orbitQuotientClosedCyclicEquiv H hHclosed σ.val).trans
       (eΓorbit.trans eAction.symm))
 
 /-- The transfer-norm orbit equivalence sends quotient representatives to their norm orbits. -/
@@ -468,7 +468,7 @@ theorem transferNormNaturalityTransferNormOrbitEquiv_apply
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup

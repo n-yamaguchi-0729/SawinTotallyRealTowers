@@ -79,14 +79,12 @@ change, fixing the left factor `M`. -/
 def tensorBaseChangeAut
     (σ : L ≃ₐ[K] L) :
     (M ⊗[K] L) ≃ₐ[M] (M ⊗[K] L) :=
-  { (Algebra.TensorProduct.congr
-      (AlgEquiv.refl : M ≃ₐ[K] M) σ).toRingEquiv with
-    commutes' := by
-      intro m
-      simp only [AlgEquiv.toEquiv_eq_coe, Algebra.TensorProduct.algebraMap_apply,
-        Algebra.algebraMap_self, RingHom.id_apply, Equiv.toFun_as_coe, EquivLike.coe_coe,
-        Algebra.TensorProduct.congr_apply, AlgEquiv.refl_toAlgHom, Algebra.TensorProduct.map_tmul,
-        AlgHom.coe_id, id_eq, map_one] }
+  AlgEquiv.ofCommutes
+    (e := (Algebra.TensorProduct.congr (AlgEquiv.refl : M ≃ₐ[K] M) σ).toRingEquiv) fun m => by
+      change Algebra.TensorProduct.congr (AlgEquiv.refl : M ≃ₐ[K] M) σ
+        (algebraMap M (M ⊗[K] L) m) = _
+      change (m ⊗ₜ[K] σ 1) = m ⊗ₜ[K] (1 : L)
+      rw [map_one]
 
 omit hKM hKL hGalois in
 @[simp]
@@ -95,9 +93,8 @@ theorem tensorBaseChangeAut_tmul
     (m : M) (x : L) :
     tensorBaseChangeAut K M L σ (m ⊗ₜ[K] x) =
       m ⊗ₜ[K] σ x := by
-  simp only [tensorBaseChangeAut, AlgEquiv.toEquiv_eq_coe, AlgEquiv.coe_mk, EquivLike.coe_coe,
-    Algebra.TensorProduct.congr_apply, AlgEquiv.refl_toAlgHom, Algebra.TensorProduct.map_tmul,
-    AlgHom.coe_id, id_eq, AlgEquiv.coe_toAlgHom]
+  change Algebra.TensorProduct.congr (AlgEquiv.refl : M ≃ₐ[K] M) σ (m ⊗ₜ[K] x) = _
+  rfl
 
 omit hKM hKL hGalois in
 /-- Distinct automorphisms remain distinct after tensor base change. -/

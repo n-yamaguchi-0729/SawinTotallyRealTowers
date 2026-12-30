@@ -43,10 +43,10 @@ noncomputable def chosenMaximalKummerGaloisEquivPowerQuotient
     (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
     Gal(kummerRadicalExtension (K := K) (Omega := Omega) n
-        (KummerTheory.maximalKummerSubgroup K n).1/K) ≃*
+        (KummerTheory.maximalKummerSubgroup K n).val/K) ≃*
       Kˣ ⧸ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
   let Delta := KummerTheory.maximalKummerSubgroup K n
-  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.1
+  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.val
   let R := RestrictedRadicalQuotient n Delta
   let M := nthRootsSubgroup E (n : ℕ)
   letI : Finite R :=
@@ -67,23 +67,23 @@ noncomputable def maximalKummerNormQuotientEquivPowerQuotient
     (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
     let E := kummerRadicalExtension (K := K) (Omega := Omega) n
-      (KummerTheory.maximalKummerSubgroup K n).1
+      (KummerTheory.maximalKummerSubgroup K n).val
     NormQuotient K E ≃* Kˣ ⧸ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
   let Delta := KummerTheory.maximalKummerSubgroup K n
-  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.1
+  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.val
   letI : IsGalois K E :=
-    kummerRadicalExtension_isGalois (K := K) (Omega := Omega) n Delta.1
+    kummerRadicalExtension_isGalois (K := K) (Omega := Omega) n Delta.val
   letI : FiniteDimensional K E :=
     KummerTheory.maximalKummerRadicalExtension_finiteDimensional
       (K := K) (Omega := Omega) n hnK hmu
   letI : IsMulCommutative Gal(E/K) :=
     kummerRadicalExtension_isMulCommutative
-      (K := K) (Omega := Omega) n hmu Delta.1
+      (K := K) (Omega := Omega) n hmu Delta.val
   letI : CommGroup Gal(E/K) :=
     CommGroup.mk (fun a b => IsMulCommutative.is_comm.comm a b)
   letI : IsAbelianGalois K E :=
     kummerRadicalExtension_isAbelianGalois
-      (K := K) (Omega := Omega) n hmu Delta.1
+      (K := K) (Omega := Omega) n hmu Delta.val
   exact
     (Classical.choose (Universe.quotientEquiv_existsUnique K E).exists).toMulEquiv.trans
       (chosenMaximalKummerGaloisEquivPowerQuotient
@@ -95,23 +95,23 @@ theorem powMonoidHom_range_le_maximalKummerNormSubgroup
     (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
     let E := kummerRadicalExtension (K := K) (Omega := Omega) n
-      (KummerTheory.maximalKummerSubgroup K n).1
+      (KummerTheory.maximalKummerSubgroup K n).val
     (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range ≤ localNormSubgroup K E := by
   let Delta := KummerTheory.maximalKummerSubgroup K n
-  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.1
+  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.val
   let : IsGalois K E :=
-    kummerRadicalExtension_isGalois (K := K) (Omega := Omega) n Delta.1
+    kummerRadicalExtension_isGalois (K := K) (Omega := Omega) n Delta.val
   let : FiniteDimensional K E :=
     KummerTheory.maximalKummerRadicalExtension_finiteDimensional
       (K := K) (Omega := Omega) n hnK hmu
   let : IsMulCommutative Gal(E/K) :=
     kummerRadicalExtension_isMulCommutative
-      (K := K) (Omega := Omega) n hmu Delta.1
+      (K := K) (Omega := Omega) n hmu Delta.val
   let : CommGroup Gal(E/K) :=
     CommGroup.mk (fun a b => IsMulCommutative.is_comm.comm a b)
   let : IsAbelianGalois K E :=
     kummerRadicalExtension_isAbelianGalois
-      (K := K) (Omega := Omega) n hmu Delta.1
+      (K := K) (Omega := Omega) n hmu Delta.val
   change (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range ≤ localNormSubgroup K E
   intro x hx
   obtain ⟨y, rfl⟩ :=
@@ -119,7 +119,7 @@ theorem powMonoidHom_range_le_maximalKummerNormSubgroup
   rw [← abelianLocalArtinMonoidHom_ker K E, MonoidHom.mem_ker,
     powMonoidHom_apply, map_pow]
   exact kummerRadicalExtension_galois_pow_eq_one
-    (K := K) (Omega := Omega) n hmu Delta.1
+    (K := K) (Omega := Omega) n hmu Delta.val
       (abelianLocalArtinMonoidHom K E y)
 
 /-- If the base field contains the `n`-th roots of unity, the norm subgroup
@@ -128,14 +128,14 @@ theorem maximalKummerNormSubgroup_eq_powMonoidHom_range
     (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
     let E := kummerRadicalExtension (K := K) (Omega := Omega) n
-      (KummerTheory.maximalKummerSubgroup K n).1
+      (KummerTheory.maximalKummerSubgroup K n).val
     localNormSubgroup K E = (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
   let Delta := KummerTheory.maximalKummerSubgroup K n
-  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.1
+  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.val
   let P := (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range
   let N := localNormSubgroup K E
   let : IsGalois K E :=
-    kummerRadicalExtension_isGalois (K := K) (Omega := Omega) n Delta.1
+    kummerRadicalExtension_isGalois (K := K) (Omega := Omega) n Delta.val
   let : FiniteDimensional K E :=
     KummerTheory.maximalKummerRadicalExtension_finiteDimensional
       (K := K) (Omega := Omega) n hnK hmu

@@ -147,7 +147,7 @@ noncomputable def
     globalNormResidueAbelianizationContinuousMonoidHom :
     IdeleClassGroup K →ₜ*
       Group.Abelianization (Gal(L / K)) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
       (globalNormResidueAbelianizationContinuousMulEquiv K L)).comp
     (_root_.ideleClassNormQuotientContinuousMonoidHom K L)
 

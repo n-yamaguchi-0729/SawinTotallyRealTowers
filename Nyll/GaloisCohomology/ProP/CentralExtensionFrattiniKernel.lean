@@ -42,7 +42,7 @@ theorem ker_le_frattini_of_no_section_of_prime_card
     (hno : ¬ ∃ s : Q →* E, f.comp s = MonoidHom.id Q) :
     f.ker ≤ frattini E := by
   by_contra hle
-  obtain ⟨k, hkker, hkfr⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨k, hkker, hkfr⟩ := not_le_iff_exists_mem_notMem.mp hle
   have hkcoatom : ∃ M : Subgroup E, IsCoatom M ∧ k ∉ M := by
     have h := hkfr
     simp only [frattini, Order.radical, Subgroup.mem_iInf,
@@ -71,15 +71,15 @@ theorem ker_le_frattini_of_no_section_of_prime_card
   have hresInj : Function.Injective (f.domRestrict M) := by
     intro a b hab
     apply Subtype.ext
-    have hdiffKer : a.1 * b.1⁻¹ ∈ f.ker := by
+    have hdiffKer : a.val * b.val⁻¹ ∈ f.ker := by
       rw [MonoidHom.mem_ker]
-      change f a.1 = f b.1 at hab
+      change f a.val = f b.val at hab
       rw [map_mul, map_inv, hab, mul_inv_cancel]
-    have hdiffM : a.1 * b.1⁻¹ ∈ M :=
-      M.mul_mem a.2 (M.inv_mem b.2)
-    have hdiffOne : a.1 * b.1⁻¹ = 1 := by
+    have hdiffM : a.val * b.val⁻¹ ∈ M :=
+      M.mul_mem a.property (M.inv_mem b.property)
+    have hdiffOne : a.val * b.val⁻¹ = 1 := by
       by_contra hne
-      let d : f.ker := ⟨a.1 * b.1⁻¹, hdiffKer⟩
+      let d : f.ker := ⟨a.val * b.val⁻¹, hdiffKer⟩
       let k' : f.ker := ⟨k, hkker⟩
       have hdne : d ≠ 1 := by
         intro hd
@@ -88,8 +88,8 @@ theorem ker_le_frattini_of_no_section_of_prime_card
         mem_zpowers_of_prime_card hcard hdne
       exact hkM (by
         rcases hkpow with ⟨n, hn⟩
-        have hnval : d.1 ^ n = k'.1 := congrArg Subtype.val hn
-        have hmem : d.1 ^ n ∈ M := M.zpow_mem hdiffM n
+        have hnval : d.val ^ n = k'.val := congrArg Subtype.val hn
+        have hmem : d.val ^ n ∈ M := M.zpow_mem hdiffM n
         rw [hnval] at hmem
         exact hmem)
     exact mul_inv_eq_one.mp hdiffOne
@@ -112,7 +112,8 @@ theorem degreeTwoCentralExtension_kernel_card
   rw [Nat.card_congr
     (H2CocycleExtension.kernelMulEquiv
       (degreeTwoCocycleRepresentative x)).toEquiv]
-  simp [FreeProPH2Cocycle.A]
+  simp only [FreeProPH2Cocycle.A, Nat.card_eq_fintype_card, Fintype.card_multiplicative,
+    Fintype.card_ulift, ZMod.card]
 
 /-- The coefficient kernel of the explicit degree-two cocycle extension is
 cyclic. -/

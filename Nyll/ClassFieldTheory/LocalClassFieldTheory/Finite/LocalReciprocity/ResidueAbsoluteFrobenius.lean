@@ -57,7 +57,7 @@ def residueFrobeniusLimitPoint (z : ZHatMul) :
   val := fun E => finiteResidueFrobeniusIntermediate k Omega E.unop z
   property := by
     intro E F f
-    algebraize [Subsemiring.inclusion <| leOfHom f.1]
+    algebraize [Subsemiring.inclusion <| leOfHom f.unop]
     have : IsScalarTower k F.unop E.unop :=
       IsScalarTower.of_algebraMap_eq (congrFun rfl)
     let : Finite F.unop := Module.finite_of_finite k
@@ -114,7 +114,7 @@ theorem residueFrobeniusToLimit_apply_component (z : ZHatMul)
 /-- The canonical continuous Frobenius-parameter homomorphism
 `ℤ̂ → Gal(Omega/k)` for a Galois algebraic extension of a finite field. -/
 def residueAbsoluteFrobenius : ZHatMul →ₜ* (Omega ≃ₐ[k] Omega) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (InfiniteGalois.continuousMulEquivToLimit k Omega).symm).comp
     (residueFrobeniusToLimit k Omega)
 

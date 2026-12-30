@@ -303,12 +303,13 @@ theorem exists_sUnitKummerChosenBasePlaces
     · obtain ⟨i, hi⟩ := ht
       calc
         t.card ≤ q := by
-          simpa using t.card_le_univ
+          simpa only [Fintype.card_fin] using t.card_le_univ
         _ = (B i).card := (hBcard i).symm
         _ ≤ (t.biUnion B).card :=
           Finset.card_le_card
             (Finset.subset_biUnion_of_mem B hi)
-    · simp [Finset.not_nonempty_iff_eq_empty.mp ht]
+    · simp only [Finset.not_nonempty_iff_eq_empty.mp ht, Finset.card_empty, Finset.biUnion_empty,
+        Std.le_refl]
   obtain ⟨f, hf, hfB⟩ :=
     (Finset.all_card_le_biUnion_card_iff_existsInjective' B).mp
       hHall
@@ -478,7 +479,7 @@ theorem sUnitKummerChosenBasePlaces_valuation_natCast_eq_one
         (K := K) (Omega := Omega) E n hmu
         p v hp hv hn r eG S i)
       hnotSupport
-  simpa [nUnit] using hunit
+  exact hunit
 
 end FinitePlaces
 

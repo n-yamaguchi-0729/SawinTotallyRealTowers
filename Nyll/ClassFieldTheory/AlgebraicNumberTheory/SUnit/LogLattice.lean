@@ -57,9 +57,9 @@ noncomputable def reducedLog :
       ReducedLogSpace (K := K) S where
   toFun x :=
     (fun w =>
-      w.1.mult *
+      w.val.mult *
         Real.log
-          (w.1
+          (w.val
             (((Additive.toMul x :
               SUnitGroup (K := K) S) : Kˣ) : K)),
       fun v =>
@@ -68,7 +68,7 @@ noncomputable def reducedLog :
   map_zero' := by
     apply Prod.ext
     · ext w
-      change w.1.mult * Real.log (w.1 (1 : K)) = 0
+      change w.val.mult * Real.log (w.val (1 : K)) = 0
       rw [map_one, Real.log_one, mul_zero]
     · ext v
       change
@@ -77,7 +77,8 @@ noncomputable def reducedLog :
   map_add' x y := by
     apply Prod.ext
     · ext w
-      simp [Real.log_mul, mul_add]
+      simp only [toMul_add, Subgroup.coe_mul, Units.val_mul, map_mul, Prod.mk_add_mk, Pi.add_apply]
+      rw [Real.log_mul, mul_add] <;> exact (map_ne_zero w.val).mpr (Units.ne_zero _)
     · ext v
       change
         (divisorCoordinate (K := K) S
@@ -332,7 +333,8 @@ instance instDiscreteTopology_reducedLogLattice :
         NumberField.Units.logEmbedding K u =
           (z : ReducedLogSpace (K := K) S).1 := by
       rw [← hxlog, ← hu]
-      simp [fromNumberFieldUnitsLinearMap]
+      simp only [fromNumberFieldUnitsLinearMap, AddMonoidHom.coe_toIntLinearMap,
+        MonoidHom.toAdditive_apply_apply, reducedLog_fst_fromNumberFieldUnits, ofMul_toMul]
     have hunitmem :
         NumberField.Units.logEmbedding K u ∈
           NumberField.Units.unitLattice K := by
@@ -367,7 +369,7 @@ instance instDiscreteTopology_reducedLogLattice :
     have hz0 : z = 0 := by
       simpa using hz
     subst z
-    simp [Metric.mem_ball, hδpos]
+    simp only [Set.mem_preimage, ZeroMemClass.coe_zero, Metric.mem_ball, dist_self, hδpos]
 
 /-- The integral rank of the reduced logarithmic lattice is the
 Dirichlet unit rank plus the number of finite places in `S`. -/
@@ -403,7 +405,8 @@ theorem finrank_reducedLogSpace :
     Module.finrank ℝ (ReducedLogSpace (K := K) S) =
       NumberField.Units.rank K + S.card := by
   classical
-  simp [NumberField.Units.rank]
+  simp only [finrank_prod, finrank_fintype_fun_eq_card, ne_eq, Fintype.card_subtype_compl,
+    Fintype.card_unique, Fintype.card_coe, NumberField.Units.rank]
 
 /-- The reduced logarithmic lattice spans its whole real ambient
 space. -/
@@ -464,7 +467,7 @@ noncomputable def coordinateSum :
     FullLogSpace (K := K) S →ₗ[ℝ] ℝ where
   toFun z := ∑ p, z p
   map_add' x y := by
-    simp [Finset.sum_add_distrib]
+    simp only [Pi.add_apply, Finset.sum_add_distrib, Fintype.sum_sum_type, Finset.univ_eq_attach]
   map_smul' c x := by
     change
       (∑ p : LogPlace (K := K) S, c * x p) =
@@ -502,7 +505,9 @@ noncomputable def fullLogAmbient :
         map_one, Real.log_one, mul_zero, Pi.zero_apply]
   map_add' x y := by
     ext p
-    cases p <;> simp [Real.log_mul, mul_add]
+    cases p <;>
+      simp only [toMul_add, Subgroup.coe_mul, Units.val_mul, map_mul,
+        ne_eq, map_eq_zero, Units.ne_zero, not_false_eq_true, Real.log_mul, mul_add, Pi.add_apply]
 
 @[simp]
 theorem fullLogAmbient_infinite
@@ -564,7 +569,7 @@ theorem finprod_finitePlace_eq_prod_adicAbv
   · intro v hv
     by_contra hnot
     apply hv
-    simp [x.property v hnot]
+    simp only [x.property v hnot, map_one, NNReal.coe_one]
 
 /-- Logarithmic form of the product formula, restricted to the places
 of the `S`-unit theorem. -/
@@ -672,7 +677,7 @@ noncomputable def forgetDistinguishedLog :
     LogHyperplane (K := K) S →ₗ[ℝ]
       ReducedLogSpace (K := K) S where
   toFun z :=
-    (fun w => (z : FullLogSpace (K := K) S) (Sum.inl w.1),
+    (fun w => (z : FullLogSpace (K := K) S) (Sum.inl w.val),
       fun v =>
         (z : FullLogSpace (K := K) S) (Sum.inr v) /
           finiteLogWeight (K := K) S v)
@@ -681,7 +686,7 @@ noncomputable def forgetDistinguishedLog :
     · ext w
       rfl
     · ext v
-      simp [add_div]
+      exact add_div _ _ _
   map_smul' c x := by
     apply Prod.ext
     · ext w
@@ -707,8 +712,8 @@ theorem forgetDistinguishedLog_injective :
           {w : NumberField.InfinitePlace K //
             w ≠
               NumberField.Units.dirichletUnitTheorem.w₀},
-        (x : FullLogSpace (K := K) S) (Sum.inl w.1) =
-          (y : FullLogSpace (K := K) S) (Sum.inl w.1) := by
+        (x : FullLogSpace (K := K) S) (Sum.inl w.val) =
+          (y : FullLogSpace (K := K) S) (Sum.inl w.val) := by
     intro w
     exact congrFun (congrArg Prod.fst hxy) w
   have hfin :
@@ -738,7 +743,7 @@ theorem forgetDistinguishedLog_injective :
                       w ≠
                         NumberField.Units.dirichletUnitTheorem.w₀},
                   (x : FullLogSpace (K := K) S)
-                    (Sum.inl v.1)) +
+                    (Sum.inl v.val)) +
               ∑ v : S,
                 (x : FullLogSpace (K := K) S)
                   (Sum.inr v) = 0 := by
@@ -759,7 +764,7 @@ theorem forgetDistinguishedLog_injective :
                       w ≠
                         NumberField.Units.dirichletUnitTheorem.w₀},
                   (y : FullLogSpace (K := K) S)
-                    (Sum.inl v.1)) +
+                    (Sum.inl v.val)) +
               ∑ v : S,
                 (y : FullLogSpace (K := K) S)
                   (Sum.inr v) = 0 := by
@@ -777,13 +782,13 @@ theorem forgetDistinguishedLog_injective :
                   w ≠
                     NumberField.Units.dirichletUnitTheorem.w₀},
               (x : FullLogSpace (K := K) S)
-                (Sum.inl v.1)) =
+                (Sum.inl v.val)) =
               ∑ v :
                 {w : NumberField.InfinitePlace K //
                   w ≠
                     NumberField.Units.dirichletUnitTheorem.w₀},
                 (y : FullLogSpace (K := K) S)
-                  (Sum.inl v.1) := by
+                  (Sum.inl v.val) := by
           apply Finset.sum_congr rfl
           intro v _
           exact hinf v
@@ -843,13 +848,13 @@ theorem forgetDistinguishedLog_surjective :
               z.1 v) -
             ∑ v : S,
               finiteLogWeight (K := K) S v * z.2 v := by
-      simp [completed]
+      simp only [ne_eq, Finset.univ_eq_attach, ↓reduceDIte, completed]
     have hinf :
         (∑ v :
             {w : NumberField.InfinitePlace K //
               w ≠
                 NumberField.Units.dirichletUnitTheorem.w₀},
-          completed (Sum.inl v.1)) =
+          completed (Sum.inl v.val)) =
           ∑ v :
             {w : NumberField.InfinitePlace K //
               w ≠
@@ -857,7 +862,8 @@ theorem forgetDistinguishedLog_surjective :
             z.1 v := by
       apply Finset.sum_congr rfl
       intro v _
-      simp [completed, v.property]
+      simp only [ne_eq, Finset.univ_eq_attach, v.property, ↓reduceDIte, Subtype.coe_eta,
+        completed]
     have hfin :
         (∑ v : S, completed (Sum.inr v)) =
           ∑ v : S,
@@ -870,10 +876,11 @@ theorem forgetDistinguishedLog_surjective :
   refine ⟨y, ?_⟩
   apply Prod.ext
   · ext w
-    simp [forgetDistinguishedLog, y, completed, w.property]
+    change completed (Sum.inl w.val) = z.1 w
+    dsimp only [completed]
+    rw [dite_eq_right w.property]
   · ext v
-    simp [forgetDistinguishedLog, y, completed,
-      finiteLogWeight_ne_zero (K := K) S v]
+    exact mul_div_cancel_left₀ (z.2 v) (finiteLogWeight_ne_zero (K := K) S v)
 
 /-- Removing the distinguished infinite coordinate and rescaling the
 finite coordinates is a real linear equivalence. -/

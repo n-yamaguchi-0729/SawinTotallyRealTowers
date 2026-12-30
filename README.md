@@ -1,26 +1,44 @@
-# Sawin's totally real towers (Lean 4.36.0)
+# Sawin’s totally real towers
 
-[![Lean](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/lean.yml/badge.svg)](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/lean.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Lean verification](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/lean.yml)
+[![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0-235E77)](lean-toolchain)
+[![Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-4B6A54)](LICENSE)
 
-This Lean component of [NYLL](https://github.com/n-yamaguchi-0729/NYLL) develops Sawin’s theorem on totally real fields
-of unbounded degree and bounded root discriminant, together with Martinet’s
-corollary and Shafarevich’s relation-rank bound. The [mathematical guide](https://n-yamaguchi-0729.github.io/NYLL/libraries/sawin-totally-real-towers/) describes these
-three results and their relationship to the formalized benchmark statements.
+[Mathematical guide](https://n-yamaguchi-0729.github.io/NYLL/libraries/sawin-totally-real-towers/) · [Entry points](Nyll/All.lean) · [Full NYLL collection](https://github.com/n-yamaguchi-0729/NYLL) · [Source browser](https://n-yamaguchi-0729.github.io/NYLL/browse/)
 
-## Main results
+This Lean library studies how slowly the discriminant can grow as the
+degree of a totally real number field increases. Sawin’s construction
+keeps a single infinite set of primes completely split. A separate theorem
+places fields of arbitrarily large degree in one Galois tower.
 
-| Result | Mathematical content |
-| --- | --- |
-| [Sawin's totally real tower](Nyll/SawinTotallyRealTowers/SawinTotallyRealTower.lean) | One infinite prime set splits completely in totally real fields of unbounded degree with root discriminant at most 255255. |
-| [Martinet's discriminant bound](Nyll/SawinTotallyRealTowers/MartinetCorollary.lean) | Totally real fields of arbitrarily large degree satisfy a uniform exponential discriminant bound. |
-| [Shafarevich's relation-rank bound](Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ShafarevichRelationRankBound.lean) | For odd `p`, bounds the relation rank of the maximal everywhere-unramified pro-`p` Galois group by its generator rank, the unit rank, and the roots-of-unity correction. |
+## Towers and relation ranks
 
-## Public API
+### [Sawin’s totally real fields with a common infinite set of split primes](Nyll/SawinTotallyRealTowers/SawinTotallyRealTower.lean#L45)
 
-Use [leanprover/lean4:v4.36.0](lean-toolchain) and the Mathlib revision pinned in
-[lake-manifest.json](lake-manifest.json). Add this dependency to your project’s
-lakefile.toml:
+There is a uniform bound B and an infinite set Q of rational primes congruent to 1 modulo 4 such that totally real number fields of arbitrarily large degree have root discriminant at most B and split every prime of Q completely.
+
+The existence statement is unconditional. Both B and Q are chosen before the lower bound on the degree. The proof takes B = 255255. The conclusion supplies a field for each degree bound.
+
+### [A uniform discriminant bound in a single Galois tower](Nyll/SawinTotallyRealTowers/MartinetCorollary.lean#L28)
+
+One totally real Galois extension L of ℚ contains finite Galois subextensions of unbounded degree. Every finite Galois subextension E satisfies $|\operatorname{disc}(E)| \le 255255^{[E : \mathbf Q]}$.
+
+The theorem constructs L inside an algebraic closure of ℚ. The bound applies to every finite Galois layer inside this L. The numerical constant is a witness from the construction.
+
+### [Shafarevich’s relation-rank bound for odd primes](Nyll/SawinTotallyRealTowers/UnramifiedProPRelationRank/RelationRank/ShafarevichRelationRankBound.lean#L79)
+
+Let G be the Galois group of the maximal everywhere-unramified pro-p extension of F. Continuous H²(G, 𝔽ₚ) is finite dimensional, with dimension at most d(G) + r₁ + r₂ − 1 + δ. Here d(G) is the minimum number of topological generators and r₁ and r₂ count real and complex places.
+
+Let F be a number field and p an odd prime. The coefficient action is trivial. Set δ = 1 when F contains a primitive pth root of unity and δ = 0 otherwise. The odd-prime restriction excludes its direct use in a pro-2 tower.
+
+## Use this library
+
+The [toolchain](lean-toolchain) selects **Lean 4.37.0**. The
+[manifest](lake-manifest.json) pins [Mathlib](https://github.com/leanprover-community/mathlib4/tree/b19a33db3379b26e9dd8e640ee93c4f0548fca0a) at `b19a33db3379` and [Stacks](https://github.com/n-yamaguchi-0729/Stacks/tree/eb0a4de82637b391b4d9847df34c25de628507db) at `eb0a4de82637`.
+Use one `Nyll` dependency per project. To combine distributions, use
+[NYLL](https://github.com/n-yamaguchi-0729/NYLL) instead.
+
+Add this block to the consuming project's `lakefile.toml`.
 
 ```toml
 [[require]]
@@ -29,49 +47,43 @@ git = "https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers.git"
 rev = "main"
 ```
 
-Run `lake update Nyll`, then commit your generated lake-manifest.json to retain
-the resolved revisions. Import the library in a Lean file:
+Run `lake update Nyll` in the consuming project and commit its generated
+`lake-manifest.json` to keep the resolved revisions. For the entire
+distribution use `import Nyll`. For a narrower import, choose the line
+you need from these examples.
 
 ```lean
 import Nyll.SawinTotallyRealTowers.All
 ```
 
-The standalone distributions share the package name Nyll. Choose one distribution;
-for several libraries together, use [NYLL](https://github.com/n-yamaguchi-0729/NYLL).
+## Build and verification
 
-To build a checkout of this repository, run from its root:
+Run these commands from the root of a checkout with the committed manifest.
 
 ```sh
 lake exe cache get
-lake --wfail build
+lake --wfail build +Nyll
 ```
 
-## Verification
+The first command fetches Mathlib’s cache. The second builds the `Nyll`
+entry point and its imports with warnings treated as failures. This edition
+contains **1,894 Lean source files** and depends on **577 Stacks modules**
+through direct and transitive imports. These are source counts.
 
-The accepted [Martinet and Shafarevich Lean Eval submissions](https://github.com/leanprover/lean-eval-submissions/blob/main/results/n-yamaguchi-0729.json)
-and the [earlier Sawin proof](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/blob/3a455e1aa9140dbbe7b7d68f508392a69c86d0f4/Lean4/SawinTotallyRealTowers/SawinTotallyRealTower.lean#L31)
-concern earlier revisions.
+For verification, check the Lean build, the declaration audit, NanoDa and
+Lean kernel replay in the [workflow](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/lean.yml).
+Inspect the run for the exact commit and the outcome of each stage.
+The Lean declarations specify the statements and assumptions.
+Their mathematical interpretation requires separate review.
 
-[CI](.github/workflows/lean.yml) builds the current import closure with warnings
-as errors and verifies proofs with NanoDa and the Lean kernel. It checks the
-Formal Conjectures and Martinet benchmark statements, and the public
-Shafarevich theorem. The latter has a different interface from the accepted
-submission. See the [verification notes](.github/verification/README.md)
-for the source audit and verification commands.
+## Authorship and license
 
-## Authorship
-
-All original code in this library is written by OpenAI Codex.
-
-[Naganori Yamaguchi](https://github.com/n-yamaguchi-0729) sets the mathematical
-goals and scope, directs development, and maintains the library.
-The benchmark statements and their source licenses are credited in the
-corresponding Lean files.
-
-## License
+[Naganori Yamaguchi](https://github.com/n-yamaguchi-0729) sets the mathematical goals and scope, directs development and maintains NYLL. OpenAI Codex wrote the original NYLL code under his direction.
 
 <!-- nyll-publication:credits:begin -->
-Apache License 2.0. See [LICENSE](LICENSE).
+Original NYLL code and documentation are copyright © 2026 Naganori Yamaguchi and released under the [Apache License 2.0](LICENSE), except where a file specifies otherwise. See [NOTICE](NOTICE) for third-party credits. Upstream authors retain their rights. An absent copyright notice does not transfer ownership to NYLL.
 
-Additional source-specific credits are preserved in [NOTICE](NOTICE).
+The source history includes work from [Anthropic’s Fermat’s Last Theorem project](https://github.com/anthropics/fermats-last-theorem), earlier FLT contributors and Mathlib. The source maps in this distribution preserve the upstream notices and earlier attributions.
+
+The benchmark statements retain their source credits and license notices in the Lean files and in NOTICE.
 <!-- nyll-publication:credits:end -->

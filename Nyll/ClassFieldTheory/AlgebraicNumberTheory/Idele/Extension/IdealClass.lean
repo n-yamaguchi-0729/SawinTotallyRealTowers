@@ -96,11 +96,11 @@ theorem localOrder_finitePlaceAdicCompletionMap
     (W : {W : HeightOneSpectrum (𝓞 L) //
       finitePlaceBelow (K := K) W = w})
     (x : (w.adicCompletion K)ˣ) :
-    (FiniteIdeleGroup.localOrder W.1
+    (FiniteIdeleGroup.localOrder W.val
       (Units.map
         (finitePlaceAdicCompletionMap K L w W).toMonoidHom
         x)).toAdd =
-      (w.asIdeal.ramificationIdx' W.1.asIdeal : ℤ) *
+      (W.val.asIdeal.ramificationIdx (𝓞 K) : ℤ) *
         (FiniteIdeleGroup.localOrder w x).toAdd := by
   rw [FiniteIdeleGroup.localOrder_apply,
     FiniteIdeleGroup.localOrder_apply]
@@ -110,7 +110,7 @@ theorem localOrder_finitePlaceAdicCompletionMap
         (Valued.v
           (finitePlaceAdicCompletionMap K L w W
             (x : w.adicCompletion K))) =
-      (w.asIdeal.ramificationIdx' W.1.asIdeal : ℤ) *
+      (W.val.asIdeal.ramificationIdx (𝓞 K) : ℤ) *
         -WithZero.log (Valued.v (x : w.adicCompletion K))
   rw [finitePlaceAdicCompletionMap_valued, WithZero.log_pow, nsmul_eq_mul, mul_neg]
 
@@ -152,7 +152,7 @@ theorem count_extension_prime
     FractionalIdeal.count L W
       ((extension K L (finitePrimeFractionalIdeal w) : NumberFieldFractionalIdealGroup L) :
         FractionalIdeal (nonZeroDivisors (𝓞 L)) L) =
-      (w.asIdeal.ramificationIdx' W.asIdeal : ℤ) := by
+      (W.asIdeal.ramificationIdx (𝓞 K) : ℤ) := by
   let : W.asIdeal.LiesOver w.asIdeal := by
     constructor
     exact congrArg HeightOneSpectrum.asIdeal hW.symm
@@ -164,12 +164,8 @@ theorem count_extension_prime
     Ideal.count_associates_factors_eq
       hmap W.isPrime W.ne_bot]
   norm_cast
-  rw [←
-    Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count
-      w.asIdeal W.asIdeal hmap]
-  exact
-    (Ideal.ramificationIdx'_eq_ramificationIdx
-      w.asIdeal W.asIdeal w.ne_bot).symm
+  exact (Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count
+    w.asIdeal W.asIdeal hmap).symm
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 /-- A prime below a different place has zero exponent after extension. -/
@@ -210,8 +206,7 @@ theorem count_extension_factorization
       ((extension K L
           (factorization exps) : NumberFieldFractionalIdealGroup L) :
         FractionalIdeal (nonZeroDivisors (𝓞 L)) L) =
-      ((_root_.finitePlaceBelow
-          (K := K) W).asIdeal.ramificationIdx' W.asIdeal : ℤ) *
+      (W.asIdeal.ramificationIdx (𝓞 K) : ℤ) *
         exps.toAdd
           (_root_.finitePlaceBelow (K := K) W) := by
   classical
@@ -276,8 +271,7 @@ theorem count_extension
     FractionalIdeal.count L W
       ((extension K L I : NumberFieldFractionalIdealGroup L) :
         FractionalIdeal (nonZeroDivisors (𝓞 L)) L) =
-      ((_root_.finitePlaceBelow
-          (K := K) W).asIdeal.ramificationIdx' W.asIdeal : ℤ) *
+      (W.asIdeal.ramificationIdx (𝓞 K) : ℤ) *
         FractionalIdeal.count K
           (_root_.finitePlaceBelow (K := K) W)
           (I : FractionalIdeal
@@ -361,7 +355,7 @@ theorem ideal_map_isPrincipal_of_extendedHom_eq_one
     simp only [MonoidHom.one_apply] at hclass
     have hprincipal :=
       (mk0_eq_one_iff
-        (extendedIdeal A B I₀).2).mp hclass
+        (extendedIdeal A B I₀).property).mp hclass
     simpa [extendedIdeal, I₀] using hprincipal
 
 /-- Triviality of the class-group extension map is exactly the
@@ -403,10 +397,10 @@ theorem extension_infiniteComponent
         Algebra.IsIntegral.of_finite K L
       let v :=
         _root_.infinitePlaceBelow (K := K) W
-      letI : W.1.LiesOver v.1 := ⟨rfl⟩
+      letI : W.val.LiesOver v.val := ⟨rfl⟩
       Units.map
         (AbsoluteValue.Completion.map
-          v.1 W.1)
+          v.val W.val)
         (infiniteComponent v a) := by
   let : Algebra.IsIntegral K L :=
     Algebra.IsIntegral.of_finite K L
@@ -414,7 +408,7 @@ theorem extension_infiniteComponent
     Algebra.IsSeparable.of_integral K L
   let v :=
     _root_.infinitePlaceBelow (K := K) W
-  let : W.1.LiesOver v.1 := ⟨rfl⟩
+  let : W.val.LiesOver v.val := ⟨rfl⟩
   apply Units.ext
   change
     (ContinuousMulEquiv.piUnits (IdeleGroup.infinitePart (extension K L a)) W :
@@ -447,7 +441,7 @@ theorem extension_infiniteComponent
         ((infiniteComponent v a : v.Completion) ⊗ₜ[K] (1 : L))
         ⟨W, rfl⟩ =
       AbsoluteValue.Completion.map
-        v.1 W.1
+        v.val W.val
         (infiniteComponent v a : v.Completion)
   simpa only [map_one, mul_one] using
     (_root_.infinitePlaceTensorRingEquivAbove_tmul
@@ -498,8 +492,7 @@ theorem extension_localOrder
     (W : HeightOneSpectrum (𝓞 L)) :
     (FiniteIdeleGroup.localOrder W
       (finiteComponent W (extension K L a))).toAdd =
-      ((_root_.finitePlaceBelow
-          (K := K) W).asIdeal.ramificationIdx' W.asIdeal : ℤ) *
+      (W.asIdeal.ramificationIdx (𝓞 K) : ℤ) *
         (FiniteIdeleGroup.localOrder
           (_root_.finitePlaceBelow (K := K) W)
           (finiteComponent
@@ -529,8 +522,7 @@ theorem fractionalIdeal_extension
             (IdeleGroup.finiteCoordinates (extension K L a))) : NumberFieldFractionalIdealGroup L) :
           FractionalIdeal
             (nonZeroDivisors (𝓞 L)) L) =
-      ((_root_.finitePlaceBelow
-          (K := K) W).asIdeal.ramificationIdx' W.asIdeal : ℤ) *
+      (W.asIdeal.ramificationIdx (𝓞 K) : ℤ) *
         FractionalIdeal.count K
           (_root_.finitePlaceBelow (K := K) W)
           (((NumberFieldFractionalIdealGroup.factorization (K := K))
@@ -606,17 +598,17 @@ theorem extension_self :
     have hmap
         (v : InfinitePlace K)
         (hv : v = W)
-        [hov : W.1.LiesOver v.1] :
+        [hov : W.val.LiesOver v.val] :
         Units.map
             (AbsoluteValue.Completion.map
-              v.1 W.1).toMonoidHom
+              v.val W.val).toMonoidHom
             (infiniteComponent v a) =
           infiniteComponent W a := by
       subst v
       apply Units.ext
       change
         AbsoluteValue.Completion.map
-            W.1 W.1
+            W.val W.val
             (infiniteComponent W a : W.Completion) =
           (infiniteComponent W a : W.Completion)
       exact
@@ -693,30 +685,30 @@ theorem extension_comp
     have hmap
         (v' : InfinitePlace K)
         (hv' : v' = v)
-        [hVv : V.1.LiesOver v'.1]
-        [hWV : W.1.LiesOver V.1]
-        [hWv : W.1.LiesOver v.1] :
+        [hVv : V.val.LiesOver v'.val]
+        [hWV : W.val.LiesOver V.val]
+        [hWv : W.val.LiesOver v.val] :
         Units.map
             (AbsoluteValue.Completion.map
-              V.1 W.1).toMonoidHom
+              V.val W.val).toMonoidHom
             (Units.map
               (AbsoluteValue.Completion.map
-                v'.1 V.1).toMonoidHom
+                v'.val V.val).toMonoidHom
               (infiniteComponent v' a)) =
           Units.map
             (AbsoluteValue.Completion.map
-              v.1 W.1).toMonoidHom
+              v.val W.val).toMonoidHom
             (infiniteComponent v a) := by
       subst v'
       apply Units.ext
       change
         AbsoluteValue.Completion.map
-            V.1 W.1
+            V.val W.val
             (AbsoluteValue.Completion.map
-              v.1 V.1
+              v.val V.val
               (infiniteComponent v a : v.Completion)) =
           AbsoluteValue.Completion.map
-            v.1 W.1
+            v.val W.val
             (infiniteComponent v a : v.Completion)
       exact
         _root_.infinitePlaceCompletionMap_comp_apply

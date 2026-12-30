@@ -68,7 +68,7 @@ private theorem isValuativeTopology_of_valued_ofValuation'
     apply hδ
     exact
       (ValuativeRel.valuation_lt_symm_orderMonoidIso
-        vL δ.1 z).1
+        vL δ.val z).1
         (by simpa using hz)
   · rintro ⟨γ, hγ⟩
     refine
@@ -120,7 +120,7 @@ theorem continuous_laurentSeries_ofPowerSeries
     simp only [U, Set.mem_iInter, Set.mem_ofPred_eq] at hf
     exact hf n (Finset.mem_range.mpr hn)
   change (Valued.v : Valuation k⸨X⸩ ℤᵐ⁰).restrict
-    ((f : k⟦X⟧) : k⸨X⸩) < γ.1
+    ((f : k⟦X⟧) : k⸨X⸩) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding]
   exact lt_of_le_of_lt
     ((LaurentSeries.intValuation_le_iff_coeff_lt_eq_zero k f).2 hcoeff)

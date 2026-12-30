@@ -46,7 +46,7 @@ noncomputable def mathlibGlobalArtin
     (K : Type u) [Field K] [NumberField K] :
     NumberField.IdeleClassGroup (𝓞 K) K →ₜ*
       Field.absoluteGaloisGroupAbelianization K :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (mathlibIdeleClassConnectedQuotientEquivAbelianization K)).comp
     { toMonoidHom := QuotientGroup.mk'
         (Subgroup.connectedComponentOfOne (NumberField.IdeleClassGroup (𝓞 K) K))

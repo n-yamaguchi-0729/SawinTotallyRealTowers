@@ -419,8 +419,8 @@ abbrev ApproximationPlace (m : Modulus K) :=
 /-- The absolute value represented by an approximation place. -/
 abbrev approximationAbsoluteValue (m : Modulus K) :
     ApproximationPlace m → AbsoluteValue K ℝ
-  | Sum.inl v => NumberField.HeightOneSpectrum.adicAbv K v.1
-  | Sum.inr w => w.1
+  | Sum.inl v => NumberField.HeightOneSpectrum.adicAbv K v.val
+  | Sum.inr w => w.val
 
 theorem adicAbv_not_isEquiv_of_ne
     {v w : HeightOneSpectrum (𝓞 K)} (hvw : v ≠ w) :
@@ -448,14 +448,14 @@ theorem adicAbv_not_isEquiv_of_ne
 
 theorem adicAbv_not_isEquiv_infinitePlace
     (v : HeightOneSpectrum (𝓞 K)) (w : InfinitePlace K) :
-    ¬ (NumberField.HeightOneSpectrum.adicAbv K v).IsEquiv w.1 := by
+    ¬ (NumberField.HeightOneSpectrum.adicAbv K v).IsEquiv w.val := by
   intro h
   have hle :
-      w.1 ((2 : ℕ) : K) ≤ 1 :=
+      w.val ((2 : ℕ) : K) ≤ 1 :=
     h.le_one_iff.mp
       (NumberField.HeightOneSpectrum.adicAbv_natCast_le_one K v 2)
   have hw :
-      w.1 ((2 : ℕ) : K) = (2 : ℝ) :=
+      w.val ((2 : ℕ) : K) = (2 : ℝ) :=
     NumberField.InfinitePlace.map_natCast w 2
   have hfalse : (2 : ℝ) ≤ 1 := hw ▸ hle
   norm_num at hfalse
@@ -465,10 +465,10 @@ theorem approximationAbsoluteValue_isNontrivial
     ∀ i, (approximationAbsoluteValue m i).IsNontrivial
   | Sum.inl v => by
       change
-        (NumberField.HeightOneSpectrum.adicAbv K v.1).IsNontrivial
-      exact adicAbv_isNontrivial v.1
+        (NumberField.HeightOneSpectrum.adicAbv K v.val).IsNontrivial
+      exact adicAbv_isNontrivial v.val
   | Sum.inr w => by
-      change w.1.IsNontrivial
+      change w.val.IsNontrivial
       exact w.isNontrivial
 
 theorem approximationAbsoluteValue_pairwise
@@ -486,24 +486,24 @@ theorem approximationAbsoluteValue_pairwise
           apply hij
           exact congrArg Sum.inl (Subtype.ext hvw)
       | inr w =>
-          exact adicAbv_not_isEquiv_infinitePlace v.1 w
+          exact adicAbv_not_isEquiv_infinitePlace v.val w
   | inr v =>
       cases j with
       | inl w =>
           exact fun h =>
-            adicAbv_not_isEquiv_infinitePlace w.1 v h.symm
+            adicAbv_not_isEquiv_infinitePlace w.val v h.symm
       | inr w =>
           intro h
           apply hij
           congr
-          change v.1.IsEquiv w.1 at h
+          change v.val.IsEquiv w.val at h
           exact
             (InfinitePlace.eq_iff_isEquiv (K := K)).mpr h
 
 /-- The corresponding product of local completions. -/
 abbrev approximationCompletion (m : Modulus K) :
     ApproximationPlace m → Type _
-  | Sum.inl v => v.1.adicCompletion K
+  | Sum.inl v => v.val.adicCompletion K
   | Sum.inr w => w.Completion
 
 noncomputable instance approximationCompletionTopologicalSpace
@@ -518,9 +518,9 @@ def approximationCompletionMap (m : Modulus K) :
         approximationCompletion m i
   | Sum.inl v =>
       fun x =>
-        FinitePlace.embedding v.1
+        FinitePlace.embedding v.val
           (WithAbs.equiv
-            (NumberField.HeightOneSpectrum.adicAbv K v.1) x)
+            (NumberField.HeightOneSpectrum.adicAbv K v.val) x)
   | Sum.inr w => fun x => (x : w.Completion)
 
 theorem denseRange_finiteApproximationCompletionMap
@@ -571,16 +571,16 @@ theorem continuous_finiteApproximationCompletionMap
 theorem denseRange_approximationCompletionMap
     (m : Modulus K) :
     ∀ i, DenseRange (approximationCompletionMap m i)
-  | Sum.inl v => denseRange_finiteApproximationCompletionMap v.1
+  | Sum.inl v => denseRange_finiteApproximationCompletionMap v.val
   | Sum.inr w =>
-      AbsoluteValue.Completion.denseRange_coe w.1
+      AbsoluteValue.Completion.denseRange_coe w.val
 
 theorem continuous_approximationCompletionMap
     (m : Modulus K) :
     ∀ i, Continuous (approximationCompletionMap m i)
-  | Sum.inl v => continuous_finiteApproximationCompletionMap v.1
+  | Sum.inl v => continuous_finiteApproximationCompletionMap v.val
   | Sum.inr w =>
-      AbsoluteValue.Completion.continuous_coe w.1
+      AbsoluteValue.Completion.continuous_coe w.val
 
 /-- The diagonal embedding into the finite product of the relevant
 completions. -/
@@ -595,7 +595,7 @@ def approximationEmbedding (m : Modulus K) :
 theorem approximationEmbedding_finite
     (m : Modulus K) (x : K) (v : ↥m.finitePart.support) :
     approximationEmbedding m x (Sum.inl v) =
-      FinitePlace.embedding v.1 x :=
+      FinitePlace.embedding v.val x :=
   rfl
 
 @[simp]
@@ -645,8 +645,8 @@ theorem val_mem_unitRatioSet
 def approximationTarget (m : Modulus K) (a : IdeleGroup K) :
     ∀ i : ApproximationPlace m, Set (approximationCompletion m i)
   | Sum.inl v =>
-      unitRatioSet ((IdeleGroup.finiteCoordinates a) v.1)
-        (ClassFieldTheory.rayLocalHigherUnitGroup v.1 (m.finitePart v.1))
+      unitRatioSet ((IdeleGroup.finiteCoordinates a) v.val)
+        (ClassFieldTheory.rayLocalHigherUnitGroup v.val (m.finitePart v.val))
   | Sum.inr w =>
       unitRatioSet
         (ContinuousMulEquiv.piUnits (IdeleGroup.infinitePart a) w)
@@ -657,10 +657,10 @@ theorem isOpen_approximationTarget
     ∀ i, IsOpen (approximationTarget m a i)
   | Sum.inl v => by
       change IsOpen
-        (unitRatioSet ((IdeleGroup.finiteCoordinates a) v.1)
-          (ClassFieldTheory.rayLocalHigherUnitGroup v.1 (m.finitePart v.1)))
+        (unitRatioSet ((IdeleGroup.finiteCoordinates a) v.val)
+          (ClassFieldTheory.rayLocalHigherUnitGroup v.val (m.finitePart v.val)))
       exact isOpen_unitRatioSet _ _
-        (ClassFieldTheory.isOpen_rayLocalHigherUnitGroup v.1 (m.finitePart v.1))
+        (ClassFieldTheory.isOpen_rayLocalHigherUnitGroup v.val (m.finitePart v.val))
   | Sum.inr w => by
       change IsOpen
         (unitRatioSet
@@ -684,7 +684,7 @@ neighborhoods. -/
 def approximationTargetPoint
     (m : Modulus K) (a : IdeleGroup K) :
     (i : ApproximationPlace m) → approximationCompletion m i
-  | Sum.inl v => ((IdeleGroup.finiteCoordinates a) v.1 : v.1.adicCompletion K)
+  | Sum.inl v => ((IdeleGroup.finiteCoordinates a) v.val : v.val.adicCompletion K)
   | Sum.inr w =>
       (ContinuousMulEquiv.piUnits (IdeleGroup.infinitePart a) w : w.Completion)
 
@@ -887,7 +887,7 @@ theorem primeToRayClassProjection_ker (m : Modulus K) :
 theorem primeToRayClassProjection_surjective (m : Modulus K) :
     Function.Surjective (primeToRayClassProjection m) := by
   intro q
-  refine q.inductionOn' ?_
+  refine Quotient.inductionOn q ?_
   intro g
   have hg :
       g ∈ idelePrimeToModulusSubgroup m ⊔

@@ -39,7 +39,7 @@ def subgroupMulDistribMulActionOfStable
     [MulDistribMulAction G A] (V : Subgroup A)
     (hstable : ∀ (g : G) (a : A), a ∈ V → g • a ∈ V) :
     MulDistribMulAction G V where
-  smul g a := ⟨g • (a : A), hstable g a a.2⟩
+  smul g a := ⟨g • (a : A), hstable g a a.property⟩
   one_smul := by
     intro a
     apply Subtype.ext
@@ -84,7 +84,7 @@ def quotientMulDistribMulActionOfSubgroupStable
       mul_smul := mul_smul
       smul_mul := by
         intro g x y
-        refine Quotient.inductionOn₂' x y ?_
+        refine Quotient.inductionOn₂ x y ?_
         intro a b
         exact congrArg QuotientGroup.mk
           (MulDistribMulAction.smul_mul g a b)
@@ -288,7 +288,7 @@ theorem chosenNormalBasisPrincipalUnitSubgroupInclusion_range_eq_ker_quotient
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   constructor
   · rintro ⟨v, rfl⟩
-    exact v.2
+    exact v.property
   · intro ha
     exact ⟨⟨a, ha⟩, rfl⟩
 

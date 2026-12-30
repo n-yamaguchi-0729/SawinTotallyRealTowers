@@ -216,7 +216,7 @@ noncomputable def rationalCyclotomicDegreeData :
     DegreeData
       (SeparableClosure ℚ ≃ₐ[ℚ] SeparableClosure ℚ) where
   degree :=
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
       rationalCyclotomicZHatFieldGalEquivZHat).comp
         rationalAbsoluteGaloisRestrictionToCyclotomicZHat
   degree_surjective :=
@@ -990,7 +990,7 @@ theorem
       numberFieldSeparableClosureEmbedding K k =
         ((((x : E) : rationalCyclotomicZHatField) :
           SeparableClosure ℚ)) := by
-    have h := congrArg (fun y : C => y.1) hk
+    have h := congrArg (fun y : C => y.val) hk
     change numberFieldSeparableClosureEmbedding K k =
       ((((x : E) : rationalCyclotomicZHatField) :
         SeparableClosure ℚ)) at h
@@ -1169,17 +1169,10 @@ noncomputable instance
   let changeBase :
       (C ≃ₐ[K] C) →* (C ≃ₐ[A] C) :=
     { toFun := fun σ =>
-        { σ.toRingEquiv with
-          commutes' := by
-            intro y
-            have hy :
-                algebraMap K C (eK.symm y) =
-                  algebraMap A C y := by
-              simpa using heK (eK.symm y)
-            rw [← hy]
-            change σ (algebraMap K C (eK.symm y)) =
-              algebraMap K C (eK.symm y)
-            exact σ.commutes _ }
+        AlgEquiv.ofCommutes σ.toRingEquiv (fun y => by
+          obtain ⟨x, rfl⟩ := eK.surjective y
+          rw [← heK]
+          exact σ.commutes x)
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   have hchangeBase :
@@ -1488,17 +1481,10 @@ noncomputable instance
   let changeBase :
       (C ≃ₐ[K] C) →* (C ≃ₐ[A] C) :=
     { toFun := fun σ =>
-        { σ.toRingEquiv with
-          commutes' := by
-            intro y
-            have hy :
-                algebraMap K C (eK.symm y) =
-                  algebraMap A C y := by
-              simpa using heK (eK.symm y)
-            rw [← hy]
-            change σ (algebraMap K C (eK.symm y)) =
-              algebraMap K C (eK.symm y)
-            exact σ.commutes _ }
+        AlgEquiv.ofCommutes σ.toRingEquiv (fun y => by
+          obtain ⟨x, rfl⟩ := eK.surjective y
+          rw [← heK]
+          exact σ.commutes x)
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   have hchangeBase :
@@ -1735,17 +1721,10 @@ theorem numberFieldCyclotomicZHatCompositumRestriction_injective :
   let changeBase :
       (C ≃ₐ[K] C) →* (C ≃ₐ[A] C) :=
     { toFun := fun σ =>
-        { σ.toRingEquiv with
-          commutes' := by
-            intro y
-            have hy :
-                algebraMap K C (eK.symm y) =
-                  algebraMap A C y := by
-              simpa using heK (eK.symm y)
-            rw [← hy]
-            change σ (algebraMap K C (eK.symm y)) =
-              algebraMap K C (eK.symm y)
-            exact σ.commutes _ }
+        AlgEquiv.ofCommutes σ.toRingEquiv (fun y => by
+          obtain ⟨x, rfl⟩ := eK.surjective y
+          rw [← heK]
+          exact σ.commutes x)
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   have hchangeBase : Function.Injective changeBase := by

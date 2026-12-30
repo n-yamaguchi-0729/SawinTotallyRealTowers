@@ -161,7 +161,7 @@ theorem relativeIdeleSupportedToClass_surjective
       (relativeIdeleSupportedToClass
         (K := K) (L := L) S) := by
   intro q
-  refine q.inductionOn' ?_
+  refine q.inductionOn ?_
   intro g
   have hg :
       g ∈

@@ -54,7 +54,7 @@ theorem extensionInertia_commutes_of_mem_extensionSubgroup (D : DegreeData G)
         K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) * q =
       q * QuotientGroup.mk k := by
   revert hq
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro t hdt
   have htI : t ∈ D.fieldInertiaWithin K.field := by
     rw [← D.normalizedDegree_ker K]
@@ -140,7 +140,7 @@ theorem extensionNormalizedDegree_pow_of_degreeOne (D : DegreeData G)
     (φ : D.FrobeniusElements K L hLK)
     (hφ : D.frobeniusExponent K L hLK φ = 1)
     (n : ℕ) :
-    D.extensionNormalizedDegree K L hLK (φ.1 ^ n) =
+    D.extensionNormalizedDegree K L hLK (φ.val ^ n) =
       (Multiplicative.ofAdd (1 : ZHat)) ^ n := by
   rw [map_pow,
     D.extensionNormalizedDegree_frobenius_eq_pow K L hLK φ, hφ, pow_one]
@@ -154,7 +154,7 @@ def frobeniusPowerOfDegreeOne (D : DegreeData G)
     (φ : D.FrobeniusElements K L hLK)
     (hφ : D.frobeniusExponent K L hLK φ = 1)
     (n : ℕ) (hn : 0 < n) : D.FrobeniusElements K L hLK :=
-  ⟨φ.1 ^ n,
+  ⟨φ.val ^ n,
     ⟨n, hn, D.extensionNormalizedDegree_pow_of_degreeOne
       K L hLK φ hφ n⟩⟩
 
@@ -167,7 +167,7 @@ theorem frobeniusPowerOfDegreeOne_coe (D : DegreeData G)
     (φ : D.FrobeniusElements K L hLK)
     (hφ : D.frobeniusExponent K L hLK φ = 1)
     (n : ℕ) (hn : 0 < n) :
-    (D.frobeniusPowerOfDegreeOne K L hLK φ hφ n hn).1 = φ.1 ^ n :=
+    (D.frobeniusPowerOfDegreeOne K L hLK φ hφ n hn).val = φ.val ^ n :=
   rfl
 
 /-- If `P/K` is finite Galois and contained in `\widetilde L`, then `P`
@@ -239,9 +239,9 @@ theorem frobeniusPowerFixedField_le_finiteField (D : DegreeData G)
   let : IsClosed
       (extensionSubgroup K.field P.field P.below : Set K.field.toSubgroup) :=
     extensionSubgroup_isClosed K.field P.field P.below
-  have hrPpow : rP (φ.1 ^ n) = 1 := by
+  have hrPpow : rP (φ.val ^ n) = 1 := by
     rw [map_pow]
-    change (rP φ.1) ^ Nat.card R = 1
+    change (rP φ.val) ^ Nat.card R = 1
     exact pow_card_eq_one'
   let σ := D.frobeniusPowerOfDegreeOne K L hLK φ hφ n hn
   have hclosure :
@@ -250,7 +250,7 @@ theorem frobeniusPowerFixedField_le_finiteField (D : DegreeData G)
     apply Subgroup.topologicalClosure_minimal
     · rw [Subgroup.closure_le]
       intro z hz
-      have hz' : z = φ.1 ^ n := by simpa [σ] using hz
+      have hz' : z = φ.val ^ n := by simpa [σ] using hz
       subst z
       exact hrPpow
     · change IsClosed {x : Q | rP x = 1}
@@ -280,7 +280,7 @@ theorem frobeniusExponent_powerOfDegreeOne (D : DegreeData G)
           D.frobeniusExponent K L hLK
             (D.frobeniusPowerOfDegreeOne K L hLK φ hφ n hn) =
           D.extensionNormalizedDegree K L hLK
-            (D.frobeniusPowerOfDegreeOne K L hLK φ hφ n hn).1 :=
+            (D.frobeniusPowerOfDegreeOne K L hLK φ hφ n hn).val :=
         (D.extensionNormalizedDegree_frobenius_eq_pow K L hLK
           (D.frobeniusPowerOfDegreeOne K L hLK φ hφ n hn)).symm
       _ = (Multiplicative.ofAdd (1 : ZHat)) ^ n :=
@@ -300,27 +300,27 @@ private theorem frobeniusClosure_power_mul_le (D : DegreeData G)
       (D.frobeniusClosure K L hLK
         (D.frobeniusPowerOfDegreeOne K L hLK φ hφ n hn)).toSubgroup := by
   let Q := K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK
-  let x : Q := φ.1 ^ n
+  let x : Q := φ.val ^ n
   let C : ClosedSubgroup Q := closedSubgroupGenerated ({x} : Set Q)
   have hxC : x ∈ C.toSubgroup :=
     Subgroup.le_topologicalClosure _
       (Subgroup.subset_closure (Set.mem_singleton x))
-  have hpowC : φ.1 ^ (n * m) ∈ C.toSubgroup := by
+  have hpowC : φ.val ^ (n * m) ∈ C.toSubgroup := by
     rw [pow_mul]
     exact C.toSubgroup.pow_mem hxC m
   change (closedSubgroupGenerated
-      (Set.range (fun _ : Unit => φ.1 ^ (n * m)))).toSubgroup ≤
+      (Set.range (fun _ : Unit => φ.val ^ (n * m)))).toSubgroup ≤
     (closedSubgroupGenerated
-      (Set.range (fun _ : Unit => φ.1 ^ n))).toSubgroup
-  have hrangeLeft : Set.range (fun _ : Unit => φ.1 ^ (n * m)) =
-      ({φ.1 ^ (n * m)} : Set Q) := Set.range_const
-  have hrangeRight : Set.range (fun _ : Unit => φ.1 ^ n) =
-      ({φ.1 ^ n} : Set Q) := Set.range_const
+      (Set.range (fun _ : Unit => φ.val ^ n))).toSubgroup
+  have hrangeLeft : Set.range (fun _ : Unit => φ.val ^ (n * m)) =
+      ({φ.val ^ (n * m)} : Set Q) := Set.range_const
+  have hrangeRight : Set.range (fun _ : Unit => φ.val ^ n) =
+      ({φ.val ^ n} : Set Q) := Set.range_const
   rw [hrangeLeft, hrangeRight]
   apply Subgroup.topologicalClosure_minimal
   · rw [Subgroup.closure_le]
     simpa [C, x] using hpowC
-  · exact (closedSubgroupGenerated ({φ.1 ^ n} : Set Q)).isClosed'
+  · exact (closedSubgroupGenerated ({φ.val ^ n} : Set Q)).isClosed'
 
 /-- If `Σ` is fixed by `φⁿ`, then the field fixed by `φⁿᵐ` extends `Σ`.
 This is the tower `Σ_m / Σ` used in the universal norm-descent lemma. -/
@@ -371,16 +371,16 @@ theorem frobeniusPowerFixedField_normal (D : DegreeData G)
     D.frobeniusClosure_power_mul_le K L hLK φ hφ n m hn hm
   constructor
   intro t ht s
-  have htT : t.1 ∈ T.toSubgroup :=
+  have htT : t.val ∈ T.toSubgroup :=
     (mem_extensionSubgroup_iff S T hTS t).1 ht
-  let tK : K.field.toSubgroup := ⟨t.1, hSK t.2⟩
-  let sK : K.field.toSubgroup := ⟨s.1, hSK s.2⟩
+  let tK : K.field.toSubgroup := ⟨t.val, hSK t.property⟩
+  let sK : K.field.toSubgroup := ⟨s.val, hSK s.property⟩
   have htFixed : tK ∈ D.frobeniusFixedSubgroupWithin K L hLK σm := by
     rw [← D.extensionSubgroup_frobeniusFixedField K L hLK σm]
     exact (mem_extensionSubgroup_iff K.field T hTK tK).2 htT
   have hsFixed : sK ∈ D.frobeniusFixedSubgroupWithin K L hLK σ := by
     rw [← D.extensionSubgroup_frobeniusFixedField K L hLK σ]
-    exact (mem_extensionSubgroup_iff K.field S hSK sK).2 s.2
+    exact (mem_extensionSubgroup_iff K.field S hSK sK).2 s.property
   let a : C := ⟨QuotientGroup.mk sK, hsFixed⟩
   let b : C := ⟨QuotientGroup.mk tK, hCmC htFixed⟩
   have hconj :
@@ -392,10 +392,10 @@ theorem frobeniusPowerFixedField_normal (D : DegreeData G)
       change a * b * a⁻¹ = b
       rw [mul_comm a b, mul_inv_cancel_right])
   apply (mem_extensionSubgroup_iff S T hTS _).2
-  let cK : K.field.toSubgroup := ⟨s.1 * t.1 * s.1⁻¹, by
+  let cK : K.field.toSubgroup := ⟨s.val * t.val * s.val⁻¹, by
     exact K.field.toSubgroup.mul_mem
-      (K.field.toSubgroup.mul_mem (hSK s.2) (hSK t.2))
-      (K.field.toSubgroup.inv_mem (hSK s.2))⟩
+      (K.field.toSubgroup.mul_mem (hSK s.property) (hSK t.property))
+      (K.field.toSubgroup.inv_mem (hSK s.property))⟩
   refine ⟨cK, ?_, rfl⟩
   change QuotientGroup.mk cK ∈ Cm.toSubgroup
   change QuotientGroup.mk sK * QuotientGroup.mk tK *
@@ -618,16 +618,16 @@ theorem frobeniusPowerFixedField_generator (D : DegreeData G)
       ∀ x : S.toSubgroup ⧸ extensionSubgroup S T hTS,
         x ∈ Subgroup.zpowers (QuotientGroup.mk s) := by
   intro σ σm S T hTS hTSnormal reusedStructure7
-  let k : K.field.toSubgroup := Quotient.out σ.1
+  let k : K.field.toSubgroup := Quotient.out σ.val
   have hkσ :
       (QuotientGroup.mk k :
-        K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = σ.1 :=
-    Quotient.out_eq' σ.1
+        K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = σ.val :=
+    Quotient.out_eq' σ.val
   have hkClosure : QuotientGroup.mk k ∈
       (D.frobeniusClosure K L hLK σ).toSubgroup := by
     rw [hkσ]
-    exact (D.frobeniusInClosure K L hLK σ).2
-  let s : S.toSubgroup := ⟨k.1, ⟨k, hkClosure, rfl⟩⟩
+    exact (D.frobeniusInClosure K L hLK σ).property
+  let s : S.toSubgroup := ⟨k.val, ⟨k, hkClosure, rfl⟩⟩
   have hsClosure :
       D.frobeniusFixedFieldToClosure K L hLK σ s =
         D.frobeniusInClosure K L hLK σ := by

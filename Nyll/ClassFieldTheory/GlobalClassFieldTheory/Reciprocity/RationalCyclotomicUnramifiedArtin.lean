@@ -78,7 +78,7 @@ attribute [local instance]
 /-- The localized cyclotomic extension is unramified away from its level. -/
 theorem rationalCyclotomicArtinUnramified
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     IsNonarchimedeanLocalField.IsUnramifiedValuedExtension
       (rationalCyclotomicArtinBaseAbv q).Completion
       (rationalCyclotomicArtinLocalizedField m q) := by
@@ -109,7 +109,7 @@ noncomputable def rationalCyclotomicArtinLocalFrobeniusOf
 /-- Arithmetic Frobenius in the chosen unramified cyclotomic localization. -/
 noncomputable def rationalCyclotomicArtinLocalFrobenius
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     rationalCyclotomicArtinLocalizedField m q ≃ₐ[
       (rationalCyclotomicArtinBaseAbv q).Completion]
       rationalCyclotomicArtinLocalizedField m q :=
@@ -120,7 +120,7 @@ noncomputable def rationalCyclotomicArtinLocalFrobenius
 noncomputable def rationalCyclotomicArtinDecompositionEquiv
     (m : ℕ+) (q : Nat.Primes) :
     absoluteValueDecompositionGroup ℚ
-        (rationalCyclotomicArtinExtension m q).1 ≃*
+        (rationalCyclotomicArtinExtension m q).val ≃*
       (rationalCyclotomicArtinLocalizedField m q ≃ₐ[
         (rationalCyclotomicArtinBaseAbv q).Completion]
         rationalCyclotomicArtinLocalizedField m q) :=
@@ -173,7 +173,7 @@ chosen place above `q`.  Keeping the local construction opaque prevents its
 many completion instances from leaking into later theorem statements. -/
 noncomputable def rationalCyclotomicChosenArithmeticFrobenius
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
       KummerTheory.rationalCyclotomicLevel m ≃ₐ[ℚ]
       KummerTheory.rationalCyclotomicLevel m := by
   exact
@@ -212,10 +212,10 @@ noncomputable def rationalCyclotomicChosenFinitePlaceArtinValue
 
 private theorem rationalCyclotomicChosenArithmeticFrobenius_eq_lift
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     rationalCyclotomicChosenArithmeticFrobenius m q hq =
       (absoluteValueDecompositionGroup ℚ
-        (rationalCyclotomicArtinExtension m q).1).subtype
+        (rationalCyclotomicArtinExtension m q).val).subtype
         ((rationalCyclotomicArtinDecompositionEquiv m q).symm
           (rationalCyclotomicArtinLocalFrobenius m q hq)) := by
   rfl
@@ -230,7 +230,7 @@ to the normalized local valuation. -/
 private theorem
     chosenFinitePlaceArtin_eq_chosenArithmeticFrobenius_zpow
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ))
+    (hq : ¬ q.val ∣ (m : ℕ))
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ) :
     chosenFinitePlaceArtinMonoidHom
         (K := ℚ) (L := rationalCyclotomicArtinLevel m)
@@ -291,7 +291,7 @@ private theorem
 
 private theorem rationalCyclotomicArtinResidueFieldCard
     (q : Nat.Primes) :
-    Nat.card 𝓀[(rationalCyclotomicArtinBaseAbv q).Completion] = q.1 := by
+    Nat.card 𝓀[(rationalCyclotomicArtinBaseAbv q).Completion] = q.val := by
   exact
     (rationalFinitePlaceCompletion_residueField_card
       (rationalCyclotomicArtinPlace q)).trans
@@ -311,12 +311,12 @@ private theorem rationalCyclotomicArtinLocalizedPrimitiveRoot_forField
 
 private theorem rationalCyclotomicArtinLocalFrobenius_apply_root
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     rationalCyclotomicArtinLocalFrobenius m q hq
         (rationalCyclotomicLocalizedPrimitiveRoot
           m (rationalCyclotomicArtinPlace q)) =
       (rationalCyclotomicLocalizedPrimitiveRoot
-        m (rationalCyclotomicArtinPlace q)) ^ q.1 := by
+        m (rationalCyclotomicArtinPlace q)) ^ q.val := by
   let := rationalCyclotomicArtinUnramified m q hq
   let := rationalCyclotomicArtinLocalizedIsIntegralClosure m q
   let := rationalCyclotomicArtinLocalizedIntegerModuleFinite m q
@@ -326,7 +326,7 @@ private theorem rationalCyclotomicArtinLocalFrobenius_apply_root
         𝓀[(rationalCyclotomicArtinBaseAbv q).Completion]).Coprime
           (m : ℕ) := by
     rw [rationalCyclotomicArtinResidueFieldCard q]
-    exact q.2.coprime_iff_not_dvd.mpr hq
+    exact q.property.coprime_iff_not_dvd.mpr hq
   let F : Type := (rationalCyclotomicArtinBaseAbv q).Completion
   let E : Type := rationalCyclotomicArtinLocalizedField m q
   let := (rationalCyclotomicArtinLocalizedIsAbelianGalois m q).toIsGalois
@@ -342,29 +342,29 @@ private theorem rationalCyclotomicArtinLocalFrobenius_apply_root
 
 private theorem rationalCyclotomicArtinFrobeniusLift_localization
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     AbsoluteValue.toAlgebraicLocalization
         (rationalCyclotomicArtinBaseAbv q)
-        (rationalCyclotomicArtinExtension m q).1
-        (rationalCyclotomicArtinExtension m q).2
+        (rationalCyclotomicArtinExtension m q).val
+        (rationalCyclotomicArtinExtension m q).property
         (((absoluteValueDecompositionGroup ℚ
-          (rationalCyclotomicArtinExtension m q).1).subtype
+          (rationalCyclotomicArtinExtension m q).val).subtype
           ((rationalCyclotomicArtinDecompositionEquiv m q).symm
             (rationalCyclotomicArtinLocalFrobenius m q hq)))
           (rationalCyclotomicLevelPrimitiveRoot m)) =
       rationalCyclotomicArtinLocalFrobenius m q hq
         (AbsoluteValue.toAlgebraicLocalization
           (rationalCyclotomicArtinBaseAbv q)
-          (rationalCyclotomicArtinExtension m q).1
-          (rationalCyclotomicArtinExtension m q).2
+          (rationalCyclotomicArtinExtension m q).val
+          (rationalCyclotomicArtinExtension m q).property
           (rationalCyclotomicLevelPrimitiveRoot m)) := by
   calc
     AbsoluteValue.toAlgebraicLocalization
         (rationalCyclotomicArtinBaseAbv q)
-        (rationalCyclotomicArtinExtension m q).1
-        (rationalCyclotomicArtinExtension m q).2
+        (rationalCyclotomicArtinExtension m q).val
+        (rationalCyclotomicArtinExtension m q).property
         (((absoluteValueDecompositionGroup ℚ
-          (rationalCyclotomicArtinExtension m q).1).subtype
+          (rationalCyclotomicArtinExtension m q).val).subtype
           ((rationalCyclotomicArtinDecompositionEquiv m q).symm
             (rationalCyclotomicArtinLocalFrobenius m q hq)))
           (rationalCyclotomicLevelPrimitiveRoot m)) =
@@ -373,8 +373,8 @@ private theorem rationalCyclotomicArtinFrobeniusLift_localization
             (rationalCyclotomicArtinLocalFrobenius m q hq))
         (AbsoluteValue.toAlgebraicLocalization
           (rationalCyclotomicArtinBaseAbv q)
-          (rationalCyclotomicArtinExtension m q).1
-          (rationalCyclotomicArtinExtension m q).2
+          (rationalCyclotomicArtinExtension m q).val
+          (rationalCyclotomicArtinExtension m q).property
           (rationalCyclotomicLevelPrimitiveRoot m)) :=
       (localizationRamificationGroups_decompositionGroupEquiv_toLocalization
         (rationalCyclotomicArtinBaseAbv q)
@@ -387,8 +387,8 @@ private theorem rationalCyclotomicArtinFrobeniusLift_localization
     _ = rationalCyclotomicArtinLocalFrobenius m q hq
         (AbsoluteValue.toAlgebraicLocalization
           (rationalCyclotomicArtinBaseAbv q)
-          (rationalCyclotomicArtinExtension m q).1
-          (rationalCyclotomicArtinExtension m q).2
+          (rationalCyclotomicArtinExtension m q).val
+          (rationalCyclotomicArtinExtension m q).property
           (rationalCyclotomicLevelPrimitiveRoot m)) :=
       congrArg
         (fun σ : rationalCyclotomicArtinLocalizedField m q ≃ₐ[
@@ -396,40 +396,40 @@ private theorem rationalCyclotomicArtinFrobeniusLift_localization
           rationalCyclotomicArtinLocalizedField m q =>
             σ (AbsoluteValue.toAlgebraicLocalization
               (rationalCyclotomicArtinBaseAbv q)
-              (rationalCyclotomicArtinExtension m q).1
-              (rationalCyclotomicArtinExtension m q).2
+              (rationalCyclotomicArtinExtension m q).val
+              (rationalCyclotomicArtinExtension m q).property
               (rationalCyclotomicLevelPrimitiveRoot m)))
         ((rationalCyclotomicArtinDecompositionEquiv m q).apply_symm_apply
           (rationalCyclotomicArtinLocalFrobenius m q hq))
 
 private theorem rationalCyclotomicChosenArithmeticFrobenius_localization
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     AbsoluteValue.toAlgebraicLocalization
         (rationalCyclotomicArtinBaseAbv q)
-        (rationalCyclotomicArtinExtension m q).1
-        (rationalCyclotomicArtinExtension m q).2
+        (rationalCyclotomicArtinExtension m q).val
+        (rationalCyclotomicArtinExtension m q).property
         (rationalCyclotomicChosenArithmeticFrobenius m q hq
           (rationalCyclotomicLevelPrimitiveRoot m)) =
       rationalCyclotomicArtinLocalFrobenius m q hq
         (AbsoluteValue.toAlgebraicLocalization
           (rationalCyclotomicArtinBaseAbv q)
-          (rationalCyclotomicArtinExtension m q).1
-          (rationalCyclotomicArtinExtension m q).2
+          (rationalCyclotomicArtinExtension m q).val
+          (rationalCyclotomicArtinExtension m q).property
           (rationalCyclotomicLevelPrimitiveRoot m)) := by
   calc
     AbsoluteValue.toAlgebraicLocalization
         (rationalCyclotomicArtinBaseAbv q)
-        (rationalCyclotomicArtinExtension m q).1
-        (rationalCyclotomicArtinExtension m q).2
+        (rationalCyclotomicArtinExtension m q).val
+        (rationalCyclotomicArtinExtension m q).property
         (rationalCyclotomicChosenArithmeticFrobenius m q hq
           (rationalCyclotomicLevelPrimitiveRoot m)) =
       AbsoluteValue.toAlgebraicLocalization
         (rationalCyclotomicArtinBaseAbv q)
-        (rationalCyclotomicArtinExtension m q).1
-        (rationalCyclotomicArtinExtension m q).2
+        (rationalCyclotomicArtinExtension m q).val
+        (rationalCyclotomicArtinExtension m q).property
         (((absoluteValueDecompositionGroup ℚ
-          (rationalCyclotomicArtinExtension m q).1).subtype
+          (rationalCyclotomicArtinExtension m q).val).subtype
           ((rationalCyclotomicArtinDecompositionEquiv m q).symm
             (rationalCyclotomicArtinLocalFrobenius m q hq)))
           (rationalCyclotomicLevelPrimitiveRoot m)) :=
@@ -438,15 +438,15 @@ private theorem rationalCyclotomicChosenArithmeticFrobenius_localization
           rationalCyclotomicArtinLevel m =>
             AbsoluteValue.toAlgebraicLocalization
               (rationalCyclotomicArtinBaseAbv q)
-              (rationalCyclotomicArtinExtension m q).1
-              (rationalCyclotomicArtinExtension m q).2
+              (rationalCyclotomicArtinExtension m q).val
+              (rationalCyclotomicArtinExtension m q).property
               (σ (rationalCyclotomicLevelPrimitiveRoot m)))
         (rationalCyclotomicChosenArithmeticFrobenius_eq_lift m q hq)
     _ = rationalCyclotomicArtinLocalFrobenius m q hq
         (AbsoluteValue.toAlgebraicLocalization
           (rationalCyclotomicArtinBaseAbv q)
-          (rationalCyclotomicArtinExtension m q).1
-          (rationalCyclotomicArtinExtension m q).2
+          (rationalCyclotomicArtinExtension m q).val
+          (rationalCyclotomicArtinExtension m q).property
           (rationalCyclotomicLevelPrimitiveRoot m)) :=
       rationalCyclotomicArtinFrobeniusLift_localization m q hq
 
@@ -454,8 +454,8 @@ private theorem rationalCyclotomicArtinPrimitiveRoot_localization
     (m : ℕ+) (q : Nat.Primes) :
     AbsoluteValue.toAlgebraicLocalization
         (rationalCyclotomicArtinBaseAbv q)
-        (rationalCyclotomicArtinExtension m q).1
-        (rationalCyclotomicArtinExtension m q).2
+        (rationalCyclotomicArtinExtension m q).val
+        (rationalCyclotomicArtinExtension m q).property
         (rationalCyclotomicLevelPrimitiveRoot m) =
       rationalCyclotomicLocalizedPrimitiveRoot
         m (rationalCyclotomicArtinPlace q) := by
@@ -464,45 +464,45 @@ private theorem rationalCyclotomicArtinPrimitiveRoot_localization
 private theorem rationalCyclotomicArtinLocalizedRoot_pow
     (m : ℕ+) (q : Nat.Primes) :
     (rationalCyclotomicLocalizedPrimitiveRoot
-        m (rationalCyclotomicArtinPlace q)) ^ q.1 =
+        m (rationalCyclotomicArtinPlace q)) ^ q.val =
       rationalCyclotomicGlobalToLocalizedAlgHom
         m (rationalCyclotomicArtinPlace q)
-        (rationalCyclotomicLevelPrimitiveRoot m ^ q.1) := by
+        (rationalCyclotomicLevelPrimitiveRoot m ^ q.val) := by
   calc
     (rationalCyclotomicLocalizedPrimitiveRoot
-        m (rationalCyclotomicArtinPlace q)) ^ q.1 =
+        m (rationalCyclotomicArtinPlace q)) ^ q.val =
       (rationalCyclotomicGlobalToLocalizedAlgHom
         m (rationalCyclotomicArtinPlace q)
-        (rationalCyclotomicLevelPrimitiveRoot m)) ^ q.1 :=
-      congrArg (fun z => z ^ q.1)
+        (rationalCyclotomicLevelPrimitiveRoot m)) ^ q.val :=
+      congrArg (fun z => z ^ q.val)
         (rationalCyclotomicGlobalToLocalizedAlgHom_primitiveRoot m
           (rationalCyclotomicArtinPlace q)).symm
     _ = rationalCyclotomicGlobalToLocalizedAlgHom
         m (rationalCyclotomicArtinPlace q)
-        (rationalCyclotomicLevelPrimitiveRoot m ^ q.1) :=
+        (rationalCyclotomicLevelPrimitiveRoot m ^ q.val) :=
       (map_pow
         (rationalCyclotomicGlobalToLocalizedAlgHom
           m (rationalCyclotomicArtinPlace q))
-        (rationalCyclotomicLevelPrimitiveRoot m) q.1).symm
+        (rationalCyclotomicLevelPrimitiveRoot m) q.val).symm
 
 private theorem rationalCyclotomicChosenArithmeticFrobenius_apply_root
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     rationalCyclotomicChosenArithmeticFrobenius m q hq
         (rationalCyclotomicLevelPrimitiveRoot m) =
-      rationalCyclotomicLevelPrimitiveRoot m ^ q.1 := by
+      rationalCyclotomicLevelPrimitiveRoot m ^ q.val := by
   apply
     (AbsoluteValue.toAlgebraicLocalization
       (rationalCyclotomicArtinBaseAbv q)
-      (rationalCyclotomicArtinExtension m q).1
-      (rationalCyclotomicArtinExtension m q).2).injective
+      (rationalCyclotomicArtinExtension m q).val
+      (rationalCyclotomicArtinExtension m q).property).injective
   have hLocalization := rationalCyclotomicChosenArithmeticFrobenius_localization m q hq
   have hPrimitiveRoot := congrArg (rationalCyclotomicArtinLocalFrobenius m q hq)
     (rationalCyclotomicArtinPrimitiveRoot_localization m q)
   have hLocalFrobenius := rationalCyclotomicArtinLocalFrobenius_apply_root m q hq
   have hPower := rationalCyclotomicArtinLocalizedRoot_pow m q
   have hAlgebraicLocalization := rationalCyclotomicGlobalToLocalizedAlgHom_apply
-    m (rationalCyclotomicArtinPlace q) (rationalCyclotomicLevelPrimitiveRoot m ^ q.1)
+    m (rationalCyclotomicArtinPlace q) (rationalCyclotomicLevelPrimitiveRoot m ^ q.val)
   exact hLocalization.trans (hPrimitiveRoot.trans
     (hLocalFrobenius.trans (hPower.trans hAlgebraicLocalization)))
 
@@ -510,12 +510,12 @@ private theorem rationalCyclotomicChosenArithmeticFrobenius_apply_root
 the residue prime. -/
 private theorem galEquivZMod_chosenArithmeticFrobenius
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     IsCyclotomicExtension.Rat.galEquivZMod
         (m : ℕ) (KummerTheory.rationalCyclotomicLevel m)
         (rationalCyclotomicChosenArithmeticFrobenius m q hq) =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq) := by
+      ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq) := by
   exact
     rationalCyclotomicLevel_galEquivZMod_eq_unitOfCoprime
       m q hq (rationalCyclotomicChosenArithmeticFrobenius m q hq)
@@ -526,7 +526,7 @@ of the chosen finite-place Artin symbol is the residue prime raised to the
 normalized local valuation. -/
 theorem galEquivZMod_chosenFinitePlaceArtinMonoidHom_of_not_dvd
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ))
+    (hq : ¬ q.val ∣ (m : ℕ))
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ) :
     let v : HeightOneSpectrum (𝓞 ℚ) :=
       RayClass.rationalPrime q
@@ -542,8 +542,8 @@ theorem galEquivZMod_chosenFinitePlaceArtinMonoidHom_of_not_dvd
         (chosenFinitePlaceArtinMonoidHom
           (K := ℚ)
           (L := L) v x) =
-      (ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq)) ^ localExponent := by
+      (ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq)) ^ localExponent := by
   dsimp only
   rw [chosenFinitePlaceArtin_eq_chosenArithmeticFrobenius_zpow
       m q hq x, map_zpow,
@@ -555,7 +555,7 @@ valuation zero has trivial cyclotomic character. -/
 theorem
     galEquivZMod_chosenFinitePlaceArtinMonoidHom_eq_one_of_not_dvd_of_localExponent_eq_zero
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ))
+    (hq : ¬ q.val ∣ (m : ℕ))
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ)
     (hzero : rationalCyclotomicArtinLocalExponent q x = 0) :
     IsCyclotomicExtension.Rat.galEquivZMod
@@ -578,7 +578,7 @@ character without a dependent instance transport. -/
 theorem
     chosenFinitePlaceArtinMonoidHom_eq_one_of_not_dvd_of_localExponent_eq_zero
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ))
+    (hq : ¬ q.val ∣ (m : ℕ))
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ)
     (hzero : rationalCyclotomicArtinLocalExponent q x = 0) :
     chosenFinitePlaceArtinMonoidHom
@@ -599,7 +599,7 @@ cyclotomic Artin symbol at `q` is `q` raised to the negative usual
 theorem
     galEquivZMod_chosenFinitePlaceArtinMonoidHom_principal_of_not_dvd
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) (x : ℚˣ) :
+    (hq : ¬ q.val ∣ (m : ℕ)) (x : ℚˣ) :
     IsCyclotomicExtension.Rat.galEquivZMod
         (m : ℕ)
         (KummerTheory.rationalCyclotomicLevel m)
@@ -610,9 +610,9 @@ theorem
           (IdeleGroup.finiteComponent
             (RayClass.rationalPrime q)
             (IdeleGroup.principalIdele ℚ x))) =
-      (ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq)) ^
-          (-padicValRat q.1 (x : ℚ)) := by
+      (ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq)) ^
+          (-padicValRat q.val (x : ℚ)) := by
   rw [
     galEquivZMod_chosenFinitePlaceArtinMonoidHom_of_not_dvd
       m q hq,

@@ -6,8 +6,8 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import StacksFrontier.RingTheory.LocalRing.AdicCompleteRingEquiv
 public import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.FiniteExtensionCompleteDVF
-public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.AdicPower
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Complete
 public import Nyll.ValuedFieldTheory.Valuation.ValuedAdicComplete
 
@@ -42,7 +42,7 @@ variable (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
 noncomputable def localIntegerValuation :
     _root_.Valuation K (WithZero (Multiplicative ℤ)) :=
   _root_.Valuation.map
-    (IsNonarchimedeanLocalField.valueGroupWithZeroIsoInt K)
+    (IsNonarchimedeanLocalField.valueGroupWithZeroIsoInt K).toOrderMonoidWithZeroHom
     (ValuativeRel.valuation K)
 
 /-- The integer-valued valuation applies the canonical value-group isomorphism. -/
@@ -170,7 +170,7 @@ theorem localIntegerValuation_surjective :
     ValuativeRel.valuation_surjective
       ((IsNonarchimedeanLocalField.valueGroupWithZeroIsoInt K).symm gamma)
   refine ⟨x, ?_⟩
-  simp [localIntegerValuation, hx]
+  rw [localIntegerValuation_apply, hx, OrderMonoidIso.apply_symm_apply]
 
 /-- Identity on field elements gives the valuation-ring equivalence attached
 to the normalization of the value group. -/
@@ -284,37 +284,7 @@ noncomputable instance localIntegerValuation_isCompleteDiscrete :
         (IsLocalRing.maximalIdeal (localCompleteDVF K).valuationSubring)
         (localCompleteDVF K).valuationSubring :=
       (localCompleteDVF K).isAdicComplete
-    have hcomplete :
-        IsAdicComplete
-          ((IsLocalRing.maximalIdeal
-            (localCompleteDVF K).valuationSubring).map
-              (e.symm : (localCompleteDVF K).valuationSubring →+*
-                (localIntegerValuation K).valuationSubring))
-          (localIntegerValuation K).valuationSubring :=
-      ValuationTheory.DiscreteValuationField.isAdicComplete_map_ringEquiv
-        (I := IsLocalRing.maximalIdeal
-          (localCompleteDVF K).valuationSubring) e.symm
-    have hmap :
-        (IsLocalRing.maximalIdeal
-          (localCompleteDVF K).valuationSubring).map
-            (e.symm : (localCompleteDVF K).valuationSubring →+*
-              (localIntegerValuation K).valuationSubring) =
-          IsLocalRing.maximalIdeal
-            (localIntegerValuation K).valuationSubring := by
-      ext x
-      rw [Ideal.mem_map_iff_of_surjective
-        (e.symm : (localCompleteDVF K).valuationSubring →+*
-          (localIntegerValuation K).valuationSubring) e.symm.surjective]
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact
-          (localIntegerValuationSubringEquiv_mem_maximalIdeal_iff K
-            (e.symm y)).1 (by simpa [e] using hy)
-      · intro hx
-        refine ⟨e x, ?_, e.symm_apply_apply x⟩
-        exact
-          (localIntegerValuationSubringEquiv_mem_maximalIdeal_iff K x).2 hx
-    simpa [hmap] using hcomplete
+    exact isAdicComplete_maximalIdeal_of_ringEquiv e.symm
 
 /-- The normalized valuation has the same finite residue field as the
 canonical local valuation. -/

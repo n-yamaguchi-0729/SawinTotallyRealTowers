@@ -43,7 +43,7 @@ theorem localFieldT2Space
   · exact ((ValuativeRel.valuation K).isOpen_ball r).mem_nhds
       (by
         change (ValuativeRel.valuation K).restrict 0 < (ValuativeRel.valuation K).restrict x
-        rw [map_zero, zero_lt_iff]
+        rw [map_zero, pos_iff_ne_zero]
         exact (Valuation.ne_zero_iff (ValuativeRel.valuation K).restrict).2 hx)
   · exact lt_irrefl r
 
@@ -63,7 +63,7 @@ theorem localFieldTotallySeparatedSpace
   · have hyx : y - x ≠ 0 := sub_ne_zero.mpr hxy.symm
     change (ValuativeRel.valuation K).restrict (x - x) <
       (ValuativeRel.valuation K).restrict (y - x)
-    rw [sub_self, map_zero, zero_lt_iff]
+    rw [sub_self, map_zero, pos_iff_ne_zero]
     exact (Valuation.ne_zero_iff (ValuativeRel.valuation K).restrict).2 hyx
   · exact lt_irrefl r
 

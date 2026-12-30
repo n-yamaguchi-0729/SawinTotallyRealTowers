@@ -66,7 +66,8 @@ theorem quotientSectionFactor_cocycle_identity (N : Subgroup P) [N.Normal]
       MulAut.conjNormal (Quotient.out q) (quotientSectionFactor N r s) *
         quotientSectionFactor N q (r * s) := by
   apply Subtype.ext
-  simp [quotientSectionFactor]
+  simp only [quotientSectionFactor, MulMemClass.mk_mul_mk, Subgroup.coe_mul,
+    MulAut.conjNormal_apply]
   group
 
 /-- The additive factor set obtained by evaluating an invariant character. -/
@@ -132,7 +133,7 @@ theorem transgressionHomogeneousCochain_apply
     (N : Subgroup P) [N.Normal]
     (χ : MonoidHom N (Multiplicative (ZMod p)))
     (a b c : P ⧸ N) :
-    (transgressionHomogeneousCochain N χ).1 a b c =
+    (transgressionHomogeneousCochain N χ).val a b c =
       ULift.up (transgressionFactor N χ (a⁻¹ * b) (b⁻¹ * c)) :=
   rfl
 
@@ -152,7 +153,7 @@ theorem transgressionHomogeneousCochain_mem_cycles
       (transgressionHomogeneousCochain N χ)
   have hdabcd := congrArg (fun τ ↦ τ a b c d) hd
   rw [hdabcd]
-  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, ContinuousMap.zero_apply]
+  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, zero_apply]
   let e : ULift.{u} (ZMod p) ≃ₗ[ZMod p] ZMod p := ULift.moduleEquiv
   let C := transgressionFactor N χ (b⁻¹ * c) (c⁻¹ * d)
   let D := transgressionFactor N χ (a⁻¹ * c) (c⁻¹ * d)

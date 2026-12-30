@@ -53,8 +53,9 @@ theorem intrinsicExtensionSubgroup_iff_ambientFixedField
     [hJfinite : Finite
       (H.field.toSubgroup ⧸ extensionSubgroup H.field J hJH)] :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K)
       (τ : (intrinsicAbstractBase F).toSubgroup),
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
@@ -75,8 +76,8 @@ theorem intrinsicExtensionSubgroup_iff_ambientFixedField
           K (SeparableClosure K) H.field).symm
     τ ∈ extensionSubgroup
         (intrinsicAbstractBase F) EI.field EI.below ↔
-      φ τ.1 ∈ extensionSubgroup H.field J hJH := by
-  intro F reusedStructure2 e τ
+      φ τ.val ∈ extensionSubgroup H.field J hJH := by
+  intro F reusedStructure2 smulF e τ
   let E := abstractRelativeFixedField K (SeparableClosure K) hJH
   let : FiniteDimensional F E :=
     abstractRelativeFixedField_finiteDimensional
@@ -103,7 +104,7 @@ theorem intrinsicExtensionSubgroup_iff_ambientFixedField
   let qF :=
     finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding F E i
   have hcompat :
-      qH (QuotientGroup.mk (φ τ.1)) =
+      qH (QuotientGroup.mk (φ τ.val)) =
         qF (QuotientGroup.mk τ) :=
     fixedFieldQuotientEquiv_mk_compatibility
       K H J hJH e τ
@@ -116,28 +117,27 @@ theorem intrinsicExtensionSubgroup_iff_ambientFixedField
       rw [QuotientGroup.eq_one_iff]
       exact hτ
     have hHimage :
-        qH (QuotientGroup.mk (φ τ.1)) = 1 := by
+        qH (QuotientGroup.mk (φ τ.val)) = 1 := by
       calc
-        qH (QuotientGroup.mk (φ τ.1)) =
+        qH (QuotientGroup.mk (φ τ.val)) =
             qF (QuotientGroup.mk τ) :=
           hcompat
         _ = qF 1 := congrArg qF hF
         _ = 1 := map_one qF
     have hHquotient :
-        (QuotientGroup.mk (φ τ.1) :
+        (QuotientGroup.mk (φ τ.val) :
           H.field.toSubgroup ⧸
             extensionSubgroup H.field J hJH) = 1 := by
-      apply qH.injective
-      exact hHimage.trans (map_one qH).symm
-    exact (QuotientGroup.eq_one_iff (φ τ.1)).1 hHquotient
+      exact (_root_.map_eq_one_iff qH qH.injective).mp hHimage
+    exact (QuotientGroup.eq_one_iff (φ τ.val)).1 hHquotient
   · intro hφτ
     have hHquotient := (QuotientGroup.eq_one_iff
-      (N := extensionSubgroup H.field J hJH) (φ τ.1)).2 hφτ
+      (N := extensionSubgroup H.field J hJH) (φ τ.val)).2 hφτ
     have hFimage :
         qF (QuotientGroup.mk τ) = 1 := by
       calc
         qF (QuotientGroup.mk τ) =
-            qH (QuotientGroup.mk (φ τ.1)) :=
+            qH (QuotientGroup.mk (φ τ.val)) :=
           hcompat.symm
         _ = 1 := (congrArg qH hHquotient).trans (map_one qH)
     have hFquotient :
@@ -145,8 +145,7 @@ theorem intrinsicExtensionSubgroup_iff_ambientFixedField
           (intrinsicAbstractBase F).toSubgroup ⧸
             extensionSubgroup
               (intrinsicAbstractBase F) EI.field EI.below) = 1 := by
-      apply qF.injective
-      exact hFimage.trans (map_one qF).symm
+      exact (_root_.map_eq_one_iff qF qF.injective).mp hFimage
     exact (QuotientGroup.eq_one_iff τ).1 hFquotient
 
 /-- Membership in intrinsic extension inertia is equivalent, under the
@@ -162,8 +161,9 @@ theorem intrinsicExtensionInertia_iff_ambientFixedField
     [hJfinite : Finite
       (H.field.toSubgroup ⧸ extensionSubgroup H.field J hJH)] :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K)
       (τ : (intrinsicAbstractBase F).toSubgroup),
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
@@ -193,9 +193,9 @@ theorem intrinsicExtensionInertia_iff_ambientFixedField
           K (SeparableClosure K) H.field).symm
     τ ∈ (localResidueDatum F).extensionInertiaWithin
         (intrinsicAbstractBase F) EI.field EI.below ↔
-      φ τ.1 ∈ (localResidueDatum K).extensionInertiaWithin
+      φ τ.val ∈ (localResidueDatum K).extensionInertiaWithin
         H.field J hJH := by
-  intro F reusedStructure2 e τ
+  intro F reusedStructure2 smulF e τ
   let E := abstractRelativeFixedField K (SeparableClosure K) hJH
   let : FiniteDimensional K F :=
     abstractFixedField_finiteDimensional
@@ -227,9 +227,9 @@ theorem intrinsicExtensionInertia_iff_ambientFixedField
   let RH :=
     H.toFiniteResidueAbstractField (localResidueDatum K)
   let tauRF : RF.field.toSubgroup :=
-    ⟨τ.1, τ.2⟩
+    ⟨τ.val, τ.property⟩
   let phiTauRH : RH.field.toSubgroup :=
-    ⟨(φ τ.1).1, (φ τ.1).2⟩
+    ⟨(φ τ.val).val, (φ τ.val).property⟩
   have hRFker :
       ((localResidueDatum F).normalizedDegree RF).toMonoidHom.ker =
         (localResidueDatum F).fieldInertiaWithin RF.field :=
@@ -257,8 +257,8 @@ theorem intrinsicExtensionInertia_iff_ambientFixedField
         (intrinsicAbstractBase F) EI.field EI.below ∧
       τ ∈ (localResidueDatum F).fieldInertiaWithin
         (intrinsicAbstractBase F)) ↔
-    (φ τ.1 ∈ extensionSubgroup H.field J hJH ∧
-      φ τ.1 ∈ (localResidueDatum K).fieldInertiaWithin H.field)
+    (φ τ.val ∈ extensionSubgroup H.field J hJH ∧
+      φ τ.val ∈ (localResidueDatum K).fieldInertiaWithin H.field)
   constructor
   · rintro ⟨hτextension, hτinertia⟩
     refine
@@ -279,9 +279,9 @@ abbrev intrinsicFixedFieldSeparableClosureEquiv
       Gal(SeparableClosure K/K)) :=
   let F := abstractFixedField K (SeparableClosure K) H.field
   @AlgEquiv F (SeparableClosure F) (SeparableClosure K)
-    _ _ _
-    (separableClosure F (AlgebraicClosure F)).algebra
-    F.val.toRingHom.toAlgebra
+    _ _ _ _
+    (separableClosure F (AlgebraicClosure F)).algebra.toSMul
+    F.val.toRingHom.toAlgebra.toSMul
 
 /-- The intrinsic base subgroup modulo extension inertia for a finite
 fixed-field extension, using the chosen separable-closure equivalence. -/
@@ -297,8 +297,9 @@ abbrev intrinsicFixedFieldFrobeniusQuotient
       (H.field.toSubgroup ⧸ extensionSubgroup H.field J hJH)]
     (e : intrinsicFixedFieldSeparableClosureEquiv K H) :=
   let F := abstractFixedField K (SeparableClosure K) H.field
-  letI : Algebra F (SeparableClosure F) :=
+  letI algF : Algebra F (SeparableClosure F) :=
     (separableClosure F (AlgebraicClosure F)).algebra
+  letI : SMul F (SeparableClosure F) := algF.toSMul
   let E := abstractRelativeFixedField K (SeparableClosure K) hJH
   letI : FiniteDimensional K F :=
     abstractFixedField_finiteDimensional

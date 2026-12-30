@@ -41,7 +41,7 @@ topological abelianization. -/
 noncomputable def absoluteFiniteArtinMap
     (N : OpenNormalSubgroup (localAbsoluteAbelianProfinite K)) :
     Kˣ →ₜ* (localAbsoluteAbelianProfinite K ⧸ N.toSubgroup) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
       (absoluteFiniteQuotientEquiv K N).symm).comp
     (abelianLocalArtinMap K (absoluteFiniteQuotientField K N))
 
@@ -61,7 +61,7 @@ theorem absoluteFiniteArtinMap_ker
       localNormSubgroup K (absoluteFiniteQuotientField K N) := by
   have h := MonoidHom.ker_comp_of_injective
     (abelianLocalArtinMap K (absoluteFiniteQuotientField K N)).toMonoidHom
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
       (absoluteFiniteQuotientEquiv K N).symm).toMonoidHom
     (absoluteFiniteQuotientEquiv K N).symm.injective
   exact h.trans (abelianLocalArtinMap_ker K (absoluteFiniteQuotientField K N))
@@ -176,7 +176,7 @@ noncomputable def absoluteFiniteArtinLimitMap :
 @[simp]
 theorem absoluteFiniteArtinLimitMap_apply
     (N : OpenNormalSubgroup (localAbsoluteAbelianProfinite K)) (a : Kˣ) :
-    (absoluteFiniteArtinLimitMap K a).1 N =
+    (absoluteFiniteArtinLimitMap K a).val N =
       absoluteFiniteArtinMap K N a :=
   rfl
 
@@ -188,13 +188,13 @@ theorem absoluteFiniteArtinLimitMap_denseRange :
   rintro U ⟨s, hsO, hsv⟩ ⟨⟨spc, hspc⟩, uDefaultSpec⟩
   rw [← hsv] at uDefaultSpec
   rcases (isOpen_pi_iff.mp hsO) _ uDefaultSpec with ⟨J, fJ, hJ1, hJ2⟩
-  let M := iInf (fun (j : J) => j.1.1.1)
+  let M := iInf (fun (j : J) => j.val.toOpenSubgroup.toSubgroup)
   have hM : M.Normal :=
-    Subgroup.normal_iInf_normal fun j => j.1.isNormal'
+    Subgroup.normal_iInf_normal fun j => j.val.isNormal'
   have hMOpen :
       IsOpen (M : Set (localAbsoluteAbelianProfinite K)) := by
     rw [Subgroup.coe_iInf]
-    exact isOpen_iInter_of_finite fun i => i.1.1.isOpen'
+    exact isOpen_iInter_of_finite fun i => i.val.toOpenSubgroup.isOpen'
   let m : OpenNormalSubgroup (localAbsoluteAbelianProfinite K) :=
     { M with isOpen' := hMOpen }
   rcases absoluteFiniteArtinMap_surjective K m (spc m) with
@@ -205,7 +205,7 @@ theorem absoluteFiniteArtinLimitMap_denseRange :
   apply hJ2
   intro a a_in_J
   let M_to_Na : m ⟶ a :=
-    (iInf_le (fun (j : J) => j.1.1.1) ⟨a, a_in_J⟩).hom
+    (iInf_le (fun (j : J) => j.val.toOpenSubgroup.toSubgroup) ⟨a, a_in_J⟩).hom
   rw [← (absoluteFiniteArtinLimitMap K origin).property M_to_Na]
   change
     ((localAbsoluteAbelianProfinite K).toFiniteQuotientFunctor ⋙
@@ -218,8 +218,7 @@ theorem absoluteFiniteArtinLimitMap_denseRange :
 absolute Galois group of the fixed separable closure. -/
 noncomputable def separableAbsoluteLocalArtinMap :
     Kˣ →ₜ* localAbsoluteAbelianProfinite K :=
-  ((absoluteGaloisAbelianizationLimitEquiv K).symm :
-      _ →ₜ* localAbsoluteAbelianProfinite K).comp
+  (absoluteGaloisAbelianizationLimitEquiv K).symm.toContinuousMonoidHom.comp
     (absoluteFiniteArtinLimitMap K)
 
 /-- Projection of the absolute local Artin map to an open finite quotient is
@@ -232,11 +231,7 @@ theorem separableAbsoluteLocalArtinMap_finiteProjection
       absoluteFiniteArtinMap K N a := by
   let e := absoluteGaloisAbelianizationLimitEquiv K
   let y := absoluteFiniteArtinLimitMap K a
-  have h := congrArg (fun z => z.1 N) (e.apply_symm_apply y)
-  change
-    QuotientGroup.mk' N.toSubgroup (e.symm y) =
-      absoluteFiniteArtinMap K N a at h
-  simpa [separableAbsoluteLocalArtinMap, e, y] using h
+  exact congrArg (fun z => z.val N) (e.apply_symm_apply y)
 
 /-- The absolute local Artin map has dense image. -/
 theorem separableAbsoluteLocalArtinMap_denseRange :

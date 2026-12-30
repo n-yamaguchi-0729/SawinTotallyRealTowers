@@ -47,19 +47,12 @@ theorem equalCharacteristicLubinTateAmbientBracket_apply_of_levelOne_torsion
     (hx : IsEqualCharacteristicLubinTateAmbientTorsion F t 1 x) :
     equalCharacteristicLubinTateAmbientBracket F ι t (m + 1) a x =
       ι (PowerSeries.coeff 0 a) * x := by
-  induction m with
-  | zero =>
-      rw [equalCharacteristicLubinTateAmbientBracket_apply]
-      simp [equalCharacteristicLubinTateAmbientPiIterate_zero]
-  | succ m ih =>
-      have hxm :
-          IsEqualCharacteristicLubinTateAmbientTorsion F t (m + 1) x := by
-        exact equalCharacteristicLubinTateAmbientPiIterate_eq_zero_of_le
-          F t (Nat.succ_le_succ (Nat.zero_le m)) x hx
-      rw [show m.succ + 1 = (m + 1) + 1 by omega,
-        equalCharacteristicLubinTateAmbientBracket_succ_eq_of_torsion
-          F ι t (m + 1) a x hxm,
-        ih]
+  rw [equalCharacteristicLubinTateAmbientBracket_apply,
+    Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.succ_pos m))]
+  · rw [equalCharacteristicLubinTateAmbientPiIterate_zero]
+  · intro i _ hi
+    rw [equalCharacteristicLubinTateAmbientPiIterate_eq_zero_of_le
+      F t (Nat.pos_of_ne_zero hi) x hx, mul_zero]
 
 /-- Applying `e^n` after a bracket scales the level-one predecessor of any
 primitive level-`n+1` point by the bracket's constant coefficient. -/

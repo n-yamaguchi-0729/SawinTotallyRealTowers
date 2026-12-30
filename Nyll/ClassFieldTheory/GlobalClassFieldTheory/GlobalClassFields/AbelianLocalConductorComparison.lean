@@ -101,12 +101,9 @@ theorem finitePlaceFieldPrincipalUnits_map_eq_localHigherUnitGroup
     have hvalue :
         ClassFieldTheory.rayLocalIntegralValue v (eIntegralUnits u) =
           eIntegers (u : 𝒪[vK.Completion]) := by
-      change
-        ((v.adicCompletionIntegers K).toSubmonoid.unitsEquivUnitsType
-            (eIntegralUnits u) :
-          (v.adicCompletionIntegers K)ˣ).1 =
-            eIntegers (u : 𝒪[vK.Completion])
-      simp [eIntegralUnits]
+      exact congrArg Units.val
+        ((v.adicCompletionIntegers K).toSubmonoid.unitsEquivUnitsType.apply_symm_apply
+          (Units.mapEquiv eIntegers.toMulEquiv u))
     rw [hvalue, ← eIntegers.map_one, ← eIntegers.map_sub]
     exact
       ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff
@@ -202,10 +199,10 @@ theorem
     let w := _root_.chosenFinitePlaceExtension (L := L) v
     let hK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let :=
       LocalClassFieldTheory.localizedCompletionGlobalAlgebra vK w
     let :=
@@ -231,9 +228,7 @@ theorem
       (LocalFieldTheory.fieldPrincipalUnits vK.Completion n).map
           e.toMonoidHom =
         ClassFieldTheory.rayLocalHigherUnitGroup v n := by
-    simpa [vK, hvKna, e] using
-      (finitePlaceFieldPrincipalUnits_map_eq_localHigherUnitGroup
-        (K := K) v n)
+    exact finitePlaceFieldPrincipalUnits_map_eq_localHigherUnitGroup (K := K) v n
   rw [← hprincipal]
   change
     (LocalFieldTheory.fieldPrincipalUnits vK.Completion n).map
@@ -272,10 +267,10 @@ noncomputable def ideleClassNormChosenFinitePlaceLocalConductorExponent
   let w := _root_.chosenFinitePlaceExtension (L := L) v
   letI hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  letI : SMul K w.1.Completion := hK.toSMul
-  letI : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  letI : SMul K w.val.Completion := hK.toSMul
+  letI : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   letI :=
     LocalClassFieldTheory.localizedCompletionGlobalAlgebra vK w
   letI :=
@@ -335,10 +330,10 @@ theorem ideleClassNormLocalHigherUnitExponent_eq_localConductorExponent
   let w := _root_.chosenFinitePlaceExtension (L := L) v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let :=
     LocalClassFieldTheory.localizedCompletionGlobalAlgebra vK w
   let :=
@@ -388,9 +383,8 @@ theorem ideleClassNormLocalHigherUnitExponent_eq_localConductorExponent
         LocalFieldTheory.fieldPrincipalUnits vK.Completion n ≤
           LocalFieldTheory.localNormSubgroup
             vK.Completion E := by
-    simpa [vK, hvK, hvKna, w, E] using
-      (localHigherUnits_le_chosenNormSubgroup_iff_fieldPrincipalUnits_le_normSubgroup
-        (K := K) (L := L) v n)
+    exact localHigherUnits_le_chosenNormSubgroup_iff_fieldPrincipalUnits_le_normSubgroup
+      (K := K) (L := L) v n
   apply le_antisymm
   · apply
       ideleClassNormLocalHigherUnitExponent_min

@@ -39,10 +39,10 @@ variable (chi : Field.absoluteGaloisGroup F →ₜ* Multiplicative (ZMod p))
 def globalReciprocityMaximalAbelianCharacter :
     Gal(maximalAbelianExtension F / F) →ₜ* Multiplicative (ZMod p) :=
   (ProCGroups.Abelian.TopologicalAbelianization.lift
-    (chi.comp (ContinuousMonoidHom.toContinuousMonoidHom
+    (chi.comp (ContinuousMonoidHom.ofClass
       (RamificationTheory.Field.absoluteGaloisGroup.separableClosureContinuousMulEquiv
         F).symm))).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
       (absoluteTopologicalAbelianizationEquivMaximalAbelianGalois F).symm)
 
 /-- Restriction recovers the original character, not merely its kernel. -/
@@ -56,7 +56,7 @@ theorem globalReciprocityMaximalAbelianCharacter_restriction
   have hb : b (QuotientGroup.mk (e sigma)) = globalMaximalAbelianRestriction F sigma := rfl
   rw [← hb]
   change ProCGroups.Abelian.TopologicalAbelianization.lift
-      (chi.comp (ContinuousMonoidHom.toContinuousMonoidHom e.symm))
+      (chi.comp (ContinuousMonoidHom.ofClass e.symm))
       (b.symm (b (QuotientGroup.mk (e sigma)))) = chi sigma
   rw [ContinuousMulEquiv.symm_apply_apply]
   change chi (e.symm (e sigma)) = chi sigma

@@ -103,7 +103,8 @@ theorem cyclic_single_radical_of_tateHMinusOne_isZero
     simp only [eta, map_nsmul, hxi_kernel, smul_zero]
   have heta_norm : B.norm.asHom.hom eta = 0 := by
     have hnorm : B.norm.asHom.hom eta = d • eta := by
-      simp [Rep.norm, Representation.norm, d, heta_fixed]
+      rw [Rep.norm_apply, Representation.norm, LinearMap.sum_apply,
+        Finset.sum_eq_card_nsmul (fun q _ => heta_fixed q), Finset.card_univ]
     rw [hnorm, ← heta_order]
     exact addOrderOf_nsmul_eq_zero eta
   obtain ⟨a, ha⟩ :=
@@ -139,7 +140,7 @@ theorem cyclic_single_radical_of_tateHMinusOne_isZero
   constructor
   · intro hq
     have hq_fixed : B.ρ q a = a := hq
-    obtain ⟨i, hi, _⟩ := IsCyclic.unique_zpow_zmod hg q
+    obtain ⟨i, hi, _⟩ := IsCyclic.unique_npow_zmod hg q
     have hi_smul : i.val • eta = 0 := by
       have := horbit i.val
       rw [← hi, hq_fixed] at this

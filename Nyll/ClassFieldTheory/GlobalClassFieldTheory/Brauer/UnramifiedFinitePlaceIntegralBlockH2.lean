@@ -163,7 +163,7 @@ theorem unramifiedFinitePlaceIntegralBlockTwoCocycle_isCoboundary
           (relativeLocalTensorDecompositionIntegralUnitSubgroup (K := K) (L := L) v),
         (groupCohomology.d₁₂ (Rep.ofMulDistribMulAction Gal(L / K)
           (relativeLocalTensorDecompositionIntegralUnitSubgroup
-            (K := K) (L := L) v))).hom b = c.1 := by
+            (K := K) (L := L) v))).hom b = c.val := by
   let _ := unramifiedFinitePlaceIntegralBlockH2_subsingleton K L v hunram
   intro c
   exact (groupCohomology.H2π_eq_zero_iff c).1 (Subsingleton.elim _ _)

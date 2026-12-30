@@ -96,8 +96,8 @@ theorem absoluteMuPCochainsIsoTrivialLifted_hom_f_one_apply
     (g h : Field.absoluteGaloisGroup K) :
     (((ContinuousCohomology.cochainsMap
       (ContinuousMonoidHom.id (Field.absoluteGaloisGroup K))
-      (absoluteMuPTopRepTrivialIsoLifted K p hmu).hom).f 1).hom c).1 g h =
-      ULift.up.{u} (absoluteMuPLinearEquivZMod K p hmu (c.1 g h)) :=
+      (absoluteMuPTopRepTrivialIsoLifted K p hmu).hom).f 1).hom c).val g h =
+      ULift.up.{u} (absoluteMuPLinearEquivZMod K p hmu (c.val g h)) :=
   rfl
 
 /-- In degree one, coefficient trivialization followed by the standard
@@ -347,8 +347,8 @@ theorem absoluteMuPCochainsIsoTrivial_hom_f_one_apply
     (g h : Field.absoluteGaloisGroup K) :
     (((ContinuousCohomology.cochainsMap
       (ContinuousMonoidHom.id (Field.absoluteGaloisGroup K))
-      (absoluteMuPTopRepTrivialIso K p hmu).hom).f 1).hom c).1 g h =
-      absoluteMuPLinearEquivZMod K p hmu (c.1 g h) := by
+      (absoluteMuPTopRepTrivialIso K p hmu).hom).f 1).hom c).val g h =
+      absoluteMuPLinearEquivZMod K p hmu (c.val g h) := by
   rfl
 
 omit [CharZero K] in

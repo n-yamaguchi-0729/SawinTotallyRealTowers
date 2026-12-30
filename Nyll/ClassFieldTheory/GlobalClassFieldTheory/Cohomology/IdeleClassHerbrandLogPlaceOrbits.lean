@@ -71,9 +71,9 @@ noncomputable def logPlaceBelowRelativeUnrestrictedIndex
       Sum.inl (W.comap (algebraMap K L))
   | Sum.inr W =>
       Sum.inr
-        ⟨finitePlaceBelow (K := K) W.1,
+        ⟨finitePlaceBelow (K := K) W.val,
           (mem_finitePlacesAbove_iff
-            (K := K) (L := L) S W.1).1 W.2⟩
+            (K := K) (L := L) S W.val).1 W.property⟩
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 /-- The place-below map is constant on Galois orbits of logarithmic
@@ -127,16 +127,16 @@ theorem logPlaceBelowRelativeUnrestrictedIndex_smul
       change
         Sum.inr
             (⟨finitePlaceBelow (K := K)
-                (finitePlaceEquiv K L σ W.1), _⟩ :
+                (finitePlaceEquiv K L σ W.val), _⟩ :
               {v : HeightOneSpectrum (𝓞 K) // v ∈ S}) =
           Sum.inr
-            (⟨finitePlaceBelow (K := K) W.1, _⟩ :
+            (⟨finitePlaceBelow (K := K) W.val, _⟩ :
               {v : HeightOneSpectrum (𝓞 K) // v ∈ S})
       congr 1
       apply Subtype.ext
       exact
         finitePlaceBelow_finitePlaceEquiv
-          (K := K) (L := L) σ W.1
+          (K := K) (L := L) σ W.val
 
 /-- The map on Galois orbits induced by taking the place below. -/
 noncomputable def logPlaceOrbitBelowRelativeUnrestrictedIndex
@@ -211,9 +211,9 @@ noncomputable def
   apply Equiv.ofBijective f
   constructor
   · intro x y hxy
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | _ a =>
-      induction y using Quotient.inductionOn' with
+      induction y using Quotient.inductionOn with
       | _ b =>
         apply Quotient.sound
         change a ∈ MulAction.orbit (L ≃ₐ[K] L) b
@@ -243,7 +243,7 @@ noncomputable def
                 change
                   Sum.inl (W₁.comap (algebraMap K L)) =
                     Sum.inr
-                      (⟨finitePlaceBelow (K := K) W₂.1, _⟩ :
+                      (⟨finitePlaceBelow (K := K) W₂.val, _⟩ :
                         {v : HeightOneSpectrum (𝓞 K) // v ∈ S})
                   at hxy
                 exact (Sum.inl_ne_inr hxy).elim
@@ -252,18 +252,18 @@ noncomputable def
             | inl W₂ =>
                 change
                   Sum.inr
-                      (⟨finitePlaceBelow (K := K) W₁.1, _⟩ :
+                      (⟨finitePlaceBelow (K := K) W₁.val, _⟩ :
                         {v : HeightOneSpectrum (𝓞 K) // v ∈ S}) =
                     Sum.inl (W₂.comap (algebraMap K L))
                   at hxy
                 exact (Sum.inr_ne_inl hxy).elim
             | inr W₂ =>
                 have hbelow :
-                    finitePlaceBelow (K := K) W₁.1 =
-                      finitePlaceBelow (K := K) W₂.1 := by
+                    finitePlaceBelow (K := K) W₁.val =
+                      finitePlaceBelow (K := K) W₂.val := by
                   exact congrArg Subtype.val (Sum.inr.inj hxy)
                 let v :=
-                  finitePlaceBelow (K := K) W₁.1
+                  finitePlaceBelow (K := K) W₁.val
                 let : Finite (L ≃ₐ[K] L) :=
                   IsGaloisGroup.finite (L ≃ₐ[K] L) K L
                 let :
@@ -271,10 +271,10 @@ noncomputable def
                       (L ≃ₐ[K] L) (𝓞 K) (𝓞 L) :=
                   IsGaloisGroup.of_isFractionRing
                     (L ≃ₐ[K] L) (𝓞 K) (𝓞 L) K L
-                let : W₁.1.asIdeal.LiesOver v.asIdeal :=
+                let : W₁.val.asIdeal.LiesOver v.asIdeal :=
                   ⟨by
                     simp only [v, finitePlaceBelow_asIdeal]⟩
-                let : W₂.1.asIdeal.LiesOver v.asIdeal :=
+                let : W₂.val.asIdeal.LiesOver v.asIdeal :=
                   ⟨by
                     have h :=
                       congrArg HeightOneSpectrum.asIdeal hbelow
@@ -282,10 +282,10 @@ noncomputable def
                       using h⟩
                 obtain ⟨σ, hσ⟩ :=
                   HilbertRamification.Dedekind.exists_smul_eq_of_isGaloisGroup
-                    v.asIdeal W₁.1.asIdeal W₂.1.asIdeal
+                    v.asIdeal W₁.val.asIdeal W₂.val.asIdeal
                     (L ≃ₐ[K] L)
                 have hplace :
-                    finitePlaceEquiv K L σ W₁.1 = W₂.1 := by
+                    finitePlaceEquiv K L σ W₁.val = W₂.val := by
                   apply HeightOneSpectrum.ext
                   rw [finitePlaceEquiv_asIdeal]
                   exact hσ
@@ -316,20 +316,20 @@ noncomputable def
               (L := L) v)
     | inr v =>
         let w :=
-          chosenFinitePlaceExtension (L := L) v.1
+          chosenFinitePlaceExtension (L := L) v.val
         let W :=
           finitePlaceExtensionCentre
-            (K := K) (L := L) v.1 w
+            (K := K) (L := L) v.val w
         have hWbelow :
-            finitePlaceBelow (K := K) W = v.1 :=
+            finitePlaceBelow (K := K) W = v.val :=
           finitePlaceBelow_finitePlaceExtensionCentre
-            (K := K) (L := L) v.1 w
+            (K := K) (L := L) v.val w
         have hWmem :
             W ∈ finitePlacesAbove
               (K := K) (L := L) S :=
           (mem_finitePlacesAbove_iff
             (K := K) (L := L) S W).2
-            (hWbelow ▸ v.2)
+            (hWbelow ▸ v.property)
         refine
           ⟨Quotient.mk''
               (Sum.inr
@@ -362,7 +362,7 @@ theorem
         chosenInfinitePlaceAbove
           (L := L) (W.comap (algebraMap K L))
       change
-        Nat.card (absoluteValueDecompositionGroup K W₀.1) =
+        Nat.card (absoluteValueDecompositionGroup K W₀.val) =
           if NumberField.InfinitePlace.IsUnramified K W
           then 1 else 2
       rw [
@@ -380,7 +380,7 @@ theorem
         NumberField.InfinitePlace.isUnramified_smul_iff]
   | inr W =>
       let v :=
-        finitePlaceBelow (K := K) W.1
+        finitePlaceBelow (K := K) W.val
       let w :=
         chosenFinitePlaceExtension (L := L) v
       let W₀ :=
@@ -397,15 +397,15 @@ theorem
       let : W₀.asIdeal.LiesOver v.asIdeal :=
         ⟨(finitePlaceExtensionCentreIdeal_under
           (K := K) (L := L) v w).symm⟩
-      let : W.1.asIdeal.LiesOver v.asIdeal :=
+      let : W.val.asIdeal.LiesOver v.asIdeal :=
         ⟨by
           simp only [v, finitePlaceBelow_asIdeal]⟩
       obtain ⟨τ, hτ⟩ :=
         HilbertRamification.Dedekind.exists_smul_eq_of_isGaloisGroup
-          v.asIdeal W₀.asIdeal W.1.asIdeal
+          v.asIdeal W₀.asIdeal W.val.asIdeal
           (L ≃ₐ[K] L)
       have hplace :
-          finitePlaceEquiv K L τ W₀ = W.1 := by
+          finitePlaceEquiv K L τ W₀ = W.val := by
         apply HeightOneSpectrum.ext
         rw [finitePlaceEquiv_asIdeal]
         exact hτ
@@ -413,20 +413,20 @@ theorem
           Nat.card
               (MulAction.stabilizer (L ≃ₐ[K] L) W₀) =
             Nat.card
-              (MulAction.stabilizer (L ≃ₐ[K] L) W.1) :=
+              (MulAction.stabilizer (L ≃ₐ[K] L) W.val) :=
         Nat.card_congr
           (MulAction.stabilizerEquivStabilizer
             hplace.symm).toEquiv
       change
-        Nat.card (absoluteValueDecompositionGroup K w.1) =
-          finiteLogPlaceLocalDegree K L W.1
+        Nat.card (absoluteValueDecompositionGroup K w.val) =
+          finiteLogPlaceLocalDegree K L W.val
       rw [
         absoluteValueDecompositionGroup_eq_finitePlaceStabilizer
           (K := K) (L := L) v w]
       exact
         hcard.trans
           (finitePlace_stabilizer_card_eq_localDegree
-            K L W.1)
+            K L W.val)
 
 /-- The local-degree product occurring in the supported-idele
 calculation is exactly the orbit-indexed local-degree product occurring

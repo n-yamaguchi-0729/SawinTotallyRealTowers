@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import StacksFrontier.RingTheory.Norm.BaseChangeProduct
 public import Nyll.ValuedFieldTheory.Valuation.Completion.BaseChangeNormTrace
 public import Nyll.ValuedFieldTheory.Valuation.Completion.FiniteProductNormTrace
 
@@ -64,11 +65,11 @@ theorem baseChange_pi_norm_eq_prod
   calc
     algebraMap K A (Algebra.norm K x) =
         Algebra.norm A (1 ⊗ₜ[K] x) :=
-      (algebra_norm_baseChange_tmul (A := A) x).symm
+      (Stacks.Norm.norm_tmul_one (R := K) (A := A) x).symm
     _ = Algebra.norm A (e (1 ⊗ₜ[K] x)) :=
       (Algebra.norm_eq_of_algEquiv e (1 ⊗ₜ[K] x)).symm
     _ = ∏ i, Algebra.norm A (e (1 ⊗ₜ[K] x) i) :=
-      algebra_norm_pi_apply B _
+      Stacks.Norm.norm_pi_apply (R := A) B _
 
 /-- The base-changed global trace is the sum of the traces of the
 components under a finite dependent-product decomposition. -/

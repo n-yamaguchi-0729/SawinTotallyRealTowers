@@ -43,7 +43,7 @@ noncomputable def finiteStageInflationLinearMap
     (R : ClosedSubgroup F) [R.Normal]
     (U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) F) :
     ClassFieldTower.Cohomology.continuousCohomologyZModPLifted p
-        ((F ⧸ (U.1 : Subgroup F)) ⧸ finiteStageImage R U) 2 →ₗ[ZMod p]
+        ((F ⧸ (U.val : Subgroup F)) ⧸ finiteStageImage R U) 2 →ₗ[ZMod p]
       ClassFieldTower.Cohomology.continuousCohomologyZModPLifted p
         (F ⧸ (R : Subgroup F)) 2 :=
   (ClassFieldTower.Cohomology.continuousCohomologyZModPMapLifted p

@@ -165,23 +165,23 @@ theorem formalLogOnePlusProductArgumentMixedPositions_choiceFromMixedLeft
   ext i
   constructor
   · intro hi
-    have hq : i ∈ Finset.range q := (Finset.mem_filter.mp hi).1
-    have hlabel :
-        formalLogOnePlusProductArgumentBasicFactorLabel
-            (formalLogOnePlusProductArgumentChoiceFromMixedLeft q M L i) =
-          (2 : Fin 3) :=
-      (Finset.mem_filter.mp hi).2
+    rcases Finset.mem_filter.mp hi with ⟨hq, hlabel⟩
     by_cases hMi : i ∈ M
     · exact hMi
-    · by_cases hLi : i ∈ L
-      · simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
-          hMi, hLi, formalLogOnePlusProductArgumentBasicFactorLeft] at hlabel
-      · simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
-          hMi, hLi, formalLogOnePlusProductArgumentBasicFactorRight] at hlabel
+    rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
+      ite_eq_right hMi] at hlabel
+    by_cases hLi : i ∈ L
+    · rw [ite_eq_left hLi, formalLogOnePlusProductArgumentBasicFactorLeft,
+        formalLogOnePlusProductArgumentBasicFactorLabel_left] at hlabel
+      exact False.elim ((by decide : (0 : Fin 3) ≠ 2) hlabel)
+    · rw [ite_eq_right hLi, formalLogOnePlusProductArgumentBasicFactorRight,
+        formalLogOnePlusProductArgumentBasicFactorLabel_right] at hlabel
+      exact False.elim ((by decide : (1 : Fin 3) ≠ 2) hlabel)
   · intro hMi
     have hq : i ∈ Finset.range q := hM hMi
-    simp [formalLogOnePlusProductArgumentMixedPositions, hq, hMi,
-      formalLogOnePlusProductArgumentBasicFactorMixed]
+    refine Finset.mem_filter.mpr ⟨hq, ?_⟩
+    rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq, ite_eq_left hMi]
+    exact formalLogOnePlusProductArgumentBasicFactorLabel_mixed
 
 /--
 Establishes the identity `formalLogOnePlusProductArgumentLeftPositions q
@@ -194,24 +194,23 @@ theorem formalLogOnePlusProductArgumentLeftPositions_choiceFromMixedLeft
   ext i
   constructor
   · intro hi
-    have hq : i ∈ Finset.range q := (Finset.mem_filter.mp hi).1
-    have hlabel :
-        formalLogOnePlusProductArgumentBasicFactorLabel
-            (formalLogOnePlusProductArgumentChoiceFromMixedLeft q M L i) =
-          (0 : Fin 3) :=
-      (Finset.mem_filter.mp hi).2
+    rcases Finset.mem_filter.mp hi with ⟨hq, hlabel⟩
+    rw [formalLogOnePlusProductArgumentBasicFactorLabel_eq_zero,
+      formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq] at hlabel
     by_cases hMi : i ∈ M
-    · simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
-        hMi, formalLogOnePlusProductArgumentBasicFactorMixed] at hlabel
-    · by_cases hLi : i ∈ L
-      · exact hLi
-      · simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
-          hMi, hLi, formalLogOnePlusProductArgumentBasicFactorRight] at hlabel
+    · rw [ite_eq_left hMi] at hlabel
+      exact False.elim (finsupp_fin_two_single_left_ne_mixed hlabel.symm)
+    by_cases hLi : i ∈ L
+    · exact hLi
+    rw [ite_eq_right hMi, ite_eq_right hLi] at hlabel
+    exact False.elim (finsupp_fin_two_single_left_ne_single_right hlabel.symm)
   · intro hLi
     have hq : i ∈ Finset.range q := (Finset.mem_sdiff.mp (hL hLi)).1
     have hMi : i ∉ M := (Finset.mem_sdiff.mp (hL hLi)).2
-    simp [formalLogOnePlusProductArgumentLeftPositions, hq, hMi, hLi,
-      formalLogOnePlusProductArgumentBasicFactorLeft]
+    refine Finset.mem_filter.mpr ⟨hq, ?_⟩
+    rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
+      ite_eq_right hMi, ite_eq_left hLi]
+    exact formalLogOnePlusProductArgumentBasicFactorLabel_left
 
 /--
 Establishes the identity `formalLogOnePlusProductArgumentRightPositions q
@@ -226,21 +225,17 @@ theorem formalLogOnePlusProductArgumentRightPositions_choiceFromMixedLeft
   constructor
   · intro hi
     rw [Finset.mem_sdiff]
-    have hq : i ∈ Finset.range q := (Finset.mem_filter.mp hi).1
-    have hlabel :
-        formalLogOnePlusProductArgumentBasicFactorLabel
-            (formalLogOnePlusProductArgumentChoiceFromMixedLeft q M L i) =
-          (1 : Fin 3) :=
-      (Finset.mem_filter.mp hi).2
+    rcases Finset.mem_filter.mp hi with ⟨hq, hlabel⟩
+    rw [formalLogOnePlusProductArgumentBasicFactorLabel_eq_one,
+      formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq] at hlabel
     refine ⟨hq, ?_⟩
-    rw [Finset.mem_union]
     intro hML
-    rcases hML with hMi | hLi
-    · simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
-        hMi, formalLogOnePlusProductArgumentBasicFactorMixed] at hlabel
+    rcases Finset.mem_union.mp hML with hMi | hLi
+    · rw [ite_eq_left hMi] at hlabel
+      exact finsupp_fin_two_single_right_ne_mixed hlabel.symm
     · have hMi : i ∉ M := (Finset.mem_sdiff.mp (hL hLi)).2
-      simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
-        hMi, hLi, formalLogOnePlusProductArgumentBasicFactorLeft] at hlabel
+      rw [ite_eq_right hMi, ite_eq_left hLi] at hlabel
+      exact finsupp_fin_two_single_left_ne_single_right hlabel
   · intro hi
     rw [Finset.mem_sdiff] at hi
     rcases hi with ⟨hq, hnot⟩
@@ -250,8 +245,10 @@ theorem formalLogOnePlusProductArgumentRightPositions_choiceFromMixedLeft
     have hLi : i ∉ L := by
       intro h
       exact hnot (Finset.mem_union_right M h)
-    simp [formalLogOnePlusProductArgumentRightPositions, hq, hMi, hLi,
-      formalLogOnePlusProductArgumentBasicFactorRight]
+    refine Finset.mem_filter.mpr ⟨hq, ?_⟩
+    rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hq,
+      ite_eq_right hMi, ite_eq_right hLi]
+    exact formalLogOnePlusProductArgumentBasicFactorLabel_right
 
 /--
 Establishes the identity `(formalLogOnePlusProductArgumentRightPositions q

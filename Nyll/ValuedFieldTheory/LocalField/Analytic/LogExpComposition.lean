@@ -63,15 +63,15 @@ theorem hasSum_powerSeries_pow_coeff_mul_pow
           by_cases hd : d = 0
           · subst d
             simp only [PowerSeries.coeff_zero_one, pow_zero, mul_one, ite_true]
-          · simp [PowerSeries.coeff_one, hd]
+          · simp only [PowerSeries.coeff_one, hd, ↓reduceIte, zero_mul]
       simpa only [pow_zero] using hsingle'
   | succ q ih =>
       have hprod := ih.mul_of_nonarchimedean hgy
       have hsigma :
           HasSum
             (fun nd : Sigma fun d : ℕ => ↑(Finset.antidiagonal d) =>
-              (PowerSeries.coeff nd.2.1.1 (g ^ q) * x ^ nd.2.1.1) *
-                (PowerSeries.coeff nd.2.1.2 g * x ^ nd.2.1.2))
+              (PowerSeries.coeff nd.2.val.1 (g ^ q) * x ^ nd.2.val.1) *
+                (PowerSeries.coeff nd.2.val.2 g * x ^ nd.2.val.2))
             (y ^ q * y) := by
         simpa [Function.comp_def] using
           (Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.hasSum_iff).2 hprod
@@ -79,8 +79,8 @@ theorem hasSum_powerSeries_pow_coeff_mul_pow
           HasSum
             (fun d : ℕ =>
               ∑ ij : ↑(Finset.antidiagonal d),
-                (PowerSeries.coeff ij.1.1 (g ^ q) * x ^ ij.1.1) *
-                  (PowerSeries.coeff ij.1.2 g * x ^ ij.1.2))
+                (PowerSeries.coeff ij.val.1 (g ^ q) * x ^ ij.val.1) *
+                  (PowerSeries.coeff ij.val.2 g * x ^ ij.val.2))
             (y ^ q * y) :=
         hsigma.sigma fun d => hasSum_fintype _
       rw [show g ^ (q + 1) = g ^ q * g by rw [pow_succ],
@@ -91,13 +91,13 @@ theorem hasSum_powerSeries_pow_coeff_mul_pow
       rw [← Finset.sum_attach, Finset.attach_eq_univ]
       apply Finset.sum_congr rfl
       intro ij _
-      have hijsum : ij.1.1 + ij.1.2 = d :=
-        Finset.mem_antidiagonal.mp ij.2
-      have hpow : x ^ d = x ^ ij.1.1 * x ^ ij.1.2 := by
+      have hijsum : ij.val.1 + ij.val.2 = d :=
+        Finset.mem_antidiagonal.mp ij.property
+      have hpow : x ^ d = x ^ ij.val.1 * x ^ ij.val.2 := by
         calc
-          x ^ d = x ^ (ij.1.1 + ij.1.2) :=
+          x ^ d = x ^ (ij.val.1 + ij.val.2) :=
             congrArg (fun n : ℕ => x ^ n) hijsum.symm
-          _ = x ^ ij.1.1 * x ^ ij.1.2 := pow_add _ _ _
+          _ = x ^ ij.val.1 * x ^ ij.val.2 := pow_add _ _ _
       rw [hpow]
       ring
 
@@ -114,7 +114,7 @@ theorem valuation_powerSeries_pow_coeff_mul_pow_le
       by_cases hd : d = 0
       · subst d
         simp only [pow_zero, PowerSeries.coeff_zero_one, mul_one, v.map_one, le_refl]
-      · simp [PowerSeries.coeff_one, hd]
+      · simp only [pow_zero, PowerSeries.coeff_one, hd, ↓reduceIte, zero_mul, map_zero, zero_le]
   | succ q ih =>
       rw [pow_succ, PowerSeries.coeff_mul, Finset.sum_mul]
       apply v.map_sum_le
@@ -177,15 +177,14 @@ theorem summable_powerSeries_subst_sigma_of_outer_summable
   rw [tendsto_def]
   intro s hs
   have hrepr := Valued.mem_nhds_zero.mp hs
-  let γ := Classical.choose hrepr
-  have hγ := Classical.choose_spec hrepr
+  obtain ⟨γ, hγ⟩ := hrepr
   have hball :
       {z : K |
-        Valued.v z < MonoidWithZeroHom.ValueGroup₀.embedding γ.1} ∈ nhds (0 : K) := by
+        Valued.v z < MonoidWithZeroHom.ValueGroup₀.embedding γ.val} ∈ nhds (0 : K) := by
     apply Valued.mem_nhds_zero.mpr
     exact ⟨γ, by
       intro z hz
-      change Valued.v.restrict z < γ.1 at hz
+      change Valued.v.restrict z < γ.val at hz
       rw [Valuation.restrict_lt_iff_lt_embedding] at hz
       exact hz⟩
   have houterZero : Tendsto outerTerm cofinite (nhds (0 : K)) := by
@@ -193,15 +192,15 @@ theorem summable_powerSeries_subst_sigma_of_outer_summable
   have houterEventually :
       ∀ᶠ q : ℕ in cofinite,
         Valued.v (outerTerm q) <
-          MonoidWithZeroHom.ValueGroup₀.embedding γ.1 :=
+          MonoidWithZeroHom.ValueGroup₀.embedding γ.val :=
     houterZero.eventually hball
   let goodOuter : Set ℕ :=
     {q | Valued.v (outerTerm q) <
-      MonoidWithZeroHom.ValueGroup₀.embedding γ.1}
+      MonoidWithZeroHom.ValueGroup₀.embedding γ.val}
   have hgoodOuter : goodOuter ∈ cofinite := by
     change {q : ℕ |
       Valued.v (outerTerm q) <
-        MonoidWithZeroHom.ValueGroup₀.embedding γ.1} ∈ cofinite
+        MonoidWithZeroHom.ValueGroup₀.embedding γ.val} ∈ cofinite
     exact houterEventually
   have hbadOuterFinite : goodOuterᶜ.Finite :=
     Filter.mem_cofinite.mp hgoodOuter
@@ -241,14 +240,14 @@ theorem summable_powerSeries_subst_sigma_of_outer_summable
       exact (hbadFiberFinite qd.1).mem_toFinset.mpr hterm
     · have houterGood :
           Valued.v (outerTerm qd.1) <
-            MonoidWithZeroHom.ValueGroup₀.embedding γ.1 := by
+            MonoidWithZeroHom.ValueGroup₀.embedding γ.val := by
         have hgoodMem : qd.1 ∈ goodOuter := by
           by_contra hnotGood
           apply hq
           simpa [Q] using hnotGood
         exact hgoodMem
       apply hγ
-      change Valued.v.restrict (term qd) < γ.1
+      change Valued.v.restrict (term qd) < γ.val
       rw [Valuation.restrict_lt_iff_lt_embedding]
       have hbound :=
         valuation_powerSeries_subst_sigmaTerm_le_outerTerm
@@ -535,21 +534,15 @@ theorem valuation_formalExp_sub_one_coeff_mul_pow_le_self_scaled
           sub_self, zero_mul, v.map_zero]
         exact bot_le
     | succ n =>
+        rw [map_sub, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero n), sub_zero,
+          formalExpPowerSeries_coeff_mul_pow_eq_expSeriesTermField x hnK]
         cases n with
-        | zero => simp [PowerSeries.coeff_exp]
+        | zero =>
+            have h₁ : expSeriesTermField x hnK 1 = x := by
+              rw [expSeriesTermField, Units.val_mk0, Nat.factorial_one, Nat.cast_one,
+                div_one, pow_one]
+            exact le_of_eq (congrArg v h₁)
         | succ n =>
-            have hcoeff :
-                PowerSeries.coeff (n + 2) ((PowerSeries.exp K) - 1) * x ^ (n + 2) =
-                  expSeriesTermField x hnK (n + 2) := by
-              rw [map_sub]
-              have hone :
-                  PowerSeries.coeff (n + 2) (1 : PowerSeries K) = 0 := by
-                simp [PowerSeries.coeff_one]
-              rw [hone, sub_zero]
-              exact
-                formalExpPowerSeries_coeff_mul_pow_eq_expSeriesTermField
-                  (K := K) x hnK (n + 2)
-            rw [hcoeff]
             exact le_of_lt
               (valuation_expSeriesTermField_lt_self_of_scaled_inv_sub_one_lt
                 (v := v) (p := p) e (x := x) hx hnK hnval hthresholdRat
@@ -571,8 +564,8 @@ theorem hasSum_powerSeries_X_coeff_mul_pow
   exact hsingle.congr_fun fun d => by
     by_cases hd : d = 1
     · subst d
-      simp [PowerSeries.coeff_X]
-    · simp [PowerSeries.coeff_X, hd]
+      simp only [PowerSeries.coeff_X, ↓reduceIte, pow_one, one_mul]
+    · simp only [PowerSeries.coeff_X, hd, ↓reduceIte, zero_mul]
 
 /-- Evaluation of the formal series `1 + X`. -/
 theorem hasSum_powerSeries_one_add_X_coeff_mul_pow
@@ -594,7 +587,7 @@ theorem hasSum_powerSeries_one_add_X_coeff_mul_pow
       by_cases hd : d = 0
       · subst d
         simp only [PowerSeries.coeff_zero_one, pow_zero, mul_one, ite_true]
-      · simp [PowerSeries.coeff_one, hd]
+      · simp only [PowerSeries.coeff_one, hd, ↓reduceIte, zero_mul]
   have hx := hasSum_powerSeries_X_coeff_mul_pow (K := K) x
   refine (hone.add hx).congr_fun ?_
   intro d

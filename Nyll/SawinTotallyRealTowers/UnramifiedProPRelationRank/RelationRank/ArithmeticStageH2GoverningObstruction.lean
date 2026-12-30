@@ -51,11 +51,11 @@ private theorem arithmeticStageH2Projection_right_eq_one
       (MaxEverywhereUnramifiedProPGaloisGroup F p ⧸
         (U : Subgroup (MaxEverywhereUnramifiedProPGaloisGroup F p))) 2)
     (x : (arithmeticStageH2Projection F p hpOdd U xU).ker) :
-    x.1.right = 1 := by
+    x.val.right = 1 := by
   let e := openNormalQuotientContinuousEquivArithmeticStageGalois F p hpOdd U
   apply e.injective
-  have hx := x.2
-  change e x.1.right = 1 at hx
+  have hx := x.property
+  change e x.val.right = 1 at hx
   simpa only [map_one] using hx
 
 /-- The kernel of the arithmetic-stage projection is canonically the
@@ -69,7 +69,7 @@ noncomputable def arithmeticStageH2ProjectionKernelEquivCoefficient
         (U : Subgroup (MaxEverywhereUnramifiedProPGaloisGroup F p))) 2) :
     (arithmeticStageH2Projection F p hpOdd U xU).ker ≃*
       Multiplicative (FreeProPH2Cocycle.A p) where
-  toFun x := x.1.left
+  toFun x := x.val.left
   invFun a := ⟨⟨a, 1⟩, by
     change
       openNormalQuotientContinuousEquivArithmeticStageGalois F p hpOdd U 1 = 1
@@ -81,10 +81,10 @@ noncomputable def arithmeticStageH2ProjectionKernelEquivCoefficient
     · exact (arithmeticStageH2Projection_right_eq_one F p hpOdd U xU x).symm
   right_inv _ := rfl
   map_mul' x y := by
-    change x.1.left + y.1.left +
+    change x.val.left + y.val.left +
         FreeProPH2Cocycle.normalizedCocycle
-          (degreeTwoCocycleRepresentative xU) x.1.right y.1.right =
-      x.1.left + y.1.left
+          (degreeTwoCocycleRepresentative xU) x.val.right y.val.right =
+      x.val.left + y.val.left
     rw [arithmeticStageH2Projection_right_eq_one F p hpOdd U xU x,
       arithmeticStageH2Projection_right_eq_one F p hpOdd U xU y,
       FreeProPH2Cocycle.normalizedCocycle_one_left, add_zero]
@@ -108,17 +108,6 @@ noncomputable def liftedCoefficientMulEquivZMod :
       Multiplicative (ZMod p) :=
   AddEquiv.toMultiplicative
     (ULift.moduleEquiv (R := ZMod p)).toAddEquiv
-
-private theorem governingFieldPrimitiveRootsNonempty :
-    (primitiveRoots p (IdealRadicalGoverningField F p Fact.out)).Nonempty := by
-  let K := IdealRadicalCyclotomicBase F p Fact.out
-  let E := IdealRadicalGoverningField F p Fact.out
-  obtain ⟨zeta, hzeta⟩ :=
-    idealRadicalCyclotomicBase_primitiveRoots_nonempty F p Fact.out
-  refine ⟨algebraMap K E zeta, ?_⟩
-  rw [mem_primitiveRoots (Fact.out : p.Prime).pos]
-  exact ((mem_primitiveRoots (Fact.out : p.Prime).pos).mp hzeta).map_of_injective
-    (algebraMap K E).injective
 
 /-- Coefficient coordinates of a central-kernel-valued obstruction character. -/
 noncomputable def arithmeticStageH2RadicalObstructionCharacterZMod
@@ -166,14 +155,10 @@ noncomputable def arithmeticStageH2ObstructionGoverningAutomorphism
   let hp : p.Prime := Fact.out
   let n : ℕ+ := p.toPNat hp.pos
   let : Fact ((n : ℕ).Prime) :=
-    ⟨by simpa [n, Nat.toPNat] using hp⟩
-  let eRootRaw := localNthRootsEquivMultiplicativeZMod
+    ⟨hp⟩
+  let eRoot := localNthRootsEquivMultiplicativeZMod
     (IdealRadicalGoverningField F p Fact.out) n
-    (by simpa [n, Nat.toPNat] using governingFieldPrimitiveRootsNonempty F p)
-  let eRoot :
-      nthRootsSubgroup (IdealRadicalGoverningField F p Fact.out) p ≃*
-        Multiplicative (ZMod p) :=
-    Eq.mp (by rfl) eRootRaw
+    (idealRadicalGoverningField_primitiveRoots_nonempty F p)
   let chiRoots := eRoot.symm.toMonoidHom.comp
     (arithmeticStageH2RadicalObstructionCharacterZMod F p hpOdd U xU chi)
   exact (idealRadicalGoverningFieldCharacterDuality F p Fact.out).symm chiRoots
@@ -198,24 +183,18 @@ theorem idealRadicalGoverningFieldPairingZMod_obstructionGoverning_apply
   let hp : p.Prime := Fact.out
   let n : ℕ+ := p.toPNat hp.pos
   let : Fact ((n : ℕ).Prime) :=
-    ⟨by simpa [n, Nat.toPNat] using hp⟩
-  let eRootRaw := localNthRootsEquivMultiplicativeZMod
+    ⟨hp⟩
+  let eRoot := localNthRootsEquivMultiplicativeZMod
     (IdealRadicalGoverningField F p Fact.out) n
-    (by simpa [n, Nat.toPNat] using governingFieldPrimitiveRootsNonempty F p)
-  let eRoot :
-      nthRootsSubgroup (IdealRadicalGoverningField F p Fact.out) p ≃*
-        Multiplicative (ZMod p) :=
-    Eq.mp (by rfl) eRootRaw
+    (idealRadicalGoverningField_primitiveRoots_nonempty F p)
   let d := idealRadicalGoverningFieldCharacterDuality F p Fact.out
   unfold idealRadicalGoverningFieldPairingZMod
   unfold arithmeticStageH2ObstructionGoverningAutomorphism
   dsimp only
-  change eRoot
-    (d (d.symm (eRoot.symm.toMonoidHom.comp
-      (arithmeticStageH2RadicalObstructionCharacterZMod
-        F p hpOdd U xU chi))) q) = _
-  rw [d.apply_symm_apply]
-  exact eRoot.apply_symm_apply _
+  let ψ := arithmeticStageH2RadicalObstructionCharacterZMod F p hpOdd U xU chi
+  let χ := eRoot.symm.toMonoidHom.comp ψ
+  exact (congrArg eRoot (DFunLike.congr_fun (d.apply_symm_apply χ) q)).trans
+    (eRoot.apply_symm_apply (ψ q))
 
 /-- Passing from a central-kernel obstruction character to its governing
 automorphism loses no information. -/
@@ -273,7 +252,7 @@ theorem arithmeticStageH2ObstructionGoverningAutomorphism_ne_one
   apply hchi
   apply arithmeticStageH2ObstructionGoverningAutomorphism_injective
     F p hpOdd U xU
-  simpa using h
+  exact h.trans (arithmeticStageH2ObstructionGoverningAutomorphism_one F p hpOdd U xU).symm
 
 end
 

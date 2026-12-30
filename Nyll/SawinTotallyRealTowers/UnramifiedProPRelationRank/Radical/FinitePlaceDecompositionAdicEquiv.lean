@@ -33,11 +33,7 @@ variable (F : Type) [Field F] [NumberField F]
 private theorem fieldAlgebra_isTorsionFree_forAdicEquiv
     {K L : Type} [Field K] [Field L] [Algebra K L] :
     Module.IsTorsionFree K L :=
-  Module.IsTorsionFree.of_smul_eq_zero fun r x h ↦ by
-    rw [Algebra.smul_def] at h
-    rcases mul_eq_zero.mp h with hr | hx
-    · exact Or.inl ((algebraMap K L).injective (by simpa using hr))
-    · exact Or.inr hx
+  Module.isTorsionFree_iff_algebraMap_injective.mpr (algebraMap K L).injective
 
 local instance finitePlaceCompletionClosureSourceTorsionFree
     (v : HeightOneSpectrum (RingOfIntegers F)) :

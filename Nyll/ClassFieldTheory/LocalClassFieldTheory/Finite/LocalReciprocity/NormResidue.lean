@@ -83,7 +83,7 @@ noncomputable def topologicalAbelianizationEquivSelf :
 of a finite abelian extension. -/
 noncomputable def abelianLocalArtinMap :
     Kˣ →ₜ* Gal(L / K) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
       (topologicalAbelianizationEquivSelf K L)).comp
     (localArtinMap K L)
 

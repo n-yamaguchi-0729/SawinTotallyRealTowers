@@ -229,7 +229,7 @@ structure RadicalDatum (n : ℕ+) where
   root : carrier → Lˣ
   /-- Each chosen root has `n`-th power equal to the image of its base-field unit in `Lˣ`. -/
   root_pow_eq : ∀ a : carrier,
-    root a ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1
+    root a ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val
 
 namespace RadicalDatum
 
@@ -237,14 +237,14 @@ variable {n : ℕ+} (D : RadicalDatum (K := K) (L := L) n)
 
 /-- The chosen root witness has the prescribed `n`-th power. -/
 @[simp] theorem root_pow_eq_map (a : D.carrier) :
-    D.root a ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1 :=
+    D.root a ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val :=
   D.root_pow_eq a
 
 /-- Two `n`-th roots of the same radical element differ by an `n`-th root of unity. -/
 theorem div_pow_eq_one_of_same_image
     {u v : Lˣ} (a : D.carrier)
-    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1)
-    (hv : v ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1) :
+    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val)
+    (hv : v ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val) :
     (u / v) ^ (n : ℕ) = 1 := by
   exact div_pow_eq_one_of_pow_eq_pow (n := (n : ℕ)) (hu.trans hv.symm)
 
@@ -282,7 +282,7 @@ theorem rootCocycle_pow_eq_one (a : D.carrier) (σ : Gal(L/K)) :
       (β := D.root a) ?_ σ
   intro τ
   rw [D.root_pow_eq_map]
-  exact smul_algebraMap_unit (K := K) (L := L) τ a.1
+  exact smul_algebraMap_unit (K := K) (L := L) τ a.val
 
 /-- The chosen root-quotient of `a` belongs to `μₙ(L)`. -/
 theorem rootCocycle_mem_nthRootsSubgroup (a : D.carrier) (σ : Gal(L/K)) :
@@ -293,8 +293,8 @@ theorem rootCocycle_mem_nthRootsSubgroup (a : D.carrier) (σ : Gal(L/K)) :
 /-- If two root choices are used for the same radical element, their quotient is `n`-torsion. -/
 theorem changeRoot_rootQuotient_pow_eq_one
     {u v : Lˣ} (a : D.carrier)
-    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1)
-    (hv : v ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1)
+    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val)
+    (hv : v ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val)
     (σ : Gal(L/K)) :
     (rootQuotient (K := K) (L := L) u σ /
         rootQuotient (K := K) (L := L) v σ) ^ (n : ℕ) = 1 := by
@@ -310,8 +310,8 @@ theorem changeRoot_rootQuotient_pow_eq_one
 /-- Change-of-root quotient cocycles land in `μₙ(L)`. -/
 theorem changeRoot_rootQuotient_mem_nthRootsSubgroup
     {u v : Lˣ} (a : D.carrier)
-    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1)
-    (hv : v ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1)
+    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val)
+    (hv : v ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val)
     (σ : Gal(L/K)) :
     rootQuotient (K := K) (L := L) u σ /
         rootQuotient (K := K) (L := L) v σ ∈ nthRootsSubgroup L (n : ℕ) := by
@@ -322,7 +322,7 @@ theorem changeRoot_rootQuotient_mem_nthRootsSubgroup
 theorem rootQuotient_eq_rootCocycle_of_same_pow
     (hfixed : ∀ σ : Gal(L/K), ∀ u : Lˣ, u ^ (n : ℕ) = 1 → σ • u = u)
     {u : Lˣ} (a : D.carrier)
-    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1)
+    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val)
     (σ : Gal(L/K)) :
     rootQuotient (K := K) (L := L) u σ = D.rootCocycle a σ := by
   have hpow : (u / D.root a) ^ (n : ℕ) = 1 := by
@@ -360,7 +360,7 @@ def rootCharacter (a : D.carrier)
 theorem rootCharacter_eq_of_same_pow
     (hfixed : ∀ σ : Gal(L/K), ∀ u : Lˣ, u ^ (n : ℕ) = 1 → σ • u = u)
     {u : Lˣ} (a : D.carrier)
-    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.1)
+    (hu : u ^ (n : ℕ) = Units.map (algebraMap K L).toMonoidHom a.val)
     (σ : Gal(L/K)) :
     rootQuotient (K := K) (L := L) u σ = D.rootCharacter a hfixed σ := by
   rw [D.rootCharacter_apply]

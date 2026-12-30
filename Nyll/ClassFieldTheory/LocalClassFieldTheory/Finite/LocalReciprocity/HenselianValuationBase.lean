@@ -57,13 +57,13 @@ omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 @[simp]
 theorem baseFieldUnitsEquiv_val (x : Kˣ) :
     ((Additive.toMul
-      ((baseFieldUnitsEquiv K (Additive.ofMul x)).1 :
+      ((baseFieldUnitsEquiv K (Additive.ofMul x)).val :
         Additive (SeparableClosure K)ˣ) : (SeparableClosure K)ˣ) :
       SeparableClosure K) = algebraMap K (SeparableClosure K) (x : K) := by
   change
     ((Additive.toMul
       ((baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)
-          (Additive.ofMul x)).1 :
+          (Additive.ofMul x)).val :
         Additive (SeparableClosure K)ˣ) : (SeparableClosure K)ˣ) :
       SeparableClosure K) = algebraMap K (SeparableClosure K) (x : K)
   exact baseUnitsEquivGaloisAmbientFixed_val K (SeparableClosure K) x
@@ -82,7 +82,9 @@ theorem localBaseValuation_baseFieldUnitsEquiv (x : Additive Kˣ) :
     localBaseValuation K (baseFieldUnitsEquiv K x) =
       Int.castRingHom ZHat
         (LocalFieldTheory.IsNonarchimedeanLocalField.valuationMap K x) := by
-  simp [localBaseValuation]
+  exact congrArg (fun u => Int.castRingHom ZHat
+    (LocalFieldTheory.IsNonarchimedeanLocalField.valuationMap K u))
+    ((baseFieldUnitsEquiv K).symm_apply_apply x)
 
 /-- The value group is exactly the image of the ordinary integers in the
 profinite integers. -/
@@ -177,9 +179,9 @@ theorem localCanonicalValueQuotientMap_bijective (n : ℕ) (hn : 0 < n) :
       (canonicalValueQuotientMap (localBaseValuation K).range n hn) := by
   constructor
   · intro q₁ q₂
-    refine Quotient.inductionOn' q₁ ?_
+    refine Quotient.inductionOn q₁ ?_
     intro z₁
-    refine Quotient.inductionOn' q₂ ?_
+    refine Quotient.inductionOn q₂ ?_
     intro z₂ h
     apply QuotientAddGroup.eq_iff_sub_mem.mpr
     rw [← localValueGroupReduction_ker K n hn]

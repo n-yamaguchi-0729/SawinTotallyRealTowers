@@ -158,18 +158,18 @@ theorem normResidueAutomorphism_map_rootUnit_eq_hilbertSymbol_mul
     let beta : Eˣ := chosenSimpleKummerRootUnit K n hnK b
     Units.map sigma beta =
       Units.map (algebraMap K E).toMonoidHom
-          (localHilbertSymbol K n hnK hmu a b).1 * beta := by
+          (localHilbertSymbol K n hnK hmu a b).val * beta := by
   intro E sigma beta
   have hmap0 := congrArg Subtype.val
     (localHilbertSymbol_map_eq_rootQuotient K n hnK hmu a b)
   have hmap :
       Units.map (algebraMap K E).toMonoidHom
-          (localHilbertSymbol K n hnK hmu a b).1 =
+          (localHilbertSymbol K n hnK hmu a b).val =
         rootQuotient (K := K) (L := E) beta sigma := by
     change
       Units.map
           (algebraMap K (chosenSimpleKummerExtension K n hnK b)).toMonoidHom
-          (localHilbertSymbol K n hnK hmu a b).1 =
+          (localHilbertSymbol K n hnK hmu a b).val =
         rootQuotient
           (K := K) (L := chosenSimpleKummerExtension K n hnK b)
           (chosenSimpleKummerRootUnit K n hnK b)
@@ -187,14 +187,14 @@ theorem normResidueAutomorphism_apply_root_eq_hilbertSymbol_mul
     let E := chosenSimpleKummerExtension K n hnK b
     let beta : E := (chosenSimpleKummerRootUnit K n hnK b : Eˣ)
     chosenSimpleKummerNormResidueAutomorphism K n hnK hmu b a beta =
-      algebraMap K E ((localHilbertSymbol K n hnK hmu a b).1 : K) * beta := by
+      algebraMap K E ((localHilbertSymbol K n hnK hmu a b).val : K) * beta := by
   intro E
   let betaUnit : Eˣ := chosenSimpleKummerRootUnit K n hnK b
   have hunit :
       Units.map
           (chosenSimpleKummerNormResidueAutomorphism K n hnK hmu b a) betaUnit =
         Units.map (algebraMap K E).toMonoidHom
-            (localHilbertSymbol K n hnK hmu a b).1 * betaUnit := by
+            (localHilbertSymbol K n hnK hmu a b).val * betaUnit := by
     simpa only [E, betaUnit] using
       (normResidueAutomorphism_map_rootUnit_eq_hilbertSymbol_mul
         K n hnK hmu a b)
@@ -224,16 +224,10 @@ theorem localNormSubgroup_le_localHilbertSymbolHom_ker
     LocalFieldTheory.localNormSubgroup K
         (chosenSimpleKummerExtension K n hnK b) ≤
       (localHilbertSymbolHom K n hnK hmu b).ker := by
+  rw [← chosenSimpleKummerNormResidueAutomorphism_ker K n hnK hmu b, localHilbertSymbolHom]
   intro a ha
-  have hartin :
-      chosenSimpleKummerNormResidueAutomorphism K n hnK hmu b a = 1 := by
-    have hker :
-        a ∈ (chosenSimpleKummerNormResidueAutomorphism K n hnK hmu b).ker := by
-      rw [chosenSimpleKummerNormResidueAutomorphism_ker K n hnK hmu b]
-      exact ha
-    exact hker
-  change localHilbertSymbolHom K n hnK hmu b a = 1
-  simp [localHilbertSymbolHom, hartin]
+  rw [MonoidHom.mem_ker] at ha ⊢
+  rw [MonoidHom.comp_apply, MonoidHom.comp_apply, ha, map_one, map_one]
 
 /-- The local Hilbert symbol descended to the concrete local norm
 quotient. -/

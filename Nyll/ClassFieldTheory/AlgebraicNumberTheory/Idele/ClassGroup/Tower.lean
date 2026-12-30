@@ -154,12 +154,9 @@ def towerRelativeAdeleFlatten :
   { (towerRelativeAdeleRingEquiv K M L).toRingHom with
     commutes' := by
       intro m
-      change _ =
-        (1 : NumberField.AdeleRing (𝓞 K) K) ⊗ₜ[K]
-          algebraMap M L m
-      simp [towerRelativeAdeleRingEquiv,
-        Algebra.TensorProduct.right_algebraMap_apply,
-        Algebra.smul_def] }
+      change (1 : NumberField.AdeleRing (𝓞 K) K) ⊗ₜ[K] (m • (1 : L)) =
+        (1 : NumberField.AdeleRing (𝓞 K) K) ⊗ₜ[K] algebraMap M L m
+      rw [Algebra.smul_def, mul_one] }
 
 omit [NumberField M] [NumberField L]
     [FiniteDimensional K M] [FiniteDimensional M L] in
@@ -175,12 +172,9 @@ theorem towerRelativeAdeleFlatten_tmul
       simp only [TensorProduct.add_tmul, map_add,
         add_mul, hb₁, hb₂]
   | tmul a m =>
-      simp [towerRelativeAdeleFlatten,
-        towerRelativeAdeleRingEquiv,
-        intermediateAdeleInclusion_tmul,
-        topFieldToOneStep_apply,
-        Algebra.TensorProduct.tmul_mul_tmul,
-        Algebra.smul_def]
+      change a ⊗ₜ[K] (m • x) = _
+      rw [intermediateAdeleInclusion_tmul, topFieldToOneStep_apply,
+        Algebra.TensorProduct.tmul_mul_tmul, mul_one, Algebra.smul_def]
 
 /-- Embed the bottom adele algebra into the iterated tensor model. -/
 def bottomAdeleToTower :
@@ -249,7 +243,7 @@ def towerRelativeAdeleUnflatten :
   { (towerRelativeAdeleRingEquiv K M L).symm.toRingHom with
     commutes' := by
       intro k
-      simp [towerRelativeAdeleRingEquiv] }
+      rfl }
 
 omit [NumberField M] [NumberField L]
     [FiniteDimensional K M] [FiniteDimensional M L] in
@@ -260,11 +254,9 @@ theorem towerRelativeAdeleUnflatten_tmul
     towerRelativeAdeleUnflatten K M L (a ⊗ₜ[K] x) =
       bottomAdeleToTower K M L a *
         topFieldToTower K M L x := by
-  simp [towerRelativeAdeleUnflatten,
-    towerRelativeAdeleRingEquiv,
-    bottomAdeleToTower_apply,
-    topFieldToTower_apply,
-    Algebra.TensorProduct.tmul_mul_tmul]
+  change (a ⊗ₜ[K] (1 : M)) ⊗ₜ[M] x = _
+  rw [bottomAdeleToTower_apply, topFieldToTower_apply, Algebra.TensorProduct.tmul_mul_tmul,
+    mul_one, one_mul]
 
 /-- The flattening equivalence as an equivalence over the bottom adele
 ring.  This is the form needed for invariance of determinant norms. -/
@@ -272,15 +264,13 @@ def towerRelativeAdeleAlgEquiv :
     TowerRelativeAdeleRing K M L ≃ₐ[
       NumberField.AdeleRing (𝓞 K) K]
       RelativeAdeleRing K L :=
-  { towerRelativeAdeleRingEquiv K M L with
-    commutes' := by
-      intro a
+  AlgEquiv.ofCommutes (towerRelativeAdeleRingEquiv K M L) fun a => by
       change
         towerRelativeAdeleFlatten K M L
             ((a ⊗ₜ[K] (1 : M)) ⊗ₜ[M] (1 : L)) =
           a ⊗ₜ[K] (1 : L)
       simp only [towerRelativeAdeleFlatten_tmul, intermediateAdeleInclusion_tmul,
-        map_one, mul_one] }
+        map_one, mul_one]
 
 /-- Unit group of the tower presentation of the relative adeles of
 `L`. -/
@@ -328,7 +318,7 @@ theorem towerRelativeIdeleEquiv_principalIdele
         ((1 : RelativeAdeleRing K M) ⊗ₜ[M] (x : L)) =
       (1 : NumberField.AdeleRing (𝓞 K) K) ⊗ₜ[K] (x : L)
   rw [towerRelativeAdeleFlatten_tmul]
-  simp [topFieldToOneStep_apply]
+  simp only [map_one, topFieldToOneStep_apply, one_mul]
 
 /-- Principal ideles in the tower presentation. -/
 def principalSubgroup :
@@ -430,9 +420,10 @@ theorem norm_fieldInclusion
     (algebraMap M (RelativeAdeleRing K M)).map_det]
   congr 1
   ext i j
-  simp [bA, b, Algebra.smul_def,
-    Algebra.leftMulMatrix_eq_repr_mul,
-    Algebra.TensorProduct.tmul_mul_tmul]
+  simp only [Algebra.TensorProduct.includeRight_apply, Algebra.leftMulMatrix_eq_repr_mul,
+    Module.Basis.baseChange_apply, Algebra.TensorProduct.tmul_mul_tmul, mul_one,
+    Module.Basis.baseChange_repr_tmul, Algebra.smul_def, RingHom.mapMatrix_apply,
+    Matrix.map_apply, bA, b]
 
 omit [NumberField M] [NumberField L] [Algebra K L] [IsScalarTower K M L]
     [FiniteDimensional K M] in

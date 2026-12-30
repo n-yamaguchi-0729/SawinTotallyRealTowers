@@ -150,7 +150,7 @@ theorem equalCharacteristicLubinTatePiIterate_zero
     [CharP K F.residueCharacteristic]
     (x : F.residueField⸨X⸩) :
     equalCharacteristicLubinTatePiIterate F 0 x = x := by
-  simp [equalCharacteristicLubinTatePiIterate]
+  rfl
 
 /-- A successor `π`-iterate applies one more Lubin–Tate `π`-endomorphism. -/
 @[simp]
@@ -279,14 +279,10 @@ theorem equalCharacteristicLubinTateBracket_C
       equalCharacteristicCoefficientEnd F a x
   rw [equalCharacteristicLubinTateBracket_apply,
     equalCharacteristicCoefficientEnd_apply]
-  classical
-  rw [Finset.sum_eq_single 0]
-  · simp [PowerSeries.coeff_C,
-      equalCharacteristicLubinTatePiIterate]
-  · intro i hi hi0
-    simp [PowerSeries.coeff_C, hi0]
-  · intro h
-    exact False.elim (h (Finset.mem_range.mpr (Nat.succ_pos n)))
+  rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.succ_pos n))]
+  · rw [PowerSeries.coeff_zero_C, equalCharacteristicLubinTatePiIterate_zero]
+  · intro i _ hi
+    rw [PowerSeries.coeff_C_of_ne_zero hi, map_zero, zero_mul]
 
 /-- The bracket of `X` is the Lubin–Tate `π`-endomorphism. -/
 @[simp]
@@ -304,8 +300,10 @@ theorem equalCharacteristicLubinTateBracket_X
         (PowerSeries.X : F.residueField⟦X⟧) x =
       equalCharacteristicLubinTatePiEnd F x
   rw [equalCharacteristicLubinTateBracket_apply]
-  simp [PowerSeries.coeff_X,
-    equalCharacteristicLubinTatePiIterate]
+  rw [Finset.sum_eq_single_of_mem 1 (Finset.mem_range.mpr (Nat.succ_lt_succ (Nat.succ_pos n)))]
+  · rw [PowerSeries.coeff_one_X, map_one, one_mul, equalCharacteristicLubinTatePiIterate, pow_one]
+  · intro i _ hi
+    rw [PowerSeries.coeff_X, ite_eq_right hi, map_zero, zero_mul]
 
 end EqualCharacteristic
 end LubinTate

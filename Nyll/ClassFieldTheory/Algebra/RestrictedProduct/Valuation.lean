@@ -62,7 +62,7 @@ theorem mem_localUnits_iff (x : Fˣ) :
   change (Valued.v (x : F) ≤ 1 ∧ Valued.v ((x⁻¹ : Fˣ) : F) ≤ 1) ↔
     Valued.v (x : F) = 1
   rw [Units.val_inv_eq_inv_val, map_inv₀,
-    inv_le_one₀ (zero_lt_iff.mpr
+    inv_le_one₀ (pos_iff_ne_zero.mpr
       ((Valuation.ne_zero_iff (Valued.v : Valuation F ℤᵐ⁰)).mpr (Units.ne_zero x)))]
   exact le_antisymm_iff.symm
 
@@ -113,7 +113,7 @@ abbrev UnitProduct :=
 /-- There are only finitely many nonintegral-unit components. -/
 theorem finite_nonLocalUnits (a : UnitProduct F) :
     {i | a i ∉ (Valued.v : Valuation (F i) ℤᵐ⁰).valuationSubring.units}.Finite :=
-  Filter.eventually_cofinite.mp a.2
+  Filter.eventually_cofinite.mp a.property
 
 /-- The finitely supported family of the local normalized orders. -/
 def valuationVectorAdd (a : UnitProduct F) : ι →₀ ℤ :=

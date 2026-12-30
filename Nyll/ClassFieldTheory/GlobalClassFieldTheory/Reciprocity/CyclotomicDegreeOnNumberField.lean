@@ -61,7 +61,7 @@ noncomputable def numberFieldCyclotomicDegreeData : DegreeData Gal(SeparableClos
     (rationalCyclotomicDegreeData.normalizedDegree
       ((numberFieldTowerFiniteAbstractField K K).toFiniteResidueAbstractField
         rationalCyclotomicDegreeData)).comp
-      (ContinuousMonoidHom.toContinuousMonoidHom (numberFieldCyclotomicBaseSubgroupEquiv K))
+      (ContinuousMonoidHom.ofClass (numberFieldCyclotomicBaseSubgroupEquiv K))
   degree_surjective :=
     (rationalCyclotomicDegreeData.normalizedDegree_surjective
       ((numberFieldTowerFiniteAbstractField K K).toFiniteResidueAbstractField
@@ -93,7 +93,7 @@ theorem numberFieldCyclotomicDegreeData_degree_mul
     cyclotomicZHatIntersectionDegree K •
         ((numberFieldCyclotomicDegreeData K).degree σ).toAdd =
       (rationalCyclotomicDegreeData.degree
-        (numberFieldCyclotomicBaseSubgroupEquiv K σ).1).toAdd := by
+        (numberFieldCyclotomicBaseSubgroupEquiv K σ).val).toAdd := by
   rw [← numberFieldCyclotomicBaseResidueDegree K]
   exact rationalCyclotomicDegreeData.residueDegree_nsmul_normalizedDegree
     ((numberFieldTowerFiniteAbstractField K K).toFiniteResidueAbstractField
@@ -105,9 +105,9 @@ theorem numberFieldCyclotomicBaseSubgroupEquiv_apply_embedding
     (σ : Gal(SeparableClosure K/K)) (x : SeparableClosure K) :
     let _ : Algebra K (SeparableClosure ℚ) := numberFieldTowerSeparableClosureBaseAlgebra K K
     let e := numberFieldTowerSeparableClosureEquiv K K
-    (numberFieldCyclotomicBaseSubgroupEquiv K σ).1 (e x) = e (σ x) := by
+    (numberFieldCyclotomicBaseSubgroupEquiv K σ).val (e x) = e (σ x) := by
   intro embeddingAlgebra e
-  change (numberFieldTowerSeparableClosureEquivBaseSubgroup K K (AlgEquiv.autCongr e σ)).1
+  change (numberFieldTowerSeparableClosureEquivBaseSubgroup K K (AlgEquiv.autCongr e σ)).val
     (e x) = e (σ x)
   have h := numberFieldTowerSeparableClosureEquivBaseSubgroup_apply_coe K K (AlgEquiv.autCongr e σ)
   exact (congrFun (congrArg DFunLike.coe h) (e x)).trans
@@ -219,19 +219,19 @@ theorem numberFieldCyclotomicDegreeData_residueDegree_mul
     exact (IntermediateField.mem_fixingSubgroup_iff i.fieldRange σ).1 hσ
       (numberFieldTowerLowerEmbedding K K a) ⟨algebraMap K F a, ha⟩
   have hFix (σ : Gal(Ω/K)) :
-      σ ∈ H.field.toSubgroup ↔ (e σ).1 ∈ Hℚ.field.toSubgroup := by
+      σ ∈ H.field.toSubgroup ↔ (e σ).val ∈ Hℚ.field.toSubgroup := by
     have hH : F.fixingSubgroup = H.field.toSubgroup :=
       InfiniteGalois.fixingSubgroup_fixedField H.field
-    change σ ∈ H.field.toSubgroup ↔ (e σ).1 ∈ i.fieldRange.fixingSubgroup
+    change σ ∈ H.field.toSubgroup ↔ (e σ).val ∈ i.fieldRange.fixingSubgroup
     rw [← hH, IntermediateField.mem_fixingSubgroup_iff, IntermediateField.mem_fixingSubgroup_iff]
     constructor
     · rintro h _ ⟨x, rfl⟩
-      change (e σ).1 (eΩ x.1) = eΩ x.1
-      exact (numberFieldCyclotomicBaseSubgroupEquiv_apply_embedding K σ x.1).trans
-        (congrArg eΩ (h x.1 x.2))
+      change (e σ).val (eΩ x.val) = eΩ x.val
+      exact (numberFieldCyclotomicBaseSubgroupEquiv_apply_embedding K σ x.val).trans
+        (congrArg eΩ (h x.val x.property))
     · intro h x hx
       let xF : F := ⟨x, hx⟩
-      have h' : (e σ).1 (eΩ x) = eΩ x := h (i xF) ⟨xF, rfl⟩
+      have h' : (e σ).val (eΩ x) = eΩ x := h (i xF) ⟨xF, rfl⟩
       exact eΩ.injective
         ((numberFieldCyclotomicBaseSubgroupEquiv_apply_embedding K σ x).symm.trans h')
   let D := numberFieldCyclotomicDegreeData K
@@ -244,24 +244,24 @@ theorem numberFieldCyclotomicDegreeData_residueDegree_mul
     rw [DegreeData.fieldImageAdd, Subgroup.mem_toAddSubgroup']
     constructor
     · rintro ⟨σ, hσ⟩
-      let b : B.toSubgroup := ⟨σ.1, hHB σ.2⟩
+      let b : B.toSubgroup := ⟨σ.val, hHB σ.property⟩
       obtain ⟨τ, hτ⟩ := e.surjective b
-      have hτH : τ ∈ H.field.toSubgroup := (hFix τ).2 (by rw [hτ]; exact σ.2)
+      have hτH : τ ∈ H.field.toSubgroup := (hFix τ).2 (by rw [hτ]; exact σ.property)
       refine ⟨(D.degree τ).toAdd, ?_, ?_⟩
       · change D.degree τ ∈ D.fieldImage H.field
         exact ⟨⟨τ, hτH⟩, rfl⟩
       · change f • (D.degree τ).toAdd = z
         have heq := numberFieldCyclotomicDegreeData_degree_mul K τ
-        change f • (D.degree τ).toAdd = (rationalCyclotomicDegreeData.degree (e τ).1).toAdd at heq
+        change f • (D.degree τ).toAdd = (rationalCyclotomicDegreeData.degree (e τ).val).toAdd at heq
         rw [hτ] at heq
         exact heq.trans (congrArg Multiplicative.toAdd hσ)
     · rintro ⟨a, ha, haz⟩
       change Multiplicative.ofAdd a ∈ D.fieldImage H.field at ha
       obtain ⟨τ, hτ⟩ := ha
-      refine ⟨⟨(e τ.1).1, (hFix τ.1).1 τ.2⟩, ?_⟩
+      refine ⟨⟨(e τ.val).val, (hFix τ.val).1 τ.property⟩, ?_⟩
       apply Multiplicative.toAdd.injective
       calc
-        _ = f • (D.degree τ.1).toAdd := (numberFieldCyclotomicDegreeData_degree_mul K τ.1).symm
+        _ = f • (D.degree τ.val).toAdd := (numberFieldCyclotomicDegreeData_degree_mul K τ.val).symm
         _ = f • a := congrArg (fun x : ZHat => f • x) (congrArg Multiplicative.toAdd hτ)
         _ = z := haz
   have hMulRange :

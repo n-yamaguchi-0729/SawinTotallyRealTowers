@@ -49,18 +49,18 @@ theorem kummerRadicalExtension_internalRoots_adjoin_eq_top
       (kummerRootSet
         (K := K)
         (Omega := kummerRadicalExtension
-          (K := K) (Omega := Omega) n Delta.1)
-        n Delta.1) = ⊤ := by
+          (K := K) (Omega := Omega) n Delta.val)
+        n Delta.val) = ⊤ := by
   let E := kummerRadicalExtension
-    (K := K) (Omega := Omega) n Delta.1
+    (K := K) (Omega := Omega) n Delta.val
   let R : IntermediateField K E := IntermediateField.adjoin K
-    (kummerRootSet (K := K) (Omega := E) n Delta.1)
+    (kummerRootSet (K := K) (Omega := E) n Delta.val)
   apply top_unique
   intro x _
   have hall : ∀ y : Omega, ∀ hy : y ∈ E, (⟨y, hy⟩ : E) ∈ R := by
     intro y hy
     change y ∈ IntermediateField.adjoin K
-      (kummerRootSet (K := K) (Omega := Omega) n Delta.1) at hy
+      (kummerRootSet (K := K) (Omega := Omega) n Delta.val) at hy
     induction hy using IntermediateField.adjoin_induction with
     | mem beta hbeta =>
         apply IntermediateField.subset_adjoin K
@@ -72,7 +72,7 @@ theorem kummerRadicalExtension_internalRoots_adjoin_eq_top
     | add x y hx hy ihx ihy => exact R.add_mem ihx ihy
     | inv x hx ihx => exact R.inv_mem ihx
     | mul x y hx hy ihx ihy => exact R.mul_mem ihx ihy
-  exact hall x.1 x.property
+  exact hall x.val x.property
 
 /-- The finite restricted pairing is perfect also in the transposed
 direction.  Both exponent and commutativity of the finite Galois group are
@@ -83,10 +83,10 @@ def restrictedKummerTransposeMulEquivOfAdjoin
     [FiniteDimensional K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤
+    (hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (hgenerate : IntermediateField.adjoin K
-      (kummerRootSet (K := K) (Omega := L) n Delta.1) = ⊤) :
+      (kummerRootSet (K := K) (Omega := L) n Delta.val) = ⊤) :
     Gal(L/K) ≃*
       (RestrictedRadicalQuotient n Delta →*
         nthRootsSubgroup L (n : ℕ)) := by
@@ -112,7 +112,7 @@ def restrictedKummerTransposeMulEquivOfAdjoin
     apply MonoidHom.ext
     intro q
     apply Subtype.ext
-    exact (t sigma q).2
+    exact (t sigma q).property
   let e := restrictedKummerCharacterMulEquivOfAdjoin
     n hmu Delta hDelta hgenerate
   exact transposeCharacterMulEquiv
@@ -140,17 +140,17 @@ theorem exists_pairing_element_matching_finset
     (S : Finset R)
     (chi : R →* DiscreteNthRootsSubgroup L (n : ℕ)) :
     ∃ g : G, ∀ r ∈ S, t g r = chi r := by
-  let H : Subgroup G := ⨅ r : S, MonoidHom.ker (f r.1)
+  let H : Subgroup G := ⨅ r : S, MonoidHom.ker (f r.val)
   have hHopen : IsOpen (H : Set G) := by
     dsimp only [H]
     rw [Subgroup.coe_iInf]
-    change IsOpen (⋂ r : S, (MonoidHom.ker (f r.1) : Set G))
+    change IsOpen (⋂ r : S, (MonoidHom.ker (f r.val) : Set G))
     apply isOpen_iInter_of_finite
     intro r
     rw [MonoidHom.coe_ker]
     exact (isOpen_discrete ({1} :
       Set (DiscreteNthRootsSubgroup L (n : ℕ)))).preimage
-        (hcontinuous r.1)
+        (hcontinuous r.val)
   let : H.Normal := H.normal_of_isMulCommutative
   let Q := G ⧸ H
   let : Finite Q := H.quotient_finite_of_isOpen hHopen
@@ -158,10 +158,10 @@ theorem exists_pairing_element_matching_finset
   have hR0exponent : ∀ r : R0, r ^ (n : ℕ) = 1 := by
     intro r
     apply Subtype.ext
-    exact hRexponent r.1
+    exact hRexponent r.val
   let : Finite R0 := CommGroup.finite_of_fg_isMulTorsion (G := R0) (fun r =>
     isOfFinOrder_iff_pow_eq_one.mpr ⟨(n : ℕ), n.pos, hR0exponent r⟩)
-  have hHker (r : R0) : H ≤ MonoidHom.ker (f r.1) := by
+  have hHker (r : R0) : H ≤ MonoidHom.ker (f r.val) := by
     intro g hg
     have hclosure : R0 ≤ MonoidHom.ker (t g) := by
       rw [Subgroup.closure_le]
@@ -169,11 +169,11 @@ theorem exists_pairing_element_matching_finset
       change t g x = 1
       rw [hpair]
       exact (show g ∈ MonoidHom.ker (f x) from
-        (iInf_le (fun r : S => MonoidHom.ker (f r.1)) ⟨x, hx⟩) hg)
+        (iInf_le (fun r : S => MonoidHom.ker (f r.val)) ⟨x, hx⟩) hg)
     rw [MonoidHom.mem_ker, ← hpair]
     exact hclosure r.property
   let f0 : R0 →* (Q →* DiscreteNthRootsSubgroup L (n : ℕ)) :=
-    { toFun := fun r => QuotientGroup.lift H (f r.1) (hHker r)
+    { toFun := fun r => QuotientGroup.lift H (f r.val) (hHker r)
       map_one' := by
         apply MonoidHom.ext
         intro q
@@ -184,7 +184,7 @@ theorem exists_pairing_element_matching_finset
         apply MonoidHom.ext
         intro q
         obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective H q
-        exact DFunLike.congr_fun (map_mul f r.1 s.1) g }
+        exact DFunLike.congr_fun (map_mul f r.val s.val) g }
   have hf0 : Function.Injective f0 := by
     intro r s hrs
     apply Subtype.ext
@@ -217,8 +217,8 @@ theorem exists_pairing_element_matching_finset
     intro r
     rw [MonoidHom.mem_ker, map_div]
     have hvalue := DFunLike.congr_fun hqp
-      (⟨r.1, Subgroup.subset_closure r.2⟩ : R0)
-    change f r.1 g = f r.1 h at hvalue
+      (⟨r.val, Subgroup.subset_closure r.property⟩ : R0)
+    change f r.val g = f r.val h at hvalue
     rw [hvalue]
     exact div_self' _
   have hQexponent : ∀ q : Q, q ^ (n : ℕ) = 1 := by
@@ -228,7 +228,7 @@ theorem exists_pairing_element_matching_finset
     apply MonoidHom.ext
     intro r
     apply Subtype.ext
-    exact (t0 q r).2
+    exact (t0 q r).property
   obtain ⟨dualQ⟩ := finiteNthRootsCharacterDuality
     (G := Q) (K := K) (L := L) n hmu hQexponent
   obtain ⟨dualR0⟩ := finiteNthRootsCharacterDuality
@@ -281,16 +281,16 @@ def kummerRadicalExtensionRestrictedTranspose
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n) :
     Gal(kummerRadicalExtension
-        (K := K) (Omega := Omega) n Delta.1/K) →*
+        (K := K) (Omega := Omega) n Delta.val/K) →*
       (RestrictedRadicalQuotient n Delta →*
         nthRootsSubgroup
           (kummerRadicalExtension
-            (K := K) (Omega := Omega) n Delta.1) (n : ℕ)) := by
+            (K := K) (Omega := Omega) n Delta.val) (n : ℕ)) := by
   let E := kummerRadicalExtension
-    (K := K) (Omega := Omega) n Delta.1
-  letI : IsGalois K E := kummerRadicalExtension_isGalois n Delta.1
+    (K := K) (Omega := Omega) n Delta.val
+  letI : IsGalois K E := kummerRadicalExtension_isGalois n Delta.val
   exact restrictedKummerTranspose n hmu Delta
-    (le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.1)
+    (le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.val)
 
 /-- The canonical map is injective.  The source is the internal-root
 generation theorem above, so no generation hypothesis is exposed in this
@@ -303,10 +303,10 @@ theorem kummerRadicalExtensionRestrictedTranspose_injective
       (kummerRadicalExtensionRestrictedTranspose
         (K := K) (Omega := Omega) n hn hmu Delta) := by
   let E := kummerRadicalExtension
-    (K := K) (Omega := Omega) n Delta.1
-  let : IsGalois K E := kummerRadicalExtension_isGalois n Delta.1
+    (K := K) (Omega := Omega) n Delta.val
+  let : IsGalois K E := kummerRadicalExtension_isGalois n Delta.val
   exact restrictedKummerTranspose_injective_of_adjoin n hmu Delta
-    (le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.1)
+    (le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.val)
     (kummerRadicalExtension_internalRoots_adjoin_eq_top n Delta)
 
 /-- Each evaluation coordinate of the restricted transpose is continuous
@@ -317,7 +317,7 @@ theorem restrictedKummerTranspose_evaluation_continuous
     {L : Type*} [Field L] [Algebra K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤
+    (hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (q : RestrictedRadicalQuotient n Delta) :
     @Continuous (Gal(L/K)) (DiscreteNthRootsSubgroup L (n : ℕ))
@@ -341,7 +341,7 @@ def restrictedKummerEvaluationLocus
     {L : Type*} [Field L] [Algebra K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤
+    (hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (chi : RestrictedRadicalQuotient n Delta →*
       nthRootsSubgroup L (n : ℕ))
@@ -353,7 +353,7 @@ theorem restrictedKummerEvaluationLocus_isClosed
     {L : Type*} [Field L] [Algebra K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤
+    (hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (chi : RestrictedRadicalQuotient n Delta →*
       nthRootsSubgroup L (n : ℕ))
@@ -379,7 +379,7 @@ theorem restrictedKummerEvaluationLocus_isCompact
     {L : Type*} [Field L] [Algebra K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤
+    (hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (chi : RestrictedRadicalQuotient n Delta →*
       nthRootsSubgroup L (n : ℕ))
@@ -395,7 +395,7 @@ theorem mem_iInter_restrictedKummerEvaluationLocus_iff
     {L : Type*} [Field L] [Algebra K L] [IsGalois K L]
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n)
-    (hDelta : Delta.1 ≤
+    (hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := L) n)
     (chi : RestrictedRadicalQuotient n Delta →*
       nthRootsSubgroup L (n : ℕ))
@@ -421,21 +421,21 @@ theorem exists_kummerRadicalExtensionRestrictedTranspose_match_finset
     (chi : RestrictedRadicalQuotient n Delta →*
       nthRootsSubgroup
         (kummerRadicalExtension
-          (K := K) (Omega := Omega) n Delta.1) (n : ℕ)) :
+          (K := K) (Omega := Omega) n Delta.val) (n : ℕ)) :
     ∃ sigma : Gal(kummerRadicalExtension
-        (K := K) (Omega := Omega) n Delta.1/K),
+        (K := K) (Omega := Omega) n Delta.val/K),
       ∀ q ∈ S,
         kummerRadicalExtensionRestrictedTranspose
           n hn hmu Delta sigma q = chi q := by
   let E := kummerRadicalExtension
-    (K := K) (Omega := Omega) n Delta.1
-  let : IsGalois K E := kummerRadicalExtension_isGalois n Delta.1
+    (K := K) (Omega := Omega) n Delta.val
+  let : IsGalois K E := kummerRadicalExtension_isGalois n Delta.val
   let : IsMulCommutative Gal(E/K) :=
-    kummerRadicalExtension_isMulCommutative n hmu Delta.1
+    kummerRadicalExtension_isMulCommutative n hmu Delta.val
   let : CommGroup Gal(E/K) := by infer_instance
-  let hDelta : Delta.1 ≤
+  let hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := E) n :=
-    le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.1
+    le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.val
   let f : RestrictedRadicalQuotient n Delta →*
       (Gal(E/K) →* DiscreteNthRootsSubgroup E (n : ℕ)) :=
     restrictedQuotientKummerCharacter n hmu Delta hDelta
@@ -466,11 +466,11 @@ theorem kummerRadicalExtensionRestrictedTranspose_surjective
       (kummerRadicalExtensionRestrictedTranspose
         (K := K) (Omega := Omega) n hn hmu Delta) := by
   let E := kummerRadicalExtension
-    (K := K) (Omega := Omega) n Delta.1
-  let : IsGalois K E := kummerRadicalExtension_isGalois n Delta.1
-  let hDelta : Delta.1 ≤
+    (K := K) (Omega := Omega) n Delta.val
+  let : IsGalois K E := kummerRadicalExtension_isGalois n Delta.val
+  let hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := E) n :=
-    le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.1
+    le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.val
   intro chi
   have hintersection :
       (⋂ q, restrictedKummerEvaluationLocus
@@ -500,11 +500,11 @@ def kummerRadicalExtensionRestrictedTransposeMulEquiv
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n) :
     Gal(kummerRadicalExtension
-        (K := K) (Omega := Omega) n Delta.1/K) ≃*
+        (K := K) (Omega := Omega) n Delta.val/K) ≃*
       (RestrictedRadicalQuotient n Delta →*
         nthRootsSubgroup
           (kummerRadicalExtension
-            (K := K) (Omega := Omega) n Delta.1) (n : ℕ)) :=
+            (K := K) (Omega := Omega) n Delta.val) (n : ℕ)) :=
   MulEquiv.ofBijective
     (kummerRadicalExtensionRestrictedTranspose n hn hmu Delta)
     ⟨kummerRadicalExtensionRestrictedTranspose_injective n hn hmu Delta,
@@ -517,11 +517,11 @@ theorem kummerRadicalExtension_finiteDimensional_of_finite_quotient
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (Delta : KummerSubgroup K n) [Finite (RestrictedRadicalQuotient n Delta)] :
     FiniteDimensional K
-      (kummerRadicalExtension (K := K) (Omega := Omega) n Delta.1) := by
-  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.1
+      (kummerRadicalExtension (K := K) (Omega := Omega) n Delta.val) := by
+  let E := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.val
   let R := RestrictedRadicalQuotient n Delta
   let M := nthRootsSubgroup E (n : ℕ)
-  have hGalois : IsGalois K E := kummerRadicalExtension_isGalois n Delta.1
+  have hGalois : IsGalois K E := kummerRadicalExtension_isGalois n Delta.val
   have hnzero : NeZero (n : ℕ) := ⟨n.ne_zero⟩
   let hM : Fintype M := nthRootsSubgroupFintype E (n : ℕ)
   have hcharacters : Finite (R →* M) :=

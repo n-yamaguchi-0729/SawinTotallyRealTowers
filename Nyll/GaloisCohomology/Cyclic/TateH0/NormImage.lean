@@ -139,8 +139,8 @@ def integralTateUnitsH0AddEquivInvariantsQuotient (K : Type u) (L : Type v)
     .mk B.norm.asHom.toModuleCatHom (groupCohomology.d₀₁ B)
       (Rep.norm_comp_d_eq_zero B)
   let eI : B.ρ.invariants ≃+ unitsInvariantSubmodule K L :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+    { toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }
@@ -176,10 +176,10 @@ def integralUnitsTateClass (K : Type u) (L : Type v)
   let S : ShortComplex (ModuleCat (ULift.{v} ℤ)) :=
     .mk B.norm.asHom.toModuleCatHom (groupCohomology.d₀₁ B)
       (Rep.norm_comp_d_eq_zero B)
-  let z : LinearMap.ker S.g.hom := ⟨x.1, by
-    change x.1 ∈ LinearMap.ker (groupCohomology.d₀₁ B).hom
+  let z : LinearMap.ker S.g.hom := ⟨x.val, by
+    change x.val ∈ LinearMap.ker (groupCohomology.d₀₁ B).hom
     rw [groupCohomology.d₀₁_ker_eq_invariants]
-    exact x.2⟩
+    exact x.property⟩
   exact (TateCohomology.isoZeroBoundary B ≪≫ S.moduleCatHomologyIso).inv
     ((LinearMap.range S.moduleCatToCycles).mkQ z)
 
@@ -210,14 +210,14 @@ theorem integralUnitsTateClass_original (K L : Type)
     .mk A.norm.asHom.toModuleCatHom (groupCohomology.d₀₁ A) (Rep.norm_comp_d_eq_zero A)
   let T : ShortComplex (ModuleCat (ULift.{0} ℤ)) :=
     .mk B.norm.asHom.toModuleCatHom (groupCohomology.d₀₁ B) (Rep.norm_comp_d_eq_zero B)
-  let z : LinearMap.ker S.g.hom := ⟨x.1, by
-    change x.1 ∈ LinearMap.ker (groupCohomology.d₀₁ A).hom
+  let z : LinearMap.ker S.g.hom := ⟨x.val, by
+    change x.val ∈ LinearMap.ker (groupCohomology.d₀₁ A).hom
     rw [groupCohomology.d₀₁_ker_eq_invariants]
-    exact x.2⟩
-  let w : LinearMap.ker T.g.hom := ⟨x.1, by
-    change x.1 ∈ LinearMap.ker (groupCohomology.d₀₁ B).hom
+    exact x.property⟩
+  let w : LinearMap.ker T.g.hom := ⟨x.val, by
+    change x.val ∈ LinearMap.ker (groupCohomology.d₀₁ B).hom
     rw [groupCohomology.d₀₁_ker_eq_invariants]
-    exact x.2⟩
+    exact x.property⟩
   let a := TateCohomology.zeroBoundaryComplexIso A
   let b := TateCohomology.zeroBoundaryComplexIso B
   let c := (HomologicalComplex.shortComplexFunctor
@@ -268,11 +268,11 @@ def universeTateUnitsH0AddEquivInvariantsQuotient (K : Type u) (L : Type v)
 theorem unitsNormLinearMap_apply_val (K : Type u) (L : Type v) [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] [IsGalois K L] (x : Lˣ) :
     (letI := AlgEquiv.fintype K L
-     (Additive.toMul (unitsNormLinearMap K L (Additive.ofMul x)) : Lˣ).1) =
+     (Additive.toMul (unitsNormLinearMap K L (Additive.ofMul x)) : Lˣ).val) =
       algebraMap K L (Algebra.norm K (x : L)) := by
   let := AlgEquiv.fintype K L
   change (Additive.toMul
-    ((Representation.ofMulDistribMulAction Gal(L/K) Lˣ).norm (Additive.ofMul x)) : Lˣ).1 =
+    ((Representation.ofMulDistribMulAction Gal(L/K) Lˣ).norm (Additive.ofMul x)) : Lˣ).val =
       algebraMap K L (Algebra.norm K (x : L))
   rw [Representation.norm, LinearMap.sum_apply, toMul_sum, Units.coe_prod,
     Algebra.norm_eq_prod_automorphisms]

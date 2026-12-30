@@ -198,7 +198,7 @@ theorem chosenSimpleKummerNegativeRootCharacterOfRoot_coefficient
     (MulEquiv.subgroupCongr hζ.zpowers_eq.symm)
       (nthRootsSubgroupEquivRootsOfUnity E (n : ℕ) ((χ sigma)⁻¹))
   change (hζ.zmodEquivZPowers
-      (hζ.zmodEquivZPowers.symm (Additive.ofMul z))).toMul.1 =
+      (hζ.zmodEquivZPowers.symm (Additive.ofMul z))).toMul.val =
     (χ sigma : Eˣ)⁻¹
   rw [hζ.zmodEquivZPowers.apply_symm_apply]
   rfl

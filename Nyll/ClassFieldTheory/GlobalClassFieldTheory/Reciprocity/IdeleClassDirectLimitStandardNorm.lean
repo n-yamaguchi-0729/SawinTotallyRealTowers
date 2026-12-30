@@ -51,7 +51,7 @@ theorem abstractRelativeFixedFieldIdeleClassEquivFixed_cosetAction
       (abstractRelativeFixedFieldIdeleClassEquivFixed K H J hJH (Additive.ofMul
         (NumberField.IdeleClassGroup.congr
           ((abstractExtensionQuotientEquivGaloisGroup K (SeparableClosure K)
-            H J hJH hnormal q).restrictScalars ℚ) c))).1 := by
+            H J hJH hnormal q).restrictScalars ℚ) c))).val := by
   intro normality
   let F := abstractFixedField K (SeparableClosure K) H
   let E := abstractRelativeFixedField K (SeparableClosure K) hJH
@@ -60,16 +60,16 @@ theorem abstractRelativeFixedFieldIdeleClassEquivFixed_cosetAction
   let : IsScalarTower K F E := IsScalarTower.of_algebraMap_eq' rfl
   let eQ : (H.toSubgroup ⧸ extensionSubgroup H J hJH) ≃* (E ≃ₐ[F] E) :=
     abstractExtensionQuotientEquivGaloisGroup K (SeparableClosure K) H J hJH hnormal
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   rw [relativeCosetAction_mk]
   change Additive.ofMul
-      ((ideleClassDirectLimitSMul K).smul σ.1 (intermediateIdeleClassToDirectLimit K E₀ c)) =
+      ((ideleClassDirectLimitSMul K).smul σ.val (intermediateIdeleClassToDirectLimit K E₀ c)) =
     Additive.ofMul (intermediateIdeleClassToDirectLimit K E₀
       (NumberField.IdeleClassGroup.congr
         ((eQ (QuotientGroup.mk' (extensionSubgroup H J hJH) σ)).restrictScalars ℚ) c))
   apply congrArg Additive.ofMul
-  apply intermediateIdeleClassToDirectLimit_conjugation K E₀ σ.1
+  apply intermediateIdeleClassToDirectLimit_conjugation K E₀ σ.val
     ((eQ (QuotientGroup.mk' (extensionSubgroup H J hJH) σ)).restrictScalars K)
   intro y
   exact (abstractExtensionQuotientEquivGaloisGroup_mk_apply_val
@@ -133,7 +133,7 @@ theorem abstractFixedFieldIdeleClassEquivFixed_norm
   let F₀ := abstractFixedField K (SeparableClosure K) H
   let h : F₀ ≤ E₀ := abstractFixedField_le K (SeparableClosure K) hJH
   have hlast : i (Additive.ofMul (NumberField.IdeleClassGroup.fieldInclusion F E b)) =
-      (abstractFixedFieldIdeleClassEquivFixed K H (Additive.ofMul b)).1 := by
+      (abstractFixedFieldIdeleClassEquivFixed K H (Additive.ofMul b)).val := by
     change Additive.ofMul
       (intermediateIdeleClassToDirectLimit K E₀ (finiteIdeleClassEmbedding K h b)) =
       Additive.ofMul (intermediateIdeleClassToDirectLimit K F₀ b)

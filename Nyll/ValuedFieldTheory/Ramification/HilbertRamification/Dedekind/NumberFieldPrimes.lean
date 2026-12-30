@@ -72,10 +72,10 @@ equals the original product `e(P/p) * f(P/p)`.  This is the exact
 theorem dedekindTower_decompositionFieldPrime_product_eq_base_product
     (P : Ideal (𝓞 L)) [P.IsPrime] [P.IsMaximal]
     [Finite G] [IsGaloisGroup G K L] :
-    Ideal.ramificationIdx' (decompositionFieldPrime (K := K) (L := L) G P) P *
+    P.ramificationIdx (𝓞 (decompositionField (K := K) (L := L) G P)) *
         P.inertiaDeg
           (𝓞 (decompositionField (K := K) (L := L) G P)) =
-      Ideal.ramificationIdx' (basePrime (K := K) P) P *
+      P.ramificationIdx (𝓞 K) *
         P.inertiaDeg (𝓞 K) := by
   let :
       IsGaloisGroup (decompositionGroup P G)
@@ -95,13 +95,10 @@ theorem dedekindTower_decompositionFieldPrime_product_eq_base_product
   have : Module.Finite (𝓞 K) (𝓞 L) :=
     ringOfIntegers_moduleFinite (K := K) (L := L)
   have htop :
-      Ideal.ramificationIdx' (decompositionFieldPrime (K := K) (L := L) G P) P *
+      P.ramificationIdx (𝓞 (decompositionField (K := K) (L := L) G P)) *
           P.inertiaDeg
             (𝓞 (decompositionField (K := K) (L := L) G P)) =
         Nat.card (decompositionGroup P G) := by
-    rw [Ideal.ramificationIdx'_eq_ramificationIdx
-      (decompositionFieldPrime (K := K) (L := L) G P) P
-      (decompositionFieldPrime_ne_bot (K := K) (L := L) G P)]
     exact
       dedekindTower_ramificationIdx_mul_inertiaDeg_eq_card_of_nonsplit
         (A := 𝓞 (decompositionField (K := K) (L := L) G P))
@@ -114,10 +111,8 @@ theorem dedekindTower_decompositionFieldPrime_product_eq_base_product
           (K := K) (L := L) G P)
   have hbase :
       Nat.card (decompositionGroup P G) =
-        Ideal.ramificationIdx' (basePrime (K := K) P) P *
+        P.ramificationIdx (𝓞 K) *
           P.inertiaDeg (𝓞 K) := by
-    rw [Ideal.ramificationIdx'_eq_ramificationIdx
-      (basePrime (K := K) P) P (basePrime_ne_bot (K := K) P)]
     exact
       dedekindTower_decomposition_card_eq_ramificationIdx_mul_inertiaDeg
         (A := 𝓞 K) (B := 𝓞 L)
@@ -131,12 +126,11 @@ equal to `1`. -/
 theorem dedekindTower_decompositionFieldPrime_tower_invariants
     (P : Ideal (𝓞 L)) [P.IsPrime] [P.IsMaximal]
     [Finite G] [IsGaloisGroup G K L] :
-    Ideal.ramificationIdx' (basePrime (K := K) P) (decompositionFieldPrime (K := K) (L := L) G
-      P) = 1 ∧
+    (decompositionFieldPrime (K := K) (L := L) G P).ramificationIdx (𝓞 K) = 1 ∧
       (decompositionFieldPrime (K := K) (L := L) G P).inertiaDeg
           (𝓞 K) = 1 ∧
-      Ideal.ramificationIdx' (decompositionFieldPrime (K := K) (L := L) G P) P =
-        Ideal.ramificationIdx' (basePrime (K := K) P) P ∧
+      P.ramificationIdx (𝓞 (decompositionField (K := K) (L := L) G P)) =
+        P.ramificationIdx (𝓞 K) ∧
       P.inertiaDeg (𝓞 (decompositionField (K := K) (L := L) G P)) =
         P.inertiaDeg (𝓞 K) := by
   have :
@@ -210,10 +204,10 @@ theorem dedekindRamification_inertiaFieldPrime_product_eq_base_ramificationIdx
     (P : Ideal (𝓞 L)) [P.IsPrime] [P.IsMaximal]
     [Finite G] [IsGaloisGroup G K L]
     [Algebra.IsSeparable ((𝓞 K) ⧸ basePrime (K := K) P) ((𝓞 L) ⧸ P)] :
-    Ideal.ramificationIdx' (inertiaFieldPrime (K := K) (L := L) G P) P *
+    P.ramificationIdx (𝓞 (inertiaField (K := K) (L := L) G P)) *
         P.inertiaDeg
           (𝓞 (inertiaField (K := K) (L := L) G P)) =
-      Ideal.ramificationIdx' (basePrime (K := K) P) P := by
+      P.ramificationIdx (𝓞 K) := by
   let :
       IsGaloisGroup (inertiaGroup P G)
         (inertiaField (K := K) (L := L) G P) L :=
@@ -232,13 +226,10 @@ theorem dedekindRamification_inertiaFieldPrime_product_eq_base_ramificationIdx
   have : Module.Finite (𝓞 K) (𝓞 L) :=
     ringOfIntegers_moduleFinite (K := K) (L := L)
   have htop :
-      Ideal.ramificationIdx' (inertiaFieldPrime (K := K) (L := L) G P) P *
+      P.ramificationIdx (𝓞 (inertiaField (K := K) (L := L) G P)) *
           P.inertiaDeg
             (𝓞 (inertiaField (K := K) (L := L) G P)) =
         Nat.card (inertiaGroup P G) := by
-    rw [Ideal.ramificationIdx'_eq_ramificationIdx
-      (inertiaFieldPrime (K := K) (L := L) G P) P
-      (inertiaFieldPrime_ne_bot (K := K) (L := L) G P)]
     exact
       dedekindTower_ramificationIdx_mul_inertiaDeg_eq_card_of_nonsplit
         (A := 𝓞 (inertiaField (K := K) (L := L) G P))
@@ -251,9 +242,7 @@ theorem dedekindRamification_inertiaFieldPrime_product_eq_base_ramificationIdx
           (K := K) (L := L) G P)
   have hbase :
       Nat.card (inertiaGroup P G) =
-        Ideal.ramificationIdx' (basePrime (K := K) P) P := by
-    rw [Ideal.ramificationIdx'_eq_ramificationIdx
-      (basePrime (K := K) P) P (basePrime_ne_bot (K := K) P)]
+        P.ramificationIdx (𝓞 K) := by
     exact
       inertia_card_eq_ramificationIdx
         (A := 𝓞 K) (B := 𝓞 L)
@@ -373,8 +362,8 @@ theorem dedekindRamification_inertiaFieldPrime_top_invariants
     (P : Ideal (𝓞 L)) [P.IsPrime] [P.IsMaximal]
     [Finite G] [IsGaloisGroup G K L]
     [Algebra.IsSeparable ((𝓞 K) ⧸ basePrime (K := K) P) ((𝓞 L) ⧸ P)] :
-    Ideal.ramificationIdx' (inertiaFieldPrime (K := K) (L := L) G P) P =
-        Ideal.ramificationIdx' (basePrime (K := K) P) P ∧
+    P.ramificationIdx (𝓞 (inertiaField (K := K) (L := L) G P)) =
+        P.ramificationIdx (𝓞 K) ∧
       P.inertiaDeg (𝓞 (inertiaField (K := K) (L := L) G P)) = 1 := by
   have hf :
       P.inertiaDeg (𝓞 (inertiaField (K := K) (L := L) G P)) = 1 :=
@@ -392,8 +381,8 @@ theorem dedekindRamification_inertiaFieldPrime_middle_invariants
     (P : Ideal (𝓞 L)) [P.IsPrime] [P.IsMaximal]
     [Finite G] [IsGaloisGroup G K L]
     [Algebra.IsSeparable ((𝓞 K) ⧸ basePrime (K := K) P) ((𝓞 L) ⧸ P)] :
-    Ideal.ramificationIdx' (decompositionFieldPrime (K := K) (L := L) G P) (inertiaFieldPrime (K
-      := K) (L := L) G P) = 1 ∧
+    (inertiaFieldPrime (K := K) (L := L) G P).ramificationIdx
+          (𝓞 (decompositionField (K := K) (L := L) G P)) = 1 ∧
       (inertiaFieldPrime (K := K) (L := L) G P).inertiaDeg
           (𝓞 (decompositionField (K := K) (L := L) G P)) =
         P.inertiaDeg (𝓞 K) := by
@@ -429,12 +418,12 @@ theorem dedekindRamification_inertiaFieldPrime_middle_invariants
     dedekindTower_decompositionFieldPrime_tower_invariants
       (K := K) (L := L) G P
   have heTop :
-      Ideal.ramificationIdx' (inertiaFieldPrime (K := K) (L := L) G P) P =
-        Ideal.ramificationIdx' (decompositionFieldPrime (K := K) (L := L) G P) P :=
+      P.ramificationIdx (𝓞 (inertiaField (K := K) (L := L) G P)) =
+        P.ramificationIdx (𝓞 (decompositionField (K := K) (L := L) G P)) :=
     htop.1.trans hdecomposition.2.2.1.symm
   have hmiddle :
-      Ideal.ramificationIdx' (decompositionFieldPrime (K := K) (L := L) G P) (inertiaFieldPrime
-        (K := K) (L := L) G P) = 1 ∧
+      (inertiaFieldPrime (K := K) (L := L) G P).ramificationIdx
+          (𝓞 (decompositionField (K := K) (L := L) G P)) = 1 ∧
         (inertiaFieldPrime (K := K) (L := L) G P).inertiaDeg
             (𝓞 (decompositionField (K := K) (L := L) G P)) =
           P.inertiaDeg
@@ -531,11 +520,11 @@ theorem dedekindRamification_inertiaFieldPrime_tower_invariants
     (P : Ideal (𝓞 L)) [P.IsPrime] [P.IsMaximal]
     [Finite G] [IsGaloisGroup G K L]
     [Algebra.IsSeparable ((𝓞 K) ⧸ basePrime (K := K) P) ((𝓞 L) ⧸ P)] :
-    Ideal.ramificationIdx' (inertiaFieldPrime (K := K) (L := L) G P) P =
-        Ideal.ramificationIdx' (basePrime (K := K) P) P ∧
+    P.ramificationIdx (𝓞 (inertiaField (K := K) (L := L) G P)) =
+        P.ramificationIdx (𝓞 K) ∧
       P.inertiaDeg (𝓞 (inertiaField (K := K) (L := L) G P)) = 1 ∧
-      Ideal.ramificationIdx' (decompositionFieldPrime (K := K) (L := L) G P) (inertiaFieldPrime
-        (K := K) (L := L) G P) = 1 ∧
+      (inertiaFieldPrime (K := K) (L := L) G P).ramificationIdx
+          (𝓞 (decompositionField (K := K) (L := L) G P)) = 1 ∧
       (inertiaFieldPrime (K := K) (L := L) G P).inertiaDeg
           (𝓞 (decompositionField (K := K) (L := L) G P)) =
         P.inertiaDeg (𝓞 K) := by

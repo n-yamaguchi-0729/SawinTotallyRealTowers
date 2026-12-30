@@ -69,15 +69,8 @@ theorem unramifiedValuation_residue_finrank_eq_finrank
     [Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation L)]
     [Module.Finite 𝒪[K] 𝒪[L]] [IsUnramifiedValuedExtension K L] :
     Module.finrank 𝓀[K] 𝓀[L] = Module.finrank K L := by
-  have h :=
+  simpa only [unramifiedValuation_ramificationIdx_eq_one K L, one_mul] using
     LocalFieldTheory.maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank K L
-  have hp : (𝓂[K] : Ideal 𝒪[K]) ≠ ⊥ :=
-    Ring.ne_bot_of_isMaximal_of_not_isField
-      (IsLocalRing.maximalIdeal.isMaximal 𝒪[K])
-      (IsDiscreteValuationRing.not_isField 𝒪[K])
-  rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ hp,
-    unramifiedValuation_ramificationIdx_eq_one K L, one_mul] at h
-  exact h
 
 end IsNonarchimedeanLocalField
 
@@ -106,7 +99,7 @@ theorem maximalIdeal_map_eq_maximalIdeal_of_unramifiedValuation
   have hfin : ((𝓂[K] : Ideal 𝒪[K]).primesOver 𝒪[L]).toFinset =
       ({(𝓂[L] : Ideal 𝒪[L])} : Finset (Ideal 𝒪[L])) := by
     ext P
-    simp [IsLocalRing.primesOver_eq 𝒪[L] hp]
+    simp only [IsLocalRing.primesOver_eq 𝒪[L] hp, Set.toFinset_singleton, Finset.mem_singleton]
   rw [hfin] at hfact
   simpa [LocalFieldTheory.IsNonarchimedeanLocalField.unramifiedValuation_ramificationIdx_eq_one K L]
     using hfact
@@ -206,7 +199,7 @@ theorem integerRingMap_mem_maximalIdeal_pow_of_unramifiedValuation
     (integerRingMapOfValuationExtension K L πK) hπL n]
   rw [Ideal.mem_span_singleton]
   refine ⟨integerRingMapOfValuationExtension K L r, ?_⟩
-  simp [integerRingMapOfValuationExtension, hr, map_pow]
+  simp only [integerRingMapOfValuationExtension, hr, map_mul, map_pow]
 
 /-- The additive map on `𝓂^n` induced by base extension in an actual
 unramified valuation extension. -/
@@ -221,13 +214,14 @@ def maximalIdealPowMapOfUnramifiedValuation (K : Type u) (L : Type v)
     ((𝓂[K] ^ n : Ideal 𝒪[K]) : Type u) →+ ((𝓂[L] ^ n : Ideal 𝒪[L]) : Type v) where
   toFun a :=
     ⟨integerRingMapOfValuationExtension K L (a : 𝒪[K]),
-      integerRingMap_mem_maximalIdeal_pow_of_unramifiedValuation K L n a.2⟩
+      integerRingMap_mem_maximalIdeal_pow_of_unramifiedValuation K L n a.property⟩
   map_zero' := by
     ext
-    simp [integerRingMapOfValuationExtension]
+    simp only [integerRingMapOfValuationExtension, ZeroMemClass.coe_zero, map_zero]
   map_add' a b := by
     ext
-    simp [integerRingMapOfValuationExtension]
+    simp only [integerRingMapOfValuationExtension, map_add,
+      AddMemClass.coe_add, Valuation.HasExtension.val_algebraMap, AddMemClass.mk_add_mk]
 
 /-- The map on maximal-ideal powers induced by an unramified extension is given by the integer-ring
 inclusion. -/
@@ -301,7 +295,9 @@ theorem maximalIdealPowMapOfUnramifiedValuation_mul_uniformizer_pow
         (integerRingMap_uniformizer_irreducible_of_unramifiedValuation K L) n
         (integerRingMapOfValuationExtension K L r) := by
   ext
-  simp [maximalIdealPowMulUniformizerPowMap, integerRingMapOfValuationExtension, map_pow]
+  simp only [maximalIdealPowMulUniformizerPowMap, LinearMap.coe_mk, AddHom.coe_mk,
+    maximalIdealPowMapOfUnramifiedValuation_apply, integerRingMapOfValuationExtension, map_mul,
+    map_pow, MulMemClass.coe_mul, Valuation.HasExtension.val_algebraMap, SubmonoidClass.coe_pow]
 
 /-- On `𝓂^n/𝓂^(n+1)`, base extension commutes with the representative map
 `r ↦ r * ϖ_K^n` when the upstairs uniformizer is the image of `ϖ_K`. -/
@@ -374,7 +370,7 @@ theorem residueAddEquivMaximalIdealPowSuccQuotOfIrreducible_map
         (integerRingMapOfValuationExtension K L (chosenIntegerRingUniformizer K))
         (integerRingMap_uniformizer_irreducible_of_unramifiedValuation K L) n
         (residueFieldMapOfValuationExtension K L x) := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro r
   exact residueAddEquivMaximalIdealPowSuccQuotOfIrreducible_map_residue K L n r
 
@@ -408,12 +404,12 @@ def principalUnitsMapOfUnramifiedValuation (K : Type u) (L : Type v)
     (n : Nat) :
     principalUnits K n →* principalUnits L n where
   toFun u :=
-    ⟨integerUnitsMapOfValuationExtension K L u.1,
+    ⟨integerUnitsMapOfValuationExtension K L u.val,
       integerUnitsMapOfValuationExtension_mem_principalUnits_of_unramifiedValuation
-        K L n u.2⟩
+        K L n u.property⟩
   map_one' := Subtype.ext (map_one (integerUnitsMapOfValuationExtension K L))
   map_mul' u v := Subtype.ext
-    (map_mul (integerUnitsMapOfValuationExtension K L) u.1 v.1)
+    (map_mul (integerUnitsMapOfValuationExtension K L) u.val v.val)
 
 /-- The map on principal units for an unramified extension is induced by the integer-ring inclusion.
 The map on principal units for an unramified extension is induced by the integer-ring inclusion. -/
@@ -428,7 +424,7 @@ theorem principalUnitsMapOfUnramifiedValuation_apply (K : Type u) (L : Type v)
     (n : Nat) (u : principalUnits K n) :
     ((principalUnitsMapOfUnramifiedValuation K L n u : principalUnits L n) :
         𝒪[L]ˣ) =
-      integerUnitsMapOfValuationExtension K L u.1 :=
+      integerUnitsMapOfValuationExtension K L u.val :=
   rfl
 
 /-- Base extension carries the concrete unit `1 + a` to the concrete upstairs
@@ -442,13 +438,15 @@ theorem principalUnitsMapOfUnramifiedValuation_oneAdd (K : Type u) (L : Type v)
     [LocalFieldTheory.IsNonarchimedeanLocalField.IsUnramifiedValuedExtension K L]
     (n : Nat) (hn : 1 ≤ n) (a : (𝓂[K] ^ n : Ideal 𝒪[K])) :
     principalUnitsMapOfUnramifiedValuation K L n
-        (principalUnitOneAddOfMemPowSubgroup K hn (a : 𝒪[K]) a.2) =
+        (principalUnitOneAddOfMemPowSubgroup K hn (a : 𝒪[K]) a.property) =
       principalUnitOneAddOfMemPowSubgroup L hn
         (integerRingMapOfValuationExtension K L (a : 𝒪[K]))
-        (integerRingMap_mem_maximalIdeal_pow_of_unramifiedValuation K L n a.2) := by
-  ext
-  simp [principalUnitsMapOfUnramifiedValuation, principalUnitOneAddOfMemPowSubgroup,
-    principalUnitOneAddOfMemPow_val, integerRingMapOfValuationExtension]
+        (integerRingMap_mem_maximalIdeal_pow_of_unramifiedValuation K L n a.property) := by
+  apply Subtype.ext
+  apply Units.ext
+  change integerRingMapOfValuationExtension K L (1 + (a : 𝒪[K])) =
+    1 + integerRingMapOfValuationExtension K L (a : 𝒪[K])
+  rw [map_add, map_one]
 
 /-- Base extension on successive principal-unit quotients in an actual
 unramified valuation extension. -/
@@ -472,7 +470,7 @@ def principalUnitsSuccQuotMapOfUnramifiedValuation (K : Type u) (L : Type v)
         principalUnits L n) : 𝒪[L]ˣ) ∈ principalUnits L (n + 1)
       simpa [principalUnitsMapOfUnramifiedValuation_apply]
         using integerUnitsMapOfValuationExtension_mem_principalUnits_of_unramifiedValuation
-          K L (n + 1) (u := u.1) hu)
+          K L (n + 1) (u := u.val) hu)
 
 /-- The induced map on successive principal-unit quotients sends a class to the class of its
 included representative. -/

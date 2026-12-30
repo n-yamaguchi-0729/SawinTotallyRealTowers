@@ -286,7 +286,8 @@ theorem standardLubinTateEndomorphismEvalAt_uniformizer_pow
         (standardLubinTatePolynomialIterate F π r) := by
   induction r with
   | zero =>
-      simp [standardLubinTatePolynomialIterate_zero]
+      simp only [pow_zero, standardLubinTateEndomorphismEvalAt_one,
+        standardLubinTatePolynomialIterate_zero, Polynomial.eval₂_X]
   | succ r ih =>
       rw [pow_succ',
         standardLubinTateEndomorphismEvalAt_mul]
@@ -322,7 +323,7 @@ theorem standardLubinTatePrimitivePointIntegerAction_one
     (hπ : F.toCompleteDVF.valuation.IsUniformizer (π : K)) (n : ℕ) :
     standardLubinTatePrimitivePointIntegerAction hπ n 1 =
       standardLubinTatePrimitivePointInteger hπ n := by
-  simp [standardLubinTatePrimitivePointIntegerAction]
+  exact standardLubinTateEndomorphismValue_one hπ n
 
 /-- Multiplication of unit parameters is composition of their analytic
 actions. -/

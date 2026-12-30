@@ -35,20 +35,20 @@ theorem shrinkIntermediateField_normSubgroup_map
     let : Small.{0} K := nonarchimedeanLocalField_small K
     let : Algebra (Shrink.{0} K) (SeparableClosure K) :=
       shrinkSeparableClosureAlgebra K
-    let : FiniteDimensional (Shrink.{0} K) (shrinkIntermediateField K E.1) :=
+    let : FiniteDimensional (Shrink.{0} K) (shrinkIntermediateField K E.val) :=
       shrinkIntermediateField_finiteDimensional K E
     (E.normSubgroup).map
         (Units.mapEquiv (Shrink.ringEquiv K).symm.toMulEquiv).toMonoidHom =
       localNormSubgroup (Shrink.{0} K)
-        (shrinkIntermediateField K E.1) := by
+        (shrinkIntermediateField K E.val) := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
-  change (localNormSubgroup K E.1).map
+  change (localNormSubgroup K E.val).map
       (Units.mapEquiv (Shrink.ringEquiv K).symm.toMulEquiv).toMonoidHom =
     localNormSubgroup (Shrink.{0} K)
-      (shrinkIntermediateField K E.1)
+      (shrinkIntermediateField K E.val)
   exact LocalFieldTheory.localNormSubgroup_map_ringEquiv
     (Shrink.ringEquiv K).symm
-    (shrinkIntermediateFieldRingEquiv K E.1)
-    (shrinkIntermediateFieldRingEquiv_commutes K E.1)
+    (shrinkIntermediateFieldRingEquiv K E.val)
+    (shrinkIntermediateFieldRingEquiv_commutes K E.val)
 
 end LocalFieldTheory

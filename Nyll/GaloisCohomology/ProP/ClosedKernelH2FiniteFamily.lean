@@ -137,7 +137,7 @@ theorem invariant_character_family_card_le_finrank_h2
         χsum hχsumInv hpullSum hzero
     have hsum : ∑ i, a i • (fun r : R ↦ (χ i r).toAdd) = 0 := by
       funext r
-      have hkill : ψ (r : F) = 1 := closedPowerCommutator_le_character_ker ψ (hR r.2)
+      have hkill : ψ (r : F) = 1 := closedPowerCommutator_le_character_ker ψ (hR r.property)
       have hrestrict : ψ (r : F) = χsum r := DFunLike.congr_fun hψ r
       have hχzero : (χsum r).toAdd = 0 :=
         congrArg Multiplicative.toAdd (hrestrict.symm.trans hkill)

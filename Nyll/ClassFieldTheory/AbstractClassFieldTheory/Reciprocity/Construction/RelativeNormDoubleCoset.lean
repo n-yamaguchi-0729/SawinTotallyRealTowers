@@ -52,11 +52,11 @@ theorem mem_relativeNormDoubleCoset_stabilizer_iff
     k' ∈ MulAction.stabilizer (extensionSubgroup K K' hK'K)
         (QuotientGroup.mk t :
           K.toSubgroup ⧸ extensionSubgroup K S hSK) ↔
-      t.1⁻¹ * k'.1.1 * t.1 ∈ S.toSubgroup := by
+      t.val⁻¹ * k'.val.val * t.val ∈ S.toSubgroup := by
   rw [mem_stabilizer_iff]
-  change QuotientGroup.mk (k'.1 * t) = QuotientGroup.mk t ↔ _
+  change QuotientGroup.mk (k'.val * t) = QuotientGroup.mk t ↔ _
   rw [QuotientGroup.eq]
-  change (k'.1 * t).1⁻¹ * t.1 ∈ S.toSubgroup ↔ _
+  change (k'.val * t).val⁻¹ * t.val ∈ S.toSubgroup ↔ _
   constructor
   · intro h
     have hi := S.toSubgroup.inv_mem h
@@ -98,7 +98,7 @@ theorem relativeNormDoubleCosetEquiv_symm_apply
     (extensionSubgroup K K' hK'K) q.out).symm r :
       MulAction.orbit (extensionSubgroup K K' hK'K) q.out) :
         K.toSubgroup ⧸ extensionSubgroup K S hSK) = _
-  refine Quotient.inductionOn' r ?_
+  refine Quotient.inductionOn r ?_
   intro s
   calc
     (((MulAction.orbitEquivQuotientStabilizer
@@ -132,7 +132,7 @@ theorem chosenOrbitClassEquiv_symm_apply
         ⟨q, r⟩ = r.out • φ q := by
   change (((MulAction.orbitEquivQuotientStabilizer M (φ q)).symm r :
       orbit M (φ q)) : X) = _
-  refine Quotient.inductionOn' r ?_
+  refine Quotient.inductionOn r ?_
   intro m
   calc
     (((MulAction.orbitEquivQuotientStabilizer M (φ q)).symm

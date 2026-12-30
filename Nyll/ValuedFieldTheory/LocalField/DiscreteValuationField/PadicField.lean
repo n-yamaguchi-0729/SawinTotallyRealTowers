@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import StacksFrontier.RingTheory.LocalRing.AdicCompleteRingEquiv
 public import Nyll.ValuedFieldTheory.LocalField.Analytic.LogExpSeries.Homomorphisms
 public import Mathlib.NumberTheory.Padics.RingHoms
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
@@ -136,72 +137,7 @@ theorem padicDVRValuation_isAdicComplete
     IsAdicComplete
       (IsLocalRing.maximalIdeal (padicDVRValuation p).valuationSubring)
       (padicDVRValuation p).valuationSubring := by
-  let e : ℤ_[p] ≃+* (padicDVRValuation p).valuationSubring :=
-    padicIntEquivValuationSubring p
-  let : Algebra ℤ_[p] (padicDVRValuation p).valuationSubring :=
-    e.toRingHom.toAlgebra
-  let eLin : ℤ_[p] ≃ₗ[ℤ_[p]] (padicDVRValuation p).valuationSubring :=
-    { toFun := e
-      invFun := e.symm
-      left_inv := e.left_inv
-      right_inv := e.right_inv
-      map_add' := e.map_add
-      map_smul' := by
-        intro r x
-        change e (r * x) =
-          (algebraMap ℤ_[p] (padicDVRValuation p).valuationSubring r) * e x
-        exact e.map_mul r x }
-  have hcompleteZp :
-      IsAdicComplete (IsLocalRing.maximalIdeal ℤ_[p]) ℤ_[p] :=
-    inferInstance
-  let : IsAdicComplete (IsLocalRing.maximalIdeal ℤ_[p]) ℤ_[p] :=
-    hcompleteZp
-  have hcompleteAsZp :
-      IsAdicComplete
-        (IsLocalRing.maximalIdeal ℤ_[p])
-        (padicDVRValuation p).valuationSubring :=
-    isAdicComplete_of_linearEquiv
-      (M := ℤ_[p]) (N := (padicDVRValuation p).valuationSubring)
-      (IsLocalRing.maximalIdeal ℤ_[p]) eLin
-  have hcompleteMap :
-      IsAdicComplete
-        ((IsLocalRing.maximalIdeal ℤ_[p]).map
-          (algebraMap ℤ_[p] (padicDVRValuation p).valuationSubring))
-        (padicDVRValuation p).valuationSubring :=
-    (isAdicComplete_map_algebraMap_iff
-      (I := IsLocalRing.maximalIdeal ℤ_[p])
-      (S := (padicDVRValuation p).valuationSubring)).2 hcompleteAsZp
-  have hmem (x : ℤ_[p]) :
-      algebraMap ℤ_[p] (padicDVRValuation p).valuationSubring x ∈
-          IsLocalRing.maximalIdeal (padicDVRValuation p).valuationSubring ↔
-        x ∈ IsLocalRing.maximalIdeal ℤ_[p] := by
-    simp only [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
-    constructor
-    · intro hx hunit
-      exact hx (hunit.map (algebraMap ℤ_[p]
-        (padicDVRValuation p).valuationSubring))
-    · intro hx hunit
-      apply hx
-      have hpre := hunit.map e.symm.toRingHom
-      simpa [RingHom.algebraMap_toAlgebra] using hpre
-  have hmapMax :
-      (IsLocalRing.maximalIdeal ℤ_[p]).map
-          (algebraMap ℤ_[p] (padicDVRValuation p).valuationSubring) =
-        IsLocalRing.maximalIdeal (padicDVRValuation p).valuationSubring := by
-    apply le_antisymm
-    · rw [Ideal.map_le_iff_le_comap]
-      intro x hx
-      exact (hmem x).2 hx
-    · intro y hy
-      have hx :
-          e.symm y ∈ IsLocalRing.maximalIdeal ℤ_[p] := by
-        apply (hmem (e.symm y)).1
-        simpa [RingHom.algebraMap_toAlgebra] using hy
-      have hmap :=
-        Ideal.mem_map_of_mem
-          (algebraMap ℤ_[p] (padicDVRValuation p).valuationSubring) hx
-      simpa [RingHom.algebraMap_toAlgebra] using hmap
-  simpa [hmapMax] using hcompleteMap
+  exact isAdicComplete_maximalIdeal_of_ringEquiv (padicIntEquivValuationSubring p)
 
 /-- The standard `p`-adic valuation is complete as a discrete valuation. -/
 instance padicDVRValuation_isCompleteDiscrete

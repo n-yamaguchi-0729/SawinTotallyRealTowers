@@ -47,11 +47,11 @@ variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
 ring of the chosen localization. -/
 @[reducible]
 noncomputable def decompositionGroupLocalizedIntegerUnitsAction :
-    let _ : Algebra K w.1.Completion :=
+    let _ : Algebra K w.val.Completion :=
       LocalInductionInternal.extensionCompletionAlgebra vK w
-    let _ : SMul K w.1.Completion :=
+    let _ : SMul K w.val.Completion :=
       LocalInductionInternal.extensionCompletionSMul vK w
-    let _ : Algebra vK.Completion w.1.Completion :=
+    let _ : Algebra vK.Completion w.val.Completion :=
       LocalInductionInternal.completionAlgebra vK w
     let _ : Valued vK.Completion ℝ≥0 :=
       LocalInductionInternal.baseValued vK hvKna
@@ -71,7 +71,7 @@ noncomputable def decompositionGroupLocalizedIntegerUnitsAction :
         𝒪[LocalizedCompletion vK w] 𝒪[vK.Completion] (LocalizedCompletion vK w) :=
       LocalInductionInternal.isIntegralClosure vK w hvK hvKna
     MulDistribMulAction
-      (absoluteValueDecompositionGroup K w.1)
+      (absoluteValueDecompositionGroup K w.val)
       𝒪[LocalizedCompletion vK w]ˣ := by
   intro hBaseAlgebra hBaseSMul hCompletionAlgebra hBaseValued hBaseRel
     hLocalValued hLocalRel hIntegerAlgebra hExtension hClosure

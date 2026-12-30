@@ -153,9 +153,9 @@ noncomputable def Internal.principalUnitInverseLimitCarrierToFull
     Internal.principalUnitInverseLimitCarrier F →*
       Internal.higherUnitInverseLimitCarrier F where
   toFun q :=
-    ⟨fun n => principalUnitQuotientCarrierToFull F n (q.1 n), by
+    ⟨fun n => principalUnitQuotientCarrierToFull F n (q.val n), by
       intro m n hmn
-      rw [principalUnitQuotientCarrierToFull_transition, q.2 hmn]⟩
+      rw [principalUnitQuotientCarrierToFull_transition, q.property hmn]⟩
   map_one' := by
     apply Subtype.ext
     funext n
@@ -164,9 +164,9 @@ noncomputable def Internal.principalUnitInverseLimitCarrierToFull
   map_mul' q r := by
     apply Subtype.ext
     funext n
-    change principalUnitQuotientCarrierToFull F n (q.1 n * r.1 n) =
-      principalUnitQuotientCarrierToFull F n (q.1 n) *
-        principalUnitQuotientCarrierToFull F n (r.1 n)
+    change principalUnitQuotientCarrierToFull F n (q.val n * r.val n) =
+      principalUnitQuotientCarrierToFull F n (q.val n) *
+        principalUnitQuotientCarrierToFull F n (r.val n)
     exact map_mul _ _ _
 
 /-- Canonical carrier map from `U^1` to its level-quotient limit. -/
@@ -227,10 +227,10 @@ noncomputable def Internal.principalUnitInverseLimitCarrierInv
     (QuotientGroup.mk (e.symm qfull) :
         F.valuationSubringˣ ⧸
           (LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F) 1) =
-        (e (e.symm qfull)).1 0 :=
+        (e (e.symm qfull)).val 0 :=
       (unitsEquivHigherUnitQuotientInverseLimit_apply F (e.symm qfull) 0).symm
-    _ = qfull.1 0 := by rw [e.apply_symm_apply]
-    _ = 1 := principalUnitQuotientCarrierToFull_zero_eq_one F (q.1 0)
+    _ = qfull.val 0 := by rw [e.apply_symm_apply]
+    _ = 1 := principalUnitQuotientCarrierToFull_zero_eq_one F (q.val 0)
 
 /--
 Establishes the identity `unitsEquivHigherUnitQuotientInverseLimit F
@@ -269,7 +269,7 @@ noncomputable def Internal.principalUnitMulEquivInverseLimitCarrier
       principalUnitQuotientCarrierToFull F n
           ((higherPrincipalUnitGroup.toPrincipalUnitFiltration F).principalUnitSubquotientMk
             1 (n + 1) (principalUnitInverseLimitCarrierInv F q)) =
-        principalUnitQuotientCarrierToFull F n (q.1 n)
+        principalUnitQuotientCarrierToFull F n (q.val n)
     rw [principalUnitQuotientCarrierToFull_mk]
     calc
       (QuotientGroup.mk
@@ -279,11 +279,11 @@ noncomputable def Internal.principalUnitMulEquivInverseLimitCarrier
             + 1)) =
           (unitsEquivHigherUnitQuotientInverseLimit F
             (principalUnitInverseLimitCarrierInv F q :
-              F.valuationSubringˣ)).1 n :=
+              F.valuationSubringˣ)).val n :=
         (unitsEquivHigherUnitQuotientInverseLimit_apply F _ n).symm
-      _ = (principalUnitInverseLimitCarrierToFull F q).1 n := by
+      _ = (principalUnitInverseLimitCarrierToFull F q).val n := by
         rw [unitsEquiv_principalUnitInverseLimitCarrierInv]
-      _ = principalUnitQuotientCarrierToFull F n (q.1 n) := rfl
+      _ = principalUnitQuotientCarrierToFull F n (q.val n) := rfl
   map_mul' x y := by
     exact (principalUnitToInverseLimitCarrier F).map_mul x y
 
@@ -344,10 +344,10 @@ noncomputable def Internal.principalUnitHomeomorphInverseLimitCarrier
                   (n + 1)) := by
           have hsub : Continuous fun x :
             (LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F) 1 =>
-              (x : F.valuationSubringˣ) := continuous_subtype_val
+              (x : F.valuationSubringˣ) := continuous_subtypeVal
           have hcoord : Continuous fun z : Internal.higherUnitInverseLimitCarrier F =>
-              z.1 n :=
-            (continuous_apply n).comp continuous_subtype_val
+              z.val n :=
+            (continuous_apply n).comp continuous_subtypeVal
           have h := hcoord.comp (hfull.continuous.comp hsub)
           convert h using 1
           funext x
@@ -388,18 +388,18 @@ noncomputable def Internal.principalUnitHomeomorphInverseLimitCarrier
       (fun x : (LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F)
         1 => by
         intro i j hij
-        exact (e x).2 hij)
+        exact (e x).property hij)
   · have hToFull : Continuous fun q : Internal.principalUnitInverseLimitCarrier F =>
         principalUnitInverseLimitCarrierToFull F q := by
       exact Continuous.subtype_mk
         (continuous_pi fun n => by
           change Continuous fun q : Internal.principalUnitInverseLimitCarrier F =>
-            principalUnitQuotientCarrierToFull F n (q.1 n)
+            principalUnitQuotientCarrierToFull F n (q.val n)
           exact continuous_of_discreteTopology.comp
-            ((continuous_apply n).comp continuous_subtype_val))
+            ((continuous_apply n).comp continuous_subtypeVal))
         (fun q : Internal.principalUnitInverseLimitCarrier F => by
           intro i j hij
-          exact (principalUnitInverseLimitCarrierToFull F q).2 hij)
+          exact (principalUnitInverseLimitCarrierToFull F q).property hij)
     have hInvFull : Continuous fun q : Internal.principalUnitInverseLimitCarrier F =>
         hfull.symm (principalUnitInverseLimitCarrierToFull F q) :=
       hfull.continuous_symm.comp hToFull
@@ -417,12 +417,12 @@ noncomputable def Internal.principalUnitHomeomorphInverseLimitCarrier
         change
           (hfull
             (principalUnitInverseLimitCarrierInv F q :
-              F.valuationSubringˣ)).1 n =
-            (principalUnitInverseLimitCarrierToFull F q).1 n
+              F.valuationSubringˣ)).val n =
+            (principalUnitInverseLimitCarrierToFull F q).val n
         calc
           (hfull
               (principalUnitInverseLimitCarrierInv F q :
-                F.valuationSubringˣ)).1 n =
+                F.valuationSubringˣ)).val n =
               (QuotientGroup.mk
                 (principalUnitInverseLimitCarrierInv F q :
                   F.valuationSubringˣ) :
@@ -436,9 +436,9 @@ noncomputable def Internal.principalUnitHomeomorphInverseLimitCarrier
           _ =
               (unitsEquivHigherUnitQuotientInverseLimit F
                 (principalUnitInverseLimitCarrierInv F q :
-                  F.valuationSubringˣ)).1 n :=
+                  F.valuationSubringˣ)).val n :=
             (unitsEquivHigherUnitQuotientInverseLimit_apply F _ n).symm
-          _ = (principalUnitInverseLimitCarrierToFull F q).1 n := by
+          _ = (principalUnitInverseLimitCarrierToFull F q).val n := by
             rw [unitsEquiv_principalUnitInverseLimitCarrierInv])
       (fun q : Internal.principalUnitInverseLimitCarrier F => (e.symm q).property)
 

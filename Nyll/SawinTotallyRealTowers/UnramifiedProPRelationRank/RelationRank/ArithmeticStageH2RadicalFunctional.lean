@@ -88,7 +88,7 @@ def arithmeticStageH2PowerClassFunctional (x : StageH2) :
     Module.Dual (ZMod (n : ℕ)) (absolutePowerClassModP F (n : ℕ)) :=
   finiteSupportLocalReciprocityPowerClassFunctional F (n : ℕ)
     (arithmeticStageH2UniformRamifiedPlaces F n hpOdd U)
-    (fun v => arithmeticStageH2AdicLocalDifference F n hpOdd U x v.1)
+    (fun v => arithmeticStageH2AdicLocalDifference F n hpOdd U x v.val)
 
 /-- The radical functional built from actual global and local solutions of the embedding problem. -/
 def arithmeticStageH2RadicalFunctional (x : StageH2) :

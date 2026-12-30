@@ -90,10 +90,10 @@ theorem
       HeightOneSpectrum.isNonarchimedean_adicAbv K v
     let hK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let :=
       LocalClassFieldTheory.localizedCompletionGlobalAlgebra vK w
     let :=
@@ -133,17 +133,17 @@ theorem
       { toIsValuativeTopology := inferInstance
         toLocallyCompactSpace := inferInstance
         toIsNontrivial := inferInstance }
-    let : FiniteDimensional vK.Completion w.1.Completion :=
+    let : FiniteDimensional vK.Completion w.val.Completion :=
       AlgebraicNumberTheory.Valuations.completionModuleFinite
         vK hvK w
-    let : ContinuousSMul vK.Completion w.1.Completion :=
+    let : ContinuousSMul vK.Completion w.val.Completion :=
       continuousSMul_of_algebraMap _ _
         (AbsoluteValue.completionMap_isometry
-          vK w.1 w.2).continuous
-    let : LocallyCompactSpace w.1.Completion :=
+          vK w.val w.property).continuous
+    let : LocallyCompactSpace w.val.Completion :=
       LocallyCompactSpace.of_finiteDimensional_of_complete
-        vK.Completion w.1.Completion
-    let eCompletion : E ≃ᵢ w.1.Completion :=
+        vK.Completion w.val.Completion
+    let eCompletion : E ≃ᵢ w.val.Completion :=
       { toEquiv :=
           (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
             vK hvK w).toEquiv
@@ -197,9 +197,7 @@ theorem
     have hmem (x : vK.Completion) :
         eField x ∈ v.adicCompletionIntegers K ↔
           x ∈ 𝒪[vK.Completion] := by
-      simpa [vK, eField] using
-        (_root_.finitePlaceCompletionRingEquiv_mem_integers_iff
-          v x)
+      exact _root_.finitePlaceCompletionRingEquiv_mem_integers_iff v x
     let e :
         vK.Completionˣ ≃ₜ* (v.adicCompletion K)ˣ :=
       _root_.finitePlaceCompletionUnitsContinuousMulEquiv v
@@ -216,42 +214,21 @@ theorem
               (LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
                 vK.Completion) at hx
       rcases hx with ⟨u, _hu, rfl⟩
-      have hxIntegral :
-          LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-              vK.Completion u ∈
-            (𝒪[vK.Completion]).units := by
+      let y := LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
+        vK.Completion u
+      have hy : y ∈ (𝒪[vK.Completion]).units := by
         rw [Submonoid.mem_units_iff]
-        exact ⟨u.1.2, u.2.2⟩
-      have heIntegral :
-          e (LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-                vK.Completion u) ∈
-            (v.adicCompletionIntegers K).units := by
-        change
-          Units.mapEquiv eField.toMulEquiv
-                (LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-                  vK.Completion u) ∈
-            (v.adicCompletionIntegers K).units
-        exact
-          (_root_.unitsMapEquiv_mem_units_iff
-            eField.toMulEquiv
-            (𝒪[vK.Completion]).toSubmonoid
-            (v.adicCompletionIntegers K).toSubmonoid
-            hmem
-            (LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-              vK.Completion u)).2 hxIntegral
+        exact ⟨u.val.property, u.inv.property⟩
+      have heIntegral : e y ∈ (v.adicCompletionIntegers K).units :=
+        (_root_.unitsMapEquiv_mem_units_iff eField.toMulEquiv
+          (𝒪[vK.Completion]).toSubmonoid
+          (v.adicCompletionIntegers K).toSubmonoid hmem y).2 hy
       have heNorm := hadic heIntegral
-      change
-        e (LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-              vK.Completion u) ∈
-          (LocalFieldTheory.localNormSubgroup
-            vK.Completion E).map e.toMonoidHom at heNorm
-      rcases heNorm with ⟨z, hz, hze⟩
-      have hzEq :
-          z =
-            LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits
-              vK.Completion u :=
-        e.injective hze
-      exact hzEq ▸ hz
+      change e y ∈ (LocalFieldTheory.localNormSubgroup
+        vK.Completion E).map e.toMonoidHom at heNorm
+      obtain ⟨z, hz, hze⟩ := heNorm
+      rw [show z = y from e.injective hze] at hz
+      exact hz
     have hlocalConductor :
         LocalClassFieldTheory.localConductorExponent
             vK.Completion E = 0 :=

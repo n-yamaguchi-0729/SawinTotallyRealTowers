@@ -91,9 +91,9 @@ theorem absoluteFiniteQuotientEquiv_transition
       (absoluteFiniteQuotientField K M)
       (absoluteFiniteQuotientField K N)
       (absoluteFiniteQuotientField_antitone hNM)).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom
+        (ContinuousMonoidHom.ofClass
           (absoluteFiniteQuotientEquiv K N)) =
-      (ContinuousMonoidHom.toContinuousMonoidHom
+      (ContinuousMonoidHom.ofClass
         (absoluteFiniteQuotientEquiv K M)).comp
           (absoluteFiniteQuotientTransition hNM) := by
   apply ContinuousMonoidHom.ext

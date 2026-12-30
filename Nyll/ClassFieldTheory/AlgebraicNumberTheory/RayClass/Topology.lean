@@ -63,7 +63,7 @@ theorem _root_.ClassFieldTheory.isOpen_rayLocalHigherUnitGroup
     fun y ↦ ClassFieldTheory.rayLocalIntegralValue v y
   have htoInteger : Continuous toInteger := by
     apply continuous_induced_rng.mpr
-    exact Units.continuous_val.comp continuous_subtype_val
+    exact Units.continuous_val.comp continuous_subtypeVal
   let W : Set D := {y | toInteger y - 1 ∈ I}
   have : CompactSpace (v.adicCompletionIntegers K) :=
     Valued.integer.properSpace_iff_compactSpace_integer.mp inferInstance
@@ -183,7 +183,7 @@ theorem isOpen_infinitePositiveSubgroup (v : InfinitePlace K) :
   · have htop :
         infinitePositiveSubgroup v = ⊤ := by
       ext x
-      simp [mem_infinitePositiveSubgroup_iff, hv]
+      simp only [mem_infinitePositiveSubgroup_iff, hv, IsEmpty.forall_iff, Subgroup.mem_top]
     rw [htop]
     exact isOpen_univ
 
@@ -218,15 +218,15 @@ theorem isOpen_infiniteCongruenceSubgroup (m : Modulus K) :
           Set (InfiniteIdeleGroup K)) := by
   let U : Set (InfiniteIdeleGroup K) :=
     ⋂ v ∈ m.infinitePart,
-      (fun a : InfiniteIdeleGroup K ↦ ContinuousMulEquiv.piUnits a v.1) ⁻¹'
-        (infinitePositiveSubgroup v.1 : Set v.1.Completionˣ)
+      (fun a : InfiniteIdeleGroup K ↦ ContinuousMulEquiv.piUnits a v.val) ⁻¹'
+        (infinitePositiveSubgroup v.val : Set v.val.Completionˣ)
   have hUOpen : IsOpen U := by
     apply isOpen_biInter_finset
     intro v hv
     have hEval : Continuous
-        (fun a : InfiniteIdeleGroup K ↦ ContinuousMulEquiv.piUnits a v.1) :=
-      (continuous_apply v.1).comp ContinuousMulEquiv.piUnits.continuous
-    exact (isOpen_infinitePositiveSubgroup v.1).preimage hEval
+        (fun a : InfiniteIdeleGroup K ↦ ContinuousMulEquiv.piUnits a v.val) :=
+      (continuous_apply v.val).comp ContinuousMulEquiv.piUnits.continuous
+    exact (isOpen_infinitePositiveSubgroup v.val).preimage hEval
   have hU :
       (m.infiniteCongruenceSubgroup : Set (InfiniteIdeleGroup K)) = U := by
     ext a
@@ -410,27 +410,27 @@ theorem exists_finiteCongruenceSubgroup_subset
   obtain ⟨T, u, hu, hTu⟩ :=
     isOpen_pi_iff.mp hVopen (1 : ∀ v, D v) hVone
   let W :
-      ∀ v : T, Set (v.1.adicCompletion K)ˣ :=
-    fun v ↦ Subtype.val '' u v.1
+      ∀ v : T, Set (v.val.adicCompletion K)ˣ :=
+    fun v ↦ Subtype.val '' u v.val
   have hWopen (v : T) : IsOpen (W v) := by
     exact
-      (isOpen_finiteLocalUnits K v.1).isOpenEmbedding_subtypeVal.isOpenMap
-        (u v.1) (hu v.1 v.2).1
+      (isOpen_finiteLocalUnits K v.val).isOpenEmbedding_subtypeVal.isOpenMap
+        (u v.val) (hu v.val v.property).1
   have hWone (v : T) :
-      (1 : (v.1.adicCompletion K)ˣ) ∈ W v := by
-    exact ⟨1, (hu v.1 v.2).2, rfl⟩
+      (1 : (v.val.adicCompletion K)ˣ) ∈ W v := by
+    exact ⟨1, (hu v.val v.property).2, rfl⟩
   have hWnhds (v : T) :
-      W v ∈ 𝓝 (1 : (v.1.adicCompletion K)ˣ) :=
+      W v ∈ 𝓝 (1 : (v.val.adicCompletion K)ˣ) :=
     (hWopen v).mem_nhds (hWone v)
   choose n hn using fun v : T ↦
-    exists_localHigherUnitGroup_subset v.1 (hWnhds v)
+    exists_localHigherUnitGroup_subset v.val (hWnhds v)
   let exponent : HeightOneSpectrum (𝓞 K) → ℕ :=
     fun v ↦ if hv : v ∈ T then n ⟨v, hv⟩ else 0
   have hexponent :
       ∀ v, exponent v ≠ 0 → v ∈ T := by
     intro v hv
     by_contra hvT
-    exact hv (by simp [exponent, hvT])
+    exact hv (by simp only [hvT, ↓reduceDIte, exponent])
   let m : FiniteModulus K :=
     Finsupp.onFinset T exponent hexponent
   refine ⟨m, ?_⟩
@@ -449,7 +449,7 @@ theorem exists_finiteCongruenceSubgroup_subset
       Finset.mem_coe.mp hv
     let vt : T := ⟨v, hv'⟩
     have hmv : m v = n vt := by
-      simp [m, exponent, hv', vt]
+      simp only [Finsupp.onFinset_apply, hv', ↓reduceDIte, m, exponent, vt]
     have hav :
         a v ∈ ClassFieldTheory.rayLocalHigherUnitGroup v (n vt) := by
       simpa only [hmv] using ha' v
@@ -491,7 +491,7 @@ def complexCompletionContinuousMulEquiv
 
 /-- A positive real number regarded as a unit. -/
 def positiveRealUnit (x : Set.Ioi (0 : ℝ)) : ℝˣ :=
-  Units.mk0 x.1 x.2.ne'
+  Units.mk0 x.val x.property.ne'
 
 /-- The map from positive real numbers to real units is continuous. -/
 theorem continuous_positiveRealUnit :
@@ -500,11 +500,11 @@ theorem continuous_positiveRealUnit :
   constructor
   · change Continuous
       (fun x : Set.Ioi (0 : ℝ) ↦ (x : ℝ))
-    exact continuous_subtype_val
+    exact continuous_subtypeVal
   · change Continuous
       (fun x : Set.Ioi (0 : ℝ) ↦ ((x : ℝ)⁻¹))
-    exact continuous_subtype_val.inv₀
-      (fun x : Set.Ioi (0 : ℝ) ↦ x.2.ne')
+    exact continuous_subtypeVal.inv₀
+      (fun x : Set.Ioi (0 : ℝ) ↦ x.property.ne')
 
 open scoped Classical in
 omit [NumberField K] in
@@ -531,25 +531,25 @@ theorem isConnected_infinitePositiveSubgroup
           change
             0 < ((e (e.symm (positiveRealUnit x)) : ℝˣ) : ℝ)
           rw [e.apply_symm_apply]
-          exact x.2⟩
+          exact x.property⟩
     let : ConnectedSpace (Set.Ioi (0 : ℝ)) :=
       isConnected_iff_connectedSpace.mp isConnected_Ioi
     apply Function.Surjective.connectedSpace (f := f)
     · intro z
       have hzpos :
-          0 < ((e z.1 : ℝˣ) : ℝ) := by
+          0 < ((e z.val : ℝˣ) : ℝ) := by
         change 0 <
           InfinitePlace.Completion.extensionEmbeddingOfIsReal
-            hv (z.1 : v.Completion)
+            hv (z.val : v.Completion)
         exact
-          ((mem_infinitePositiveSubgroup_iff v z.1).1 z.2 hv)
+          ((mem_infinitePositiveSubgroup_iff v z.val).1 z.property hv)
       let x : Set.Ioi (0 : ℝ) :=
-        ⟨((e z.1 : ℝˣ) : ℝ), hzpos⟩
+        ⟨((e z.val : ℝˣ) : ℝ), hzpos⟩
       refine ⟨x, ?_⟩
       apply Subtype.ext
-      change e.symm (positiveRealUnit x) = z.1
+      change e.symm (positiveRealUnit x) = z.val
       apply e.injective
-      simp [x, positiveRealUnit]
+      simp only [positiveRealUnit, Units.mk0_val, ContinuousMulEquiv.symm_apply_apply, x]
     · apply continuous_induced_rng.mpr
       exact e.symm.continuous.comp continuous_positiveRealUnit
   · have hvc : v.IsComplex :=
@@ -565,9 +565,9 @@ theorem isConnected_infinitePositiveSubgroup
           exact (hv hv').elim⟩
     apply Function.Surjective.connectedSpace (f := f)
     · intro z
-      refine ⟨e z.1, ?_⟩
+      refine ⟨e z.val, ?_⟩
       apply Subtype.ext
-      exact e.symm_apply_apply z.1
+      exact e.symm_apply_apply z.val
     · apply continuous_induced_rng.mpr
       exact e.symm.continuous
 
@@ -591,39 +591,39 @@ theorem isConnected_narrowInfiniteCongruenceSubgroup :
           (fun v ↦ (x v : v.Completionˣ)), by
         apply (mem_narrowInfiniteCongruenceSubgroup_iff _).2
         intro v
-        exact (x v).2⟩
+        exact (x v).property⟩
   apply Function.Surjective.connectedSpace (f := f)
   · intro a
     let x : ∀ v : InfinitePlace K, infinitePositiveSubgroup v :=
       fun v ↦
-        ⟨ContinuousMulEquiv.piUnits a.1 v,
-          (mem_narrowInfiniteCongruenceSubgroup_iff a.1).1 a.2 v⟩
+        ⟨ContinuousMulEquiv.piUnits a.val v,
+          (mem_narrowInfiniteCongruenceSubgroup_iff a.val).1 a.property v⟩
     refine ⟨x, ?_⟩
     apply Subtype.ext
     change ContinuousMulEquiv.piUnits.symm
-        (fun v ↦ (x v : v.Completionˣ)) = a.1
+        (fun v ↦ (x v : v.Completionˣ)) = a.val
     apply ContinuousMulEquiv.piUnits.injective
-    simp [x]
+    simp only [ContinuousMulEquiv.symm_apply_apply, x]
   · apply continuous_induced_rng.mpr
     apply ContinuousMulEquiv.piUnits.symm.continuous.comp
     exact continuous_pi fun v ↦
-      continuous_subtype_val.comp (continuous_apply v)
+      continuous_subtypeVal.comp (continuous_apply v)
 
 /-- The sign of a unit at a real infinite place. -/
 def realPlaceSign
     (v : {w : InfinitePlace K // w.IsReal}) :
-    v.1.Completionˣ →* SignTypeˣ :=
+    v.val.Completionˣ →* SignTypeˣ :=
   (Units.map signHom.toMonoidHom).comp
     (Units.map
       (InfinitePlace.Completion.extensionEmbeddingOfIsReal
-        v.2).toMonoidHom)
+        v.property).toMonoidHom)
 
 /-- The tuple of signs of an infinite idele at all real places. -/
 def infiniteSign :
     InfiniteIdeleGroup K →*
       ((v : {w : InfinitePlace K // w.IsReal}) → SignTypeˣ) :=
   MonoidHom.pi fun v ↦
-    (realPlaceSign v).comp (InfiniteIdeleGroup.component v.1)
+    (realPlaceSign v).comp (InfiniteIdeleGroup.component v.val)
 
 omit [NumberField K] in
 /-- Positivity at all real places is exactly the kernel of the infinite sign
@@ -656,13 +656,13 @@ theorem infiniteSign_ker_eq_narrowInfiniteCongruenceSubgroup :
     apply Units.ext
     change
       SignType.sign
-          (InfinitePlace.Completion.extensionEmbeddingOfIsReal v.2
-            ((InfiniteIdeleGroup.component v.1 a :
-              v.1.Completionˣ) : v.1.Completion)) =
+          (InfinitePlace.Completion.extensionEmbeddingOfIsReal v.property
+            ((InfiniteIdeleGroup.component v.val a :
+              v.val.Completionˣ) : v.val.Completion)) =
         1
     rw [sign_eq_one_iff]
     exact
-      ((mem_narrowInfiniteCongruenceSubgroup_iff a).1 ha v.1) v.2
+      ((mem_narrowInfiniteCongruenceSubgroup_iff a).1 ha v.val) v.property
 
 /-- The infinite positivity subgroup has finite index (its quotient is
 detected by the finitely many real signs). -/
@@ -682,7 +682,7 @@ instance Modulus.infiniteCongruenceSubgroupFiniteIndex
   intro a ha
   rw [Modulus.mem_infiniteCongruenceSubgroup_iff]
   intro v _
-  exact (mem_narrowInfiniteCongruenceSubgroup_iff a).1 ha v.1
+  exact (mem_narrowInfiniteCongruenceSubgroup_iff a).1 ha v.val
 
 /-- The finite idele congruence subgroup lies in the everywhere-integral
 finite ideles. -/
@@ -768,8 +768,8 @@ def integralIdeleEquiv :
   left_inv a := Subtype.ext (IdeleGroup.ofComponents_parts (a : IdeleGroup K))
   right_inv a := Prod.ext (IdeleGroup.infinitePart_ofComponents a.1 a.2)
     (Subtype.ext (IdeleGroup.finiteCoordinates_ofComponents a.1 a.2))
-  map_mul' a b := Prod.ext (map_mul IdeleGroup.infinitePart a.1 b.1)
-    (Subtype.ext (map_mul IdeleGroup.finiteCoordinates a.1 b.1))
+  map_mul' a b := Prod.ext (map_mul IdeleGroup.infinitePart a.val b.val)
+    (Subtype.ext (map_mul IdeleGroup.finiteCoordinates a.val b.val))
 
 /-- Under `integralIdeleEquiv`, the idele congruence subgroup maps to the
 product of its infinite and finite congruence factors. -/
@@ -922,10 +922,10 @@ theorem narrowInfiniteCongruenceSubgroup_mapsTo_openSubgroup
       narrowInfiniteCongruenceSubgroup (K := K) →
         NumberField.IdeleClassGroup (𝓞 K) K :=
     fun x ↦
-      IdeleGroup.toStandardClass K (IdeleGroup.ofComponents x.1 1)
+      IdeleGroup.toStandardClass K (IdeleGroup.ofComponents x.val 1)
   have hf : Continuous f := by
     apply (IdeleGroup.continuous_toStandardClass K).comp
-    exact IdeleGroup.continuous_ofComponents.comp (continuous_subtype_val.prodMk continuous_const)
+    exact IdeleGroup.continuous_ofComponents.comp (continuous_subtypeVal.prodMk continuous_const)
   have hf_one : f 1 = 1 := by
     change IdeleGroup.toStandardClass K (IdeleGroup.ofComponents 1 1) = 1
     rw [IdeleGroup.ofComponents_one, map_one]

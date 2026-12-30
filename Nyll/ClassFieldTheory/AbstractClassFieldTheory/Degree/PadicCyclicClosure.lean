@@ -64,7 +64,7 @@ theorem padicCyclicClosure_isOpen_of_degree_ne_one
     padicCyclicClosure τ
   let inclusion : Γ →ₜ* G :=
     { toMonoidHom := Γ.toSubgroup.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
   let restrictedDegree : Γ →ₜ* Multiplicative ℤ_[p] :=
     degree.comp inclusion
   let R : Subgroup (Multiplicative ℤ_[p]) :=
@@ -118,7 +118,7 @@ theorem padicCyclicClosure_isOpen_of_degree_ne_one
   have hRle :
       R ≤ degree.toMonoidHom.range := by
     rintro y ⟨γ, rfl⟩
-    exact ⟨γ.1, rfl⟩
+    exact ⟨γ.val, rfl⟩
   have hDegreeRangeOpen :
       IsOpen
         (degree.toMonoidHom.range :
@@ -145,16 +145,11 @@ theorem padicCyclicClosure_isOpen_of_degree_ne_one
     · rintro ⟨γ, hγ, rfl⟩
       exact ⟨⟨γ, hγ⟩, rfl⟩
     · rintro ⟨γ, rfl⟩
-      exact ⟨γ.1, γ.2, rfl⟩
+      exact ⟨γ.val, γ.property, rfl⟩
   have htopmap :
       (⊤ : Subgroup G).map degree.toMonoidHom =
         degree.toMonoidHom.range := by
-    ext z
-    constructor
-    · rintro ⟨g, _, rfl⟩
-      exact ⟨g, rfl⟩
-    · rintro ⟨g, rfl⟩
-      exact ⟨g, Subgroup.mem_top g, rfl⟩
+    exact degree.toMonoidHom.range_eq_map.symm
   have himage :
       (Γ.toSubgroup.map degree.toMonoidHom).relIndex
           ((⊤ : Subgroup G).map degree.toMonoidHom) ≠ 0 := by
@@ -163,7 +158,7 @@ theorem padicCyclicClosure_isOpen_of_degree_ne_one
   let T : Subgroup G :=
     (⊤ : Subgroup G) ⊓ degree.toMonoidHom.ker
   let toKernel : T → degree.toMonoidHom.ker :=
-    fun x => ⟨x.1, x.2.2⟩
+    fun x => ⟨x.val, x.property.2⟩
   let : Finite T :=
     Finite.of_injective toKernel (by
       intro x y hxy
@@ -225,7 +220,7 @@ theorem padicCyclicClosure_degree_injective_of_primePower_finiteCoordinate
     padicCyclicClosure γ
   let inclusion : Γ.toSubgroup →ₜ* G :=
     { toMonoidHom := Γ.toSubgroup.subtype
-      continuous_toFun := continuous_subtype_val }
+      continuous_toFun := continuous_subtypeVal }
   let restrictedDegree :
       Γ.toSubgroup →ₜ* Multiplicative ℤ_[p] :=
     degree.comp inclusion
@@ -282,32 +277,32 @@ theorem padicCyclicClosure_degree_injective_of_primePower_finiteCoordinate
       PadicInt.addSubgroup_isOpen_of_isClosed_of_ne_bot
         p J hJclosed hJne
     let O : Set G :=
-      finiteCoordinate ⁻¹' {finiteCoordinate z.1} ∩
+      finiteCoordinate ⁻¹' {finiteCoordinate z.val} ∩
         (fun g : G =>
           Multiplicative.toAdd (degree g)) ⁻¹'
             (J : Set ℤ_[p])
     have hOopen : IsOpen O := by
       exact
         ((isOpen_discrete
-          ({finiteCoordinate z.1} : Set Q)).preimage
+          ({finiteCoordinate z.val} : Set Q)).preimage
             finiteCoordinate.continuous_toFun).inter
           (hJopen.preimage
             (continuous_toAdd.comp
               degree.continuous_toFun))
-    have hzO : z.1 ∈ O := by
+    have hzO : z.val ∈ O := by
       refine ⟨rfl, ?_⟩
       change
         Multiplicative.toAdd (restrictedDegree z) ∈ J
       rw [hzdegree]
       exact J.zero_mem
     have hzclosure :
-        z.1 ∈
+        z.val ∈
           closure
             (((Subgroup.closure
               (Set.range (fun _ : Unit => γ))) :
                 Subgroup G) :
               Set G) := by
-      exact z.2
+      exact z.property
     obtain ⟨y, hyO, hyGenerated⟩ :=
       mem_closure_iff.mp hzclosure O hOopen hzO
     have hrange :
@@ -377,13 +372,13 @@ theorem padicCyclicClosure_degree_injective_of_primePower_finiteCoordinate
         _ = 1 := by
           rw [zpow_natCast, hfinite, one_zpow]
     have hzfinite :
-        finiteCoordinate z.1 = 1 := by
+        finiteCoordinate z.val = 1 := by
       exact hyO.1.symm.trans hfinitePower
-    have hzG : z.1 = (1 : G) := by
+    have hzG : z.val = (1 : G) := by
       apply hjoint
       apply Prod.ext
       · simpa only [map_one] using hzfinite
-      · have hzdegree' : degree z.1 = 1 := by
+      · have hzdegree' : degree z.val = 1 := by
           dsimp [restrictedDegree, inclusion] at hzdegree
           exact hzdegree
         simpa only [map_one] using hzdegree'

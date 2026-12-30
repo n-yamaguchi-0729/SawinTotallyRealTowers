@@ -134,7 +134,7 @@ theorem transferNormNaturalityIntermediateQuotientEquiv_mk
     [hL'normal : (extensionSubgroup K' L hLK').Normal]
     (k' : K'.toSubgroup) :
     (transferNormNaturalityIntermediateQuotientEquiv K K' L hLK' hK'K
-      (QuotientGroup.mk k')).1 =
+      (QuotientGroup.mk k')).val =
       QuotientGroup.mk (Subgroup.inclusion hK'K k') :=
   rfl
 
@@ -351,7 +351,7 @@ theorem transferNormNaturalityTransfer_frobenius_product
     let : H.FiniteIndex :=
       D.transferNormNaturalityFrobeniusIntermediateFiniteIndex
         E L hL
-    let Ω := Quotient (orbitRel (Subgroup.zpowers σ.1)
+    let Ω := Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸ H))
     let : Fintype Ω := Fintype.ofFinite _
@@ -365,26 +365,26 @@ theorem transferNormNaturalityTransfer_frobenius_product
   intro H reusedStructure2 Ω reusedStructure4
   have hnat := D.transferNormNaturalityTransfer_restriction_natural
     E L hL
-  have hnatσ := DFunLike.congr_fun hnat (Group.Abelianization.of σ.1)
+  have hnatσ := DFunLike.congr_fun hnat (Group.Abelianization.of σ.val)
   have hprod := D.transferNormNaturalityFrobeniusTransfer_doubleCoset_formula
-    E L hL σ.1
+    E L hL σ.val
   calc
     transferNormNaturalityTransfer E.base.field E.field.field L hL E.below
         (Group.Abelianization.of
           (D.frobeniusRestriction E.base L (hL.trans E.below) σ)) =
       Group.Abelianization.map (D.extensionRestriction E.field.field L hL)
         (D.transferNormNaturalityFrobeniusTransfer E L hL
-          (Group.Abelianization.of σ.1)) := by
+          (Group.Abelianization.of σ.val)) := by
         simpa only [MonoidHom.comp_apply, Group.Abelianization.map_of,
           DegreeData.frobeniusRestriction] using hnatσ
     _ = Group.Abelianization.map (D.extensionRestriction E.field.field L hL)
         (∏ q : Ω, Group.Abelianization.of
           ((D.transferNormNaturalityFrobeniusIntermediateEquiv
             E L hL).symm
-              ⟨q.out.out⁻¹ * σ.1 ^ Function.minimalPeriod (σ.1 • ·) q.out *
+              ⟨q.out.out⁻¹ * σ.val ^ Function.minimalPeriod (σ.val • ·) q.out *
                   q.out.out,
                 QuotientGroup.out_conj_pow_minimalPeriod_mem
-                  H σ.1 q.out⟩)) := by
+                  H σ.val q.out⟩)) := by
         rw [hprod]
     _ = ∏ q : Ω, Group.Abelianization.of
         (D.frobeniusRestriction E.field L hL
@@ -511,14 +511,14 @@ def transferNormNaturalityExtensionFixedEquiv
     (hnormal : (extensionSubgroup K L hLK).Normal) :
     (extensionFixedRepresentation A K L hLK hnormal).V ≃+
       ambientFixedAddSubgroup A L where
-  toFun a := ⟨a.1, by
+  toFun a := ⟨a.val, by
     intro l
     let s : extensionSubgroup K L hLK :=
-      ⟨Subgroup.inclusion hLK l, l.2⟩
-    exact a.2 s⟩
-  invFun a := ⟨a.1, by
+      ⟨Subgroup.inclusion hLK l, l.property⟩
+    exact a.property s⟩
+  invFun a := ⟨a.val, by
     rintro ⟨k, hk⟩
-    exact a.2 ⟨k.1, hk⟩⟩
+    exact a.property ⟨k.val, hk⟩⟩
   left_inv _ := by rfl
   right_inv _ := by rfl
   map_add' _ _ := rfl
@@ -534,7 +534,7 @@ theorem transferNormNaturalityExtensionFixedEquiv_apply_coe
     (hnormal : (extensionSubgroup K L hLK).Normal)
     (a : (extensionFixedRepresentation A K L hLK hnormal).V) :
     ((transferNormNaturalityExtensionFixedEquiv A K L hLK hnormal a :
-      ambientFixedAddSubgroup A L) : A.V) = a.1 :=
+      ambientFixedAddSubgroup A L) : A.V) = a.val :=
   rfl
 
 /--
@@ -547,8 +547,8 @@ theorem transferNormNaturalityExtensionFixedEquiv_symm_coe
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     (hnormal : (extensionSubgroup K L hLK).Normal)
     (a : ambientFixedAddSubgroup A L) :
-    ((transferNormNaturalityExtensionFixedEquiv A K L hLK hnormal).symm a).1 =
-      a.1 :=
+    ((transferNormNaturalityExtensionFixedEquiv A K L hLK hnormal).symm a).val =
+      a.val :=
   rfl
 
 end Representation
@@ -584,7 +584,7 @@ private noncomputable def transferNormNaturalityRightCosetProductEquiv
   (Equiv.prodCongr
       (transferNormNaturalityIntermediateQuotientEquiv K K' L hLK' hK'K).toEquiv
       (Equiv.refl _)).trans
-    (chosenTransferNormNaturalityRightTransversal K K' L hLK' hK'K).2.equiv.symm
+    (chosenTransferNormNaturalityRightTransversal K K' L hLK' hK'K).property.equiv.symm
 
 @[simp]
 private theorem transferNormNaturalityRightCosetProductEquiv_apply
@@ -598,7 +598,7 @@ private theorem transferNormNaturalityRightCosetProductEquiv_apply
       Set (K.toSubgroup ⧸
         extensionSubgroup K L (hLK'.trans hK'K)))) :
     transferNormNaturalityRightCosetProductEquiv K K' L hLK' hK'K (r, t) =
-      transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r * t.1 :=
+      transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r * t.val :=
   rfl
 
 end GroupOnly
@@ -617,14 +617,14 @@ private theorem transferNormNaturality_relativeCosetAction_eq_extensionAction
     (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) :
     relativeCosetAction A K L hLK
         (transferNormNaturalityExtensionFixedEquiv A K L hLK hnormal a) q =
-      ((extensionFixedRepresentation A K L hLK hnormal).ρ q a).1 := by
+      ((extensionFixedRepresentation A K L hLK hnormal).ρ q a).val := by
   let := hnormal
   refine QuotientGroup.induction_on q ?_
   intro k
   rw [relativeCosetAction_mk]
-  change A.ρ k.1 a.1 =
+  change A.ρ k.val a.val =
     ((extensionFixedRepresentation A K L hLK hnormal).ρ
-      (QuotientGroup.mk k) a).1
+      (QuotientGroup.mk k) a).val
   exact (extensionFixedRepresentation_quotient_mk_apply_val
     A K L hLK a k).symm
 
@@ -644,13 +644,13 @@ private theorem transferNormNaturality_relativeCosetAction_intermediate
           (hLK'.trans hK'K) hLnormal a) r =
       ((extensionFixedRepresentation A K L
         (hLK'.trans hK'K) hLnormal).ρ
-          (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r) a).1 := by
+          (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r) a).val := by
   refine QuotientGroup.induction_on r ?_
   intro k'
   rw [relativeCosetAction_mk, transferNormNaturalityIntermediateInclusion_mk]
-  change A.ρ k'.1 a.1 =
+  change A.ρ k'.val a.val =
     ((extensionFixedRepresentation A K L (hLK'.trans hK'K) hLnormal).ρ
-      (QuotientGroup.mk (Subgroup.inclusion hK'K k')) a).1
+      (QuotientGroup.mk (Subgroup.inclusion hK'K k')) a).val
   exact (extensionFixedRepresentation_quotient_mk_apply_val
     A K L (hLK'.trans hK'K) a (Subgroup.inclusion hK'K k')).symm
 
@@ -672,12 +672,12 @@ noncomputable def transferNormNaturalityNormWitness
   letI : H.FiniteIndex := Subgroup.finiteIndex_of_finite
   letI : Fintype (T : Set (K.toSubgroup ⧸
       extensionSubgroup K L (hLK'.trans hK'K))) :=
-    T.2.finite_right.fintype
+    T.property.finite_right.fintype
   let E := extensionFixedRepresentation A K L
     (hLK'.trans hK'K) hLnormal
   let eA := transferNormNaturalityExtensionFixedEquiv A K L
     (hLK'.trans hK'K) hLnormal
-  exact eA (∑ t : (T : Set _), E.ρ t.1 (eA.symm a))
+  exact eA (∑ t : (T : Set _), E.ρ t.val (eA.symm a))
 
 private theorem transferNormNaturality_extensionAction_product
     (A : Rep.{uA} ℤ G) (K K' L : ClosedSubgroup G)
@@ -698,7 +698,7 @@ private theorem transferNormNaturality_extensionAction_product
         (hLK'.trans hK'K) hLnormal).ρ
         (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r)
         ((extensionFixedRepresentation A K L
-          (hLK'.trans hK'K) hLnormal).ρ t.1 a) := by
+          (hLK'.trans hK'K) hLnormal).ρ t.val a) := by
   rw [transferNormNaturalityRightCosetProductEquiv_apply, map_mul]
   rfl
 
@@ -733,7 +733,7 @@ theorem transferNormNaturality_norm_doubleCoset_formula
   let : H.FiniteIndex := Subgroup.finiteIndex_of_finite
   let : Fintype (T : Set (K.toSubgroup ⧸
       extensionSubgroup K L (hLK'.trans hK'K))) :=
-    T.2.finite_right.fintype
+    T.property.finite_right.fintype
   let E := extensionFixedRepresentation A K L
     (hLK'.trans hK'K) hLnormal
   let eA := transferNormNaturalityExtensionFixedEquiv A K L
@@ -748,15 +748,16 @@ theorem transferNormNaturality_norm_doubleCoset_formula
   have hwitness :
       eA.symm (transferNormNaturalityNormWitness A K K' L hLK' hK'K a) =
         ∑ t : (T : Set (K.toSubgroup ⧸
-          extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.1 aE := by
-    simp [transferNormNaturalityNormWitness, T, E, eA, aE]
+          extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.val aE := by
+    simp only [transferNormNaturalityNormWitness, map_sum, AddEquiv.symm_apply_apply, eA, T, E,
+      aE]
   have hE :
       (∑ q : K.toSubgroup ⧸
           extensionSubgroup K L (hLK'.trans hK'K), E.ρ q aE) =
         ∑ r : K'.toSubgroup ⧸ extensionSubgroup K' L hLK',
           E.ρ (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r)
             (∑ t : (T : Set (K.toSubgroup ⧸
-              extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.1 aE) := by
+              extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.val aE) := by
     calc
       (∑ q : K.toSubgroup ⧸
           extensionSubgroup K L (hLK'.trans hK'K), E.ρ q aE) =
@@ -771,7 +772,7 @@ theorem transferNormNaturality_norm_doubleCoset_formula
               (T : Set (K.toSubgroup ⧸
                 extensionSubgroup K L (hLK'.trans hK'K))),
             E.ρ (transferNormNaturalityIntermediateInclusion
-              K K' L hLK' hK'K p.1) (E.ρ p.2.1 aE) := by
+              K K' L hLK' hK'K p.1) (E.ρ p.2.val aE) := by
         apply Fintype.sum_congr
         intro p
         exact transferNormNaturality_extensionAction_product
@@ -780,12 +781,12 @@ theorem transferNormNaturality_norm_doubleCoset_formula
             ∑ t : (T : Set (K.toSubgroup ⧸
               extensionSubgroup K L (hLK'.trans hK'K))),
               E.ρ (transferNormNaturalityIntermediateInclusion
-                K K' L hLK' hK'K r) (E.ρ t.1 aE) := by
+                K K' L hLK' hK'K r) (E.ρ t.val aE) := by
         rw [Fintype.sum_prod_type]
       _ = ∑ r : K'.toSubgroup ⧸ extensionSubgroup K' L hLK',
           E.ρ (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r)
             (∑ t : (T : Set (K.toSubgroup ⧸
-              extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.1 aE) := by
+              extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.val aE) := by
         apply Fintype.sum_congr
         intro r
         rw [map_sum]
@@ -794,33 +795,33 @@ theorem transferNormNaturality_norm_doubleCoset_formula
         extensionSubgroup K L (hLK'.trans hK'K),
       relativeCosetAction A K L (hLK'.trans hK'K) a q) =
         ∑ q : K.toSubgroup ⧸
-          extensionSubgroup K L (hLK'.trans hK'K), (E.ρ q aE).1 := by
+          extensionSubgroup K L (hLK'.trans hK'K), (E.ρ q aE).val := by
       apply Fintype.sum_congr
       intro q
       rw [← ha]
       exact transferNormNaturality_relativeCosetAction_eq_extensionAction
         A K L (hLK'.trans hK'K) hLnormal aE q
     _ = (∑ q : K.toSubgroup ⧸
-        extensionSubgroup K L (hLK'.trans hK'K), E.ρ q aE).1 := by
+        extensionSubgroup K L (hLK'.trans hK'K), E.ρ q aE).val := by
       change (∑ q, valHom (E.ρ q aE)) = valHom (∑ q, E.ρ q aE)
       rw [map_sum]
     _ = (∑ r : K'.toSubgroup ⧸ extensionSubgroup K' L hLK',
         E.ρ (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r)
           (∑ t : (T : Set (K.toSubgroup ⧸
-            extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.1 aE)).1 :=
+            extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.val aE)).val :=
       congrArg Subtype.val hE
     _ = ∑ r : K'.toSubgroup ⧸ extensionSubgroup K' L hLK',
         (E.ρ (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r)
           (∑ t : (T : Set (K.toSubgroup ⧸
-            extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.1 aE)).1 := by
+            extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.val aE)).val := by
       change valHom (∑ r,
           E.ρ (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r)
             (∑ t : (T : Set (K.toSubgroup ⧸
-              extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.1 aE)) =
+              extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.val aE)) =
         ∑ r, valHom
           (E.ρ (transferNormNaturalityIntermediateInclusion K K' L hLK' hK'K r)
             (∑ t : (T : Set (K.toSubgroup ⧸
-              extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.1 aE))
+              extensionSubgroup K L (hLK'.trans hK'K))), E.ρ t.val aE))
       rw [map_sum]
     _ = ∑ r : K'.toSubgroup ⧸ extensionSubgroup K' L hLK',
         relativeCosetAction A K' L hLK'
@@ -949,84 +950,52 @@ theorem transferNormNaturality_generator_square
                 (hL.trans F.below) σ)))) := by
   intro hL'normal hL'finite
   let E := F.toFiniteResidueAbstractExtension D
-  let hLnormalE :
-      (extensionSubgroup E.base.field L (hL.trans E.below)).Normal := by
-    change (extensionSubgroup F.base.field L
-      (hL.trans F.below)).Normal
-    exact hLnormal
-  let hL'normalE : (extensionSubgroup E.field.field L hL).Normal := by
-    change (extensionSubgroup F.field.field L hL).Normal
-    exact hL'normal
-  let hLbasefiniteE : Finite (E.base.field.toSubgroup ⧸
-      extensionSubgroup E.base.field L (hL.trans E.below)) := by
-    change Finite (F.base.field.toSubgroup ⧸
-      extensionSubgroup F.base.field L (hL.trans F.below))
-    exact hLbasefinite
-  let hL'finiteE : Finite (E.field.field.toSubgroup ⧸
-      extensionSubgroup E.field.field L hL) := by
-    change Finite (F.field.field.toSubgroup ⧸
-      extensionSubgroup F.field.field L hL)
-    exact hL'finite
+  let : (extensionSubgroup E.base.field L (hL.trans E.below)).Normal := hLnormal
+  let : (extensionSubgroup E.field.field L hL).Normal := hL'normal
+  let : Finite (E.base.field.toSubgroup ⧸
+      extensionSubgroup E.base.field L (hL.trans E.below)) := hLbasefinite
+  let : Finite (E.field.field.toSubgroup ⧸ extensionSubgroup E.field.field L hL) := hL'finite
   let S := D.frobeniusFixedField E.base L (hL.trans E.below) σ
   let hSK := D.frobeniusFixedField_le E.base L (hL.trans E.below) σ
-  let hSKF : S.toSubgroup ≤ F.base.field.toSubgroup := by
-    change S.toSubgroup ≤ E.base.field.toSubgroup
-    exact hSK
+  let hSKF : S.toSubgroup ≤ F.base.field.toSubgroup := hSK
   let : Finite (E.base.field.toSubgroup ⧸
       extensionSubgroup E.base.field S hSK) :=
     D.frobeniusFixedField_finite E.base L (hL.trans E.below) σ
-  let hSbasefiniteF : Finite (F.base.field.toSubgroup ⧸
-      extensionSubgroup F.base.field S hSKF) := by
-    change Finite (E.base.field.toSubgroup ⧸
-      extensionSubgroup E.base.field S hSK)
-    infer_instance
+  let : Finite (F.base.field.toSubgroup ⧸ extensionSubgroup F.base.field S hSKF) :=
+    D.frobeniusFixedField_finite E.base L (hL.trans E.below) σ
   let Sfinite : FiniteAbstractField G := {
     field := S
     finite := D.frobeniusFixedField_absoluteFinite F.base L (hL.trans F.below) σ }
   let π : ambientFixedAddSubgroup A S := v.chosenPrimeElement Sfinite
-  let H := D.transferNormNaturalityFrobeniusIntermediateSubgroup
-    E L hL
-  let : H.FiniteIndex :=
-    D.transferNormNaturalityFrobeniusIntermediateFiniteIndex
-      E L hL
-  let Ω := Quotient (orbitRel (Subgroup.zpowers σ.1)
+  let H := D.transferNormNaturalityFrobeniusIntermediateSubgroup E L hL
+  let : H.FiniteIndex := D.transferNormNaturalityFrobeniusIntermediateFiniteIndex E L hL
+  let Ω := Quotient (orbitRel (Subgroup.zpowers σ.val)
     ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
       (hL.trans E.below)) ⧸ H))
   let : Fintype Ω := Fintype.ofFinite _
   let β (q : Ω) := D.transferNormNaturalityTransferFrobeniusLift
     E L hL σ q
   let tK (q : Ω) : E.base.field.toSubgroup := Quotient.out q.out.out
-  let C (q : Ω) := conjugateClosedSubgroup S (tK q).1
+  let C (q : Ω) := conjugateClosedSubgroup S (tK q).val
   let Sβ (q : Ω) := D.frobeniusFixedField E.field L hL (β q)
   let hSβK' (q : Ω) :=
     D.frobeniusFixedField_le E.field L hL (β q)
-  let hSβK'F (q : Ω) : (Sβ q).toSubgroup ≤
-      F.field.field.toSubgroup := by
-    change (Sβ q).toSubgroup ≤ E.field.field.toSubgroup
-    exact hSβK' q
+  let hSβK'F (q : Ω) : (Sβ q).toSubgroup ≤ F.field.field.toSubgroup := hSβK' q
   let hSβC (q : Ω) : (Sβ q).toSubgroup ≤ (C q).toSubgroup :=
     D.transferNormNaturalityTransferFrobenius_fixedField_le_conjugate
       E L hL σ q
   let πβ (q : Ω) : ambientFixedAddSubgroup A (Sβ q) :=
     fixedFieldInclusion A (C q) (Sβ q) (hSβC q)
-      (conjugateFixedElement A S (tK q).1 π)
+      (conjugateFixedElement A S (tK q).val π)
   let (q : Ω) : Finite
       (E.field.field.toSubgroup ⧸
         extensionSubgroup E.field.field (Sβ q) (hSβK' q)) :=
     D.frobeniusFixedField_finite E.field L hL (β q)
-  let (q : Ω) : Finite
-      (F.field.field.toSubgroup ⧸
-        extensionSubgroup F.field.field (Sβ q) (hSβK'F q)) := by
-    change Finite
-      (E.field.field.toSubgroup ⧸
-        extensionSubgroup E.field.field (Sβ q) (hSβK' q))
-    infer_instance
-  let (q : Ω) : Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) (Sβ q) (le_baseField (Sβ q))) :=
-    D.frobeniusFixedField_absoluteFinite F.field L hL (β q)
-  let Sβfinite (q : Ω) : FiniteAbstractField G := {
-    field := Sβ q
-    finite := inferInstance }
+  let (q : Ω) : Finite (F.field.field.toSubgroup ⧸
+      extensionSubgroup F.field.field (Sβ q) (hSβK'F q)) :=
+    D.frobeniusFixedField_finite E.field L hL (β q)
+  let Sβfinite (q : Ω) : FiniteAbstractField G :=
+    ⟨Sβ q, D.frobeniusFixedField_absoluteFinite F.field L hL (β q)⟩
   have hPrime (q : Ω) : v.IsPrimeElement (Sβfinite q) (πβ q) := by
     exact D.transferNormNaturalityTransferFrobenius_conjugatePrime_isPrime
       A v F L hL σ q π
@@ -1043,29 +1012,25 @@ theorem transferNormNaturality_generator_square
       ambientFixedAddSubgroup A E.field.field) : A.V)
   have hNorm0 := D.transferNormNaturalityNorm_eq_sum_transferNorms
     A F L hL σ π
-  have hNorm :
-      ((fixedFieldInclusion A E.base.field E.field.field E.below
-          (relativeNorm A E.base.field S hSK π) :
-            ambientFixedAddSubgroup A E.field.field) : A.V) =
-        ∑ q : Ω, ((relativeNorm A E.field.field
-          (Sβ q) (hSβK' q) (πβ q) :
-            ambientFixedAddSubgroup A E.field.field) : A.V) := by
+  have hNormSubF :
+      fixedFieldInclusion A F.base.field F.field.field F.below
+          (relativeNorm A F.base.field S hSKF π) =
+        ∑ q : Ω, relativeNorm A F.field.field (Sβ q) (hSβK'F q) (πβ q) := by
+    apply Subtype.ext
+    change (fixedFieldInclusion A E.base.field E.field.field E.below
+      (relativeNorm A E.base.field S hSK π)).val =
+        (∑ q : Ω, relativeNorm A E.field.field (Sβ q) (hSβK' q) (πβ q)).val
+    rw [show ∀ u : Ω → ambientFixedAddSubgroup A E.field.field,
+        (∑ q, u q).val = ∑ q, (u q).val from
+      fun u => map_sum (ambientFixedAddSubgroup A E.field.field).subtype u Finset.univ]
     calc
       _ = ∑ qN : ΩN, f qN := by
-        simpa only [f, orbitEquiv, Sβ, hSβK', πβ, C, tK, β, S,
-          hSK, E] using hNorm0
-      _ = ∑ q : Ω, f (orbitEquiv q) :=
-        (orbitEquiv.sum_comp f).symm
-      _ = ∑ q : Ω, ((relativeNorm A E.field.field
-          (Sβ q) (hSβK' q) (πβ q) :
-            ambientFixedAddSubgroup A E.field.field) : A.V) := by
+        simpa only [f, orbitEquiv, Sβ, hSβK', πβ, C, tK, β, S, hSK, E] using hNorm0
+      _ = ∑ q : Ω, f (orbitEquiv q) := (orbitEquiv.sum_comp f).symm
+      _ = _ := by
         apply Fintype.sum_congr
         intro q
-        change ((relativeNorm A E.field.field
-            (Sβ (orbitEquiv.symm (orbitEquiv q)))
-            (hSβK' (orbitEquiv.symm (orbitEquiv q)))
-            (πβ (orbitEquiv.symm (orbitEquiv q))) :
-              ambientFixedAddSubgroup A E.field.field) : A.V) = _
+        dsimp only [f]
         rw [orbitEquiv.symm_apply_apply]
   have hTransfer := D.transferNormNaturalityTransfer_frobenius_product
     E L hL σ
@@ -1084,17 +1049,6 @@ theorem transferNormNaturality_generator_square
           (Group.Abelianization.of
             (D.frobeniusRestriction E.field L hL (β q)))) = _
   rw [map_sum]
-  let hLnormalF :
-      (extensionSubgroup F.base.field L (hL.trans F.below)).Normal :=
-    hLnormal
-  let hL'normalF : (extensionSubgroup F.field.field L hL).Normal :=
-    hL'normal
-  let hLbasefiniteF : Finite (F.base.field.toSubgroup ⧸
-      extensionSubgroup F.base.field L (hL.trans F.below)) :=
-    hLbasefinite
-  let hL'finiteF : Finite (F.field.field.toSubgroup ⧸
-      extensionSubgroup F.field.field L hL) :=
-    hL'finite
   have hLeft :
       (∑ q : Ω,
         D.transferNormNaturalityAbelianizedReciprocity A v hAxiom
@@ -1106,75 +1060,23 @@ theorem transferNormNaturality_generator_square
           (relativeNorm A F.field.field (Sβ q) (hSβK'F q) (πβ q)) := by
     apply Fintype.sum_congr
     intro q
-    have hReciprocity :
-        D.finiteReciprocityHom A v hAxiom F.field L hL
-            (Additive.ofMul
-              (D.frobeniusRestriction E.field L hL (β q))) =
-          finiteNormClass A F.field.field L hL
-            (relativeNorm A F.field.field (Sβ q) (hSβK'F q) (πβ q)) :=
-      D.finiteReciprocityHom_apply_eq_primeNormClass
-        A v hAxiom F.field L hL
-        (Additive.ofMul
-          (D.frobeniusRestriction E.field L hL (β q)))
-        (β q) rfl (πβ q) (by
-          simpa [Sβfinite, Sβ, E,
-            FiniteAbstractFieldExtension.toFiniteResidueAbstractExtension,
-            FiniteAbstractField.toFiniteResidueAbstractField] using hPrime q)
-    exact (D.transferNormNaturalityAbelianizedReciprocity_of
-      A v hAxiom F.field L hL
-      (D.frobeniusRestriction E.field L hL (β q))).trans hReciprocity
+    exact (D.transferNormNaturalityAbelianizedReciprocity_of A v hAxiom F.field L hL
+      (D.frobeniusRestriction E.field L hL (β q))).trans
+      (D.finiteReciprocityHom_apply_eq_primeNormClass A v hAxiom F.field L hL
+        _ (β q) rfl (πβ q) (hPrime q))
   rw [hLeft]
-  have hBase :
-      D.transferNormNaturalityAbelianizedReciprocity A v hAxiom
-          F.base L (hL.trans F.below)
-          (Additive.ofMul
-            (Group.Abelianization.of
-              (D.frobeniusRestriction (F.base.toFiniteResidueAbstractField D) L
-                (hL.trans F.below) σ))) =
-        finiteNormClass A F.base.field L (hL.trans F.below)
-          (relativeNorm A F.base.field S hSKF π) :=
-    (D.transferNormNaturalityAbelianizedReciprocity_of
-      A v hAxiom F.base L (hL.trans F.below)
-      (D.frobeniusRestriction (F.base.toFiniteResidueAbstractField D) L
-        (hL.trans F.below) σ)).trans
-      (D.finiteReciprocityHom_apply_eq_primeNormClass
-        A v hAxiom F.base L (hL.trans F.below)
-        (Additive.ofMul
-          (D.frobeniusRestriction (F.base.toFiniteResidueAbstractField D) L
-            (hL.trans F.below) σ))
-        σ rfl π (v.chosenPrimeElement_isPrime Sfinite))
+  let r := D.frobeniusRestriction (F.base.toFiniteResidueAbstractField D) L (hL.trans F.below) σ
+  have hBase :=
+    (D.transferNormNaturalityAbelianizedReciprocity_of A v hAxiom F.base L
+      (hL.trans F.below) r).trans
+      (D.finiteReciprocityHom_apply_eq_primeNormClass A v hAxiom F.base L
+        (hL.trans F.below) (Additive.ofMul r) σ rfl π (v.chosenPrimeElement_isPrime Sfinite))
   have hRight := (congrArg
     (transferNormNaturalityNormQuotientInclusion A
       F.base.field F.field.field L hL F.below) hBase).trans
     (transferNormNaturality_normQuotientInclusion_finiteNormClass
       A F.base.field F.field.field L hL F.below
       (relativeNorm A F.base.field S hSKF π))
-  have hNormSub :
-      fixedFieldInclusion A E.base.field E.field.field E.below
-          (relativeNorm A E.base.field S hSK π) =
-        ∑ q : Ω,
-          relativeNorm A E.field.field (Sβ q) (hSβK' q) (πβ q) := by
-    apply Subtype.ext
-    let valHom : ambientFixedAddSubgroup A E.field.field →+ A.V :=
-      { toFun := fun x => x.1
-        map_zero' := rfl
-        map_add' := fun _ _ => rfl }
-    change valHom (fixedFieldInclusion A E.base.field E.field.field E.below
-        (relativeNorm A E.base.field S hSK π)) =
-      valHom (∑ q : Ω,
-        relativeNorm A E.field.field (Sβ q) (hSβK' q) (πβ q))
-    rw [map_sum]
-    exact hNorm
-  have hNormSubF :
-      fixedFieldInclusion A F.base.field F.field.field F.below
-          (relativeNorm A F.base.field S hSKF π) =
-        ∑ q : Ω,
-          relativeNorm A F.field.field (Sβ q) (hSβK'F q) (πβ q) := by
-    change fixedFieldInclusion A F.base.field F.field.field F.below
-        (relativeNorm A F.base.field S hSKF π) =
-      ∑ q : Ω,
-        relativeNorm A F.field.field (Sβ q) (hSβK'F q) (πβ q) at hNormSub
-    exact hNormSub
   have hNormClasses := congrArg
     (finiteNormClassHom A F.field.field L hL) hNormSubF
   rw [map_sum] at hNormClasses

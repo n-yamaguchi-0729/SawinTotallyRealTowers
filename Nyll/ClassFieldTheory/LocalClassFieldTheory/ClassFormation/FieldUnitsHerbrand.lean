@@ -47,9 +47,9 @@ theorem fieldUnits_herbrandHMinusOne_card_of_generator
   have heq (q : HerbrandHMinusOne (Gal(L/K)) Lˣ g) : q = 1 := by
     obtain ⟨a, rfl⟩ := HerbrandHMinusOne.mk_surjective (G := Gal(L/K)) (A := Lˣ) g q
     apply (HerbrandHMinusOne.mk_eq_one_iff g a).2
-    obtain ⟨b, hb⟩ := exists_unit_coboundary_of_tateNorm_eq_one g hg a.1 a.2
+    obtain ⟨b, hb⟩ := exists_unit_coboundary_of_tateNorm_eq_one g hg a.val a.property
     refine ⟨b, ?_⟩
-    change g • b * b⁻¹ = a.1
+    change g • b * b⁻¹ = a.val
     exact (div_eq_mul_inv _ _).symm.trans hb
   let : Subsingleton (HerbrandHMinusOne (Gal(L/K)) Lˣ g) :=
     ⟨fun x y => (heq x).trans (heq y).symm⟩

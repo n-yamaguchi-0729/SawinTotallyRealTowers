@@ -45,27 +45,15 @@ noncomputable def galoisGroupEquivOfBaseRingEquiv
     (e : B ≃+* K)
     (he : ∀ b, algebraMap K E (e b) = algebraMap B E b) :
     Gal(E / B) ≃* Gal(E / K) where
-  toFun σ :=
-    { σ.toRingEquiv with
-      commutes' := by
-        intro k
-        rw [← e.apply_symm_apply k, he]
-        exact σ.commutes (e.symm k) }
-  invFun τ :=
-    { τ.toRingEquiv with
-      commutes' := by
-        intro b
-        rw [← he b]
-        exact τ.commutes (e b) }
-  left_inv σ := by
-    ext x
-    rfl
-  right_inv τ := by
-    ext x
-    rfl
-  map_mul' σ τ := by
-    ext x
-    rfl
+  toFun σ := AlgEquiv.ofCommutes σ.toRingEquiv fun k => by
+    rw [← e.apply_symm_apply k, he]
+    exact σ.commutes (e.symm k)
+  invFun τ := AlgEquiv.ofCommutes τ.toRingEquiv fun b => by
+    rw [← he b]
+    exact τ.commutes (e b)
+  left_inv _ := AlgEquiv.ext fun _ => rfl
+  right_inv _ := AlgEquiv.ext fun _ => rfl
+  map_mul' _ _ := AlgEquiv.ext fun _ => rfl
 
 @[simp]
 theorem galoisGroupEquivOfBaseRingEquiv_apply

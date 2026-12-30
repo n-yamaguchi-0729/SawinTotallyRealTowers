@@ -62,44 +62,44 @@ def sUnitLocalUnitPowerMap
     (hST : Disjoint S T) :
     SUnitGroup (K := K) S →*
       ∀ v : T,
-        (v.1.adicCompletionIntegers K)ˣ ⧸
+        (v.val.adicCompletionIntegers K)ˣ ⧸
           (powMonoidHom (n : ℕ) :
-            (v.1.adicCompletionIntegers K)ˣ →*
-              (v.1.adicCompletionIntegers K)ˣ).range :=
+            (v.val.adicCompletionIntegers K)ˣ →*
+              (v.val.adicCompletionIntegers K)ˣ).range :=
   MonoidHom.pi fun v =>
     let localPrincipal :
-        SUnitGroup (K := K) S →* (v.1.adicCompletion K)ˣ :=
-      ((IdeleGroup.finiteComponent v.1).comp
+        SUnitGroup (K := K) S →* (v.val.adicCompletion K)ˣ :=
+      ((IdeleGroup.finiteComponent v.val).comp
         (IdeleGroup.principalIdele K)).comp
           (SUnitGroup (K := K) S).subtype
     let localPrincipalUnit :
         SUnitGroup (K := K) S →*
-          (v.1.adicCompletionIntegers K).units :=
+          (v.val.adicCompletionIntegers K).units :=
       localPrincipal.codRestrict
-        (v.1.adicCompletionIntegers K).units
+        (v.val.adicCompletionIntegers K).units
         (fun x => by
-          have hvS : v.1 ∉ S := by
+          have hvS : v.val ∉ S := by
             intro hvS
-            exact (Finset.disjoint_left.mp hST) hvS v.2
+            exact (Finset.disjoint_left.mp hST) hvS v.property
           rw [
             HeightOneSpectrum.adicCompletionIntegers.mem_units_iff_valued_eq_one]
           change
             Valued.v
-                (((IdeleGroup.finiteComponent v.1
+                (((IdeleGroup.finiteComponent v.val
                     (IdeleGroup.principalIdele K (x : Kˣ)) :
-                      (v.1.adicCompletion K)ˣ) :
-                  v.1.adicCompletion K)) =
+                      (v.val.adicCompletion K)ˣ) :
+                  v.val.adicCompletion K)) =
               1
           rw [IdeleGroup.finiteComponent_principalIdele,
             HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
           exact
             (mem_SUnitGroup_iff (K := K) S x).mp
-              x.2 v.1 hvS)
+              x.property v.val hvS)
     (QuotientGroup.mk'
         (powMonoidHom (n : ℕ) :
-          (v.1.adicCompletionIntegers K)ˣ →*
-            (v.1.adicCompletionIntegers K)ˣ).range).comp
-      ((v.1.adicCompletionIntegers K).toSubmonoid.unitsEquivUnitsType.toMonoidHom.comp
+          (v.val.adicCompletionIntegers K)ˣ →*
+            (v.val.adicCompletionIntegers K)ˣ).range).comp
+      ((v.val.adicCompletionIntegers K).toSubmonoid.unitsEquivUnitsType.toMonoidHom.comp
         localPrincipalUnit)
 
 /-- An integral unit in an adic completion is an `n`-th power among
@@ -205,26 +205,26 @@ theorem sUnitLocalUnitPowerMap_ker
       sUnitLocalPowerKernel (K := K) n S T := by
   ext x
   let localUnit (v : T) :
-      (v.1.adicCompletionIntegers K)ˣ :=
-    (v.1.adicCompletionIntegers K).toSubmonoid.unitsEquivUnitsType
-      ⟨IdeleGroup.finiteComponent v.1
+      (v.val.adicCompletionIntegers K)ˣ :=
+    (v.val.adicCompletionIntegers K).toSubmonoid.unitsEquivUnitsType
+      ⟨IdeleGroup.finiteComponent v.val
           (IdeleGroup.principalIdele K (x : Kˣ)), by
-        have hvS : v.1 ∉ S := by
+        have hvS : v.val ∉ S := by
           intro hvS
-          exact (Finset.disjoint_left.mp hST) hvS v.2
+          exact (Finset.disjoint_left.mp hST) hvS v.property
         rw [
           HeightOneSpectrum.adicCompletionIntegers.mem_units_iff_valued_eq_one]
         rw [IdeleGroup.finiteComponent_principalIdele,
           HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
         exact
           (mem_SUnitGroup_iff (K := K) S x).mp
-            x.2 v.1 hvS⟩
+            x.property v.val hvS⟩
   have localUnit_toField (v : T) :
       Units.map
-          (algebraMap (v.1.adicCompletionIntegers K)
-            (v.1.adicCompletion K)).toMonoidHom (localUnit v) =
+          (algebraMap (v.val.adicCompletionIntegers K)
+            (v.val.adicCompletion K)).toMonoidHom (localUnit v) =
         Units.map
-          (algebraMap K (v.1.adicCompletion K)).toMonoidHom
+          (algebraMap K (v.val.adicCompletion K)).toMonoidHom
           (x : Kˣ) := by
     apply Units.ext
     rfl
@@ -238,7 +238,7 @@ theorem sUnitLocalUnitPowerMap_ker
       (QuotientGroup.eq_one_iff (localUnit v)).mp hv
     have hvField :=
       (mem_powMonoidHom_range_adicCompletionIntegers_iff
-        v.1 n (localUnit v)).mp hvInteger
+        v.val n (localUnit v)).mp hvInteger
     rw [localUnit_toField v] at hvField
     exact hvField
   · intro hx
@@ -248,15 +248,11 @@ theorem sUnitLocalUnitPowerMap_ker
     apply (QuotientGroup.eq_one_iff (localUnit v)).mpr
     apply
       (mem_powMonoidHom_range_adicCompletionIntegers_iff
-        v.1 n (localUnit v)).mpr
+        v.val n (localUnit v)).mpr
     rw [localUnit_toField v]
     exact hx v
 
-/-- For the Kummer-selected primes, localization from the enlarged `S`-unit
-group onto the product of integral-unit power quotients is
-surjective.  The proof compares the actual Kummer radical quotient with
-`Gal(E/K)` and uses the local unit-index formula only at the end. -/
-theorem sUnitLocalUnitPowerMap_sUnitKummerPrimeSet_surjective
+private theorem sUnitKummerKernelQuotientEquiv
     {Omega : Type} [Field Omega] [Algebra K Omega]
     [IsSepClosure K Omega]
     (E : IntermediateField K Omega)
@@ -278,25 +274,10 @@ theorem sUnitLocalUnitPowerMap_sUnitKummerPrimeSet_surjective
       sUnitKummerPrimeSet
         (K := K) (Omega := Omega) E n hmu
         p v hp hv hn r eG S
-    let hST : Disjoint S' T :=
-      (sUnitKummerPrimeSet_disjoint_enlargeByFiniteKummerRadicalSupport
-        (K := K) (Omega := Omega) E n hmu
-        p v hp hv hn r eG S).symm
-    Function.Surjective
-      (sUnitLocalUnitPowerMap (K := K) n S' T hST) := by
-  intro S' T hST
+    Nonempty ((sUnitLocalPowerKernel (K := K) n S' T ⧸
+      sUnitLocalPowerKernelNthPowers (K := K) n S' T) ≃* Gal(E/K)) := by
+  intro S' T
   classical
-  let LocalPowerTarget : Type :=
-    ∀ w : T,
-      (w.1.adicCompletionIntegers K)ˣ ⧸
-        (powMonoidHom (n : ℕ) :
-          (w.1.adicCompletionIntegers K)ˣ →*
-            (w.1.adicCompletionIntegers K)ˣ).range
-  let f : SUnitGroup (K := K) S' →* LocalPowerTarget :=
-    sUnitLocalUnitPowerMap (K := K) n S' T hST
-  let rangeF : Subgroup LocalPowerTarget :=
-    MonoidHom.range
-      (G := SUnitGroup (K := K) S') (N := LocalPowerTarget) f
   let SU : Subgroup Kˣ :=
     SUnitGroup (K := K) S'
   let Delta : Subgroup SU :=
@@ -311,15 +292,6 @@ theorem sUnitLocalUnitPowerMap_sUnitKummerPrimeSet_surjective
   let D :=
     KummerTheory.chosenFiniteKummerRadicalDatum
       (K := K) (L := E) n
-  change Function.Surjective f
-  have hnOne : 1 < (n : ℕ) := by
-    rw [hn]
-    calc
-      1 < p := hp.one_lt
-      _ = p ^ 1 := (pow_one p).symm
-      _ ≤ p ^ v :=
-        Nat.pow_le_pow_right hp.pos
-          (Nat.succ_le_iff.mpr hv)
   have hDeltaEq :
       Delta = H.subgroupOf SU := by
     change
@@ -368,7 +340,7 @@ theorem sUnitLocalUnitPowerMap_sUnitKummerPrimeSet_surjective
       H ⊔ Npow = D.carrier := by
     change
       (sUnitKummerSubgroup
-        (K := K) (L := E) n S').1 =
+        (K := K) (L := E) n S').val =
           KummerTheory.finiteKummerRadicalSubgroup
             (K := K) (L := E) n
     exact
@@ -459,36 +431,230 @@ theorem sUnitLocalUnitPowerMap_sUnitKummerPrimeSet_surjective
             (eRadicalCarrier.trans
               (eNamedRadical.trans
                 (eKummer.trans eDual))))))
-  have hDeltaCard :
+  exact ⟨eQuotient⟩
+
+private theorem sUnitKummerLocalPowerCard
+    {Omega : Type} [Field Omega] [Algebra K Omega]
+    [IsSepClosure K Omega]
+    (E : IntermediateField K Omega)
+    [FiniteDimensional K E] [IsGalois K E]
+    [IsMulCommutative Gal(E/K)]
+    (n : ℕ+)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
+    (p v : ℕ) (hp : p.Prime) (hv : 0 < v)
+    (hn : (n : ℕ) = p ^ v)
+    (r : ℕ)
+    (eG :
+      Gal(E/K) ≃*
+        (Fin r → Multiplicative (ZMod (n : ℕ))))
+    (S : Finset (HeightOneSpectrum (𝓞 K))) :
+    let T :=
+      sUnitKummerPrimeSet
+        (K := K) (Omega := Omega) E n hmu
+        p v hp hv hn r eG S
+    ∀ w : T,
       Nat.card
-          (Delta ⧸
-            sUnitLocalPowerKernelNthPowers
-              (K := K) n S' T) =
-        (n : ℕ) ^ r := by
+          ((w.val.adicCompletionIntegers K)ˣ ⧸
+            (powMonoidHom (n : ℕ) :
+              (w.val.adicCompletionIntegers K)ˣ →*
+                (w.val.adicCompletionIntegers K)ˣ).range) =
+        (n : ℕ) := by
+  intro T w
+  classical
+  let F :=
+    LocalFieldTheory.DiscreteValuationField.LocalField.ofWithZeroValuation
+      (Valued.v :
+        Valuation (w.val.adicCompletion K)
+          (WithZero (Multiplicative ℤ)))
+  let : NeZero (n : ℕ) := ⟨n.ne_zero⟩
+  have hnu : Function.Surjective
+      (Valued.v :
+        Valuation (w.val.adicCompletion K)
+          (WithZero (Multiplicative ℤ))) :=
+    w.val.valuedAdicCompletion_surjective K
+  have hw :
+      w.val ∈
+        sUnitKummerPrimeSet
+          (K := K) (Omega := Omega) E n hmu
+          p v hp hv hn r eG S :=
+    w.property
+  rw [sUnitKummerPrimeSet, Finset.mem_image] at hw
+  obtain ⟨i, _hi, hi⟩ := hw
+  have hnGlobal :
+      w.val.valuation K ((n : ℕ) : K) = 1 := by
+    rw [← hi]
+    exact
+      sUnitKummerChosenBasePlaces_valuation_natCast_eq_one
+        (K := K) (Omega := Omega) E n hmu
+        p v hp hv hn r eG S i
+  have hnatCast :
+      (((n : ℕ) : K) : w.val.adicCompletion K) =
+        ((n : ℕ) : w.val.adicCompletion K) := by
     change
-      Nat.card (Delta ⧸ P.subgroupOf Delta) =
-        (n : ℕ) ^ r
+      algebraMap K (w.val.adicCompletion K) ((n : ℕ) : K) =
+        ((n : ℕ) : w.val.adicCompletion K)
+    rw [map_natCast]
+  have hnuN :
+      Valued.v ((n : ℕ) : w.val.adicCompletion K) = 1 := by
+    rw [← hnatCast,
+      HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
+    exact hnGlobal
+  have hnuNF :
+      F.valuation ((n : ℕ) : w.val.adicCompletion K) = 1 := by
+    dsimp only [F]
+    unfold
+      LocalFieldTheory.DiscreteValuationField.LocalField.ofWithZeroValuation
+    unfold
+      LocalFieldTheory.DiscreteValuationField.LocalField.coherentWithZeroMultiplicativeIntGroup
+    exact hnuN
+  have hpnd :
+      ¬ F.residueCharacteristic ∣ (n : ℕ) := by
+    rw [←
+      F.valuation_natCast_lt_one_iff_residueCharacteristic_dvd]
+    rw [hnuNF]
+    exact lt_irrefl 1
+  let :
+      Fact
+        (Nat.Coprime (n : ℕ)
+          F.residueCharacteristic) :=
+    ⟨(F.residueCharacteristic_prime.coprime_iff_not_dvd.mpr
+      hpnd).symm⟩
+  let eValuationSubringUnits :
+      F.valuationSubringˣ ≃*
+        (w.val.adicCompletionIntegers K)ˣ := by
+    exact MulEquiv.refl ((w.val.adicCompletionIntegers K)ˣ)
+  have hindexPackaged :
+      Nat.card
+          (F.valuationSubringˣ ⧸
+            (powMonoidHom (n : ℕ) :
+              F.valuationSubringˣ →* F.valuationSubringˣ).range) =
+        Nat.card
+          ((powMonoidHom (n : ℕ) :
+            (w.val.adicCompletion K)ˣ →*
+              (w.val.adicCompletion K)ˣ).ker) := by
+    simpa only [F] using
+      LocalFieldTheory.DiscreteValuationField.LocalField.mixed_unitIndex_of_coprime
+        (Valued.v :
+          Valuation (w.val.adicCompletion K)
+            (WithZero (Multiplicative ℤ)))
+        hnu (n := (n : ℕ))
+  have hindex :
+      Nat.card
+          ((w.val.adicCompletionIntegers K)ˣ ⧸
+            (powMonoidHom (n : ℕ) :
+              (w.val.adicCompletionIntegers K)ˣ →*
+                (w.val.adicCompletionIntegers K)ˣ).range) =
+        Nat.card
+          ((powMonoidHom (n : ℕ) :
+            (w.val.adicCompletion K)ˣ →*
+              (w.val.adicCompletion K)ˣ).ker) := by
     calc
-      Nat.card (Delta ⧸ P.subgroupOf Delta) =
-          Nat.card Gal(E/K) :=
-        Nat.card_congr eQuotient.toEquiv
-      _ = (n : ℕ) ^ r := by
-        rw [Nat.card_congr eG.toEquiv, Nat.card_fun,
-          Nat.card_congr
-            (Multiplicative.toAdd : Multiplicative (ZMod (n : ℕ)) ≃ ZMod (n : ℕ)),
-          Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have hPLe : P ≤ Delta :=
-    nthPowerSubgroup_le_sUnitLocalPowerKernel
-      (K := K) n S' T
-  have hRel :
-      P.relIndex Delta = (n : ℕ) ^ r := by
-    change
       Nat.card
-          (Delta ⧸
-            sUnitLocalPowerKernelNthPowers
-              (K := K) n S' T) =
-        (n : ℕ) ^ r
-    exact hDeltaCard
+          ((w.val.adicCompletionIntegers K)ˣ ⧸
+            (powMonoidHom (n : ℕ) :
+              (w.val.adicCompletionIntegers K)ˣ →*
+                (w.val.adicCompletionIntegers K)ˣ).range) =
+          Nat.card
+            (F.valuationSubringˣ ⧸
+              (powMonoidHom (n : ℕ) :
+                F.valuationSubringˣ →* F.valuationSubringˣ).range) := by
+        exact Nat.card_congr
+          (LocalFieldTheory.nthPowerQuotientEquivOfMulEquiv
+            (w.val.adicCompletionIntegers K)ˣ
+            F.valuationSubringˣ
+            (n : ℕ)
+            eValuationSubringUnits.symm).toEquiv
+      _ = Nat.card
+            ((powMonoidHom (n : ℕ) :
+              (w.val.adicCompletion K)ˣ →*
+                (w.val.adicCompletion K)ˣ).ker) :=
+        hindexPackaged
+  have hroots :
+      Nat.card
+          ((powMonoidHom (n : ℕ) :
+            (w.val.adicCompletion K)ˣ →*
+              (w.val.adicCompletion K)ˣ).ker) =
+        (n : ℕ) := by
+    rw [
+      LocalFieldTheory.powMonoidHom_ker_units_eq_rootsOfUnity]
+    obtain ⟨zeta, hzeta⟩ := hmu
+    have hzetaPrimitive :
+        IsPrimitiveRoot zeta (n : ℕ) :=
+      (mem_primitiveRoots n.pos).mp hzeta
+    exact
+      (hzetaPrimitive.map_of_injective
+        (algebraMap K
+          (w.val.adicCompletion K)).injective).card_rootsOfUnity
+  simpa only [hroots] using hindex
+
+/-- For the Kummer-selected primes, localization from the enlarged `S`-unit
+group onto the product of integral-unit power quotients is
+surjective.  The proof compares the actual Kummer radical quotient with
+`Gal(E/K)` and uses the local unit-index formula only at the end. -/
+theorem sUnitLocalUnitPowerMap_sUnitKummerPrimeSet_surjective
+    {Omega : Type} [Field Omega] [Algebra K Omega]
+    [IsSepClosure K Omega]
+    (E : IntermediateField K Omega)
+    [FiniteDimensional K E] [IsGalois K E]
+    [IsMulCommutative Gal(E/K)]
+    (n : ℕ+)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
+    (p v : ℕ) (hp : p.Prime) (hv : 0 < v)
+    (hn : (n : ℕ) = p ^ v)
+    (r : ℕ)
+    (eG :
+      Gal(E/K) ≃*
+        (Fin r → Multiplicative (ZMod (n : ℕ))))
+    (S : Finset (HeightOneSpectrum (𝓞 K))) :
+    let S' :=
+      enlargeByFiniteKummerRadicalSupport
+        (K := K) (L := E) n hmu S
+    let T :=
+      sUnitKummerPrimeSet
+        (K := K) (Omega := Omega) E n hmu
+        p v hp hv hn r eG S
+    let hST : Disjoint S' T :=
+      (sUnitKummerPrimeSet_disjoint_enlargeByFiniteKummerRadicalSupport
+        (K := K) (Omega := Omega) E n hmu
+        p v hp hv hn r eG S).symm
+    Function.Surjective
+      (sUnitLocalUnitPowerMap (K := K) n S' T hST) := by
+  intro S' T hST
+  classical
+  let LocalPowerTarget : Type :=
+    ∀ w : T,
+      (w.val.adicCompletionIntegers K)ˣ ⧸
+        (powMonoidHom (n : ℕ) :
+          (w.val.adicCompletionIntegers K)ˣ →*
+            (w.val.adicCompletionIntegers K)ˣ).range
+  let f : SUnitGroup (K := K) S' →* LocalPowerTarget :=
+    sUnitLocalUnitPowerMap (K := K) n S' T hST
+  let rangeF : Subgroup LocalPowerTarget :=
+    MonoidHom.range
+      (G := SUnitGroup (K := K) S') (N := LocalPowerTarget) f
+  let SU : Subgroup Kˣ :=
+    SUnitGroup (K := K) S'
+  let Delta : Subgroup SU :=
+    sUnitLocalPowerKernel (K := K) n S' T
+  let P : Subgroup SU :=
+    (powMonoidHom (n : ℕ) : SU →* SU).range
+  change Function.Surjective f
+  have hnOne : 1 < (n : ℕ) := by
+    rw [hn]
+    calc
+      1 < p := hp.one_lt
+      _ = p ^ 1 := (pow_one p).symm
+      _ ≤ p ^ v :=
+        Nat.pow_le_pow_right hp.pos
+          (Nat.succ_le_iff.mpr hv)
+  obtain ⟨eQuotient⟩ := sUnitKummerKernelQuotientEquiv (K := K) E n hmu p v hp hv hn r eG S
+  have hPLe : P ≤ Delta := nthPowerSubgroup_le_sUnitLocalPowerKernel (K := K) n S' T
+  have hRel : P.relIndex Delta = (n : ℕ) ^ r := by
+    change Nat.card (Delta ⧸ P.subgroupOf Delta) = (n : ℕ) ^ r
+    refine (Nat.card_congr eQuotient.toEquiv).trans ?_
+    rw [Nat.card_congr eG.toEquiv, Nat.card_fun,
+      Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod (n : ℕ)) ≃ ZMod (n : ℕ)),
+      Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
   have hPIndex :
       P.index =
         (n : ℕ) ^ totalPlaceCard (K := K) S' := by
@@ -547,139 +713,7 @@ theorem sUnitLocalUnitPowerMap_sUnitKummerPrimeSet_surjective
     rw [← Subgroup.index_ker
       (G := SUnitGroup (K := K) S') (G' := LocalPowerTarget) f, hfker]
     exact hDeltaIndex
-  have hLocalCard
-      (w : T) :
-      Nat.card
-          ((w.1.adicCompletionIntegers K)ˣ ⧸
-            (powMonoidHom (n : ℕ) :
-              (w.1.adicCompletionIntegers K)ˣ →*
-                (w.1.adicCompletionIntegers K)ˣ).range) =
-        (n : ℕ) := by
-    let F :=
-      LocalFieldTheory.DiscreteValuationField.LocalField.ofWithZeroValuation
-        (Valued.v :
-          Valuation (w.1.adicCompletion K)
-            (WithZero (Multiplicative ℤ)))
-    let : NeZero (n : ℕ) := ⟨n.ne_zero⟩
-    have hnu : Function.Surjective
-        (Valued.v :
-          Valuation (w.1.adicCompletion K)
-            (WithZero (Multiplicative ℤ))) :=
-      w.1.valuedAdicCompletion_surjective K
-    have hw :
-        w.1 ∈
-          sUnitKummerPrimeSet
-            (K := K) (Omega := Omega) E n hmu
-            p v hp hv hn r eG S :=
-      w.2
-    rw [sUnitKummerPrimeSet, Finset.mem_image] at hw
-    obtain ⟨i, _hi, hi⟩ := hw
-    have hnGlobal :
-        w.1.valuation K ((n : ℕ) : K) = 1 := by
-      rw [← hi]
-      exact
-        sUnitKummerChosenBasePlaces_valuation_natCast_eq_one
-          (K := K) (Omega := Omega) E n hmu
-          p v hp hv hn r eG S i
-    have hnatCast :
-        (((n : ℕ) : K) : w.1.adicCompletion K) =
-          ((n : ℕ) : w.1.adicCompletion K) := by
-      change
-        algebraMap K (w.1.adicCompletion K) ((n : ℕ) : K) =
-          ((n : ℕ) : w.1.adicCompletion K)
-      rw [map_natCast]
-    have hnuN :
-        Valued.v ((n : ℕ) : w.1.adicCompletion K) = 1 := by
-      rw [← hnatCast,
-        HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
-      exact hnGlobal
-    have hnuNF :
-        F.valuation ((n : ℕ) : w.1.adicCompletion K) = 1 := by
-      dsimp only [F]
-      unfold
-        LocalFieldTheory.DiscreteValuationField.LocalField.ofWithZeroValuation
-      unfold
-        LocalFieldTheory.DiscreteValuationField.LocalField.coherentWithZeroMultiplicativeIntGroup
-      exact hnuN
-    have hpnd :
-        ¬ F.residueCharacteristic ∣ (n : ℕ) := by
-      rw [←
-        F.valuation_natCast_lt_one_iff_residueCharacteristic_dvd]
-      rw [hnuNF]
-      exact lt_irrefl 1
-    let :
-        Fact
-          (Nat.Coprime (n : ℕ)
-            F.residueCharacteristic) :=
-      ⟨(F.residueCharacteristic_prime.coprime_iff_not_dvd.mpr
-        hpnd).symm⟩
-    let eValuationSubringUnits :
-        F.valuationSubringˣ ≃*
-          (w.1.adicCompletionIntegers K)ˣ := by
-      exact MulEquiv.refl ((w.1.adicCompletionIntegers K)ˣ)
-    have hindexPackaged :
-        Nat.card
-            (F.valuationSubringˣ ⧸
-              (powMonoidHom (n : ℕ) :
-                F.valuationSubringˣ →* F.valuationSubringˣ).range) =
-          Nat.card
-            ((powMonoidHom (n : ℕ) :
-              (w.1.adicCompletion K)ˣ →*
-                (w.1.adicCompletion K)ˣ).ker) := by
-      simpa only [F] using
-        LocalFieldTheory.DiscreteValuationField.LocalField.mixed_unitIndex_of_coprime
-          (Valued.v :
-            Valuation (w.1.adicCompletion K)
-              (WithZero (Multiplicative ℤ)))
-          hnu (n := (n : ℕ))
-    have hindex :
-        Nat.card
-            ((w.1.adicCompletionIntegers K)ˣ ⧸
-              (powMonoidHom (n : ℕ) :
-                (w.1.adicCompletionIntegers K)ˣ →*
-                  (w.1.adicCompletionIntegers K)ˣ).range) =
-          Nat.card
-            ((powMonoidHom (n : ℕ) :
-              (w.1.adicCompletion K)ˣ →*
-                (w.1.adicCompletion K)ˣ).ker) := by
-      calc
-        Nat.card
-            ((w.1.adicCompletionIntegers K)ˣ ⧸
-              (powMonoidHom (n : ℕ) :
-                (w.1.adicCompletionIntegers K)ˣ →*
-                  (w.1.adicCompletionIntegers K)ˣ).range) =
-            Nat.card
-              (F.valuationSubringˣ ⧸
-                (powMonoidHom (n : ℕ) :
-                  F.valuationSubringˣ →* F.valuationSubringˣ).range) := by
-          exact Nat.card_congr
-            (LocalFieldTheory.nthPowerQuotientEquivOfMulEquiv
-              (w.1.adicCompletionIntegers K)ˣ
-              F.valuationSubringˣ
-              (n : ℕ)
-              eValuationSubringUnits.symm).toEquiv
-        _ = Nat.card
-              ((powMonoidHom (n : ℕ) :
-                (w.1.adicCompletion K)ˣ →*
-                  (w.1.adicCompletion K)ˣ).ker) :=
-          hindexPackaged
-    have hroots :
-        Nat.card
-            ((powMonoidHom (n : ℕ) :
-              (w.1.adicCompletion K)ˣ →*
-                (w.1.adicCompletion K)ˣ).ker) =
-          (n : ℕ) := by
-      rw [
-        LocalFieldTheory.powMonoidHom_ker_units_eq_rootsOfUnity]
-      obtain ⟨zeta, hzeta⟩ := hmu
-      have hzetaPrimitive :
-          IsPrimitiveRoot zeta (n : ℕ) :=
-        (mem_primitiveRoots n.pos).mp hzeta
-      exact
-        (hzetaPrimitive.map_of_injective
-          (algebraMap K
-            (w.1.adicCompletion K)).injective).card_rootsOfUnity
-    simpa only [hroots] using hindex
+  have hLocalCard := sUnitKummerLocalPowerCard (K := K) E n hmu p v hp hv hn r eG S
   have hTcard :
       T.card =
         sUnitKummerPrimeCount
@@ -690,20 +724,20 @@ theorem sUnitLocalUnitPowerMap_sUnitKummerPrimeSet_surjective
   have hTargetCard :
       Nat.card
           (∀ w : T,
-            (w.1.adicCompletionIntegers K)ˣ ⧸
+            (w.val.adicCompletionIntegers K)ˣ ⧸
               (powMonoidHom (n : ℕ) :
-                (w.1.adicCompletionIntegers K)ˣ →*
-                  (w.1.adicCompletionIntegers K)ˣ).range) =
+                (w.val.adicCompletionIntegers K)ˣ →*
+                  (w.val.adicCompletionIntegers K)ˣ).range) =
         (n : ℕ) ^
           (totalPlaceCard (K := K) S' - r) := by
     rw [Nat.card_pi]
     calc
       (∏ w : T,
           Nat.card
-            ((w.1.adicCompletionIntegers K)ˣ ⧸
+            ((w.val.adicCompletionIntegers K)ˣ ⧸
               (powMonoidHom (n : ℕ) :
-                (w.1.adicCompletionIntegers K)ˣ →*
-                  (w.1.adicCompletionIntegers K)ˣ).range)) =
+                (w.val.adicCompletionIntegers K)ˣ →*
+                  (w.val.adicCompletionIntegers K)ˣ).range)) =
           ∏ _w : T, (n : ℕ) := by
         apply Finset.prod_congr rfl
         intro w _

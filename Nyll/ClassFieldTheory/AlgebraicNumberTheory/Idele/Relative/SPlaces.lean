@@ -137,10 +137,10 @@ from `S`. -/
 abbrev RelativeFiniteSPlaceFactors
     (S : Finset (HeightOneSpectrum (𝓞 K))) :=
   (∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∈ S},
-      (w.1.adicCompletion K ⊗[K] L)ˣ) ×
+      (w.val.adicCompletion K ⊗[K] L)ˣ) ×
     (∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
       relativeLocalTensorDecompositionIntegralUnitSubgroup
-        (K := K) (L := L) w.1)
+        (K := K) (L := L) w.val)
 
 /-- The complete local-factor model attached to a finite support. -/
 abbrev RelativeIdeleSPlaceFactors
@@ -155,16 +155,16 @@ abbrev RelativeIdeleSPlaceLocalTensorDecompositionFactors
   (∀ w : InfinitePlace K, (w.Completion ⊗[K] L)ˣ) ×
     ((∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∈ S},
         ∀ wL : AbsoluteValueExtension
-            (HeightOneSpectrum.adicAbv K w.1) L,
-          wL.1.Completionˣ) ×
+            (HeightOneSpectrum.adicAbv K w.val) L,
+          wL.val.Completionˣ) ×
       (∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
         ∀ wL : AbsoluteValueExtension
-            (HeightOneSpectrum.adicAbv K w.1) L,
-          (absoluteValueCompletionIntegers wL.1
+            (HeightOneSpectrum.adicAbv K w.val) L,
+          (absoluteValueCompletionIntegers wL.val
             (absoluteValueExtension_isNonarchimedean
-              (HeightOneSpectrum.adicAbv K w.1)
+              (HeightOneSpectrum.adicAbv K w.val)
               (HeightOneSpectrum.isNonarchimedean_adicAbv
-                K w.1) wL))ˣ))
+                K w.val) wL))ˣ))
 
 /-- The componentwise local tensor decomposition identifies the finite tensor-unit
 factors with products of the actual completion unit groups, retaining
@@ -181,11 +181,11 @@ noncomputable def
     ((MulEquiv.piCongrRight fun w :
         {w : HeightOneSpectrum (𝓞 K) // w ∈ S} =>
       finitePlaceLocalTensorDecompositionUnitsEquiv
-        (K := K) (L := L) w.1).prodCongr
+        (K := K) (L := L) w.val).prodCongr
       (MulEquiv.piCongrRight fun w :
           {w : HeightOneSpectrum (𝓞 K) // w ∉ S} =>
         relativeLocalTensorDecompositionIntegralUnitSubgroupEquivPiUnits
-          (K := K) (L := L) w.1))
+          (K := K) (L := L) w.val))
 
 /-- Extract all local factors from an integrally supported
 relative idele. -/
@@ -200,15 +200,15 @@ noncomputable def relativeIdeleSupportedComponents
           (K := K) (L := L) w z,
       ⟨fun w =>
           RelativeIdeleGroup.finiteComponent
-            (K := K) (L := L) w.1 z,
+            (K := K) (L := L) w.val z,
         fun w =>
           ⟨RelativeIdeleGroup.finiteComponent
-              (K := K) (L := L) w.1 z,
+              (K := K) (L := L) w.val z,
             (mem_relativeLocalTensorDecompositionIntegralUnitSubgroup_iff
-              (K := K) (L := L) w.1 _).2
+              (K := K) (L := L) w.val _).2
               ((mem_relativeIdeleLocalTensorDecompositionSupportedSubgroup_iff
                 (K := K) (L := L) S z).1 z.property
-                w.1 w.2)⟩⟩⟩
+                w.val w.property)⟩⟩⟩
   map_one' := by
     apply Prod.ext
     · funext w
@@ -221,13 +221,13 @@ noncomputable def relativeIdeleSupportedComponents
         exact
           map_one
             (RelativeIdeleGroup.finiteComponent
-              (K := K) (L := L) w.1)
+              (K := K) (L := L) w.val)
       · funext w
         apply Subtype.ext
         exact
           map_one
             (RelativeIdeleGroup.finiteComponent
-              (K := K) (L := L) w.1)
+              (K := K) (L := L) w.val)
   map_mul' x y := by
     apply Prod.ext
     · funext w
@@ -242,7 +242,7 @@ noncomputable def relativeIdeleSupportedComponents
         exact
           map_mul
             (RelativeIdeleGroup.finiteComponent
-              (K := K) (L := L) w.1)
+              (K := K) (L := L) w.val)
             (x : RelativeIdeleGroup K L)
             (y : RelativeIdeleGroup K L)
       · funext w
@@ -250,7 +250,7 @@ noncomputable def relativeIdeleSupportedComponents
         exact
           map_mul
             (RelativeIdeleGroup.finiteComponent
-              (K := K) (L := L) w.1)
+              (K := K) (L := L) w.val)
             (x : RelativeIdeleGroup K L)
             (y : RelativeIdeleGroup K L)
 
@@ -281,7 +281,7 @@ theorem relativeIdeleSupportedComponents_inside
     (relativeIdeleSupportedComponents
       (K := K) (L := L) S z).2.1 w =
       RelativeIdeleGroup.finiteComponent
-        (K := K) (L := L) w.1 z :=
+        (K := K) (L := L) w.val z :=
   rfl
 
 omit [NumberField L] [IsGalois K L] in
@@ -295,9 +295,9 @@ theorem relativeIdeleSupportedComponents_outside_coe
     (w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S}) :
     ((relativeIdeleSupportedComponents
         (K := K) (L := L) S z).2.2 w :
-      (w.1.adicCompletion K ⊗[K] L)ˣ) =
+      (w.val.adicCompletion K ⊗[K] L)ˣ) =
       RelativeIdeleGroup.finiteComponent
-        (K := K) (L := L) w.1 z :=
+        (K := K) (L := L) w.val z :=
   rfl
 
 omit [NumberField L] [IsGalois K L] in
@@ -495,12 +495,12 @@ theorem relativeIdeleSupportedComponents_surjective
     · funext w
       exact
         relativeIdeleOfSPlaceFactors_finiteComponent_inside
-          (K := K) (L := L) S x w.1 w.2
+          (K := K) (L := L) S x w.val w.property
     · funext w
       apply Subtype.ext
       exact
         relativeIdeleOfSPlaceFactors_finiteComponent_outside
-          (K := K) (L := L) S x w.1 w.2
+          (K := K) (L := L) S x w.val w.property
 
 /-- The exact relative finite-support decomposition:
 
@@ -627,40 +627,40 @@ noncomputable def relativeIdeleSPlaceFactorsAction
       {w : HeightOneSpectrum (𝓞 K) // w ∈ S},
       MulDistribMulAction
         (L ≃ₐ[K] L)
-        (w.1.adicCompletion K ⊗[K] L)ˣ :=
+        (w.val.adicCompletion K ⊗[K] L)ˣ :=
     fun w =>
       scalarTensorUnitsAction
         (K := K) (L := L)
-        (A := w.1.adicCompletion K)
+        (A := w.val.adicCompletion K)
   letI : MulDistribMulAction
       (L ≃ₐ[K] L)
       (∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∈ S},
-        (w.1.adicCompletion K ⊗[K] L)ˣ) :=
+        (w.val.adicCompletion K ⊗[K] L)ˣ) :=
     piMulDistribMulAction
       (L ≃ₐ[K] L)
       (fun w :
         {w : HeightOneSpectrum (𝓞 K) // w ∈ S} =>
-          (w.1.adicCompletion K ⊗[K] L)ˣ)
+          (w.val.adicCompletion K ⊗[K] L)ˣ)
   letI : ∀ w :
       {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
       MulDistribMulAction
         (L ≃ₐ[K] L)
         (relativeLocalTensorDecompositionIntegralUnitSubgroup
-          (K := K) (L := L) w.1) :=
+          (K := K) (L := L) w.val) :=
     fun w =>
       relativeLocalTensorDecompositionIntegralUnitSubgroupAction
-        (K := K) (L := L) w.1
+        (K := K) (L := L) w.val
   letI : MulDistribMulAction
       (L ≃ₐ[K] L)
       (∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
         relativeLocalTensorDecompositionIntegralUnitSubgroup
-          (K := K) (L := L) w.1) :=
+          (K := K) (L := L) w.val) :=
     piMulDistribMulAction
       (L ≃ₐ[K] L)
       (fun w :
         {w : HeightOneSpectrum (𝓞 K) // w ∉ S} =>
           relativeLocalTensorDecompositionIntegralUnitSubgroup
-            (K := K) (L := L) w.1)
+            (K := K) (L := L) w.val)
   exact inferInstance
 
 omit [NumberField L] [IsGalois K L] in
@@ -691,16 +691,16 @@ theorem relativeIdeleSupportedComponents_smul
       let :=
         scalarTensorUnitsAction
           (K := K) (L := L)
-          (A := w.1.adicCompletion K)
+          (A := w.val.adicCompletion K)
       exact
         RelativeIdeleGroup.finiteComponent_smul
-          (K := K) (L := L) w.1 σ z
+          (K := K) (L := L) w.val σ z
     · funext w
       apply Subtype.ext
       let :=
         scalarTensorUnitsAction
           (K := K) (L := L)
-          (A := w.1.adicCompletion K)
+          (A := w.val.adicCompletion K)
       exact
         RelativeIdeleGroup.finiteComponent_smul
-          (K := K) (L := L) w.1 σ z
+          (K := K) (L := L) w.val σ z

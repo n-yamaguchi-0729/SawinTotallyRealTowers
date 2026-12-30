@@ -39,13 +39,13 @@ noncomputable def finiteCyclicGeneratorFixedUnitInvariant
     (a : LinearMap.ker
       ((Rep.ofAlgebraAutOnUnits K L).ρ g - LinearMap.id)) :
     unitsInvariantSubmodule K L := by
-  refine ⟨a.1, ?_⟩
+  refine ⟨a.val, ?_⟩
   apply
     (Representation.mem_invariants_iff_of_forall_mem_zpowers
-      (Rep.ofAlgebraAutOnUnits K L).ρ g hg a.1).2
-  have ha := a.2
+      (Rep.ofAlgebraAutOnUnits K L).ρ g hg a.val).2
+  have ha := a.property
   change
-    (Rep.ofAlgebraAutOnUnits K L).ρ g a.1 - a.1 = 0 at ha
+    (Rep.ofAlgebraAutOnUnits K L).ρ g a.val - a.val = 0 at ha
   exact sub_eq_zero.mp ha
 
 /-- The base-field unit canonically represented by a generator-fixed unit. -/
@@ -76,10 +76,10 @@ noncomputable def finiteCyclicUnitsH2PeriodicClass
   let a' : LinearMap.ker
       (Rep.applyAsHom (Rep.ofAlgebraAutOnUnits K L) g -
         𝟙 (Rep.ofAlgebraAutOnUnits K L)).hom.toLinearMap :=
-    ⟨a.1, by
+    ⟨a.val, by
       change
-        (Rep.ofAlgebraAutOnUnits K L).ρ g a.1 - a.1 = 0
-      exact a.2⟩
+        (Rep.ofAlgebraAutOnUnits K L).ρ g a.val - a.val = 0
+      exact a.property⟩
   exact
     Rep.FiniteCyclicGroup.groupCohomologyπEven
       (Rep.ofAlgebraAutOnUnits K L) g hg 2 (by decide) a'
@@ -102,9 +102,9 @@ noncomputable def finiteCyclicUnitsTateHZeroPeriodicClass
   let T := Rep.FiniteCyclicGroup.normHomCompSub A g
   let a' : LinearMap.ker
       (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap :=
-    ⟨a.1, by
-      change A.ρ g a.1 - a.1 = 0
-      exact a.2⟩
+    ⟨a.val, by
+      change A.ρ g a.val - a.val = 0
+      exact a.property⟩
   exact
     (TateCohomology.isoFiniteCyclicZero A g hg).inv
       (T.homologyπ (T.moduleCatCyclesIso.inv a'))
@@ -149,9 +149,9 @@ theorem finiteCyclicUnitsTateHZeroPeriodicClass_eq
   let T := Rep.FiniteCyclicGroup.normHomCompSub A g
   let a' : LinearMap.ker
       (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap :=
-    ⟨a.1, by
-      change A.ρ g a.1 - a.1 = 0
-      exact a.2⟩
+    ⟨a.val, by
+      change A.ρ g a.val - a.val = 0
+      exact a.property⟩
   let aT : T.moduleCatLeftHomologyData.K := a'
   let S : ShortComplex (ModuleCat ℤ) :=
     .mk A.norm.asHom.toModuleCatHom (groupCohomology.d₀₁ A)
@@ -300,26 +300,12 @@ theorem finiteCyclicUnitsH2IsoNormQuotient_periodicClass
       Additive.ofMul
         (normClass K L
           (finiteCyclicGeneratorFixedBaseUnit K L g hg a)) := by
-  let _ := AlgEquiv.fintype K L
-  let _ : IsCyclic (Gal(L / K)) :=
-    CyclicCohomology.isCyclic_of_generator g hg
-  let _ : CommGroup (Gal(L / K)) := IsCyclic.commGroup
-  let A := Rep.ofAlgebraAutOnUnits K L
-  let a' : LinearMap.ker
-      (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap :=
-    ⟨a.1, by
-      change A.ρ g a.1 - a.1 = 0
-      exact a.2⟩
-  have hclass :
-      (finiteCyclicGroupH2IsoTateHZero A g hg).hom
-          (finiteCyclicUnitsH2PeriodicClass K L g hg a) =
-        finiteCyclicUnitsTateHZeroPeriodicClass K L g hg a := by
-    dsimp only [finiteCyclicUnitsH2PeriodicClass,
-      finiteCyclicUnitsTateHZeroPeriodicClass]
-    exact finiteCyclicGroupH2IsoTateHZero_groupCohomologyπEven A g hg a'
   rw [finiteCyclicUnitsH2IsoNormQuotient, Iso.trans_hom, ModuleCat.comp_apply]
-  exact (congrArg (fun z => (H0TateUnitsIsoNormQuotient K L).hom z) hclass).trans
-    (H0TateUnitsIsoNormQuotient_periodicClass K L g hg a)
+  refine Eq.trans ?_ (H0TateUnitsIsoNormQuotient_periodicClass K L g hg a)
+  apply congrArg (fun z => (H0TateUnitsIsoNormQuotient K L).hom z)
+  simp only [finiteCyclicUnitsH2PeriodicClass, finiteCyclicUnitsTateHZeroPeriodicClass,
+    finiteCyclicGroupH2IsoTateHZero, Rep.FiniteCyclicGroup.groupCohomologyπEven,
+    Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
 
 end
 

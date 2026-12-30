@@ -47,8 +47,8 @@ theorem rationalIntermediateFieldImage_abstractFixedField
     (H' S' : ClosedSubgroup Gal(SeparableClosure ℚ/ℚ))
     (hSH : S.toSubgroup ≤ H.toSubgroup) (hS'H' : S'.toSubgroup ≤ H'.toSubgroup)
     (e : H.toSubgroup ≃ₜ* H'.toSubgroup)
-    (he : ∀ s : H.toSubgroup, s.1 ∈ S.toSubgroup ↔ (e s).1 ∈ S'.toSubgroup)
-    (hi : ∀ (s : H.toSubgroup) (x : SeparableClosure K), i (s.1 x) = (e s).1 (i x)) :
+    (he : ∀ s : H.toSubgroup, s.val ∈ S.toSubgroup ↔ (e s).val ∈ S'.toSubgroup)
+    (hi : ∀ (s : H.toSubgroup) (x : SeparableClosure K), i (s.val x) = (e s).val (i x)) :
     rationalIntermediateFieldImage K i.toAlgHom (abstractFixedField K (SeparableClosure K) S) =
       abstractFixedField ℚ (SeparableClosure ℚ) S' := by
   let F := abstractFixedField K (SeparableClosure K) S
@@ -60,20 +60,20 @@ theorem rationalIntermediateFieldImage_abstractFixedField
     intro τ hτ
     let t : H'.toSubgroup := ⟨τ, hS'H' hτ⟩
     obtain ⟨s, hs⟩ := e.surjective t
-    have hsS : s.1 ∈ S.toSubgroup := (he s).2 (hs.symm ▸ hτ)
-    change (t.1 : Gal(SeparableClosure ℚ/ℚ)) (i (x : SeparableClosure K)) = i (x :
+    have hsS : s.val ∈ S.toSubgroup := (he s).2 (hs.symm ▸ hτ)
+    change (t.val : Gal(SeparableClosure ℚ/ℚ)) (i (x : SeparableClosure K)) = i (x :
       SeparableClosure K)
     rw [← hs, ← hi]
-    exact congrArg i ((IntermediateField.mem_fixedField_iff _ _).1 x.2 s.1 hsS)
+    exact congrArg i ((IntermediateField.mem_fixedField_iff _ _).1 x.property s.val hsS)
   · intro hz
     obtain ⟨x, rfl⟩ := i.surjective z
     have hx : x ∈ F := (IntermediateField.mem_fixedField_iff _ _).2 (by
       intro σ hσ
       let s : H.toSubgroup := ⟨σ, hSH hσ⟩
       apply i.injective
-      change i (s.1 x) = i x
+      change i (s.val x) = i x
       rw [hi]
-      exact (IntermediateField.mem_fixedField_iff _ _).1 hz (e s).1 ((he s).1 hσ))
+      exact (IntermediateField.mem_fixedField_iff _ _).1 hz (e s).val ((he s).1 hσ))
     exact ⟨⟨x, hx⟩, rfl⟩
 
 private theorem rationalIntermediateClass_transport_field_eq
@@ -137,11 +137,11 @@ theorem numberFieldCyclotomicValuationAt_transport
     (S' : FiniteAbstractField Gal(SeparableClosure ℚ/ℚ))
     (hSH : S.field.toSubgroup ≤ H.toSubgroup) (hS'H' : S'.field.toSubgroup ≤ H'.toSubgroup)
     (e : H.toSubgroup ≃ₜ* H'.toSubgroup)
-    (he : ∀ s : H.toSubgroup, s.1 ∈ S.field.toSubgroup ↔ (e s).1 ∈ S'.field.toSubgroup)
-    (hi : ∀ (s : H.toSubgroup) (x : SeparableClosure K), i (s.1 x) = (e s).1 (i x))
+    (he : ∀ s : H.toSubgroup, s.val ∈ S.field.toSubgroup ↔ (e s).val ∈ S'.field.toSubgroup)
+    (hi : ∀ (s : H.toSubgroup) (x : SeparableClosure K), i (s.val x) = (e s).val (i x))
     (a : ambientFixedAddSubgroup (ideleClassRepresentation K) S.field)
     (a' : ambientFixedAddSubgroup (ideleClassRepresentation ℚ) S'.field)
-    (ha : (MonoidHom.toAdditive (ideleClassDirectLimitToRational K i.toAlgHom)) a.1 = a'.1) :
+    (ha : (MonoidHom.toAdditive (ideleClassDirectLimitToRational K i.toAlgHom)) a.val = a'.val) :
     ((numberFieldCyclotomicIdeleClassValuationData K).valuationAt S a : ZHat) =
       (rationalCyclotomicIdeleClassValuationData.valuationAt S' a' : ZHat) := by
   let F := abstractFixedField K (SeparableClosure K) S.field
@@ -180,7 +180,7 @@ theorem numberFieldCyclotomicNormalizedDegree_transport
     (i : SeparableClosure K ≃ₐ[ℚ] SeparableClosure ℚ)
     (e : (intrinsicFiniteAbstractBase K).field.toSubgroup ≃ₜ* H'.field.toSubgroup)
     (hi : ∀ (s : (intrinsicFiniteAbstractBase K).field.toSubgroup) (x : SeparableClosure K),
-      i (s.1 x) = (e s).1 (i x))
+      i (s.val x) = (e s).val (i x))
     (s : (intrinsicFiniteAbstractBase K).field.toSubgroup) :
     (numberFieldCyclotomicDegreeData K).normalizedDegree
         ((intrinsicFiniteAbstractBase K).toFiniteResidueAbstractField
@@ -198,7 +198,7 @@ theorem numberFieldCyclotomicNormalizedDegree_transport
   let : FiniteDimensional ℚ F' := abstractFixedField_finiteDimensional ℚ (SeparableClosure ℚ)
     H'.field H'.finite
   have hF := rationalIntermediateFieldImage_abstractFixedField K i H.field H.field H'.field H'.field
-    le_rfl le_rfl e (fun g => iff_of_true g.2 (e g).2) hi
+    le_rfl le_rfl e (fun g => iff_of_true g.property (e g).property) hi
   have hBot : F = (⊥ : IntermediateField K (SeparableClosure K)) :=
     InfiniteGalois.fixedField_fixingSubgroup (⊥ : IntermediateField K (SeparableClosure K))
   let eK : K ≃ₐ[ℚ] F :=
@@ -219,15 +219,15 @@ theorem numberFieldCyclotomicNormalizedDegree_transport
   let : IsScalarTower ℚ K (SeparableClosure ℚ) :=
       numberFieldTowerSeparableClosureBaseScalarTower K K
   let i₀ := (numberFieldTowerSeparableClosureEquiv K K).restrictScalars ℚ
-  let g₀ := (numberFieldCyclotomicBaseSubgroupEquiv K s.1).1
-  let g₁ := (e s).1
+  let g₀ := (numberFieldCyclotomicBaseSubgroupEquiv K s.val).val
+  let g₁ := (e s).val
   let t : Gal(SeparableClosure ℚ/ℚ) := i₀.symm.trans i
   have hConj : g₁ * t = t * g₀ := by
     apply AlgEquiv.ext
     intro z
     obtain ⟨x, rfl⟩ := i₀.surjective z
-    have hLift : g₀ (i₀ x) = i₀ (s.1 x) :=
-      numberFieldCyclotomicBaseSubgroupEquiv_apply_embedding K s.1 x
+    have hLift : g₀ (i₀ x) = i₀ (s.val x) :=
+      numberFieldCyclotomicBaseSubgroupEquiv_apply_embedding K s.val x
     change g₁ (i (i₀.symm (i₀ x))) = i (i₀.symm (g₀ (i₀ x)))
     simp only [hLift, i₀.symm_apply_apply]
     exact (hi s x).symm
@@ -242,9 +242,9 @@ theorem numberFieldCyclotomicNormalizedDegree_transport
   change cyclotomicZHatIntersectionDegree K • (D.normalizedDegree R s).toAdd =
     cyclotomicZHatIntersectionDegree K • (D'.normalizedDegree R' (e s)).toAdd
   calc
-    _ = cyclotomicZHatIntersectionDegree K • (D.degree s.1).toAdd :=
+    _ = cyclotomicZHatIntersectionDegree K • (D.degree s.val).toAdd :=
       congrArg (fun z : ZHat => cyclotomicZHatIntersectionDegree K • z) hBase
-    _ = (D'.degree g₀).toAdd := numberFieldCyclotomicDegreeData_degree_mul K s.1
+    _ = (D'.degree g₀).toAdd := numberFieldCyclotomicDegreeData_degree_mul K s.val
     _ = (D'.degree g₁).toAdd := congrArg Multiplicative.toAdd hDegree
     _ = (R'.residueDegree : ℕ) • (D'.normalizedDegree R' (e s)).toAdd :=
       (D'.residueDegree_nsmul_normalizedDegree R' (e s)).symm
@@ -269,13 +269,13 @@ theorem numberFieldCyclotomicDegreeData_rat :
   have hB : H.field = H'.field := congrArg FiniteAbstractField.field
     (intrinsicFiniteAbstractBase_eq_base ℚ)
   let e : H.field.toSubgroup ≃ₜ* H'.field.toSubgroup :=
-    { toFun := fun s => ⟨s.1, hB ▸ s.2⟩
-      invFun := fun s => ⟨s.1, hB.symm ▸ s.2⟩
+    { toFun := fun s => ⟨s.val, hB ▸ s.property⟩
+      invFun := fun s => ⟨s.val, hB.symm ▸ s.property⟩
       left_inv := fun s => Subtype.ext rfl
       right_inv := fun s => Subtype.ext rfl
       map_mul' := fun s t => Subtype.ext rfl
-      continuous_toFun := continuous_subtype_val.subtype_mk (fun s => hB ▸ s.2)
-      continuous_invFun := continuous_subtype_val.subtype_mk (fun s => hB.symm ▸ s.2) }
+      continuous_toFun := continuous_subtypeVal.subtype_mk (fun s => hB ▸ s.property)
+      continuous_invFun := continuous_subtypeVal.subtype_mk (fun s => hB.symm ▸ s.property) }
   apply degreeData_eq_of_degree_eq
   apply ContinuousMonoidHom.ext
   intro σ
@@ -430,12 +430,12 @@ def numberFieldTowerCompatibleBaseSubgroupEquiv :
   have h : Continuous (fun σ : (intrinsicFiniteAbstractBase K).field.toSubgroup =>
       (e σ : Gal(SeparableClosure ℚ/ℚ))) := by
     have hCont := ((InfiniteGalois.restrictScalarsHom_continuous ℚ K (SeparableClosure ℚ)).comp
-      (continuous_algEquiv_autCongr i)).comp (continuous_subtype_val :
+      (continuous_algEquiv_autCongr i)).comp (continuous_subtypeVal :
         Continuous (Subtype.val : (intrinsicFiniteAbstractBase K).field.toSubgroup →
           Gal(SeparableClosure K/K)))
     exact hCont.congr (fun σ =>
       (numberFieldTowerSeparableClosureEquivBaseSubgroup_apply_coe K L (AlgEquiv.autCongr i
-        σ.1)).symm)
+        σ.val)).symm)
   let : CompactSpace (intrinsicFiniteAbstractBase K).field.toSubgroup :=
     isCompact_iff_compactSpace.mp (intrinsicFiniteAbstractBase K).field.isClosed'.isCompact
   exact ProCGroups.ContinuousMulEquiv.ofBijectiveCompactToT2 e.toMonoidHom
@@ -448,29 +448,29 @@ theorem numberFieldTowerCompatibleBaseSubgroupEquiv_apply
     (s : (intrinsicFiniteAbstractBase K).field.toSubgroup) (x : SeparableClosure K) :
     let : Algebra K (SeparableClosure ℚ) := numberFieldTowerSeparableClosureBaseAlgebra K L
     let i := numberFieldTowerCompatibleClosureEquiv K L
-    i (s.1 x) = (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).1 (i x) := by
+    i (s.val x) = (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).val (i x) := by
   intro hAlg i
-  change i (s.1 x) = (numberFieldTowerSeparableClosureEquivBaseSubgroup K L
-    (AlgEquiv.autCongr i s.1)).1 (i x)
+  change i (s.val x) = (numberFieldTowerSeparableClosureEquivBaseSubgroup K L
+    (AlgEquiv.autCongr i s.val)).val (i x)
   have h := numberFieldTowerSeparableClosureEquivBaseSubgroup_apply_coe K L
-    (AlgEquiv.autCongr i s.1)
-  exact (congrArg (fun z => i (s.1 z)) (i.symm_apply_apply x)).symm.trans
+    (AlgEquiv.autCongr i s.val)
+  exact (congrArg (fun z => i (s.val z)) (i.symm_apply_apply x)).symm.trans
     (congrArg (fun σ : Gal(SeparableClosure ℚ/ℚ) => σ (i x)) h).symm
 
 /-- The lower-group comparison takes the subgroup fixing the original
 top field onto the subgroup fixing its embedded rational model. -/
 theorem numberFieldTowerCompatibleBaseSubgroupEquiv_mem_top
     (s : (intrinsicFiniteAbstractBase K).field.toSubgroup) :
-    s.1 ∈ (finiteGaloisAbstractExtension K L).field.toSubgroup ↔
-      (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).1 ∈ (numberFieldTowerTopSubgroup
+    s.val ∈ (finiteGaloisAbstractExtension K L).field.toSubgroup ↔
+      (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).val ∈ (numberFieldTowerTopSubgroup
         L).toSubgroup := by
   let : Algebra K (SeparableClosure ℚ) := numberFieldTowerSeparableClosureBaseAlgebra K L
   let i := numberFieldTowerCompatibleClosureEquiv K L
-  let τ := (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).1
+  let τ := (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).val
   let jK := separableEmbeddingIntoSeparableClosure K L
   let jℚ := numberFieldSeparableClosureEmbedding L
   have h (x : L) : i (jK x) = jℚ x := numberFieldTowerCompatibleClosureEquiv_apply_top K L x
-  change s.1 ∈ jK.fieldRange.fixingSubgroup ↔ τ ∈ jℚ.fieldRange.fixingSubgroup
+  change s.val ∈ jK.fieldRange.fixingSubgroup ↔ τ ∈ jℚ.fieldRange.fixingSubgroup
   rw [IntermediateField.mem_fixingSubgroup_iff, IntermediateField.mem_fixingSubgroup_iff]
   constructor
   · rintro hs _ ⟨x, rfl⟩
@@ -479,7 +479,7 @@ theorem numberFieldTowerCompatibleBaseSubgroupEquiv_mem_top
     exact congrArg i (hs (jK x) ⟨x, rfl⟩)
   · rintro hτ _ ⟨x, rfl⟩
     apply i.injective
-    change i (s.1 (jK x)) = i (jK x)
+    change i (s.val (jK x)) = i (jK x)
     exact (numberFieldTowerCompatibleBaseSubgroupEquiv_apply K L s (jK x)).trans
       ((congrArg τ (h x)).trans ((hτ (jℚ x) ⟨x, rfl⟩).trans (h x).symm))
 
@@ -495,15 +495,15 @@ private def numberFieldTowerCoefficientTransport :
 omit [FiniteDimensional K L] in
 private theorem numberFieldTowerCoefficientTransport_equivariant
     (s : (intrinsicFiniteAbstractBase K).field.toSubgroup) (a : (ideleClassRepresentation K).V) :
-    numberFieldTowerCoefficientTransport K L ((ideleClassRepresentation K).ρ s.1 a) =
-      (ideleClassRepresentation ℚ).ρ (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).1
+    numberFieldTowerCoefficientTransport K L ((ideleClassRepresentation K).ρ s.val a) =
+      (ideleClassRepresentation ℚ).ρ (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).val
         (numberFieldTowerCoefficientTransport K L a) := by
   let : Algebra K (SeparableClosure ℚ) := numberFieldTowerSeparableClosureBaseAlgebra K L
   let : IsScalarTower ℚ K (SeparableClosure ℚ) :=
       numberFieldTowerSeparableClosureBaseScalarTower K L
   let i := (numberFieldTowerCompatibleClosureEquiv K L).restrictScalars ℚ
-  exact congrArg Additive.ofMul (ideleClassDirectLimitToRational_smul K i.toAlgHom s.1
-    (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).1
+  exact congrArg Additive.ofMul (ideleClassDirectLimitToRational_smul K i.toAlgHom s.val
+    (numberFieldTowerCompatibleBaseSubgroupEquiv K L s).val
     (numberFieldTowerCompatibleBaseSubgroupEquiv_apply K L s) a.toMul)
 
 /-- After transporting actual norm classes, the original and rational
@@ -581,7 +581,7 @@ private theorem numberFieldTowerCoefficientTransport_base_class (c : _root_.Idel
   let ψ := numberFieldTowerCompatibleBaseSubgroupEquiv K L
   let eR := rationalIntermediateFieldImageEquiv K i.toAlgHom F
   have hF := rationalIntermediateFieldImage_abstractFixedField K i H.field H.field H'.field H'.field
-    le_rfl le_rfl ψ (fun s => iff_of_true s.2 (ψ s).2)
+    le_rfl le_rfl ψ (fun s => iff_of_true s.property (ψ s).property)
       (numberFieldTowerCompatibleBaseSubgroupEquiv_apply K L)
   let eF := IntermediateField.equivOfEq hF
   have hComp : ((eK.restrictScalars ℚ).trans eR).trans eF = eOld := by
@@ -617,7 +617,7 @@ private theorem numberFieldTowerQuotientTransport_galois_apply
           (numberFieldTowerCompatibleBaseSubgroupEquiv_mem_top K L) q) =
       finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K L
         (separableEmbeddingIntoSeparableClosure K L) q := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro s
   let : Algebra K (SeparableClosure ℚ) := numberFieldTowerSeparableClosureBaseAlgebra K L
   let i := numberFieldTowerCompatibleClosureEquiv K L
@@ -633,8 +633,8 @@ private theorem numberFieldTowerQuotientTransport_galois_apply
     (numberFieldTowerSeparableClosureEquiv K L) (ψ s) x
   have hNew := finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding_mk_apply K L jK s x
   calc
-    _ = (ψ s).1 (jℚ x) := hOld
-    _ = i (s.1 (jK x)) := by
+    _ = (ψ s).val (jℚ x) := hOld
+    _ = i (s.val (jK x)) := by
       rw [← numberFieldTowerCompatibleClosureEquiv_apply_top K L x,
         ← numberFieldTowerCompatibleBaseSubgroupEquiv_apply K L s (jK x)]
     _ = i (jK (finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K L jK

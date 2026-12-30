@@ -105,14 +105,12 @@ def pushoutTowerAdeleEquiv :
   let e₃ :=
     Algebra.TensorProduct.commRight
       K L (RelativeAdeleRing K M)
-  refine
-    { e₁.toRingEquiv.trans
-        (e₂.toRingEquiv.trans e₃.toRingEquiv) with
-      commutes' := ?_ }
+  refine AlgEquiv.ofCommutes
+    (e₁.toRingEquiv.trans (e₂.toRingEquiv.trans e₃.toRingEquiv)) ?_
   intro a
   simp only [AlgEquiv.symm_toRingEquiv, RingEquiv.symm_mk, AlgEquiv.toEquiv_eq_coe,
-    AlgEquiv.symm_toEquiv_eq_symm, RingEquiv.toEquiv_eq_coe, Algebra.TensorProduct.algebraMap_apply,
-    Algebra.algebraMap_self, RingHom.id_apply, Equiv.toFun_as_coe, EquivLike.coe_coe,
+    AlgEquiv.symm_toEquiv_eq_symm, Algebra.TensorProduct.algebraMap_apply,
+    Algebra.algebraMap_self, RingHom.id_apply, EquivLike.coe_coe,
     RingEquiv.coe_trans, RingEquiv.coe_mk, Function.comp_apply,
     Algebra.TensorProduct.commRight_symm_tmul, Algebra.IsPushout.cancelBaseChangeAlg_tmul,
     Algebra.TensorProduct.commRight_tmul, e₁, e₂, e₃]

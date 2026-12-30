@@ -121,7 +121,7 @@ theorem qpadicInt_algebraMap_mem_valuationSubring
       (fun x : ℚ_[p] =>
         ((F.qpadicNumbersEquivQpadicClosureSubfield x :
           F.qpadicClosureSubfield) : K))
-    exact continuous_subtype_val.comp
+    exact continuous_subtypeVal.comp
       F.qpadicNumbersToQpadicClosureSubfield_isUniformInducing.uniformContinuous.continuous
   have hclosed : IsClosed
       {x : ℤ_[p] |
@@ -148,7 +148,7 @@ theorem qpadicInt_algebraMap_mem_valuationSubring
       rw [hset]
       exact Valued.isClosed_valuationSubring K
     exact hvclosed.preimage
-      (hcontinuous.comp continuous_subtype_val)
+      (hcontinuous.comp continuous_subtypeVal)
   have hz' :
       _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F.toCompleteDVF
           (algebraMap ℚ_[p] K (z : ℚ_[p])) ≤ 1 := by
@@ -862,7 +862,8 @@ noncomputable def higherPrincipalUnitPadicSMul
       Additive.toMul (a • Additive.ofMul x1)
     exact Additive.ofMul ⟨(y1 : F.toCompleteDVF.valuationSubringˣ),
       CompleteDVF.higherPrincipalUnitGroup.principalUnitPadic_smul_mem_higher
-        F hr a x1 (by simp [x1, higherPrincipalUnitToFirst])⟩
+        F hr a x1 (by simp only [higherPrincipalUnitToFirst, MonoidHom.coe_mk, OneHom.coe_mk,
+                        SetLike.coe_mem, x1])⟩
 
 /-- The additive inclusion `U^r → U^1` commutes with the canonical `ℤ_p`-scalar action. -/
 @[simp]
@@ -980,9 +981,9 @@ noncomputable def higherPrincipalUnitLinearEquivPadicSubmodule
     { toFun := fun x => ⟨F.higherPrincipalUnitAddToFirst hr x,
         (Additive.toMul x).property⟩
       invFun := fun x => Additive.ofMul
-        ⟨((Additive.toMul x.1 :
+        ⟨((Additive.toMul x.val :
           CompleteDVF.higherPrincipalUnitGroup (F.toCompleteDVF) 1) :
-            F.toCompleteDVF.valuationSubringˣ), x.2⟩
+            F.toCompleteDVF.valuationSubringˣ), x.property⟩
       left_inv := fun x => by
         apply Additive.toMul.injective
         apply Subtype.ext

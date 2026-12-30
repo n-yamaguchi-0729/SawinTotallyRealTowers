@@ -142,13 +142,7 @@ theorem exists_fixed_representative_of_fixed_class
         (σ • a) / a ∈ principalSubgroup K L := by
       exact (QuotientGroup.eq_iff_div_mem).1 (ha σ)
     exact hmem
-  let f : (L ≃ₐ[K] L) → Lˣ :=
-    fun σ ↦ Classical.choose (hex σ)
-  have hf_spec :
-      ∀ σ : L ≃ₐ[K] L,
-        principalIdele K L (f σ) =
-          (σ • a) / a :=
-    fun σ ↦ Classical.choose_spec (hex σ)
+  obtain ⟨f, hf_spec⟩ := Classical.axiomOfChoice hex
   have hf_cocycle :
       groupCohomology.IsMulCocycle₁ f := by
     intro σ τ

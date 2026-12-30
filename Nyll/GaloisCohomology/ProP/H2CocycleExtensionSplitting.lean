@@ -46,13 +46,13 @@ translation. -/
 theorem homogeneousOneCochain_leftInvariant
     (c : (Cohomology.trivialZModPCochainsLifted p G).X 1)
     (a x y : G) :
-    c.1 (a⁻¹ * x) (a⁻¹ * y) = c.1 x y := by
-  have hc := c.2 a
+    c.val (a⁻¹ * x) (a⁻¹ * y) = c.val x y := by
+  have hc := c.property a
   have hxy := congrArg (fun tau => tau x y) hc
   have hxy' :
       (Cohomology.trivialZModPLifted p G).ρ a
-          (c.1 (a⁻¹ * x) (a⁻¹ * y)) =
-        c.1 x y := by
+          (c.val (a⁻¹ * x) (a⁻¹ * y)) =
+        c.val x y := by
     simpa only [ContRepresentation.coind₁_apply_apply] using hxy
   exact
     (Cohomology.trivialZModPLifted_action p G a _).symm.trans hxy'
@@ -64,9 +64,9 @@ def normalizedPrimitiveValue
     (c : (Cohomology.trivialZModPCochainsLifted p G).X 1) :
     C(G, FreeProPH2Cocycle.A p) :=
   ⟨fun g =>
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 1 1 -
-        c.1 1 g,
-    continuous_const.sub (c.1 1).continuous⟩
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 1 1 -
+        c.val 1 g,
+    continuous_const.sub (c.val 1).continuous⟩
 
 @[simp]
 theorem normalizedPrimitiveValue_apply
@@ -74,8 +74,8 @@ theorem normalizedPrimitiveValue_apply
     (c : (Cohomology.trivialZModPCochainsLifted p G).X 1)
     (g : G) :
     normalizedPrimitiveValue z c g =
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 1 1 -
-        c.1 1 g :=
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 1 1 -
+        c.val 1 g :=
   rfl
 
 /-- A homogeneous boundary gives the multiplication formula needed for a
@@ -93,22 +93,23 @@ theorem normalizedPrimitiveValue_mul
   let X := Cohomology.trivialZModPLifted p G
   have hd := TopRep.homogeneousCochains.d_apply X 1 c
   have hdpoint := congrArg (fun tau => tau 1 g (g * h)) hd
-  have hcpoint := congrArg (fun tau => tau.1 1 g (g * h)) hc
+  have hcpoint := congrArg (fun tau => tau.val 1 g (g * h)) hc
   rw [hdpoint] at hcpoint
   simp only [Nat.reduceAdd, TopRep.hom_d_succ, TopRep.d_zero,
-    TopRep.hom_ofHom, ContIntertwiningMap.sub_apply,
+    TopRep.hom_ofHom, sub_apply,
     ContRepresentation.coind₁ι_toFun, ContRepresentation.coind₁Map_toFun,
-    ContinuousMap.sub_apply, ContinuousMap.const_apply,
-    ContinuousMap.comp_apply, ContinuousMap.coe_mk] at hcpoint
+    sub_apply, ContinuousMap.const_apply,
+    ContinuousMap.comp_apply, ContinuousLinearMap.coe_toContinuousMap,
+    ContIntertwiningMap.coe_toContinuousLinearMap] at hcpoint
   have hinv := homogeneousOneCochain_leftInvariant c g g (g * h)
-  have hinv' : c.1 g (g * h) = c.1 1 h := by
+  have hinv' : c.val g (g * h) = c.val 1 h := by
     convert hinv.symm using 1
     group
   rw [hinv'] at hcpoint
   have hnorm : normalizedCocycle z g h =
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val
           1 g (g * h) -
-        (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1
+        (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val
           1 1 1 :=
     rfl
   rw [normalizedPrimitiveValue_apply, normalizedPrimitiveValue_apply,

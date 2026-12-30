@@ -103,11 +103,11 @@ transported through the field equivalence. -/
 noncomputable def valuationSubringRingEquivOfComap
     (v : _root_.Valuation K Γ) (e : L ≃+* K) :
     (v.comap (e : L →+* K)).valuationSubring ≃+* v.valuationSubring where
-  toFun x := ⟨e (x : L), x.2⟩
+  toFun x := ⟨e (x : L), x.property⟩
   invFun y := ⟨e.symm (y : K), by
     change v (e (e.symm (y : K))) ≤ 1
     rw [e.apply_symm_apply]
-    exact y.2⟩
+    exact y.property⟩
   left_inv x := Subtype.ext (e.symm_apply_apply (x : L))
   right_inv y := Subtype.ext (e.apply_symm_apply (y : K))
   map_mul' x y := Subtype.ext (map_mul e (x : L) (y : L))

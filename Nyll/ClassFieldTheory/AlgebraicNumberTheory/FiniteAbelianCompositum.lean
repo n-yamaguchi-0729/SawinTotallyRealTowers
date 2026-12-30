@@ -91,9 +91,9 @@ theorem isAbelianGalois_sup
     rw [IntermediateField.map_sup, hAmap, hBmap,
       ← AlgHom.fieldRange_eq_map, hjrange]
   let eA : A' →ₐ[K] A :=
-    ((j.comp A'.val).codRestrict A.toSubalgebra fun x ↦ x.2)
+    ((j.comp A'.val).codRestrict A.toSubalgebra fun x ↦ x.property)
   let eB : B' →ₐ[K] B :=
-    ((j.comp B'.val).codRestrict B.toSubalgebra fun x ↦ x.2)
+    ((j.comp B'.val).codRestrict B.toSubalgebra fun x ↦ x.property)
   let : IsAbelianGalois K A' := IsAbelianGalois.of_algHom eA
   let : IsAbelianGalois K B' := IsAbelianGalois.of_algHom eB
   let : IsGalois K M := inferInstance

@@ -95,7 +95,7 @@ theorem normUnits_mem_finitePlaceIntegerUnits
     ⟨finitePlaceExtensionCentre (K := K) (L := M) v w,
       finitePlaceBelow_finitePlaceExtensionCentre
         (K := K) (L := M) v w⟩
-  let z : (W.1.adicCompletionIntegers M).units := ⟨x, hx⟩
+  let z : (W.val.adicCompletionIntegers M).units := ⟨x, hx⟩
   simpa only [W, z, Subgroup.coe_subtype] using
     IdeleGroup.finitePlace_normUnits_mem_integerUnits
       (K := K) (L := M) v W z
@@ -358,7 +358,7 @@ theorem finitePlaceGlobalArtinMonoidHom_norm_eq_finprod_fibers
         ∀ W : {W : HeightOneSpectrum (𝓞 M) //
           finitePlaceBelow (K := K) W = v},
           Algebra (v.adicCompletion K)
-            (W.1.adicCompletion M) :=
+            (W.val.adicCompletion M) :=
       fun v W =>
         (finitePlaceAdicCompletionMap
           K M v W).toAlgebra
@@ -372,8 +372,8 @@ theorem finitePlaceGlobalArtinMonoidHom_norm_eq_finprod_fibers
             (K := K) (L := L) v
             (LocalFieldTheory.normUnits
               (v.adicCompletion K)
-              (W.1.adicCompletion M)
-              (IdeleGroup.finiteComponent W.1 a)) := by
+              (W.val.adicCompletion M)
+              (IdeleGroup.finiteComponent W.val a)) := by
   intro sharedOwner1 sharedOwner2
   classical
   rw [finitePlaceGlobalArtinMonoidHom]
@@ -551,7 +551,7 @@ theorem finitePlaceGlobalArtinMonoidHom_norm_eq_finprod
       ∀ W : {W : HeightOneSpectrum (𝓞 M) //
         finitePlaceBelow (K := K) W = v},
         Algebra (v.adicCompletion K)
-          (W.1.adicCompletion M) :=
+          (W.val.adicCompletion M) :=
     fun v W =>
       (finitePlaceAdicCompletionMap
         K M v W).toAlgebra
@@ -584,15 +584,15 @@ theorem finitePlaceGlobalArtinMonoidHom_norm_eq_finprod
               (K := K) (L := L) v
               (LocalFieldTheory.normUnits
                 (v.adicCompletion K)
-                (W.1.adicCompletion M)
-                (IdeleGroup.finiteComponent W.1 a)) := by
+                (W.val.adicCompletion M)
+                (IdeleGroup.finiteComponent W.val a)) := by
       simpa only [g] using
         finitePlaceGlobalArtinMonoidHom_norm_eq_finprod_fibers
           (K := K) (L := L) a
     _ = ∏ᶠ v : HeightOneSpectrum (𝓞 K),
           ∏ᶠ W : {W : HeightOneSpectrum (𝓞 M) //
               g W = v},
-            f W.1 := by
+            f W.val := by
       apply finprod_congr
       intro v
       rw [finprod_eq_prod_of_fintype]

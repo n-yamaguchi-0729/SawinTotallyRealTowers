@@ -65,32 +65,32 @@ theorem absoluteValueExtensionCompletion_isAlgClosed
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ))
     (w : AbsoluteValueExtension vK L) :
-    IsAlgClosed w.1.Completion := by
+    IsAlgClosed w.val.Completion := by
   let _ : CharZero L :=
     charZero_of_injective_algebraMap (algebraMap K L).injective
-  let _ : Algebra L w.1.Completion :=
-    AbsoluteValue.extensionCompletionAlgebra (K := L) w.1
-  let _ : CharZero w.1.Completion :=
+  let _ : Algebra L w.val.Completion :=
+    AbsoluteValue.extensionCompletionAlgebra (K := L) w.val
+  let _ : CharZero w.val.Completion :=
     charZero_of_injective_algebraMap
-      (algebraMap L w.1.Completion).injective
-  let hCompletionNormedField : NormedField w.1.Completion := inferInstance
-  let _ : NontriviallyNormedField w.1.Completion :=
-    absoluteValueExtension_completionNontriviallyNormedField w.1
+      (algebraMap L w.val.Completion).injective
+  let hCompletionNormedField : NormedField w.val.Completion := inferInstance
+  let _ : NontriviallyNormedField w.val.Completion :=
+    absoluteValueExtension_completionNontriviallyNormedField w.val
       (w.isNontrivial hvK)
-  let _ : NormedField w.1.Completion := hCompletionNormedField
-  let hwna : IsNonarchimedean (w.1 : L → ℝ) :=
+  let _ : NormedField w.val.Completion := hCompletionNormedField
+  let hwna : IsNonarchimedean (w.val : L → ℝ) :=
     absoluteValueExtension_isNonarchimedean vK hvKna w
-  let _ : IsUltrametricDist w.1.Completion :=
+  let _ : IsUltrametricDist w.val.Completion :=
     IsUltrametricDist.isUltrametricDist_of_isNonarchimedean_norm
-      (AbsoluteValue.completionAbsoluteValue_isNonarchimedean w.1 hwna)
-  apply IsAlgClosed.of_denseRange (K := L) (L := w.1.Completion)
+      (AbsoluteValue.completionAbsoluteValue_isNonarchimedean w.val hwna)
+  apply IsAlgClosed.of_denseRange (K := L) (L := w.val.Completion)
   rw [Metric.denseRange_iff]
   intro x epsilon hepsilon
   obtain ⟨y, hy⟩ :=
-    (AbsoluteValue.denseRange_toCompletion w.1).exists_dist_lt
+    (AbsoluteValue.denseRange_toCompletion w.val).exists_dist_lt
       x hepsilon
   exact ⟨y, by
-    change dist x (AbsoluteValue.toCompletion w.1 y) < epsilon
+    change dist x (AbsoluteValue.toCompletion w.val y) < epsilon
     exact hy⟩
 
 /-- The algebraic localization inside the completed algebraically closed
@@ -99,18 +99,18 @@ theorem absoluteValueAlgebraicLocalization_isAlgClosed
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ))
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     IsAlgClosed
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) := by
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) := by
   intro hK completionSMul hCompletionAlgebra
   let _ : CharZero L :=
     charZero_of_injective_algebraMap (algebraMap K L).injective
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
-  let C := w.1.Completion
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
+  let C := w.val.Completion
   let _ : Algebra.IsAlgebraic vK.Completion E :=
-    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2
+    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property
   let _ : NormedAlgebra vK.Completion C :=
     absoluteValueExtension_completionNormedAlgebra vK w
   let _ : IsAlgClosed C :=
@@ -178,16 +178,16 @@ theorem absoluteValueAlgebraicLocalization_isAlgClosed
         · rw [show delta = 1 from dite_eq_right hS]
           exact zero_lt_one
       obtain ⟨y, hy⟩ :=
-        (AbsoluteValue.denseRange_toCompletion w.1).exists_dist_lt
+        (AbsoluteValue.denseRange_toCompletion w.val).exists_dist_lt
           x hdelta_pos
-      let yC : C := AbsoluteValue.toCompletion w.1 y
+      let yC : C := AbsoluteValue.toCompletion w.val y
       have hyE : yC ∈ E :=
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 y).property
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property y).property
       have hyA : yC ∈ A :=
         (le_algebraicClosure vK.Completion C E) hyE
       let yA : A := ⟨yC, hyA⟩
       have hxy : ‖xA - yA‖ < delta := by
-        change ‖x - AbsoluteValue.toCompletion w.1 y‖ < delta
+        change ‖x - AbsoluteValue.toCompletion w.val y‖ < delta
         simpa only [dist_eq_norm] using hy
       let _ : IsKrasner vK.Completion A :=
         @IsKrasner.of_completeSpace vK.Completion A
@@ -222,26 +222,26 @@ theorem absoluteValueAlgebraicLocalization_isAlgClosure
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ))
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    letI : SMul K w.1.Completion := hK.toSMul
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    letI : SMul K w.val.Completion := hK.toSMul
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     letI : Module.IsTorsionFree vK.Completion
-        (AbsoluteValue.algebraicLocalization vK w.1 w.2) :=
+        (AbsoluteValue.algebraicLocalization vK w.val w.property) :=
       by exact fieldAlgebra_isTorsionFree
     IsAlgClosure vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) := by
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) := by
   intro hK
   let _ := hK
-  let _ : SMul K w.1.Completion := hK.toSMul
-  let _ := AbsoluteValue.completionAlgebra vK w.1 w.2
+  let _ : SMul K w.val.Completion := hK.toSMul
+  let _ := AbsoluteValue.completionAlgebra vK w.val w.property
   let _ : Module.IsTorsionFree vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) :=
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) :=
     fieldAlgebra_isTorsionFree
   exact
     { isAlgClosed :=
         absoluteValueAlgebraicLocalization_isAlgClosed vK hvK hvKna w
       isAlgebraic :=
-        AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2 }
+        AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property }
 
 open NumberField IsDedekindDomain
 open scoped NumberField
@@ -253,14 +253,14 @@ theorem finitePlaceAlgebraicLocalization_isAlgClosure
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F)) :
     let vF := NumberField.HeightOneSpectrum.adicAbv F v
     let w := finitePlaceAbsoluteValueExtension F v
-    letI hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.1
-    letI : SMul F w.1.Completion := hF.toSMul
-    letI := AbsoluteValue.completionAlgebra vF w.1 w.2
+    letI hF := AbsoluteValue.extensionCompletionAlgebra (K := F) w.val
+    letI : SMul F w.val.Completion := hF.toSMul
+    letI := AbsoluteValue.completionAlgebra vF w.val w.property
     letI : Module.IsTorsionFree vF.Completion
-        (AbsoluteValue.algebraicLocalization vF w.1 w.2) :=
+        (AbsoluteValue.algebraicLocalization vF w.val w.property) :=
       by exact fieldAlgebra_isTorsionFree
     IsAlgClosure vF.Completion
-      (AbsoluteValue.algebraicLocalization vF w.1 w.2) := by
+      (AbsoluteValue.algebraicLocalization vF w.val w.property) := by
   intro vF w
   exact absoluteValueAlgebraicLocalization_isAlgClosure vF
     (RayClass.adicAbv_isNontrivial v)
@@ -272,13 +272,13 @@ noncomputable def absoluteValueAlgebraicLocalizationAlgEquivAlgebraicClosure
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ))
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    AbsoluteValue.algebraicLocalization vK w.1 w.2 ≃ₐ[vK.Completion]
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    AbsoluteValue.algebraicLocalization vK w.val w.property ≃ₐ[vK.Completion]
       AlgebraicClosure vK.Completion := by
   intro hK sharedOwner2 sharedOwner3
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   letI : Module.IsTorsionFree vK.Completion E :=
     by exact fieldAlgebra_isTorsionFree
   letI : IsAlgClosure vK.Completion E :=
@@ -292,15 +292,15 @@ noncomputable def
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ))
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    HilbertRamification.absoluteValueDecompositionGroup K w.1 ≃ₜ*
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    HilbertRamification.absoluteValueDecompositionGroup K w.val ≃ₜ*
       Field.absoluteGaloisGroup vK.Completion := by
   intro hK sharedOwner2 sharedOwner3
   let : IsAlgClosure K L := ⟨inferInstance, inferInstance⟩
   let : IsGalois K L := IsAlgClosure.isGalois K L
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   letI : Module.IsTorsionFree vK.Completion E :=
     by exact fieldAlgebra_isTorsionFree
   letI : IsAlgClosure vK.Completion E :=

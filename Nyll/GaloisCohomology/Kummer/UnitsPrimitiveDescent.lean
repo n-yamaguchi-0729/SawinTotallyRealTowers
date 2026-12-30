@@ -6,7 +6,10 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
-public import Nyll.GaloisCohomology.Kummer.Concrete.ContinuousHilbert90
+import StacksFrontier.AlgebraicGeometry.EtaleCohomology.GaloisCohomology.Hilbert90
+
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.Topology.LocallyConstant.Basic
 public import Nyll.GaloisCohomology.Topology.GaloisRestrictionScalars
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.FieldTheory.Normal.Basic
@@ -269,7 +272,8 @@ theorem unitsPrimitiveDescends_of_isLocallyConstant
   let : IsGalois E L := IsGalois.tower_top_of_isGalois K E L
   obtain ⟨b', hb', hn⟩ := exists_primitive_constant_on_relativeAut K L E c b hb (by
     intro hf
-    exact KummerTheory.noetherHilbert90_of_isLocallyConstant _ hf
+    exact Stacks.GaloisCohomology.isMulCoboundary₁_of_isLocallyConstant_of_isMulCocycle₁
+      (hf := hf) _
       ((hLC.comp_continuous (InfiniteGalois.restrictScalarsHom_continuous K E L)).comp
         (fun w => (show Additive Lˣ from w - b 1).toMul)))
   exact exists_lower_primitive K L E c hc_snd hc_fst b' hb' hn

@@ -67,8 +67,8 @@ theorem
   obtain ⟨w, hw⟩ :=
     InfinitePlace.comap_surjective
       (K := L) v
-  let : w.1.LiesOver v.1 :=
-    ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+  let : w.val.LiesOver v.val :=
+    ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
   rw [
     _root_.infiniteTensorNormSubgroup_eq_localNormSubgroup
       (K := K) (L := L) v w hw]

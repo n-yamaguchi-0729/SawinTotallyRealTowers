@@ -157,11 +157,13 @@ theorem realInfinitePlaceSignHom_surjective
   | neg =>
       refine ⟨eu.symm (-1), ?_⟩
       apply Units.ext
-      simp [realInfinitePlaceSignHom, eu, hs]
+      change SignType.sign ((eu (eu.symm (-1)) : ℝˣ) : ℝ) = (s : SignType)
+      rw [eu.apply_symm_apply, Units.val_neg, Units.val_one, hs]
+      exact sign_neg (neg_lt_zero.mpr zero_lt_one)
   | pos =>
-      refine ⟨eu.symm 1, ?_⟩
-      apply Units.ext
-      simp [realInfinitePlaceSignHom, eu, hs]
+      refine ⟨1, ?_⟩
+      rw [map_one]
+      exact Units.ext hs.symm
 
 /-- The quotient by positive units at a real place is its two-element
 sign group. -/
@@ -262,7 +264,7 @@ theorem nthPowerSubgroup_eq_top_of_real_odd
       have hproof : hw' = hw := Subsingleton.elim _ _
       subst hproof
       change 0 < emb ((-x : w.Completionˣ) : w.Completion)
-      simp [hxneg]
+      simp only [Units.val_neg, map_neg, Left.neg_pos_iff, hxneg]
     obtain ⟨y, hy⟩ :=
       _root_.exists_infinitePositiveSubgroup_nthRoot
         w (n : ℕ) n.pos (-x) hnegPositive
@@ -297,7 +299,7 @@ theorem card_infinitePlace_nthPowerQuotient
           Subsingleton
             (w.Completionˣ ⧸ (⊤ : Subgroup w.Completionˣ)) :=
         QuotientGroup.subsingleton_quotient_top
-      simp [hw, hn]
+      simp only [Nat.card_unique, hw, hn, and_false, ↓reduceIte]
   · have hpower :
         (powMonoidHom (n : ℕ) :
             w.Completionˣ →* w.Completionˣ).range =
@@ -307,13 +309,14 @@ theorem card_infinitePlace_nthPowerQuotient
     have hpositive :
         RayClass.infinitePositiveSubgroup w = ⊤ := by
       ext x
-      simp [RayClass.mem_infinitePositiveSubgroup_iff, hw]
+      simp only [RayClass.mem_infinitePositiveSubgroup_iff, hw, IsEmpty.forall_iff,
+        Subgroup.mem_top]
     rw [hpower, hpositive]
     let :
         Subsingleton
           (w.Completionˣ ⧸ (⊤ : Subgroup w.Completionˣ)) :=
       QuotientGroup.subsingleton_quotient_top
-    simp [hw]
+    simp only [Nat.card_unique, hw, false_and, ↓reduceIte]
 
 
 end GlobalClassFieldTheory.ClassFieldAxiom

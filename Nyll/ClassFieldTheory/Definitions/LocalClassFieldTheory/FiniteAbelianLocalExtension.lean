@@ -35,7 +35,7 @@ variable {K : Type u} [Field K]
 
 /-- The norm subgroup belonging to a packaged finite abelian extension. -/
 def normSubgroup (E : FiniteAbelianLocalExtension K) : Subgroup Kˣ :=
-  localNormSubgroup K E.1
+  localNormSubgroup K E.val
 
 end FiniteAbelianLocalExtension
 

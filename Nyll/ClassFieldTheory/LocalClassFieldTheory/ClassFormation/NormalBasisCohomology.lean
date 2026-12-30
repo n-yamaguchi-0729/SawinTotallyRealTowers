@@ -63,7 +63,7 @@ theorem exists_chosenNormalBasisPrincipalUnit_herbrand_subsingleton
   have hfixed : fixedSubgroup (Gal(L / K)) V ≤
       tateNormSubgroup (Gal(L / K)) V := by
     intro a ha
-    have haSet : ((a : V) : 𝒪[L]ˣ) ∈ (V : Set 𝒪[L]ˣ) := (a : V).2
+    have haSet : ((a : V) : 𝒪[L]ˣ) ∈ (V : Set 𝒪[L]ˣ) := (a : V).property
     have haLevel : ((a : V) : 𝒪[L]ˣ) ∈
         chosenNormalBasisPrincipalUnitSet K L n := by
       rw [← hV]
@@ -90,7 +90,7 @@ theorem exists_chosenNormalBasisPrincipalUnit_herbrand_subsingleton
     have haLevel : ((a : V) : 𝒪[L]ˣ) ∈
         chosenNormalBasisPrincipalUnitSet K L n := by
       rw [← hV]
-      exact (a : V).2
+      exact (a : V).property
     have haNorm :
         letI := galoisGroupIntegerUnitsMulDistribMulActionOfIsIntegralClosure K L
         tateNorm (Gal(L / K)) 𝒪[L]ˣ ((a : V) : 𝒪[L]ˣ) = 1 := by

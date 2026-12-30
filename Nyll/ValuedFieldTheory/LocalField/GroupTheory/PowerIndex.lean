@@ -193,7 +193,7 @@ def nthPowerKernelProductEquiv (n : ℕ) :
       have hx₂ : (x.2 : H) ^ n = 1 :=
         (MonoidHom.mem_ker (G := H)).1 x.2.property
       change (((x.1 : G), (x.2 : H)) : G × H) ^ n = 1
-      ext <;> simp [hx₁, hx₂]⟩
+      exact Prod.ext hx₁ hx₂⟩
   left_inv x := by
     ext <;> rfl
   right_inv x := by
@@ -276,9 +276,9 @@ theorem nthPowerProductQuotientHom_surjective (n : ℕ) :
     Function.Surjective (nthPowerProductQuotientHom G H n) := by
   intro q
   rcases q with ⟨qG, qH⟩
-  refine Quotient.inductionOn' qG ?_
+  refine Quotient.inductionOn qG ?_
   intro g
-  refine Quotient.inductionOn' qH ?_
+  refine Quotient.inductionOn qH ?_
   intro h
   exact ⟨(g, h), rfl⟩
 
@@ -598,13 +598,13 @@ multiple. -/
 @[simp]
 theorem mem_nsmulAddSubgroup_iff {n : ℕ} {x : A} :
     x ∈ nsmulAddSubgroup A n ↔ ∃ y : A, n • y = x := by
-  simp [nsmulAddSubgroup, AddMonoidHom.mem_range]
+  simp only [nsmulAddSubgroup, AddMonoidHom.mem_range, nsmulAddMonoidHom_apply]
 
 /-- Membership in the kernel of multiplication by `n` is equivalent to being annihilated by `n`. -/
 @[simp]
 theorem mem_nsmulAddKernel_iff {n : ℕ} {x : A} :
     x ∈ nsmulAddKernel A n ↔ n • x = 0 := by
-  simp [nsmulAddKernel, AddMonoidHom.mem_ker]
+  simp only [nsmulAddKernel, AddMonoidHom.mem_ker, nsmulAddMonoidHom_apply]
 
 /-- Under the `Multiplicative` wrapper, `n`-th powers are exactly additive
 `n`-fold multiples. -/

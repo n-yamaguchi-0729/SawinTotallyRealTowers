@@ -46,18 +46,18 @@ noncomputable def narrowFiniteConductorRayClassGroupToQuotient
     (H : ConductorialSubgroup K) :
     RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) →*
-      NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1 :=
+      NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val :=
   QuotientGroup.map
     (RayClass.Modulus.congruenceSubgroup
       (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor))
-    H.1
+    H.val
     (MonoidHom.id _)
     (show
       RayClass.Modulus.congruenceSubgroup
           (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) ≤
-        Subgroup.comap (MonoidHom.id _) H.1 from by
+        Subgroup.comap (MonoidHom.id _) H.val from by
       intro x hx
-      change x ∈ H.1
+      change x ∈ H.val
       exact H.narrowFiniteConductor_isDefiningModulus hx)
 
 /-- The exact narrow finite conductor quotient map preserves every
@@ -70,7 +70,7 @@ theorem narrowFiniteConductorRayClassGroupToQuotient_mk
       (QuotientGroup.mk'
           (RayClass.Modulus.congruenceSubgroup
             (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) c) =
-      QuotientGroup.mk' H.1 c :=
+      QuotientGroup.mk' H.val c :=
   rfl
 
 /-- The exact narrow finite conductor ray-class map onto `C_K / H` is
@@ -80,7 +80,7 @@ theorem narrowFiniteConductorRayClassGroupToQuotient_surjective
     Function.Surjective H.narrowFiniteConductorRayClassGroupToQuotient := by
   intro q
   obtain ⟨c, rfl⟩ :=
-    QuotientGroup.mk'_surjective H.1 q
+    QuotientGroup.mk'_surjective H.val q
   exact
     ⟨QuotientGroup.mk'
         (RayClass.Modulus.congruenceSubgroup
@@ -96,12 +96,12 @@ theorem narrowFiniteConductorRayClassGroupToQuotient_ker
         (QuotientGroup.mk'
           (RayClass.Modulus.congruenceSubgroup
             (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)))
-        H.1 := by
+        H.val := by
   unfold narrowFiniteConductorRayClassGroupToQuotient
   let N :=
     RayClass.Modulus.congruenceSubgroup
       (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)
-  let M := H.1
+  let M := H.val
   change
     (QuotientGroup.map N M (MonoidHom.id (NumberField.IdeleClassGroup (𝓞 K) K)) _).ker =
       Subgroup.map (QuotientGroup.mk' N) M
@@ -122,8 +122,8 @@ noncomputable def
           (QuotientGroup.mk'
             (RayClass.Modulus.congruenceSubgroup
               (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)))
-          H.1) ≃*
-      NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1 :=
+          H.val) ≃*
+      NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val :=
   (QuotientGroup.quotientMulEquivOfEq
       H.narrowFiniteConductorRayClassGroupToQuotient_ker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective
@@ -143,8 +143,8 @@ theorem
             (QuotientGroup.mk'
               (RayClass.Modulus.congruenceSubgroup
                 (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)))
-            H.1) *
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1) := by
+            H.val) *
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val) := by
   let f := H.narrowFiniteConductorRayClassGroupToQuotient
   have hf : Function.Surjective f :=
     H.narrowFiniteConductorRayClassGroupToQuotient_surjective
@@ -157,7 +157,7 @@ theorem
     _ = Nat.card (MonoidHom.ker f) * Nat.card f.range := by
       rw [Subgroup.index_ker f]
     _ = Nat.card (MonoidHom.ker f) *
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1) := by
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val) := by
       rw [f.range_eq_top_of_surjective hf, Subgroup.card_top]
     _ =
         Nat.card
@@ -165,15 +165,15 @@ theorem
               (QuotientGroup.mk'
                 (RayClass.Modulus.congruenceSubgroup
                   (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)))
-              H.1) *
-          Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1) := by
+              H.val) *
+          Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val) := by
       rw [H.narrowFiniteConductorRayClassGroupToQuotient_ker]
 
 /-- The order of `C_K / H` divides the ray class number at the exact
 narrow finite conductor of `H`. -/
 theorem ideleClassQuotient_card_dvd_narrowFiniteConductorRayClassGroup_card
     (H : ConductorialSubgroup K) :
-      Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1) ∣
+      Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val) ∣
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) := by
   simpa only [Subgroup.index_eq_card] using
@@ -186,7 +186,7 @@ theorem narrowFiniteConductorRayClassGroupToQuotient_injective_iff_card_eq
     Function.Injective H.narrowFiniteConductorRayClassGroupToQuotient ↔
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1) := by
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val) := by
   let f := H.narrowFiniteConductorRayClassGroupToQuotient
   have hfSurjective : Function.Surjective f :=
     H.narrowFiniteConductorRayClassGroupToQuotient_surjective
@@ -208,10 +208,10 @@ noncomputable def narrowFiniteConductorRayClassGroupEquivQuotientOfCardEq
     (hcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1)) :
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val)) :
     RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) ≃*
-      NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1 :=
+      NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val :=
   MulEquiv.ofBijective
     H.narrowFiniteConductorRayClassGroupToQuotient
     ⟨H.narrowFiniteConductorRayClassGroupToQuotient_injective_iff_card_eq.2
@@ -226,14 +226,14 @@ theorem narrowFiniteConductorRayClassGroupEquivQuotientOfCardEq_mk
     (hcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val))
     (c : NumberField.IdeleClassGroup (𝓞 K) K) :
     H.narrowFiniteConductorRayClassGroupEquivQuotientOfCardEq
         hcard
       (QuotientGroup.mk'
           (RayClass.Modulus.congruenceSubgroup
             (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) c) =
-      QuotientGroup.mk' H.1 c :=
+      QuotientGroup.mk' H.val c :=
   rfl
 
 /-- A conductorial subgroup is exactly the congruence subgroup at its
@@ -242,11 +242,11 @@ narrow finite conductor ray class number. -/
 theorem
     subgroup_eq_narrowFiniteConductorCongruenceSubgroup_iff_rayClassGroup_card_eq_quotient_card
     (H : ConductorialSubgroup K) :
-    H.1 = RayClass.Modulus.congruenceSubgroup
+    H.val = RayClass.Modulus.congruenceSubgroup
       (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) ↔
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1) := by
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val) := by
   constructor
   · intro hH
     calc
@@ -255,10 +255,10 @@ theorem
           (RayClass.Modulus.congruenceSubgroup
             (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)).index :=
         (Subgroup.index_eq_card _).symm
-      _ = H.1.index := by
+      _ = H.val.index := by
         rw [← hH]
-      _ = Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1) :=
-        Subgroup.index_eq_card H.1
+      _ = Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val) :=
+        Subgroup.index_eq_card H.val
   · intro hcard
     let f := H.narrowFiniteConductorRayClassGroupToQuotient
     have hfInjective : Function.Injective f :=
@@ -272,7 +272,7 @@ theorem
                 (RayClass.Modulus.congruenceSubgroup
                   (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) c) =
             1 := by
-        change QuotientGroup.mk' H.1 c = 1
+        change QuotientGroup.mk' H.val c = 1
         exact (QuotientGroup.eq_one_iff _).2 hc
       have hcOne :
           QuotientGroup.mk'
@@ -293,14 +293,14 @@ theorem
     (hHcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val))
     (hJcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite J.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ J.1)) :
-    H.1 = J.1 := by
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ J.val)) :
+    H.val = J.val := by
   calc
-    H.1 = RayClass.Modulus.congruenceSubgroup
+    H.val = RayClass.Modulus.congruenceSubgroup
       (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) :=
      H.subgroup_eq_narrowFiniteConductorCongruenceSubgroup_iff_rayClassGroup_card_eq_quotient_card.2
         hHcard
@@ -310,7 +310,7 @@ theorem
         (fun f => RayClass.Modulus.congruenceSubgroup
           (RayClass.Modulus.narrowOfFinite f))
         hconductor
-    _ = J.1 :=
+    _ = J.val :=
       (
      J.subgroup_eq_narrowFiniteConductorCongruenceSubgroup_iff_rayClassGroup_card_eq_quotient_card.2
         hJcard).symm
@@ -323,13 +323,13 @@ def ideleClassQuotientEquivOfNarrowFiniteConductorsEqOfRayClassGroupCardsEqQuoti
     (hHcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val))
     (hJcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite J.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ J.1)) :
-    (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1) ≃*
-      (NumberField.IdeleClassGroup (𝓞 K) K ⧸ J.1) :=
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ J.val)) :
+    (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val) ≃*
+      (NumberField.IdeleClassGroup (𝓞 K) K ⧸ J.val) :=
   QuotientGroup.quotientMulEquivOfEq
     (H.subgroups_eq_of_narrowFiniteConductors_eq_of_rayClassGroup_cards_eq_quotient_cards
       J hconductor hHcard hJcard)
@@ -344,16 +344,16 @@ theorem
     (hHcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val))
     (hJcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite J.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ J.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ J.val))
     (c : NumberField.IdeleClassGroup (𝓞 K) K) :
     H.ideleClassQuotientEquivOfNarrowFiniteConductorsEqOfRayClassGroupCardsEqQuotientCards
         J hconductor hHcard hJcard
-        (QuotientGroup.mk' H.1 c) =
-      QuotientGroup.mk' J.1 c :=
+        (QuotientGroup.mk' H.val c) =
+      QuotientGroup.mk' J.val c :=
   rfl
 
 end ConductorialSubgroup

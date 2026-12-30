@@ -115,13 +115,13 @@ ultrametric distance. -/
 theorem localizedCompletionIsUltrametricDist
     (hvKna : IsNonarchimedean (vK : K → ℝ)) :
     IsUltrametricDist (LocalizedCompletion vK w) := by
-  let hw : IsNonarchimedean (w.1 : L → ℝ) :=
+  let hw : IsNonarchimedean (w.val : L → ℝ) :=
     absoluteValueExtension_isNonarchimedean
       vK hvKna w
-  let : IsUltrametricDist w.1.Completion :=
+  let : IsUltrametricDist w.val.Completion :=
     IsUltrametricDist.isUltrametricDist_of_isNonarchimedean_norm
       (AbsoluteValue.completionAbsoluteValue_isNonarchimedean
-        w.1 hw)
+        w.val hw)
   infer_instance
 
 /-- The norm-induced valued-field structure on the chosen algebraic
@@ -176,11 +176,11 @@ This is the concrete Henselian source of the local integer-ring action. -/
 theorem localizedCompletion_integerRing_eq_integralClosure
     (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ)) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Valued vK.Completion ℝ≥0 :=
       finitePlaceCompletionValued vK hvKna
     let _ : ValuativeRel vK.Completion :=
@@ -198,7 +198,7 @@ theorem localizedCompletion_integerRing_eq_integralClosure
   let aC := AbsoluteValue.completionAbsoluteValue vK
   let bE :=
     AbsoluteValue.algebraicLocalizationAbsoluteValue
-      vK w.1 w.2
+      vK w.val w.property
   let haC :
       LubinTate.Valuations.NonarchimedeanAbsoluteValue aC :=
     (AbsoluteValue.isNonarchimedean_iff_bounded_nat aC).1
@@ -213,7 +213,7 @@ theorem localizedCompletion_integerRing_eq_integralClosure
           vK hvKna)
         ⟨bE,
           AbsoluteValue.algebraicLocalizationAbsoluteValue_extends
-            vK w.1 w.2⟩)
+            vK w.val w.property⟩)
   let va := absoluteValueExponentialValuation aC haC
   let vb := absoluteValueExponentialValuation bE hbE
   let : Module.Finite vK.Completion
@@ -282,7 +282,7 @@ theorem localizedCompletion_integerRing_eq_integralClosure
     absoluteValueExponentialValuation_extends
       aC bE haC hbE
       (AbsoluteValue.algebraicLocalizationAbsoluteValue_extends
-        vK w.1 w.2)
+        vK w.val w.property)
   let W :=
     LubinTate.Valuations.exponentialValuationSubringAsValuationSubring va
   have hclosure :=
@@ -334,11 +334,11 @@ actual integral closure of the norm-defined completed-base integer ring. -/
 theorem localizedCompletionIsIntegralClosure
     (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ)) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Valued vK.Completion ℝ≥0 :=
       finitePlaceCompletionValued vK hvKna
     let _ : ValuativeRel vK.Completion :=
@@ -380,11 +380,11 @@ omit [NumberField K] [NumberField L] [FiniteDimensional K L]
 chosen localization form an extension pair. -/
 theorem localizedCompletionValuationHasExtension
     (hvKna : IsNonarchimedean (vK : K → ℝ)) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Valued vK.Completion ℝ≥0 :=
       finitePlaceCompletionValued vK hvKna
     let _ : ValuativeRel vK.Completion :=
@@ -408,10 +408,10 @@ theorem localizedCompletionValuationHasExtension
   rw [Subring.mem_comap, hlocal, hbase]
   have h :=
     AbsoluteValue.algebraicLocalizationAbsoluteValue_extends
-      vK w.1 w.2 x
+      vK w.val w.property x
   change
     AbsoluteValue.algebraicLocalizationAbsoluteValue
-          vK w.1 w.2
+          vK w.val w.property
           (algebraMap vK.Completion
             (LocalizedCompletion vK w) x) ≤ 1 ↔
       AbsoluteValue.completionAbsoluteValue vK x ≤ 1
@@ -423,11 +423,11 @@ on valuation rings supplied by `Valuation.HasExtension`. -/
 theorem localizedCompletionIsIntegralClosureWithExtension
     (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ)) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Valued vK.Completion ℝ≥0 :=
       finitePlaceCompletionValued vK hvKna
     let _ : ValuativeRel vK.Completion :=

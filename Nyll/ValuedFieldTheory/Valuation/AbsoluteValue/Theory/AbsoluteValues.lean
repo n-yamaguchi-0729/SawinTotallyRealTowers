@@ -304,8 +304,8 @@ theorem absoluteValueApproximation_sum_sub
             refine Finset.sum_congr rfl ?_
             intro j _
             by_cases hji : j = i
-            · simp [hji, mul_sub]
-            · simp [hji]
+            · simp only [hji, ↓reduceIte, mul_sub, mul_one]
+            · simp only [hji, ↓reduceIte, sub_zero]
 
 /-- The finite-sum estimate in the weak approximation theorem, after the bump
 functions have been chosen with errors already weighted by the coefficients. -/
@@ -343,7 +343,7 @@ theorem absoluteValueApproximation_from_weighted_bump_family
       (∑ j, v i (if j = i then a j * (e j - 1) else a j * e j))
           ≤ ∑ _j : ι, δ := hterms_le
       _ = (Fintype.card ι : ℝ) * δ := by
-            simp [Finset.sum_const, nsmul_eq_mul]
+            simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ < ε := hεδ
   calc
     v i (x - a i)

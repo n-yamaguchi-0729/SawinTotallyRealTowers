@@ -122,7 +122,7 @@ theorem residueAbsoluteFrobenius_algebraicClosure_injective :
   simp only [toAdd_ofAdd] at hcoordinate
   change zHatReduction (Module.finrank k E) Module.finrank_pos z.toAdd =
     zHatReduction (Module.finrank k E) Module.finrank_pos w.toAdd at hcoordinate
-  have hdiv : n ∣ Module.finrank k E := by simp [hdegree]
+  have hdiv : n ∣ Module.finrank k E := by simp only [hdegree, dvd_refl]
   have hcast := congrArg (ZMod.castHom hdiv (ZMod n)) hcoordinate
   rw [zHatReduction_transition hn Module.finrank_pos hdiv z.toAdd,
     zHatReduction_transition hn Module.finrank_pos hdiv w.toAdd] at hcast
@@ -227,7 +227,7 @@ Frobenius coordinates, as a continuous surjective homomorphism
 `Gal(k̄/k) → ℤ̂`. -/
 noncomputable def residueAbsoluteDegree :
     Field.absoluteGaloisGroup k →ₜ* ZHatMul :=
-  ContinuousMonoidHom.toContinuousMonoidHom
+  ContinuousMonoidHom.ofClass
     (residueAbsoluteFrobeniusEquiv k).symm
 
 /-- The degree map is normalized by sending arithmetic Frobenius to `1`. -/

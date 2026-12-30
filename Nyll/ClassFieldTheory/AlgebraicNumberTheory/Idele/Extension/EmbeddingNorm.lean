@@ -153,7 +153,7 @@ noncomputable def cosetEquivEmbedding
   right_inv f :=
     restrict_liftSubextensionEmbedding f
   left_inv q := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro σ
     apply QuotientGroup.eq.mpr
     change

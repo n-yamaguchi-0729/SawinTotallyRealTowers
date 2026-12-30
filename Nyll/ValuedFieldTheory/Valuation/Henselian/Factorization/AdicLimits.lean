@@ -131,19 +131,14 @@ theorem henselFactorization_exists_limitPolynomial_of_bounded_coeffLimits
     ∃ P : R[X], P.natDegree ≤ N ∧
       ∀ n i : ℕ, (Pseq n - P).coeff i ∈ I ^ n := by
   classical
-  let L : ℕ → R :=
-    fun i =>
-      Classical.choose
-        (henselFactorization_exists_adicCoeffLimit (I := I) (hcauchy i))
+  obtain ⟨L, hL⟩ := Classical.axiomOfChoice (fun i : ℕ =>
+    henselFactorization_exists_adicCoeffLimit (I := I) (hcauchy i))
   let P : R[X] := henselFactorization_polyOfLimitCoeffs N L
   refine ⟨P, henselFactorization_polyOfLimitCoeffs_natDegree_le N L, ?_⟩
   intro n i
   by_cases hi : i ≤ N
-  · have hlim :=
-      Classical.choose_spec
-        (henselFactorization_exists_adicCoeffLimit (I := I) (hcauchy i)) n
-    simpa [P, L, Polynomial.coeff_sub,
-      henselFactorization_polyOfLimitCoeffs_coeff_of_le (c := L) hi] using hlim
+  · simpa only [P, Polynomial.coeff_sub,
+      henselFactorization_polyOfLimitCoeffs_coeff_of_le (c := L) hi] using hL i n
   · have hlt : N < i := Nat.lt_of_not_ge hi
     have hseq : (Pseq n).coeff i = 0 :=
       Polynomial.coeff_eq_zero_of_natDegree_lt

@@ -45,7 +45,12 @@ theorem valuation_coeff_prod_X_sub_C_le_pow_card
       B ^ s.card := by
   induction s using Multiset.induction_on generalizing i with
   | empty =>
-      cases i <;> simp [Polynomial.coeff_one]
+      rw [Multiset.map_zero, Multiset.prod_zero, Multiset.card_zero, pow_zero,
+        Polynomial.coeff_one]
+      split
+      · rw [map_one]
+      · rw [map_zero]
+        exact zero_le_one
   | @cons α s ih =>
       have hα : w α ≤ B := hs α (Multiset.mem_cons_self α s)
       have hs' : ∀ β ∈ s, w β ≤ B := by
@@ -56,7 +61,7 @@ theorem valuation_coeff_prod_X_sub_C_le_pow_card
         calc
           B ^ s.card = B ^ s.card * 1 := (mul_one _).symm
           _ ≤ B ^ s.card * B := by
-            simpa [mul_comm] using mul_le_mul_right hB (B ^ s.card)
+            simpa only [mul_one, mul_comm] using mul_le_mul_right hB (B ^ s.card)
       simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons]
       cases i with
       | zero =>
@@ -67,7 +72,8 @@ theorem valuation_coeff_prod_X_sub_C_le_pow_card
                 w α *
                   w (((s.map (fun β =>
                     Polynomial.X - Polynomial.C β)).prod).coeff 0) := by
-              simp [Polynomial.coeff_zero_eq_eval_zero]
+              simp only [coeff_zero_eq_eval_zero, eval_mul, eval_sub, eval_X, eval_C, zero_sub,
+                neg_mul, Valuation.map_neg, map_mul]
             _ ≤ B * B ^ s.card := mul_le_mul' hα hq
             _ = B ^ (s.card + 1) := by
               rw [pow_succ]
@@ -152,13 +158,13 @@ theorem valuation_esymm_le_pow
           exact zero_le
   | @cons a s ih =>
       cases n with
-      | zero => simp [Multiset.esymm]
+      | zero => rw [Multiset.esymm_zero, w.map_one, pow_zero]
       | succ n =>
           rw [show n + 1 = n.succ by rfl, esymm_cons_succ]
           apply le_trans (w.map_add _ _) (max_le ?_ ?_)
           · exact ih (fun b hb => hs b (Multiset.mem_cons_of_mem hb)) (n + 1)
           · rw [w.map_mul, pow_succ]
-            simpa [mul_comm] using
+            simpa only [mul_comm] using
               (mul_le_mul' (hs a (Multiset.mem_cons_self a s))
                 (ih (fun b hb => hs b (Multiset.mem_cons_of_mem hb)) n))
 
@@ -174,7 +180,7 @@ theorem valuation_esymm_lt_pow
       obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
       rw [Multiset.esymm, Multiset.powersetCard_zero_right,
         Multiset.map_zero, Multiset.sum_zero, w.map_zero]
-      exact (zero_lt_iff).2 (pow_ne_zero (n + 1) ht)
+      exact (pos_iff_ne_zero).2 (pow_ne_zero (n + 1) ht)
   | @cons a s ih =>
       obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
       change w ((a ::ₘ s).esymm (n + 1)) < t ^ (n + 1)
@@ -182,11 +188,11 @@ theorem valuation_esymm_lt_pow
       apply w.map_add_lt
       · exact ih (fun b hb => hs b (Multiset.mem_cons_of_mem hb)) (Nat.succ_pos n)
       · rw [w.map_mul, pow_succ]
-        simpa [mul_comm] using
+        simpa only [mul_comm] using
           (mul_lt_mul_of_nonneg_of_pos (hs a (Multiset.mem_cons_self a s))
             (valuation_esymm_le_pow w t s
               (fun b hb => (hs b (Multiset.mem_cons_of_mem hb)).le) n)
-            (zero_le : 0 ≤ w a) ((zero_lt_iff).2 (pow_ne_zero n ht)))
+            (zero_le : 0 ≤ w a) ((pos_iff_ne_zero).2 (pow_ne_zero n ht)))
 
 /-- If every entry has value at most one and one entry has value below one,
 then the product has value below one. -/
@@ -205,7 +211,7 @@ theorem valuation_multiset_prod_lt_one_of_mem_lt_one
     | empty => simp only [Multiset.prod_zero, map_one, le_refl]
     | @cons b u ih =>
         rw [Multiset.prod_cons, w.map_mul]
-        simpa using mul_le_mul' (hu b (Multiset.mem_cons_self b u))
+        simpa only [mul_one] using mul_le_mul' (hu b (Multiset.mem_cons_self b u))
           (ih (fun c hc => hu c (Multiset.mem_cons_of_mem hc)))
   have htprod : w t.prod ≤ 1 :=
     hprodle t (fun b hb => hs b (Multiset.mem_cons_of_mem hb))
@@ -231,9 +237,9 @@ theorem valuation_esymm_eq_pow_card_add_of_eq_of_lt
     | empty =>
         intro _
         constructor
-        · simp [Multiset.esymm]
+        · rw [Multiset.card_zero, Multiset.esymm_zero, w.map_one, pow_zero]
         · intro n hn
-          simpa using valuation_esymm_lt_pow w t ht slt hslt hn
+          simpa only [Multiset.zero_add] using valuation_esymm_lt_pow w t ht slt hslt hn
     | @cons a s ih =>
         intro hs
         have ha : w a = t := hs a (Multiset.mem_cons_self a s)
@@ -266,7 +272,7 @@ theorem valuation_esymm_eq_pow_card_add_of_eq_of_lt
           · rw [w.map_mul, ha, pow_succ]
             conv_rhs => rw [mul_comm]
             exact mul_lt_mul_of_pos_of_nonneg le_rfl (hlt m (by omega))
-              ((zero_lt_iff).2 ht) (zero_le : 0 ≤ t ^ m)
+              ((pos_iff_ne_zero).2 ht) (zero_le : 0 ≤ t ^ m)
   exact (hstrong seq hseq).1
 
 open _root_.AlgebraicNumberTheory.Valuations in
@@ -315,7 +321,8 @@ theorem valuation_coeff_prod_X_sub_C_lt_coeff_zero_of_one_lt
       w (((s.map (fun α => Polynomial.X - Polynomial.C α)).prod).coeff 0) := by
   induction s using Multiset.induction_on generalizing j with
   | empty =>
-      simp [Polynomial.coeff_one, Nat.ne_of_gt hj]
+      simp only [Multiset.map_zero, Multiset.prod_zero, coeff_one, Nat.ne_of_gt hj, ↓reduceIte,
+        map_zero, AddMonoidAlgebra.coeff_one_zero, map_one, zero_lt_one]
   | @cons α s ih =>
       have hα : 1 < w α := hs α (Multiset.mem_cons_self α s)
       have hs' : ∀ β ∈ s, 1 < w β := by
@@ -331,12 +338,13 @@ theorem valuation_coeff_prod_X_sub_C_lt_coeff_zero_of_one_lt
           have hβne : β ≠ 0 := by
             intro h
             subst β
-            simpa using hs' 0 hβ
+            simpa only [map_zero, not_lt_zero] using hs' 0 hβ
           exact hβne (neg_eq_zero.mp hβzero)
         dsimp [q]
         rw [Polynomial.coeff_zero_eq_eval_zero,
           Polynomial.eval_multiset_prod]
-        simpa using hprod
+        simpa only [Multiset.map_map, Function.comp_apply, eval_sub, eval_X, eval_C, zero_sub]
+          using hprod
       have hqzeroPos : 0 < w (q.coeff 0) :=
         (Valuation.pos_iff w).2 hqzero
       cases j with
@@ -367,10 +375,12 @@ theorem valuation_coeff_prod_X_sub_C_lt_coeff_zero_of_one_lt
               w (q.coeff k - α * q.coeff (k + 1)) ≤
                   max (w (q.coeff k))
                     (w (-α * q.coeff (k + 1))) := by
-                      simpa [sub_eq_add_neg] using hadd
+                      simpa only [sub_eq_add_neg, neg_mul, Valuation.map_neg, map_mul,
+                        le_max_iff] using hadd
               _ < w α * w (q.coeff 0) :=
                 max_lt hfirst (hneg.trans_lt hsecond)
-          simpa [q, Polynomial.coeff_zero_eq_eval_zero, w.map_mul] using hcoeff
+          simpa only [coeff_zero_eq_eval_zero, eval_mul, eval_sub, eval_X, eval_C,
+            zero_sub, neg_mul, Valuation.map_neg, w.map_mul, gt_iff_lt, q] using hcoeff
 
 
 
@@ -391,7 +401,7 @@ theorem residue_root_of_integral_root
           (B.valuation_le_one_iff _).1
             ((Valuation.HasExtension.val_map_le_one_iff
               V.valuation B.valuation (x : K)).2
-                ((V.valuation_le_one_iff (x : K)).2 x.2))⟩
+                ((V.valuation_le_one_iff (x : K)).2 x.property))⟩
       map_zero' := Subtype.ext (map_zero (algebraMap K L))
       map_one' := Subtype.ext (map_one (algebraMap K L))
       map_add' x y := Subtype.ext (map_add (algebraMap K L) (x : K) (y : K))
@@ -417,7 +427,7 @@ theorem residue_root_of_integral_root
       ext x
       rfl
     rw [hcomp]
-    simpa [Polynomial.eval₂_eq_eval_map, Polynomial.map_map] using hroot
+    simpa only [eval₂_eq_eval_map, map_map, IsRoot.def] using hroot
   let ρ : IsLocalRing.ResidueField V →+* IsLocalRing.ResidueField B :=
     IsLocalRing.ResidueField.map (algebraMap V B)
   refine ⟨ρ, ?_⟩
@@ -430,6 +440,123 @@ theorem residue_root_of_integral_root
   rw [← Polynomial.eval₂_map]
   rw [Polynomial.eval₂_at_apply]
   rw [← Polynomial.eval₂_eq_eval_map, hrootB, map_zero]
+
+private theorem exists_mixed_residual_minpoly_of_bounded_conjugates
+    {K L : Type*} [Field K] [Field L] [Algebra K L] [Normal K L]
+    (V : ValuationSubring K) (B : ValuationSubring L)
+    [V.valuation.HasExtension B.valuation]
+    {z zγ : L} (hzval : B.valuation z = 1) (hzγval : B.valuation zγ < 1)
+    (σ : L ≃ₐ[K] L) (hσz : σ zγ = z)
+    (hbound : ∀ τ : L ≃ₐ[K] L, B.valuation (τ z) ≤ 1) :
+    ∃ Q : Polynomial V,
+      Q.Monic ∧ Irreducible (Q.map V.subtype) ∧
+        (Q.map (IsLocalRing.residue V)).coeff 0 = 0 ∧
+          ∃ (ρ : IsLocalRing.ResidueField V →+*
+              IsLocalRing.ResidueField B)
+            (b : IsLocalRing.ResidueField B),
+            b ≠ 0 ∧ ((Q.map (IsLocalRing.residue V)).map ρ).IsRoot b := by
+  classical
+  let q : Polynomial K := minpoly K z
+  have hzint : IsIntegral K z :=
+    (Algebra.IsAlgebraic.isAlgebraic z).isIntegral
+  have hqmonic : q.Monic := minpoly.monic hzint
+  have hqirr : Irreducible q := minpoly.irreducible hzint
+  have hqsplit : (q.map (algebraMap K L)).Splits :=
+    Normal.splits (inferInstance : Normal K L) z
+  have hq0 : q ≠ 0 := hqirr.ne_zero
+  have hqmap0 : q.map (algebraMap K L) ≠ 0 :=
+    (Polynomial.map_ne_zero_iff (algebraMap K L).injective).2 hq0
+  have hqz : (q.map (algebraMap K L)).IsRoot z := by
+    simpa only [IsRoot.def, eval_map_algebraMap, aeval_def] using minpoly.aeval K z
+  have hqzγ : (q.map (algebraMap K L)).IsRoot zγ := by
+    have hminσ : minpoly K (σ zγ) = minpoly K zγ := minpoly.algEquiv_eq σ zγ
+    have hminzγ : minpoly K zγ = q := by
+      rw [← hminσ, hσz]
+    simpa only [IsRoot.def, eval_map_algebraMap, aeval_def, hminzγ] using minpoly.aeval K zγ
+  let qroots : Multiset L := (q.map (algebraMap K L)).roots
+  have hqrootsBound : ∀ δ ∈ qroots, B.valuation δ ≤ 1 := by
+    intro δ hδ
+    have hδeval : (aeval δ) q = 0 := by
+      simpa only [aeval_def, IsRoot.def, eval_map_algebraMap] using
+        (Polynomial.mem_roots hqmap0).1 hδ
+    have hminδ : minpoly K δ = minpoly K z := by
+      have h := minpoly.eq_of_irreducible hqirr hδeval
+      simpa only [hqmonic, Monic.leadingCoeff, inv_one, map_one, mul_one] using h.symm
+    obtain ⟨τ, hτ⟩ := (Normal.minpoly_eq_iff_mem_orbit L).1 hminδ
+    rw [← show τ z = δ from hτ]
+    exact hbound τ
+  have hqprod : q.map (algebraMap K L) =
+      (qroots.map (fun x => Polynomial.X - Polynomial.C x)).prod := by
+    calc
+      q.map (algebraMap K L) =
+          Polynomial.C (q.map (algebraMap K L)).leadingCoeff *
+            (qroots.map (fun x => Polynomial.X - Polynomial.C x)).prod :=
+        hqsplit.eq_prod_roots
+      _ = (qroots.map (fun x => Polynomial.X - Polynomial.C x)).prod := by
+        rw [(hqmonic.map (algebraMap K L)), Polynomial.C_1, one_mul]
+  have hqlifts : q ∈ Polynomial.lifts V.subtype := by
+    rw [Polynomial.lifts_iff_coeff_lifts]
+    intro i
+    refine ⟨⟨q.coeff i, (V.valuation_le_one_iff _).mp ?_⟩, rfl⟩
+    apply (Valuation.HasExtension.val_map_le_one_iff V.valuation B.valuation _).mp
+    rw [← Polynomial.coeff_map, hqprod]
+    simpa only [one_pow] using valuation_coeff_prod_X_sub_C_le_pow_card
+      B.valuation 1 le_rfl qroots hqrootsBound i
+  rcases Polynomial.lifts_and_natDegree_eq_and_monic
+      (f := V.subtype) hqlifts hqmonic with
+    ⟨Q, hQmap, _hQdegree, hQmonic⟩
+  have hQirr : Irreducible (Q.map V.subtype) := by
+    rw [hQmap]
+    exact hqirr
+  have hzγmem : zγ ∈ qroots := (Polynomial.mem_roots hqmap0).2 hqzγ
+  have hqconstTarget : B.valuation (algebraMap K L (q.coeff 0)) < 1 := by
+    have hprodlt := valuation_multiset_prod_lt_one_of_mem_lt_one
+      B.valuation qroots hzγmem hzγval hqrootsBound
+    have hconst := hqsplit.coeff_zero_eq_leadingCoeff_mul_prod_roots
+    have hlead : (q.map (algebraMap K L)).leadingCoeff = 1 :=
+      hqmonic.map (algebraMap K L)
+    calc
+      B.valuation (algebraMap K L (q.coeff 0)) =
+          B.valuation ((q.map (algebraMap K L)).coeff 0) := by
+        rw [Polynomial.coeff_map]
+      _ = B.valuation
+          (((-1) ^ (q.map (algebraMap K L)).natDegree) *
+            (q.map (algebraMap K L)).leadingCoeff * qroots.prod) := by
+        rw [hconst]
+      _ = B.valuation qroots.prod := by
+        rw [hlead, mul_one, map_mul, map_pow, B.valuation.map_neg,
+          map_one, one_pow, one_mul]
+      _ < 1 := hprodlt
+  have hqconstBase : V.valuation (q.coeff 0) < 1 :=
+    (Valuation.HasExtension.val_map_lt_one_iff
+      V.valuation B.valuation (q.coeff 0)).mp hqconstTarget
+  have hQconstMax : Q.coeff 0 ∈ IsLocalRing.maximalIdeal V := by
+    apply (V.valuation_lt_one_iff (Q.coeff 0)).mpr
+    have hcoeff := congrArg (fun f : Polynomial K => f.coeff 0) hQmap
+    change (Q.map V.subtype).coeff 0 = q.coeff 0 at hcoeff
+    rw [Polynomial.coeff_map] at hcoeff
+    change (Q.coeff 0 : K) = q.coeff 0 at hcoeff
+    rw [hcoeff]
+    exact hqconstBase
+  have hQbarConst : (Q.map (IsLocalRing.residue V)).coeff 0 = 0 := by
+    rw [Polynomial.coeff_map]
+    exact (IsLocalRing.residue_eq_zero_iff (Q.coeff 0)).2 hQconstMax
+  have hzle : B.valuation z ≤ 1 := hzval.le
+  have hrootQ : ((Q.map V.subtype).map (algebraMap K L)).IsRoot z := by
+    rw [hQmap]
+    exact hqz
+  obtain ⟨ρ, hrootBar⟩ := residue_root_of_integral_root
+    V B hzle hrootQ
+  let zB : B := ⟨z, (B.valuation_le_one_iff z).1 hzle⟩
+  let zbar : IsLocalRing.ResidueField B := IsLocalRing.residue B zB
+  have hzBunit : IsUnit zB := by
+    apply (B.valuation_eq_one_iff zB).mpr
+    exact hzval
+  have hzbar0 : zbar ≠ 0 :=
+    (IsLocalRing.residue_ne_zero_iff_isUnit zB).2 hzBunit
+  refine ⟨Q, hQmonic, hQirr, hQbarConst, ρ, zbar, hzbar0, ?_⟩
+  simpa only [IsRoot.def] using hrootBar
+
 
 theorem exists_mixed_residual_minpoly_of_irreducible_roots_unequal
     {K L : Type*} [Field K] [Field L] [Algebra K L] [Normal K L]
@@ -480,9 +607,8 @@ theorem exists_mixed_residual_minpoly_of_irreducible_roots_unequal
   have ht0 : t ≠ 0 := ne_of_gt htpos
   let seq : Multiset L := roots.filter (fun x => B.valuation x = t)
   let slt : Multiset L := roots.filter (fun x => B.valuation x ≠ t)
-  have hpart : seq + slt = roots := by
-    simpa [seq, slt] using
-      (Multiset.filter_add_not (fun x => B.valuation x = t) roots)
+  have hpart : seq + slt = roots :=
+    (Multiset.filter_add_not (fun x => B.valuation x = t) roots)
   have hseq : ∀ x ∈ seq, B.valuation x = t := by
     intro x hx
     exact (Multiset.mem_filter.mp hx).2
@@ -493,7 +619,7 @@ theorem exists_mixed_residual_minpoly_of_irreducible_roots_unequal
   let r : ℕ := seq.card
   have hrpos : 0 < r := by
     have : amax ∈ seq := by
-      simp [seq, t, hamax]
+      simp only [Multiset.mem_filter, hamax, and_self, seq, t]
     exact Multiset.card_pos.mpr (by
       intro hzero
       rw [hzero] at this
@@ -538,7 +664,7 @@ theorem exists_mixed_residual_minpoly_of_irreducible_roots_unequal
     intro hzero
     have := congrArg B.valuation hzero
     rw [hmapaVal] at this
-    simp [pow_ne_zero _ ht0] at this
+    simp only [map_zero, pow_ne_zero _ ht0] at this
   let z : L := amax ^ r / algebraMap K L a
   let zγ : L := γ ^ r / algebraMap K L a
   have hzval : B.valuation z = 1 := by
@@ -550,148 +676,35 @@ theorem exists_mixed_residual_minpoly_of_irreducible_roots_unequal
   have hzγval : B.valuation zγ < 1 := by
     dsimp [zγ]
     rw [B.valuation.map_div, B.valuation.map_pow, hmapaVal]
-    exact (div_lt_one₀ ((zero_lt_iff).2 (pow_ne_zero r ht0))).2 hγpow
+    exact (div_lt_one₀ ((pos_iff_ne_zero).2 (pow_ne_zero r ht0))).2 hγpow
   have hamaxEval : (aeval amax) p = 0 := by
-    simpa [aeval_def, F, roots] using (Polynomial.mem_roots hF0).1 hamax
+    simpa only [F, aeval_def, IsRoot.def, eval_map_algebraMap] using
+      (Polynomial.mem_roots hF0).1 hamax
   have hγEval : (aeval γ) p = 0 := by
-    simpa [aeval_def, F, roots] using (Polynomial.mem_roots hF0).1 hγ
+    simpa only [F, aeval_def, IsRoot.def, eval_map_algebraMap] using
+      (Polynomial.mem_roots hF0).1 hγ
   have hminRoots : minpoly K amax = minpoly K γ := by
     rw [← minpoly.eq_of_irreducible hp hamaxEval,
       ← minpoly.eq_of_irreducible hp hγEval]
   obtain ⟨σ, hσ⟩ := (Normal.minpoly_eq_iff_mem_orbit L).1 hminRoots
   have hσz : σ zγ = z := by
     have hσγ : σ γ = amax := hσ
-    simp [zγ, z, hσγ]
-  let q : Polynomial K := minpoly K z
-  have hzint : IsIntegral K z :=
-    (Algebra.IsAlgebraic.isAlgebraic z).isIntegral
-  have hqmonic : q.Monic := minpoly.monic hzint
-  have hqirr : Irreducible q := minpoly.irreducible hzint
-  have hqsplit : (q.map (algebraMap K L)).Splits :=
-    Normal.splits (inferInstance : Normal K L) z
-  have hq0 : q ≠ 0 := hqirr.ne_zero
-  have hqmap0 : q.map (algebraMap K L) ≠ 0 :=
-    (Polynomial.map_ne_zero_iff (algebraMap K L).injective).2 hq0
-  have hqz : (q.map (algebraMap K L)).IsRoot z := by
-    simpa [q, aeval_def] using minpoly.aeval K z
-  have hqzγ : (q.map (algebraMap K L)).IsRoot zγ := by
-    have hminσ : minpoly K (σ zγ) = minpoly K zγ := minpoly.algEquiv_eq σ zγ
-    have hminzγ : minpoly K zγ = q := by
-      rw [← hminσ, hσz]
-    simpa [q, hminzγ, aeval_def] using minpoly.aeval K zγ
-  let qroots : Multiset L := (q.map (algebraMap K L)).roots
-  have hqrootsBound : ∀ δ ∈ qroots, B.valuation δ ≤ 1 := by
-    intro δ hδ
-    have hδeval : (aeval δ) q = 0 := by
-      simpa [aeval_def, qroots] using (Polynomial.mem_roots hqmap0).1 hδ
-    have hminδ : minpoly K δ = minpoly K z := by
-      have h := minpoly.eq_of_irreducible hqirr hδeval
-      simpa [q, hqmonic] using h.symm
-    obtain ⟨τ, hτ⟩ := (Normal.minpoly_eq_iff_mem_orbit L).1 hminδ
-    have hτroot : τ amax ∈ roots := by
-      apply (Polynomial.mem_roots hF0).2
-      change F.eval (τ amax) = 0
-      have heval := (Polynomial.aeval_algHom_apply τ amax p).symm
-      rw [hamaxEval, map_zero] at heval
-      simpa [F, Polynomial.aeval_def] using heval.symm
-    have hτle : B.valuation (τ amax) ≤ t := hmax _ hτroot
-    have hτz0 : τ z = δ := hτ
-    rw [← hτz0]
-    have hτz : τ z = (τ amax) ^ r / algebraMap K L a := by
-      simp [z]
-    rw [hτz, B.valuation.map_div,
-      B.valuation.map_pow, hmapaVal]
-    apply (div_le_one₀ ((zero_lt_iff).2 (pow_ne_zero r ht0))).2
-    exact pow_le_pow_left₀ zero_le hτle r
-  have hqprod : q.map (algebraMap K L) =
-      (qroots.map (fun x => Polynomial.X - Polynomial.C x)).prod := by
-    calc
-      q.map (algebraMap K L) =
-          Polynomial.C (q.map (algebraMap K L)).leadingCoeff *
-            (qroots.map (fun x => Polynomial.X - Polynomial.C x)).prod :=
-        hqsplit.eq_prod_roots
-      _ = (qroots.map (fun x => Polynomial.X - Polynomial.C x)).prod := by
-        rw [(hqmonic.map (algebraMap K L)), Polynomial.C_1, one_mul]
-  have hqcoeffTarget : ∀ i : ℕ,
-      B.valuation (algebraMap K L (q.coeff i)) ≤ 1 := by
-    intro i
-    have hbound := valuation_coeff_prod_X_sub_C_le_pow_card
-      B.valuation 1 le_rfl qroots hqrootsBound i
-    rw [one_pow] at hbound
-    calc
-      B.valuation (algebraMap K L (q.coeff i)) =
-          B.valuation ((q.map (algebraMap K L)).coeff i) := by
-        rw [Polynomial.coeff_map]
-      _ = B.valuation
-          ((qroots.map (fun x => Polynomial.X - Polynomial.C x)).prod.coeff i) := by
-        rw [hqprod]
-      _ ≤ 1 := hbound
-  have hqcoeffBase : ∀ i : ℕ, V.valuation (q.coeff i) ≤ 1 := by
-    intro i
-    exact (Valuation.HasExtension.val_map_le_one_iff
-      V.valuation B.valuation (q.coeff i)).mp (hqcoeffTarget i)
-  have hqlifts : q ∈ Polynomial.lifts V.subtype := by
-    rw [Polynomial.lifts_iff_coeff_lifts]
-    intro i
-    exact ⟨⟨q.coeff i,
-      (V.valuation_le_one_iff (q.coeff i)).1 (hqcoeffBase i)⟩, rfl⟩
-  rcases Polynomial.lifts_and_natDegree_eq_and_monic
-      (f := V.subtype) hqlifts hqmonic with
-    ⟨Q, hQmap, _hQdegree, hQmonic⟩
-  have hQirr : Irreducible (Q.map V.subtype) := by
-    rw [hQmap]
-    exact hqirr
-  have hzmem : z ∈ qroots := (Polynomial.mem_roots hqmap0).2 hqz
-  have hzγmem : zγ ∈ qroots := (Polynomial.mem_roots hqmap0).2 hqzγ
-  have hqconstTarget : B.valuation (algebraMap K L (q.coeff 0)) < 1 := by
-    have hprodlt := valuation_multiset_prod_lt_one_of_mem_lt_one
-      B.valuation qroots hzγmem hzγval hqrootsBound
-    have hconst := hqsplit.coeff_zero_eq_leadingCoeff_mul_prod_roots
-    have hlead : (q.map (algebraMap K L)).leadingCoeff = 1 :=
-      hqmonic.map (algebraMap K L)
-    calc
-      B.valuation (algebraMap K L (q.coeff 0)) =
-          B.valuation ((q.map (algebraMap K L)).coeff 0) := by
-        rw [Polynomial.coeff_map]
-      _ = B.valuation
-          (((-1) ^ (q.map (algebraMap K L)).natDegree) *
-            (q.map (algebraMap K L)).leadingCoeff * qroots.prod) := by
-        rw [hconst]
-      _ = B.valuation qroots.prod := by
-        rw [hlead, mul_one, map_mul, map_pow, B.valuation.map_neg,
-          map_one, one_pow, one_mul]
-      _ < 1 := hprodlt
-  have hqconstBase : V.valuation (q.coeff 0) < 1 :=
-    (Valuation.HasExtension.val_map_lt_one_iff
-      V.valuation B.valuation (q.coeff 0)).mp hqconstTarget
-  have hQconstMax : Q.coeff 0 ∈ IsLocalRing.maximalIdeal V := by
-    apply (V.valuation_lt_one_iff (Q.coeff 0)).mpr
-    have hcoeff := congrArg (fun f : Polynomial K => f.coeff 0) hQmap
-    change (Q.map V.subtype).coeff 0 = q.coeff 0 at hcoeff
-    rw [Polynomial.coeff_map] at hcoeff
-    change (Q.coeff 0 : K) = q.coeff 0 at hcoeff
-    rw [hcoeff]
-    exact hqconstBase
-  have hQbarConst : (Q.map (IsLocalRing.residue V)).coeff 0 = 0 := by
-    rw [Polynomial.coeff_map]
-    exact (IsLocalRing.residue_eq_zero_iff (Q.coeff 0)).2 hQconstMax
-  have hzle : B.valuation z ≤ 1 := hzval.le
-  have hrootQ : ((Q.map V.subtype).map (algebraMap K L)).IsRoot z := by
-    rw [hQmap]
-    exact hqz
-  obtain ⟨ρ, hrootBar⟩ := residue_root_of_integral_root
-    V B hzle hrootQ
-  let zB : B := ⟨z, (B.valuation_le_one_iff z).1 hzle⟩
-  let zbar : IsLocalRing.ResidueField B := IsLocalRing.residue B zB
-  have hzBunit : IsUnit zB := by
-    apply (B.valuation_eq_one_iff zB).mpr
-    exact hzval
-  have hzbar0 : zbar ≠ 0 :=
-    (IsLocalRing.residue_ne_zero_iff_isUnit zB).2 hzBunit
-  refine ⟨Q, hQmonic, hQirr, hQbarConst, ρ, zbar, hzbar0, ?_⟩
-  simpa [zbar, zB] using hrootBar
-
-
+    simp only [map_div₀, map_pow, hσγ, AlgEquiv.commutes, zγ, z]
+  refine exists_mixed_residual_minpoly_of_bounded_conjugates V B hzval hzγval σ hσz ?_
+  intro τ
+  have hτroot : τ amax ∈ roots := by
+    apply (Polynomial.mem_roots hF0).2
+    change F.eval (τ amax) = 0
+    have heval := (Polynomial.aeval_algHom_apply τ amax p).symm
+    rw [hamaxEval, map_zero] at heval
+    simpa only [F, eval_map_algebraMap, aeval_def] using heval.symm
+  have hτle : B.valuation (τ amax) ≤ t := hmax _ hτroot
+  have hτz : τ z = (τ amax) ^ r / algebraMap K L a := by
+    simp only [map_div₀, map_pow, AlgEquiv.commutes, z]
+  rw [hτz, B.valuation.map_div,
+    B.valuation.map_pow, hmapaVal]
+  apply (div_le_one₀ ((pos_iff_ne_zero).2 (pow_ne_zero r ht0))).2
+  exact pow_le_pow_left₀ zero_le hτle r
 
 /-- If a primitive polynomial has nonunit leading and constant coefficients,
 the roots of its irreducible fraction-field image cannot all have the same
@@ -773,11 +786,12 @@ theorem not_all_roots_same_valuation_of_primitive_irreducible_endpoints_nonunit
       hsplit.eq_prod_roots
     simp only [Polynomial.coeff_C_mul] at hcoeffSplit
     rw [hleadF] at hcoeffSplit
-    simpa [roots, F, pk, Polynomial.coeff_map, halgVK] using hcoeffSplit
+    simpa only [roots, F, pk, aroots_map, coeff_map, halgVK] using hcoeffSplit
   let t : B.ValueGroup := B.valuation α
   have hroots : ∀ β ∈ roots, B.valuation β = t := by
     intro β hβ
-    exact hall β (by simpa [roots, F, pk] using hβ)
+    exact hall β (by simpa only [aroots_map, mem_roots', ne_eq, IsRoot.def,
+      eval_map_algebraMap, roots, pk, F] using hβ)
   have hconstFactor :
       B.valuation (algebraMap K L (p.coeff 0 : K)) =
         B.valuation (algebraMap K L (p.leadingCoeff : K)) *
@@ -785,7 +799,7 @@ theorem not_all_roots_same_valuation_of_primitive_irreducible_endpoints_nonunit
     calc
       B.valuation (algebraMap K L (p.coeff 0 : K)) =
           B.valuation (F.coeff 0) := by
-        simp [F, pk, Polynomial.coeff_map]
+        simp only [coeff_map, ValuationSubring.algebraMap_apply, F, pk]
       _ = B.valuation
           (((-1) ^ F.natDegree) * F.leadingCoeff * roots.prod) := by
         rw [hsplit.coeff_zero_eq_leadingCoeff_mul_prod_roots]
@@ -804,7 +818,7 @@ theorem not_all_roots_same_valuation_of_primitive_irreducible_endpoints_nonunit
       have := valuation_coeff_prod_X_sub_C_le_pow_card
         B.valuation 1 le_rfl roots
         (fun β hβ => (hroots β hβ).trans_le ht) i
-      simpa using this
+      simpa only [ValuationSubring.valuation_le_one_iff, one_pow] using this
     have hlt :
         B.valuation
           (algebraMap K L (p.leadingCoeff : K) *
@@ -829,7 +843,7 @@ theorem not_all_roots_same_valuation_of_primitive_irreducible_endpoints_nonunit
         B.valuation (algebraMap K L (p.coeff i : K)) ≤
           B.valuation (algebraMap K L (p.coeff 0 : K)) := by
       rw [hcoeffFactor i, B.valuation.map_mul, hconstFactor]
-      simpa [mul_comm] using
+      exact
         mul_le_mul_right hprodCoeff
           (B.valuation (algebraMap K L (p.leadingCoeff : K)))
     have :
@@ -872,11 +886,11 @@ theorem monicResidualCoprimeFactorLifting_of_henselFactorization
   have hG0 : G ≠ 0 := by
     intro hzero
     rw [hzero] at hGmap
-    exact hgbar.ne_zero (by simpa using hGmap.symm)
+    exact hgbar.ne_zero (by simpa only [Polynomial.map_zero] using hGmap.symm)
   have hH0 : H ≠ 0 := by
     intro hzero
     rw [hzero] at hHmap
-    exact hhbar.ne_zero (by simpa using hHmap.symm)
+    exact hhbar.ne_zero (by simpa only [Polynomial.map_zero] using hHmap.symm)
   have hleadProduct : G.leadingCoeff * H.leadingCoeff = 1 := by
     calc
       G.leadingCoeff * H.leadingCoeff = (G * H).leadingCoeff := by
@@ -896,12 +910,12 @@ theorem monicResidualCoprimeFactorLifting_of_henselFactorization
   have hHleadResidue :
       IsLocalRing.residue V H.leadingCoeff = 1 := by
     have h := congrArg (IsLocalRing.residue V) hleadProduct
-    simpa [map_mul, hGleadResidue] using h
+    simpa only [map_mul, hGleadResidue, one_mul, map_one] using h
   let G' : Polynomial V := Polynomial.C H.leadingCoeff * G
   let H' : Polynomial V := Polynomial.C G.leadingCoeff * H
   have hG' : G'.Monic := by
     apply Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one
-    simpa [mul_comm] using hleadProduct
+    simpa only [mul_comm] using hleadProduct
   have hH' : H'.Monic := by
     apply Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one
     exact hleadProduct
@@ -919,8 +933,8 @@ theorem monicResidualCoprimeFactorLifting_of_henselFactorization
         dsimp [G', H']
         ring
   refine ⟨G', H', hG', hH', hfactor', ?_, ?_⟩
-  · simp [G', Polynomial.map_mul, hGmap, hHleadResidue]
-  · simp [H', Polynomial.map_mul, hHmap, hGleadResidue]
+  · simp only [Polynomial.map_mul, map_C, hHleadResidue, map_one, hGmap, one_mul, G']
+  · simp only [Polynomial.map_mul, map_C, hGleadResidue, map_one, hHmap, one_mul, H']
 
 /-- A factor of positive degree and degree strictly below the product rules
 out irreducibility over a field. -/
@@ -987,7 +1001,7 @@ theorem MonicResidualCoprimeFactorLifting.not_irreducible_map
   have hfieldFactor : f.map (algebraMap V K) = Gk * Hk := by
     rw [hGH, Polynomial.map_mul]
   apply not_irreducible_of_factor_natDegree_lt hfieldFactor
-  · simpa [hGkdegree] using hgpos
+  · simpa only [hGkdegree] using hgpos
   · rw [hGkdegree, hfkdegree, hfdegree]
     exact Nat.lt_add_of_pos_right hhpos
 
@@ -1026,8 +1040,8 @@ theorem MonicResidualCoprimeFactorLifting.false_of_residue_constant_zero_and_non
   have hqbarMonic : qbar.Monic := hQmonic.map (IsLocalRing.residue V)
   have hqbar0 : qbar ≠ 0 := hqbarMonic.ne_zero
   have hzeroRoot : qbar.IsRoot 0 := by
-    simpa [qbar, Polynomial.IsRoot, Polynomial.coeff_zero_eq_eval_zero]
-      using hconst
+    simpa only [qbar, IsRoot, eval_zero_map, IsLocalRing.residue_eq_zero_iff,
+      IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, coeff_zero_eq_eval_zero] using hconst
   obtain ⟨R, hfactor, hnotdiv⟩ :=
     qbar.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hqbar0 0
   let r : ℕ := qbar.rootMultiplicity 0
@@ -1035,9 +1049,9 @@ theorem MonicResidualCoprimeFactorLifting.false_of_residue_constant_zero_and_non
     dsimp [r]
     exact (Polynomial.rootMultiplicity_pos hqbar0).2 hzeroRoot
   have hfactorX : qbar = Polynomial.X ^ r * R := by
-    simpa [r] using hfactor
+    simpa only [map_zero, sub_zero] using hfactor
   have hnotX : ¬ Polynomial.X ∣ R := by
-    simpa [r] using hnotdiv
+    simpa only [map_zero, sub_zero] using hnotdiv
   have hXmonic :
       (Polynomial.X ^ r : Polynomial (IsLocalRing.ResidueField V)).Monic :=
     Polynomial.monic_X_pow r
@@ -1055,7 +1069,7 @@ theorem MonicResidualCoprimeFactorLifting.false_of_residue_constant_zero_and_non
   have hRroot : (R.map ρ).IsRoot b := by
     have heval : b ^ r * (R.map ρ).eval b = 0 := by
       rw [Polynomial.IsRoot, hfactorMap, Polynomial.eval_mul] at hroot
-      simpa using hroot
+      simpa only [mul_eq_zero, pow_eq_zero_iff', ne_eq, eval_pow, eval_X] using hroot
     rw [Polynomial.IsRoot]
     exact (mul_eq_zero.mp heval).resolve_left (pow_ne_zero r hb0)
   have hRpos : 0 < R.natDegree := by
@@ -1064,10 +1078,11 @@ theorem MonicResidualCoprimeFactorLifting.false_of_residue_constant_zero_and_non
     have hRone : R = 1 :=
       Polynomial.eq_one_of_monic_natDegree_zero hRmonic hRdegree
     rw [hRone] at hRroot
-    simp [Polynomial.IsRoot] at hRroot
+    simp only [IsRoot, Polynomial.map_one, eval_one, one_ne_zero] at hRroot
   exact
     (hlift.not_irreducible_map hQmonic hXmonic hRmonic
-      hfactorX hcoprime (by simpa using hrpos) hRpos) hQirr
+      hfactorX hcoprime (by simpa only [natDegree_pow, natDegree_X, mul_one] using
+        hrpos) hRpos) hQirr
 
 /-- Artin's Nart-transform conclusion: under exact monic lifting, the roots
 of an irreducible polynomial in any finite normal splitting extension all
@@ -1129,14 +1144,15 @@ theorem henselianRing_of_monicResidualCoprimeFactorLifting
     let a : V := -G.coeff 0
     have hGshape : G = Polynomial.X - Polynomial.C a := by
       rw [hG.eq_X_add_C hGdegree]
-      simp [a]
+      simp only [map_neg, sub_neg_eq_add, a]
     have haRoot : f.IsRoot a := by
       rw [hfactor, hGshape, Polynomial.IsRoot, Polynomial.eval_mul,
         Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_self, zero_mul]
     have hcoeffmap :
         IsLocalRing.residue V (G.coeff 0) = -abar := by
       have h := congrArg (fun p => p.coeff 0) hGmap
-      simpa [lbar, Polynomial.coeff_map] using h
+      simpa only [lbar, coeff_map, Polynomial.coeff_sub, coeff_X_zero, coeff_C_zero,
+        zero_sub] using h
     have haresidue : IsLocalRing.residue V a = abar := by
       dsimp [a]
       rw [map_neg, hcoeffmap, neg_neg]

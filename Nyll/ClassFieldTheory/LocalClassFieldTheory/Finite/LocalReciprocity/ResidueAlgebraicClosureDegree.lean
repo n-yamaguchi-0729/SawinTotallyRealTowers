@@ -88,7 +88,7 @@ theorem residueAbsoluteFrobenius_isAlgClosure_injective :
   simp only [toAdd_ofAdd] at hcoordinate
   change zHatReduction (Module.finrank k E) Module.finrank_pos z.toAdd =
     zHatReduction (Module.finrank k E) Module.finrank_pos w.toAdd at hcoordinate
-  have hdiv : n ∣ Module.finrank k E := by simp [hdegree]
+  have hdiv : n ∣ Module.finrank k E := by simp only [hdegree, dvd_refl]
   have hcast := congrArg (ZMod.castHom hdiv (ZMod n)) hcoordinate
   rw [zHatReduction_transition hn Module.finrank_pos hdiv z.toAdd,
     zHatReduction_transition hn Module.finrank_pos hdiv w.toAdd] at hcast
@@ -165,7 +165,7 @@ noncomputable def residueAbsoluteFrobeniusEquivIn :
 arithmetic Frobenius coordinates on the actual residue algebraic closure. -/
 noncomputable def residueAbsoluteDegreeIn :
     (Omega ≃ₐ[k] Omega) →ₜ* ZHatMul :=
-  ContinuousMonoidHom.toContinuousMonoidHom
+  ContinuousMonoidHom.ofClass
     (residueAbsoluteFrobeniusEquivIn k Omega).symm
 
 /-- Residue degree one specifies the arithmetic Frobenius automorphism itself,
@@ -206,8 +206,7 @@ theorem residueAbsoluteDegreeIn_semilinear_conjugation
       e (algebraMap k Omega x) = algebraMap k' Omega' (tau x))
     (sigma : Omega ≃ₐ[k] Omega) :
     let sigma' : Omega' ≃ₐ[k'] Omega' :=
-      { e.symm.trans (sigma.toRingEquiv.trans e) with
-        commutes' := fun x => by
+      AlgEquiv.ofCommutes (e.symm.trans (sigma.toRingEquiv.trans e)) fun x => by
           change e (sigma (e.symm (algebraMap k' Omega' x))) =
             algebraMap k' Omega' x
           have hpre :
@@ -215,13 +214,13 @@ theorem residueAbsoluteDegreeIn_semilinear_conjugation
                 algebraMap k Omega (tau.symm x) := by
             apply e.injective
             rw [e.apply_symm_apply, he, tau.apply_symm_apply]
-          rw [hpre, sigma.commutes, he, tau.apply_symm_apply] }
+          rw [hpre, sigma.commutes, he, tau.apply_symm_apply]
     residueAbsoluteDegreeIn k' Omega' sigma' =
       residueAbsoluteDegreeIn k Omega sigma := by
   let conjugate (g : Omega ≃ₐ[k] Omega) :
       Omega' ≃ₐ[k'] Omega' :=
-    AlgEquiv.ofRingEquiv
-      (f := e.symm.trans (g.toRingEquiv.trans e)) (fun x => by
+    AlgEquiv.ofCommutes
+      (e := e.symm.trans (g.toRingEquiv.trans e)) (fun x => by
         change e (g (e.symm (algebraMap k' Omega' x))) =
           algebraMap k' Omega' x
         have hpre :
@@ -233,12 +232,12 @@ theorem residueAbsoluteDegreeIn_semilinear_conjugation
   have conjugate_one : conjugate 1 = 1 := by
     apply AlgEquiv.ext
     intro x
-    simp [conjugate]
+    exact e.apply_symm_apply x
   have conjugate_mul (g h : Omega ≃ₐ[k] Omega) :
       conjugate (g * h) = conjugate g * conjugate h := by
     apply AlgEquiv.ext
     intro x
-    simp [conjugate, AlgEquiv.mul_apply]
+    exact congrArg (fun y => e (g y)) (e.symm_apply_apply (h (e.symm x))).symm
   let conjugation :
       (Omega ≃ₐ[k] Omega) →* (Omega' ≃ₐ[k'] Omega') :=
     { toFun := conjugate

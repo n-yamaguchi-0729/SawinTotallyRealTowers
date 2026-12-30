@@ -105,7 +105,7 @@ theorem rootMinpoly_mem_normalizedFactors
   have hxint : IsIntegral F (x : E) :=
     (Algebra.IsAlgebraic.isAlgebraic (x : E)).isIntegral
   refine ⟨minpoly.irreducible hxint, minpoly.monic hxint, ?_⟩
-  exact minpoly.dvd F (x : E) (Polynomial.mem_rootSet.mp x.2).2
+  exact minpoly.dvd F (x : E) (Polynomial.mem_rootSet.mp x.property).2
 
 /-- Minimal polynomials of roots exhaust the distinct normalized factors. -/
 theorem range_rootMinpoly_eq_distinctNormalizedFactors
@@ -192,7 +192,7 @@ noncomputable def simpleEmbeddingsEquivMappedMinpolyRoots
       Polynomial.aeval (x : E) (minpoly K pb.gen) = 0 := by
     rw [hpbgen]
     exact (Polynomial.aeval_map_algebraMap K' (x : E) (minpoly K α)).symm.trans
-      (Polynomial.mem_rootSet.mp x.2).2
+      (Polynomial.mem_rootSet.mp x.property).2
   let toRoot : (L →ₐ[K] E) → PolynomialRootsIn E p :=
     fun τ => ⟨τ α, hroot τ⟩
   let fromRoot : PolynomialRootsIn E p → (L →ₐ[K] E) :=

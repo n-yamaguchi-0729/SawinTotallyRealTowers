@@ -80,9 +80,9 @@ noncomputable def bigHilbertClassFieldReciprocityData :
       (bigHilbertNarrowClassGroupCongr
         (K := bigHilbertClassFieldBase K) (M := K)
         (bigHilbertClassFieldBaseEquiv (K := K)).symm))
-  refine ⟨d.1, ?_⟩
+  refine ⟨d.val, ?_⟩
   intro c
-  exact d.2 c
+  exact d.property c
 
 /-- The reciprocity equivalence from the actual big Hilbert Galois group
 to the narrow class group of the original number field. -/
@@ -90,7 +90,7 @@ noncomputable def bigHilbertClassFieldGaloisEquivNarrowClassGroup :
     Gal((bigHilbertClassField K) /
         (bigHilbertClassFieldBase K)) ≃*
       RayClass.NarrowClassGroup K :=
-  (bigHilbertClassFieldReciprocityData (K := K)).1
+  (bigHilbertClassFieldReciprocityData (K := K)).val
 
 /-- Under big-Hilbert reciprocity, the actual global norm-residue
 symbol is the narrow ideal class of its idèle-class representative,
@@ -109,7 +109,7 @@ theorem bigHilbertClassFieldGaloisEquivNarrowClassGroup_globalNormResidue
           (QuotientGroup.mk'
             (bigHilbertClassFieldNormSubgroup
               (K := bigHilbertClassFieldBase K)) c)) := by
-  exact (bigHilbertClassFieldReciprocityData (K := K)).2 c
+  exact (bigHilbertClassFieldReciprocityData (K := K)).property c
 
 /-- Representative form of big-Hilbert reciprocity: the global
 norm-residue symbol of an actual idèle maps to its narrow ideal
@@ -136,7 +136,7 @@ theorem bigHilbertClassFieldGaloisEquivNarrowClassGroup_idele
               (bigHilbertClassFieldNormSubgroup
                 (K := bigHilbertClassFieldBase K))
               (IdeleGroup.toStandardClass (bigHilbertClassFieldBase K) a))) :=
-      (bigHilbertClassFieldReciprocityData (K := K)).2 _
+      (bigHilbertClassFieldReciprocityData (K := K)).property _
     _ = _ :=
       congrArg
         (bigHilbertNarrowClassGroupCongr

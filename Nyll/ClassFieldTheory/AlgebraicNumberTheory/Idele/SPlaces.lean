@@ -71,7 +71,7 @@ theorem exists_finset_supportedAt (a : FiniteIdeleGroup K) :
       a ∈ supportedAt (K := K) (S : Set _) := by
   let T : Set (HeightOneSpectrum (𝓞 K)) :=
     {v | a v ∉ (v.adicCompletionIntegers K).units}
-  have hT : T.Finite := Filter.eventually_cofinite.mp a.2
+  have hT : T.Finite := Filter.eventually_cofinite.mp a.property
   exact ⟨hT.toFinset, by
     rw [Set.Finite.coe_toFinset]
     exact mem_supportedAt_nonLocalUnits a⟩

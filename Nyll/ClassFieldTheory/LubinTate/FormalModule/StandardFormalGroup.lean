@@ -75,7 +75,8 @@ theorem coeff_single
   rw [hH.coeff_eq_linearForm (Finsupp.single i 1)
     (by rw [Finsupp.degree_single]; exact Nat.lt_succ_self 1)]
   classical
-  simp [linearForm, MvPowerSeries.coeff_index_single_X]
+  simp only [linearForm, map_sum, MvPowerSeries.coeff_C_mul, MvPowerSeries.coeff_index_single_X,
+    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
 private theorem linearForm_weighted_sum
     (L : σ → R) (M : σ → τ → R) :
@@ -177,7 +178,8 @@ private theorem linearForm_basis (i : σ) :
         (fun j : σ => if j = i then (1 : R) else 0) =
       (MvPowerSeries.X i : MvPowerSeries σ R) := by
   classical
-  simp [linearForm]
+  simp only [linearForm, MonoidWithZeroHom.map_ite_one_zero, ite_mul, one_mul, zero_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
 
 /-- A variable has the corresponding standard-basis linear term. -/
 theorem hasLinearTerm_X (i : σ) :
@@ -189,7 +191,8 @@ theorem hasLinearTerm_X (i : σ) :
 /-- Zero has zero linear term. -/
 theorem hasLinearTerm_zero :
     HasLinearTerm (0 : MvPowerSeries σ R) (fun _ => 0) := by
-  simp [HasLinearTerm, linearForm]
+  simp only [HasLinearTerm, linearForm, map_zero, zero_mul, Finset.sum_const_zero, sub_self,
+    MvPowerSeries.order_zero, le_top]
 
 end LinearTerms
 
@@ -225,7 +228,7 @@ theorem subst_inVariable
       PowerSeries.subst (G i) e.toPowerSeries := by
   rw [inVariable]
   rw [subst_powerSeries_subst (PowerSeries.HasSubst.X i) hG]
-  simp [MvPowerSeries.subst_X hG]
+  simp only [MvPowerSeries.subst_X hG]
 
 namespace Intertwines
 
@@ -586,48 +589,18 @@ theorem standardFormalGroupPowerSeries_assoc :
   have hright :=
     standardFormalGroupPowerSeries_subst_hasLinearTerm
       hπ (hX 0) hF₁₂
-  have hleft' :
-      HasLinearTerm
-        (MvPowerSeries.subst
-          ![
-            MvPowerSeries.subst
-              ![
-                (MvPowerSeries.X 0 :
-                  MvPowerSeries (Fin 3)
-                    F.valuationSubring),
-                MvPowerSeries.X 1]
-              (standardFormalGroupPowerSeries hπ),
-            MvPowerSeries.X 2]
-          (standardFormalGroupPowerSeries hπ))
-        (fun _ : Fin 3 => 1) := by
-    convert hleft using 1
-    funext j
-    fin_cases j <;> simp [B]
-  have hright' :
-      HasLinearTerm
-        (MvPowerSeries.subst
-          ![
-            (MvPowerSeries.X 0 :
-              MvPowerSeries (Fin 3) F.valuationSubring),
-            MvPowerSeries.subst
-              ![MvPowerSeries.X 1, MvPowerSeries.X 2]
-              (standardFormalGroupPowerSeries hπ)]
-          (standardFormalGroupPowerSeries hπ))
-        (fun _ : Fin 3 => 1) := by
-    convert hright using 1
-    funext j
-    fin_cases j <;> simp [B]
   have hIleft :=
     standardFormalGroupPowerSeries_subst_intertwines
       hπ hF₀₁ (hX 2) hIF₀₁ (hIX 2)
   have hIright :=
     standardFormalGroupPowerSeries_subst_intertwines
       hπ (hX 0) hF₁₂ (hIX 0) hIF₁₂
-  exact
-    eq_of_hasLinearTerm_of_intertwines hπ
-      (standardLubinTateSeries hπ) (standardLubinTateSeries hπ)
-      (fun _ : Fin 3 => 1)
-      hleft' hIleft hright' hIright
+  refine eq_of_hasLinearTerm_of_intertwines hπ
+    (standardLubinTateSeries hπ) (standardLubinTateSeries hπ)
+    _ hleft hIleft ?_ hIright
+  convert hright using 1
+  funext j
+  exact add_assoc (B 0 j) (B 1 j) (B 2 j)
 
 /-- Commutativity of the standard formal-group series, proved by
 uniqueness. -/
@@ -653,30 +626,21 @@ theorem standardFormalGroupPowerSeries_comm :
   have hswap :=
     standardFormalGroupPowerSeries_subst_hasLinearTerm
       hπ (hX 1) (hX 0)
-  have hswap' :
-      HasLinearTerm
-        (MvPowerSeries.subst
-          ![
-            (MvPowerSeries.X 1 :
-              MvPowerSeries (Fin 2) F.valuationSubring),
-            MvPowerSeries.X 0]
-          (standardFormalGroupPowerSeries hπ))
-        (fun _ : Fin 2 => 1) := by
-    convert hswap using 1
-    funext j
-    fin_cases j <;> simp [B]
   have hIswap :=
     standardFormalGroupPowerSeries_subst_intertwines
       hπ (hX 1) (hX 0)
         (intertwines_X (standardLubinTateSeries hπ) 1)
         (intertwines_X (standardLubinTateSeries hπ) 0)
-  exact
-    eq_of_hasLinearTerm_of_intertwines hπ
-      (standardLubinTateSeries hπ) (standardLubinTateSeries hπ)
-      (fun _ : Fin 2 => 1)
-      (standardFormalGroupPowerSeries_hasLinearTerm hπ)
-      (standardFormalGroupPowerSeries_intertwines hπ)
-      hswap' hIswap
+  refine eq_of_hasLinearTerm_of_intertwines hπ
+    (standardLubinTateSeries hπ) (standardLubinTateSeries hπ)
+    (fun _ : Fin 2 => 1)
+    (standardFormalGroupPowerSeries_hasLinearTerm hπ)
+    (standardFormalGroupPowerSeries_intertwines hπ) ?_ hIswap
+  convert hswap using 1
+  funext j
+  rw [add_comm, ← Fin.sum_univ_two (fun i => B i j)]
+  let : DecidableEq (Fin 2) := fun a b => Classical.propDecidable (a = b)
+  exact (Fintype.sum_ite_eq j (fun _ => (1 : F.valuationSubring))).symm
 
 /-- The formal group law attached to the standard Lubin--Tate series. -/
 noncomputable def standardFormalGroup :

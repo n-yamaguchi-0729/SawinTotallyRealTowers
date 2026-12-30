@@ -113,11 +113,11 @@ private theorem relativeNorm_finiteEmbedding_sum
     ∀ (e : Q ≃ (F →ₐ[K] M)),
       (∀ σ : B.toSubgroup,
         e (QuotientGroup.mk σ) =
-          (AlgEquiv.restrictNormalHom (↥M.toIntermediateField) σ.1).toAlgHom.comp
+          (AlgEquiv.restrictNormalHom (↥M.toIntermediateField) σ.val).toAlgHom.comp
             (IntermediateField.inclusion hFM)) →
       (relativeNorm (ideleClassRepresentation K) B H h
           (ideleClassEquivFixed K F (Additive.ofMul
-            (NumberField.IdeleClassGroup.relativeClassComparison K F d)))).1 =
+            (NumberField.IdeleClassGroup.relativeClassComparison K F d)))).val =
         (MonoidHom.toAdditive ((finiteIdeleClassToDirectLimit K M).comp
           (NumberField.IdeleClassGroup.relativeClassComparison K M).toMonoidHom))
           (∑ j : F →ₐ[K] M, Additive.ofMul (RelativeIdeleGroup.classEmbedding j d)) := by
@@ -129,10 +129,10 @@ private theorem relativeNorm_finiteEmbedding_sum
   have hAction (q : Q) :
       relativeCosetAction (ideleClassRepresentation K) B H h a q =
         Additive.ofMul (i (RelativeIdeleGroup.classEmbedding (e q) d)) := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro σ
     rw [relativeCosetAction_mk, he σ]
-    exact congrArg Additive.ofMul (relativeClassEmbedding_directLimit_conjugation K M hFM d σ.1)
+    exact congrArg Additive.ofMul (relativeClassEmbedding_directLimit_conjugation K M hFM d σ.val)
   exact relativeNorm_eq_mapped_sum (ideleClassRepresentation K) B H h a
     (MonoidHom.toAdditive i) e
     (fun j => Additive.ofMul (RelativeIdeleGroup.classEmbedding j d)) hAction
@@ -147,7 +147,7 @@ theorem ideleClassEquivFixed_relativeNormToBase_coe
     let H := closedFixingSubgroup K Ω F
     let M := finiteIdeleClassNormalClosure K F
     (relativeNorm (ideleClassRepresentation K) B H (fixingSubgroupLeBase K Ω F)
-        (ideleClassEquivFixed K F (Additive.ofMul c))).1 =
+        (ideleClassEquivFixed K F (Additive.ofMul c))).val =
       Additive.ofMul (finiteIdeleClassToDirectLimit K M
         (NumberField.IdeleClassGroup.fieldInclusion K M
           (NumberField.IdeleClassGroup.norm K F c))) := by
@@ -167,15 +167,15 @@ theorem ideleClassEquivFixed_relativeNormToBase_coe
       (NumberField.IdeleClassGroup.relativeClassComparison K M).toMonoidHom
   have hRep (σ : B.toSubgroup) :
       e (QuotientGroup.mk σ) =
-        (AlgEquiv.restrictNormalHom (↥M.toIntermediateField) σ.1).toAlgHom.comp
+        (AlgEquiv.restrictNormalHom (↥M.toIntermediateField) σ.val).toAlgHom.comp
           (IntermediateField.inclusion hFM) := by
     apply AlgHom.ext
     intro x
     apply Subtype.ext
-    change σ.1 (x : Ω) =
-      (AlgEquiv.restrictNormalHom (↥M.toIntermediateField) σ.1
+    change σ.val (x : Ω) =
+      (AlgEquiv.restrictNormalHom (↥M.toIntermediateField) σ.val
         (IntermediateField.inclusion hFM x) : Ω)
-    exact (AlgEquiv.restrictNormal_commutes σ.1 M (IntermediateField.inclusion hFM x)).symm
+    exact (AlgEquiv.restrictNormal_commutes σ.val M (IntermediateField.inclusion hFM x)).symm
   have hSum := relativeNorm_finiteEmbedding_sum K F M hFM d e hRep
   have hProd :
       (∑ j : F →ₐ[K] M, Additive.ofMul (RelativeIdeleGroup.classEmbedding j d)) =
@@ -209,7 +209,7 @@ at every finite Galois level. -/
 theorem ideleClassEquivBaseFixed_coe
     (M : FiniteGaloisIntermediateField K (SeparableClosure K))
     (c : NumberField.IdeleClassGroup (𝓞 K) K) :
-    (ideleClassEquivBaseFixed K (Additive.ofMul c)).1 =
+    (ideleClassEquivBaseFixed K (Additive.ofMul c)).val =
       Additive.ofMul (finiteIdeleClassToDirectLimit K M (NumberField.IdeleClassGroup.fieldInclusion
         K M c)) := by
   let B : IntermediateField K (SeparableClosure K) := ⊥

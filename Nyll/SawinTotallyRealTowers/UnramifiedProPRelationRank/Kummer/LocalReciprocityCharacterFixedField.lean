@@ -40,7 +40,7 @@ noncomputable def localReciprocitySeparableAbelianCharacter
     (chi : ContinuousH1ZMod (p := p) (G := Field.absoluteGaloisGroup K)) :
     localAbsoluteAbelianProfinite K →ₜ* Multiplicative (ZMod p) :=
   (localReciprocityAbelianCharacter K p chi).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
       (absoluteGaloisGroupAbelianizationEquivSeparable K).symm)
 
 omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
@@ -120,7 +120,7 @@ private theorem localIntrinsicUnramifiedH1_apply_inertia
     (psi : ContinuousH1ZMod (p := p) (G := Gal(SeparableClosure K/K)))
     (hpsi : psi ∈ localIntrinsicUnramifiedH1 K p)
     (sigma : localIntrinsicInertiaSubgroup K) :
-    psi (Additive.ofMul sigma.1) = 0 := by
+    psi (Additive.ofMul sigma.val) = 0 := by
   change localIntrinsicH1InertiaRestriction K p psi = 0 at hpsi
   have h := congrArg (fun f : ContinuousH1ZMod (p := p)
       (G := localIntrinsicInertiaSubgroup K) ↦ f (Additive.ofMul sigma)) hpsi

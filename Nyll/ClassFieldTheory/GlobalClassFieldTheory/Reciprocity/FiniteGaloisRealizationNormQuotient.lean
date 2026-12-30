@@ -101,15 +101,15 @@ theorem numberFieldTowerAbstractFieldEquiv_algebraMap
   apply Subtype.ext
   calc
     (numberFieldTowerAbstractTopFieldEquiv K L
-        (algebraMap K L x)).1 =
+        (algebraMap K L x)).val =
         ((numberFieldSeparableClosureEmbedding L).equivFieldRange
-          (algebraMap K L x)).1 := by
+          (algebraMap K L x)).val := by
       rfl
     _ =
         (algebraMap
           (numberFieldTowerBaseField K L)
           (numberFieldInRationalSeparableClosure L)
-          ((numberFieldTowerLowerEmbedding K L).equivFieldRange x)).1 :=
+          ((numberFieldTowerLowerEmbedding K L).equivFieldRange x)).val :=
       congrArg Subtype.val
         (numberFieldTowerFieldRangeEquiv_algebraMap K L x)
     _ =
@@ -118,7 +118,7 @@ theorem numberFieldTowerAbstractFieldEquiv_algebraMap
             (numberFieldTowerBaseSubgroup K L))
           (abstractRelativeFixedField ℚ (SeparableClosure ℚ)
             (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          (numberFieldTowerAbstractBaseFieldEquiv K L x)).1 := by
+          (numberFieldTowerAbstractBaseFieldEquiv K L x)).val := by
       rfl
 
 omit [FiniteDimensional K L] [IsGalois K L] in

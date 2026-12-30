@@ -57,7 +57,7 @@ prime target and the maximal-abelian presentation used by the tower argument. -/
 noncomputable def ideleCharacterMaximalAbelianLift :
     Gal(maximalAbelianExtension F / F) →ₜ* Multiplicative (ZMod p) :=
   (mathlibIdeleClassCharacterLift F (ideleCharacterClassLift F p chi hchi)).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
       (ClassFieldTheory.mathlibAbelianizationToMaximal F).symm)
 
 /-- Reciprocity sends an idele class back to the value of its descended character. -/

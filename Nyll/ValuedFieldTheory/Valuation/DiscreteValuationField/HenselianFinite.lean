@@ -6,12 +6,15 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+public import Mathlib.RingTheory.AdicCompletion.Functoriality
+import StacksFrontier.Examples.Completion.CompleteModuleCategory
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Henselian
-public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.AdicPower
 public import Mathlib.Algebra.Module.Shrink
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import Mathlib.RingTheory.AdicCompletion.Noetherian
 public import Mathlib.RingTheory.Nakayama
+import StacksFrontier.RingTheory.AdicCompletion.TateModule.FiniteComplete
+import Nyll.SchemeTheory.RingTheory.IntegralClosure.JacobsonIntegral
 
 /-!
 # Finite algebra consequences of Henselian pairs
@@ -69,41 +72,8 @@ theorem ideal_map_le_jacobson_bot_of_le_jacobson_bot_of_moduleFinite
     [Module.Finite R S] {I : Ideal R}
     (hI : I ≤ Ideal.jacobson (⊥ : Ideal R)) :
     I.map (algebraMap R S) ≤ Ideal.jacobson (⊥ : Ideal S) := by
-  rw [Ideal.jacobson, le_sInf_iff]
-  rintro Q ⟨-, hQmax⟩
-  by_contra hle
-  rw [IsConcreteLE.le_iff] at hle
-  push Not at hle
-  rcases hle with ⟨x, hxI, hxQ⟩
-  let : Q.IsMaximal := hQmax
-  let : Field (S ⧸ Q) := Ideal.Quotient.field Q
-  let qlin : S →ₗ[R] S ⧸ Q := (Ideal.Quotient.mkₐ R Q).toLinearMap
-  have : Module.Finite R (S ⧸ Q) :=
-    Module.Finite.of_surjective qlin (Ideal.Quotient.mkₐ_surjective R Q)
-  have hxQideal :
-      Ideal.Quotient.mk Q x ∈ I.map (algebraMap R (S ⧸ Q)) := by
-    simpa [Ideal.map_map, RingHom.comp_apply] using
-      Ideal.mem_map_of_mem (Ideal.Quotient.mk Q) hxI
-  have hunit : IsUnit (Ideal.Quotient.mk Q x) := by
-    exact isUnit_iff_ne_zero.mpr (by
-      intro hzero
-      exact hxQ (Ideal.Quotient.eq_zero_iff_mem.mp hzero))
-  have htop :
-      (⊤ : Submodule R (S ⧸ Q)) ≤
-        I • (⊤ : Submodule R (S ⧸ Q)) := by
-    intro y hy
-    rcases hunit with ⟨u, hu⟩
-    have hyideal : y ∈ I.map (algebraMap R (S ⧸ Q)) := by
-      rw [← Units.mul_inv_cancel_left u y]
-      exact (I.map (algebraMap R (S ⧸ Q))).mul_mem_right
-        (↑u⁻¹ * y) (by simpa [hu.symm] using hxQideal)
-    simpa [Ideal.smul_top_eq_map] using hyideal
-  have hbot :
-      (⊤ : Submodule R (S ⧸ Q)) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson I
-      (⊤ : Submodule R (S ⧸ Q)) Module.Finite.fg_top htop
-      (by simpa only [Ideal.jacobson_bot] using hI)
-  exact (top_ne_bot : (⊤ : Submodule R (S ⧸ Q)) ≠ ⊥) hbot
+  let : Algebra.IsIntegral R S := Algebra.IsIntegral.of_finite R S
+  exact Ideal.map_le_jacobson_bot_of_isIntegral hI
 
 /-- Henselian-ring version of
 `ideal_map_le_jacobson_bot_of_le_jacobson_bot_of_moduleFinite`. -/
@@ -231,43 +201,10 @@ theorem isPrecomplete_linearEquiv_iff
     let : IsPrecomplete I M := h
     exact isPrecomplete_of_linearEquiv I e
 
-/-- Same-universe finite modules over a Noetherian adically complete ring are
-adically complete. -/
-theorem isAdicComplete_of_moduleFinite_sameUniverse
-    {R M : Type u} [CommRing R] (I : Ideal R)
-    [AddCommGroup M] [Module R M]
-    [IsNoetherianRing R] [Module.Finite R M]
-    [IsAdicComplete I R] :
-    IsAdicComplete I M := by
-  refine AdicCompletion.of_bijective_iff.mp ?_
-  let e : M ≃ₗ[R] AdicCompletion I M :=
-    (TensorProduct.lid R M).symm.trans
-      ((TensorProduct.congr (AdicCompletion.ofLinearEquiv I R)
-        (LinearEquiv.refl R M)).trans
-        ((AdicCompletion.ofTensorProductEquivOfFiniteNoetherian I M).restrictScalars R))
-  have heq : (e : M →ₗ[R] AdicCompletion I M) = AdicCompletion.of I M := by
-    apply LinearMap.ext
-    intro x
-    change (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian I M)
-        ((AdicCompletion.ofLinearEquiv I R) 1 ⊗ₜ[R] x) =
-      AdicCompletion.of I M x
-    have hone : (AdicCompletion.ofLinearEquiv I R) 1 =
-        (1 : AdicCompletion I R) := by
-      change AdicCompletion.of I R 1 = (1 : AdicCompletion I R)
-      exact (AdicCompletion.algebraMap_apply (S := R) I (1 : R)).symm.trans
-        (map_one (algebraMap R (AdicCompletion I R)))
-    rw [hone]
-    apply (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian I M).symm.injective
-    rw [LinearEquiv.symm_apply_apply]
-    exact (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian_symm_of I M x).symm
-  have hebij : Function.Bijective (e : M → AdicCompletion I M) := e.bijective
-  rw [← heq]
-  exact hebij
-
 /-- A finite module over a Noetherian adically complete ring is adically complete.
 
-This is a universe-polymorphic wrapper around mathlib's tensor-product
-finite-module completion theorem. -/
+The same-universe theorem applies to the resized module, and the result
+transfers along its linear equivalence to the original module. -/
 theorem isAdicComplete_of_moduleFinite
     {R : Type u} {M : Type v} [CommRing R] (I : Ideal R)
     [AddCommGroup M] [Module R M]
@@ -279,10 +216,9 @@ theorem isAdicComplete_of_moduleFinite
     Module.Finite.of_surjective
       ((Shrink.linearEquiv R M).symm : M →ₗ[R] Shrink.{u} M)
       (Shrink.linearEquiv R M).symm.surjective
-  have : IsAdicComplete I (Shrink.{u} M) :=
-    isAdicComplete_of_moduleFinite_sameUniverse (I := I)
-  exact ValuationTheory.DiscreteValuationField.isAdicComplete_of_linearEquiv
-    (I := I) (Shrink.linearEquiv R M)
+  exact Stacks.Examples.isAdicComplete_of_linearEquiv (I := I)
+    (Shrink.linearEquiv R M).symm
+    (AdicCompletion.isAdicComplete_of_finite_of_isNoetherianRing I (Shrink.{u} M))
 
 /-- A finite algebra over a Noetherian `I`-adically complete base is Henselian
 along the ideal generated by `I`. -/
@@ -294,7 +230,7 @@ theorem henselianRing_map_algebraMap_of_moduleFinite_of_isAdicComplete
   have hRS : IsAdicComplete I S :=
     isAdicComplete_of_moduleFinite (I := I) (M := S)
   have hmap : IsAdicComplete (I.map (algebraMap R S)) S :=
-    (isAdicComplete_map_algebraMap_iff (I := I) (S := S)).2 hRS
+    (IsAdicComplete.map_algebraMap_iff (I := I) (S := S) (M := S)).2 hRS
   let : IsAdicComplete (I.map (algebraMap R S)) S := hmap
   infer_instance
 

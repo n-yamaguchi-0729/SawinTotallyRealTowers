@@ -49,16 +49,16 @@ noncomputable def orbitQuotientEquivDoubleCoset
       apply DoubleCoset.eq.mpr
       have hcoset :
           (QuotientGroup.mk q₁.out : Q ⧸ H) =
-            QuotientGroup.mk (s.1 * q₂.out) := by
+            QuotientGroup.mk (s.val * q₂.out) := by
         calc
           QuotientGroup.mk q₁.out = q₁ := Quotient.out_eq' q₁
           _ = s • q₂ := hs.symm
           _ = s • (QuotientGroup.mk q₂.out : Q ⧸ H) :=
             congrArg (s • ·) (Quotient.out_eq' q₂).symm
-          _ = QuotientGroup.mk (s.1 * q₂.out) := rfl
-      have hh : q₁.out⁻¹ * (s.1 * q₂.out) ∈ H :=
+          _ = QuotientGroup.mk (s.val * q₂.out) := rfl
+      have hh : q₁.out⁻¹ * (s.val * q₂.out) ∈ H :=
         QuotientGroup.eq.mp hcoset
-      refine ⟨s.1, s.2, (q₁.out⁻¹ * (s.1 * q₂.out))⁻¹,
+      refine ⟨s.val, s.property, (q₁.out⁻¹ * (s.val * q₂.out))⁻¹,
         H.inv_mem hh, ?_⟩
       simp only [mul_inv_rev, inv_inv, mul_assoc, mul_inv_cancel_left])
   invFun z := Quotient.liftOn' z
@@ -72,12 +72,12 @@ noncomputable def orbitQuotientEquivDoubleCoset
       apply QuotientGroup.eq.mpr
       simpa [mul_assoc] using hh)
   left_inv z := by
-    refine Quotient.inductionOn' z ?_
+    refine Quotient.inductionOn z ?_
     intro q
     change Quotient.mk'' (QuotientGroup.mk q.out : Q ⧸ H) = Quotient.mk'' q
     exact congrArg Quotient.mk'' (Quotient.out_eq' q)
   right_inv z := by
-    refine Quotient.inductionOn' z ?_
+    refine Quotient.inductionOn z ?_
     intro x
     change DoubleCoset.mk S H (Quotient.out
       (QuotientGroup.mk x : Q ⧸ H)) = DoubleCoset.mk S H x
@@ -142,12 +142,12 @@ noncomputable def doubleCosetInversionEquiv
       exact ⟨s⁻¹, S.inv_mem hs, h⁻¹, H.inv_mem hh,
         by simp only [mul_assoc, mul_inv_rev]⟩)
   left_inv z := by
-    refine Quotient.inductionOn' z ?_
+    refine Quotient.inductionOn z ?_
     intro x
     change DoubleCoset.mk S H (x⁻¹)⁻¹ = DoubleCoset.mk S H x
     rw [inv_inv]
   right_inv z := by
-    refine Quotient.inductionOn' z ?_
+    refine Quotient.inductionOn z ?_
     intro x
     change DoubleCoset.mk H S (x⁻¹)⁻¹ = DoubleCoset.mk H S x
     rw [inv_inv]
@@ -208,13 +208,13 @@ noncomputable def orbitQuotientEquivOfSurjectiveEquivariant
       exact hn)
     left_inv := by
       intro q
-      refine Quotient.inductionOn' q ?_
+      refine Quotient.inductionOn q ?_
       intro x
       change Quotient.mk'' (e.symm (e x)) = Quotient.mk'' x
       rw [e.symm_apply_apply]
     right_inv := by
       intro q
-      refine Quotient.inductionOn' q ?_
+      refine Quotient.inductionOn q ?_
       intro y
       change Quotient.mk'' (e (e.symm y)) = Quotient.mk'' y
       rw [e.apply_symm_apply] }
@@ -267,12 +267,12 @@ noncomputable def leftCosetEquivOfMulEquiv
     rw [hxyEq]
     exact hz)
   left_inv q := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro x
     change QuotientGroup.mk (e.symm (e x)) = QuotientGroup.mk x
     rw [e.symm_apply_apply]
   right_inv q := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro x
     change QuotientGroup.mk (e (e.symm x)) = QuotientGroup.mk x
     rw [e.apply_symm_apply]
@@ -355,11 +355,11 @@ noncomputable def doubleCosetClosedCyclicEquiv
       (doubleCoset_closedCyclic_eq H hHclosed g x y).mpr
         (Quotient.sound' hxy))
   left_inv z := by
-    refine Quotient.inductionOn' z ?_
+    refine Quotient.inductionOn z ?_
     intro x
     rfl
   right_inv z := by
-    refine Quotient.inductionOn' z ?_
+    refine Quotient.inductionOn z ?_
     intro x
     rfl
 

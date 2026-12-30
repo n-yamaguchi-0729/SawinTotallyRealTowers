@@ -59,7 +59,7 @@ private theorem finprod_over_fibers
     (g : α → β) (f : α → G)
     (hf : HasFiniteMulSupport f) :
     (∏ᶠ b : β,
-        ∏ᶠ x : {x : α // g x = b}, f x.1) =
+        ∏ᶠ x : {x : α // g x = b}, f x.val) =
       ∏ᶠ x : α, f x :=
   GlobalClassFieldTheory.Reciprocity.finprod_fibers_eq_sigma g f hf
 
@@ -87,7 +87,7 @@ private theorem finiteAbsoluteNorm_eq_finprod
     by_contra hmem
     have hev : e v = 0 :=
       Finsupp.notMem_support_iff.mp hmem
-    exact hv (by simp [hev])
+    exact hv (by simp only [hev, zpow_ofNat, pow_zero])
   rw [FiniteIdeleGroup.absoluteNorm_apply]
   change
     e.prod
@@ -117,21 +117,21 @@ theorem primeNorm_above
     (v₀ : HeightOneSpectrum (𝓞 K))
     (W : {W : HeightOneSpectrum (𝓞 L) //
       _root_.finitePlaceBelow (K := K) W = v₀}) :
-    NumberField.finitePrimeNorm W.1 =
+    NumberField.finitePrimeNorm W.val =
       NumberField.finitePrimeNorm v₀ ^
-        W.1.asIdeal.inertiaDeg (𝓞 K) := by
-  let : W.1.asIdeal.LiesOver v₀.asIdeal := by
+        W.val.asIdeal.inertiaDeg (𝓞 K) := by
+  let : W.val.asIdeal.LiesOver v₀.asIdeal := by
     constructor
-    exact congrArg HeightOneSpectrum.asIdeal W.2.symm
+    exact congrArg HeightOneSpectrum.asIdeal W.property.symm
   apply Units.ext
   apply NNReal.eq
   change
-    (Ideal.absNorm W.1.asIdeal : ℝ) =
+    (Ideal.absNorm W.val.asIdeal : ℝ) =
       (Ideal.absNorm v₀.asIdeal : ℝ) ^
-        W.1.asIdeal.inertiaDeg (𝓞 K)
+        W.val.asIdeal.inertiaDeg (𝓞 K)
   exact_mod_cast
     (Ideal.absNorm_pow_inertiaDeg
-      v₀.asIdeal W.1.asIdeal).symm
+      v₀.asIdeal W.val.asIdeal).symm
 
 /-- An integer power of a commutative-group element carries a finite sum
 of exponents to the corresponding finite product. -/
@@ -166,7 +166,7 @@ theorem finiteComponentOrder_norm
       Fintype.ofEquiv (AbsoluteValueExtension vK L) eAbove
     let : ∀ W : {W : HeightOneSpectrum (𝓞 L) //
         _root_.finitePlaceBelow (K := K) W = v₀},
-        Algebra (v₀.adicCompletion K) (W.1.adicCompletion L) :=
+        Algebra (v₀.adicCompletion K) (W.val.adicCompletion L) :=
       fun W =>
         (finitePlaceAdicCompletionMap
           K L v₀ W).toAlgebra
@@ -174,9 +174,9 @@ theorem finiteComponentOrder_norm
       (finiteComponent v₀ (norm K L a))).toAdd =
       ∑ W : {W : HeightOneSpectrum (𝓞 L) //
           _root_.finitePlaceBelow (K := K) W = v₀},
-        (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
-          (FiniteIdeleGroup.localOrder W.1
-            (finiteComponent W.1 a)).toAdd := by
+        (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+          (FiniteIdeleGroup.localOrder W.val
+            (finiteComponent W.val a)).toAdd := by
   intro vK hvK reusedStructure3 eAbove reusedStructure5 reusedStructure6
   classical
   have hcomponent :
@@ -184,8 +184,8 @@ theorem finiteComponentOrder_norm
         ∏ W : {W : HeightOneSpectrum (𝓞 L) //
             _root_.finitePlaceBelow (K := K) W = v₀},
           LocalFieldTheory.normUnits
-            (v₀.adicCompletion K) (W.1.adicCompletion L)
-            (finiteComponent W.1 a) := by
+            (v₀.adicCompletion K) (W.val.adicCompletion L)
+            (finiteComponent W.val a) := by
     simpa only using
       finiteComponent_norm_eq_prod (K := K) (L := L) v₀ a
   rw [hcomponent]
@@ -195,18 +195,18 @@ theorem finiteComponentOrder_norm
         _root_.finitePlaceBelow (K := K) W = v₀},
       (FiniteIdeleGroup.localOrder v₀
         (LocalFieldTheory.normUnits
-          (v₀.adicCompletion K) (W.1.adicCompletion L)
-          (finiteComponent W.1 a))).toAdd) =
+          (v₀.adicCompletion K) (W.val.adicCompletion L)
+          (finiteComponent W.val a))).toAdd) =
       ∑ W : {W : HeightOneSpectrum (𝓞 L) //
           _root_.finitePlaceBelow (K := K) W = v₀},
-        (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
-          (FiniteIdeleGroup.localOrder W.1
-            (finiteComponent W.1 a)).toAdd
+        (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+          (FiniteIdeleGroup.localOrder W.val
+            (finiteComponent W.val a)).toAdd
   apply Finset.sum_congr rfl
   intro W _
   exact
     FiniteIdeleGroup.localOrder_normUnits
-      K L v₀ W (finiteComponent W.1 a)
+      K L v₀ W (finiteComponent W.val a)
 
 /-- The finite positive idele norm is preserved by the ordinary idele
 norm. -/
@@ -246,9 +246,9 @@ theorem finiteAbsoluteNorm_norm
         ∏ᶠ v₀ : HeightOneSpectrum (𝓞 K),
           ∏ᶠ W : {W : HeightOneSpectrum (𝓞 L) //
               _root_.finitePlaceBelow (K := K) W = v₀},
-            NumberField.finitePrimeNorm W.1 ^
-              (FiniteIdeleGroup.localOrder W.1
-                (finiteComponent W.1 a)).toAdd := by
+            NumberField.finitePrimeNorm W.val ^
+              (FiniteIdeleGroup.localOrder W.val
+                (finiteComponent W.val a)).toAdd := by
       apply finprod_congr
       intro v₀
       let vK := HeightOneSpectrum.adicAbv K v₀
@@ -265,7 +265,7 @@ theorem finiteAbsoluteNorm_norm
         Fintype.ofEquiv (AbsoluteValueExtension vK L) eAbove
       let : ∀ W : {W : HeightOneSpectrum (𝓞 L) //
           _root_.finitePlaceBelow (K := K) W = v₀},
-          Algebra (v₀.adicCompletion K) (W.1.adicCompletion L) :=
+          Algebra (v₀.adicCompletion K) (W.val.adicCompletion L) :=
         fun W =>
           (finitePlaceAdicCompletionMap
             K L v₀ W).toAlgebra
@@ -276,32 +276,32 @@ theorem finiteAbsoluteNorm_norm
             NumberField.finitePrimeNorm v₀ ^
               (∑ W : {W : HeightOneSpectrum (𝓞 L) //
                     _root_.finitePlaceBelow (K := K) W = v₀},
-                (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
-                  (FiniteIdeleGroup.localOrder W.1
-                    (finiteComponent W.1 a)).toAdd) := by
+                (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+                  (FiniteIdeleGroup.localOrder W.val
+                    (finiteComponent W.val a)).toAdd) := by
           rw [finiteComponentOrder_norm K L v₀ a]
         _ =
             ∏ W : {W : HeightOneSpectrum (𝓞 L) //
                 _root_.finitePlaceBelow (K := K) W = v₀},
               NumberField.finitePrimeNorm v₀ ^
-                ((W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
-                  (FiniteIdeleGroup.localOrder W.1
-                    (finiteComponent W.1 a)).toAdd) := by
+                ((W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+                  (FiniteIdeleGroup.localOrder W.val
+                    (finiteComponent W.val a)).toAdd) := by
           simpa using
             zpow_finset_sum
               (NumberField.finitePrimeNorm v₀)
               Finset.univ
               (fun W : {W : HeightOneSpectrum (𝓞 L) //
                   _root_.finitePlaceBelow (K := K) W = v₀} =>
-                (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
-                  (FiniteIdeleGroup.localOrder W.1
-                    (finiteComponent W.1 a)).toAdd)
+                (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) *
+                  (FiniteIdeleGroup.localOrder W.val
+                    (finiteComponent W.val a)).toAdd)
         _ =
             ∏ W : {W : HeightOneSpectrum (𝓞 L) //
                 _root_.finitePlaceBelow (K := K) W = v₀},
-              NumberField.finitePrimeNorm W.1 ^
-                (FiniteIdeleGroup.localOrder W.1
-                  (finiteComponent W.1 a)).toAdd := by
+              NumberField.finitePrimeNorm W.val ^
+                (FiniteIdeleGroup.localOrder W.val
+                  (finiteComponent W.val a)).toAdd := by
           apply Finset.prod_congr rfl
           intro W _
           rw [zpow_mul, zpow_natCast,
@@ -309,9 +309,9 @@ theorem finiteAbsoluteNorm_norm
         _ =
             ∏ᶠ W : {W : HeightOneSpectrum (𝓞 L) //
                 _root_.finitePlaceBelow (K := K) W = v₀},
-              NumberField.finitePrimeNorm W.1 ^
-                (FiniteIdeleGroup.localOrder W.1
-                  (finiteComponent W.1 a)).toAdd :=
+              NumberField.finitePrimeNorm W.val ^
+                (FiniteIdeleGroup.localOrder W.val
+                  (finiteComponent W.val a)).toAdd :=
           (finprod_eq_prod_of_fintype _).symm
     _ =
         ∏ᶠ W : HeightOneSpectrum (𝓞 L),

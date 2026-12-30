@@ -51,7 +51,7 @@ theorem abstractFixedFieldIdeleClassEquivFixed_coe
     (c : Additive (NumberField.IdeleClassGroup
       (𝓞 (abstractFixedField K (SeparableClosure K) H))
       (abstractFixedField K (SeparableClosure K) H))) :
-    (abstractFixedFieldIdeleClassEquivFixed K H c).1 =
+    (abstractFixedFieldIdeleClassEquivFixed K H c).val =
       Additive.ofMul (intermediateIdeleClassToDirectLimit K
         (abstractFixedField K (SeparableClosure K) H) (Additive.toMul c)) := rfl
 

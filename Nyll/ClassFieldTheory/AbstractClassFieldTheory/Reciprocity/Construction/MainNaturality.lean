@@ -61,12 +61,12 @@ def finiteReciprocityNaturalityFrobeniusTowerLift
   let f := (E.residueDegree : ℕ)
   let n := D.frobeniusExponent E.field L' hL'K' σ
   refine ⟨D.finiteReciprocityNaturalityFrobeniusTowerMap
-      E.base.field E.field.field L L' hLK hL'K' E.below hL'L σ.1,
+      E.base.field E.field.field L L' hLK hL'K' E.below hL'L σ.val,
     f * n, Nat.mul_pos E.residueDegree.property
       (D.frobeniusExponent_pos E.field L' hL'K' σ), ?_⟩
   apply Multiplicative.ext
   rw [D.finiteReciprocityNaturalityFrobeniusTowerMap_degree E L L'
-    hLK hL'K' hL'L σ.1]
+    hLK hL'K' hL'L σ.val]
   rw [D.extensionNormalizedDegree_frobenius_eq_pow E.field L' hL'K' σ]
   change f • (n • (1 : ZHat)) = (f * n) • (1 : ZHat)
   rw [smul_smul]
@@ -84,10 +84,10 @@ theorem finiteReciprocityNaturalityFrobeniusTowerLift_coe
     [hL'normal : (extensionSubgroup E.field.field L' hL'K').Normal]
     (σ : D.FrobeniusElements E.field L' hL'K') :
     (D.finiteReciprocityNaturalityFrobeniusTowerLift
-      E L L' hLK hL'K' hL'L σ).1 =
+      E L L' hLK hL'K' hL'L σ).val =
       D.finiteReciprocityNaturalityFrobeniusTowerMap
-        E.base.field E.field.field L L' hLK hL'K' E.below hL'L σ.1 := by
-  simp [finiteReciprocityNaturalityFrobeniusTowerLift]
+        E.base.field E.field.field L L' hLK hL'K' E.below hL'L σ.val := by
+  simp only [finiteReciprocityNaturalityFrobeniusTowerLift]
 
 /-- The Frobenius tower lift has the prescribed Frobenius exponent. -/
 @[simp]
@@ -116,13 +116,13 @@ theorem finiteReciprocityNaturalityFrobeniusTowerLift_exponent
             E L L' hLK hL'K' hL'L σ) =
       D.extensionNormalizedDegree E.base L hLK
         (D.finiteReciprocityNaturalityFrobeniusTowerLift
-          E L L' hLK hL'K' hL'L σ).1 :=
+          E L L' hLK hL'K' hL'L σ).val :=
       (D.extensionNormalizedDegree_frobenius_eq_pow E.base L hLK _).symm
     _ = (Multiplicative.ofAdd (1 : ZHat)) ^ (f * n) := by
       apply Multiplicative.ext
       rw [D.finiteReciprocityNaturalityFrobeniusTowerLift_coe]
       rw [D.finiteReciprocityNaturalityFrobeniusTowerMap_degree E L L'
-        hLK hL'K' hL'L σ.1]
+        hLK hL'K' hL'L σ.val]
       rw [D.extensionNormalizedDegree_frobenius_eq_pow
         E.field L' hL'K' σ]
       change f • (n • (1 : ZHat)) = (f * n) • (1 : ZHat)
@@ -151,12 +151,12 @@ theorem finiteReciprocityNaturalityRestriction_frobeniusTowerLift
           E L L' hLK hL'K' hL'L σ) := by
   change finiteReciprocityNaturalityRestriction
       E.base.field E.field.field L L' hLK hL'K' E.below hL'L
-      (D.extensionRestriction E.field.field L' hL'K' σ.1) =
+      (D.extensionRestriction E.field.field L' hL'K' σ.val) =
     D.extensionRestriction E.base.field L hLK
       (D.finiteReciprocityNaturalityFrobeniusTowerLift
-        E L L' hLK hL'K' hL'L σ).1
+        E L L' hLK hL'K' hL'L σ).val
   rw [D.finiteReciprocityNaturalityFrobeniusTowerLift_coe]
-  refine Quotient.inductionOn' σ.1 ?_
+  refine Quotient.inductionOn σ.val ?_
   intro k'
   rfl
 
@@ -187,16 +187,16 @@ theorem finiteReciprocityNaturalityFrobeniusFixedField_le
     (D.frobeniusClosure E.field L' hL'K' σ).toSubgroup at hk'
   have hmap := map_mem_closedSubgroupGenerated_singleton
     (D.finiteReciprocityNaturalityFrobeniusTowerMapContinuous
-      E.base.field E.field.field L L' hLK hL'K' E.below hL'L) σ.1 (by
+      E.base.field E.field.field L L' hLK hL'K' E.below hL'L) σ.val (by
         simpa [DegreeData.frobeniusClosure] using hk')
   let f := D.finiteReciprocityNaturalityFrobeniusTowerMap
     E.base.field E.field.field L L' hLK hL'K' E.below hL'L
   change f (QuotientGroup.mk k') ∈
-    (closedSubgroupGenerated ({f σ.1} : Set _) : Subgroup _) at hmap
+    (closedSubgroupGenerated ({f σ.val} : Set _) : Subgroup _) at hmap
   rw [DegreeData.frobeniusClosure, Set.range_const,
     D.finiteReciprocityNaturalityFrobeniusTowerLift_coe]
   change f (QuotientGroup.mk k') ∈
-    (closedSubgroupGenerated ({f σ.1} : Set _) : Subgroup _)
+    (closedSubgroupGenerated ({f σ.val} : Set _) : Subgroup _)
   exact hmap
 
 /-- The intermediate extension `Σ' / Σ` attached to a transported
@@ -372,7 +372,8 @@ theorem finiteReciprocityNaturalityNormMap_finiteNormClass
         (finiteNormClass A K' L' hL'K' a) =
       finiteNormClass A K L hLK (relativeNorm A K K' hK'K a) :=
   by
-    simp [finiteReciprocityNaturalityNormMap]
+    simp only [finiteReciprocityNaturalityNormMap, finiteNormQuotientLift_finiteNormClass,
+      AddMonoidHom.coe_comp, Function.comp_apply]
     rfl
 
 /-- The additive map `a ↦ a^s` between the two actual fixed subgroups. -/
@@ -386,7 +387,7 @@ def conjugateFixedElementHom [ContinuousMul G]
     exact map_zero (A.ρ s⁻¹)
   map_add' a b := by
     apply Subtype.ext
-    exact map_add (A.ρ s⁻¹) a.1 b.1
+    exact map_add (A.ρ s⁻¹) a.val b.val
 
 /-- The homomorphism on conjugate-fixed elements evaluates by the underlying conjugation map. -/
 @[simp]
@@ -448,7 +449,6 @@ theorem finiteReciprocityNaturalityConjugationNormMap_finiteNormClass
         (conjugateClosedSubgroup L s) (conjugateClosedSubgroup_mono hLK s)
         (conjugateFixedElement A K s a) := by
   intro hConjFinite
-  simp [finiteReciprocityNaturalityConjugationNormMap]
   rfl
 
 /-- The norm identity used for the first diagram of norm--conjugation naturality,
@@ -708,7 +708,7 @@ namespace DegreeData
 theorem finiteReciprocityNaturalityDegree_conjugateSubgroupEquiv
     (D : DegreeData G) [IsTopologicalGroup G]
     (K : ClosedSubgroup G) (s : G) (k : K.toSubgroup) :
-    D.degree (conjugateSubgroupEquiv K s k).1 = D.degree k.1 := by
+    D.degree (conjugateSubgroupEquiv K s k).val = D.degree k.val := by
   rw [conjugateSubgroupEquiv_apply_coe, map_mul, map_mul, map_inv]
   exact inv_mul_cancel_comm _ _
 
@@ -816,22 +816,22 @@ noncomputable def finiteReciprocityNaturalityFrobeniusConjugationEquiv
       QuotientGroup.mk (conjugateSubgroupEquiv K s k))
     apply QuotientGroup.continuous_mk.comp
     change Continuous (fun k : K.toSubgroup =>
-      (⟨s⁻¹ * k.1 * s, by
-        change s⁻¹ * k.1 * s ∈ conjugateClosedSubgroup K s
-        rw [conjugateClosedSubgroup_mem, mul_assoc s⁻¹ k.1 s,
+      (⟨s⁻¹ * k.val * s, by
+        change s⁻¹ * k.val * s ∈ conjugateClosedSubgroup K s
+        rw [conjugateClosedSubgroup_mem, mul_assoc s⁻¹ k.val s,
           mul_inv_cancel_left, mul_inv_cancel_right]
-        exact k.2⟩ :
+        exact k.property⟩ :
           (conjugateClosedSubgroup K s).toSubgroup))
-    exact ((continuous_const.mul continuous_subtype_val).mul
+    exact ((continuous_const.mul continuous_subtypeVal).mul
       continuous_const).subtype_mk _
   · rw [← QuotientGroup.isOpenQuotientMap_mk.continuous_comp_iff]
     change Continuous (fun x : (conjugateClosedSubgroup K s).toSubgroup =>
       QuotientGroup.mk ((conjugateSubgroupEquiv K s).symm x))
     apply QuotientGroup.continuous_mk.comp
     change Continuous (fun x : (conjugateClosedSubgroup K s).toSubgroup =>
-      (⟨s * x.1 * s⁻¹,
-        (conjugateClosedSubgroup_mem K s x.1).mp x.2⟩ : K.toSubgroup))
-    exact ((continuous_const.mul continuous_subtype_val).mul
+      (⟨s * x.val * s⁻¹,
+        (conjugateClosedSubgroup_mem K s x.val).mp x.property⟩ : K.toSubgroup))
+    exact ((continuous_const.mul continuous_subtypeVal).mul
       continuous_const).subtype_mk _
 
 /-- The Frobenius conjugation equivalence has the expected value on quotient representatives. -/
@@ -883,7 +883,7 @@ theorem finiteReciprocityNaturalityFrobeniusConjugationEquiv_degree
         (conjugateClosedSubgroup_mono hLK s)
         (D.finiteReciprocityNaturalityFrobeniusConjugationEquiv K.field L hLK s q) =
       D.extensionNormalizedDegree K L hLK q := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro k
   change D.normalizedDegree (K.conjugate s)
       (conjugateSubgroupEquiv K.field s k) =
@@ -903,7 +903,7 @@ def finiteReciprocityNaturalityFrobeniusConjugationLift
       (conjugateClosedSubgroup L s)
       (conjugateClosedSubgroup_mono hLK s) := by
   let n := D.frobeniusExponent K L hLK σ
-  refine ⟨D.finiteReciprocityNaturalityFrobeniusConjugationEquiv K.field L hLK s σ.1,
+  refine ⟨D.finiteReciprocityNaturalityFrobeniusConjugationEquiv K.field L hLK s σ.val,
     n, D.frobeniusExponent_pos K L hLK σ, ?_⟩
   rw [D.finiteReciprocityNaturalityFrobeniusConjugationEquiv_degree]
   exact D.extensionNormalizedDegree_frobenius_eq_pow K L hLK σ
@@ -916,8 +916,8 @@ theorem finiteReciprocityNaturalityFrobeniusConjugationLift_coe
     (hLK : L.toSubgroup ≤ K.field.toSubgroup) (s : G)
     [hLnormal : (extensionSubgroup K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK) :
-    (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ).1 =
-      D.finiteReciprocityNaturalityFrobeniusConjugationEquiv K.field L hLK s σ.1 := by
+    (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ).val =
+      D.finiteReciprocityNaturalityFrobeniusConjugationEquiv K.field L hLK s σ.val := by
   rfl
 
 /-- The Frobenius conjugation lift preserves the selected exponent. -/
@@ -945,13 +945,13 @@ theorem finiteReciprocityNaturalityFrobeniusConjugationLift_exponent
         (K.conjugate s : D.FiniteResidueAbstractField)
         (conjugateClosedSubgroup L s)
         (conjugateClosedSubgroup_mono hLK s)
-        (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ).1 :=
+        (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ).val :=
       (D.extensionNormalizedDegree_frobenius_eq_pow
         (K.conjugate s : D.FiniteResidueAbstractField)
         (conjugateClosedSubgroup L s)
         (conjugateClosedSubgroup_mono hLK s)
         _).symm
-    _ = D.extensionNormalizedDegree K L hLK σ.1 := by
+    _ = D.extensionNormalizedDegree K L hLK σ.val := by
       rw [D.finiteReciprocityNaturalityFrobeniusConjugationLift_coe,
         D.finiteReciprocityNaturalityFrobeniusConjugationEquiv_degree]
     _ = (Multiplicative.ofAdd (1 : ZHat)) ^
@@ -999,22 +999,22 @@ theorem finiteReciprocityNaturalityFrobeniusConjugationEquiv_mem_closure_iff
   constructor
   · intro hq
     have hmap := map_mem_closedSubgroupGenerated_singleton
-      (ContinuousMonoidHom.toContinuousMonoidHom e) σ.1 (by
+      (ContinuousMonoidHom.ofClass e) σ.val (by
         simpa [DegreeData.frobeniusClosure] using hq)
     unfold DegreeData.frobeniusClosure
     unfold DegreeData.FiniteResidueAbstractField.conjugate
     rw [D.finiteReciprocityNaturalityFrobeniusConjugationLift_coe]
     simpa [e] using hmap
   · intro hq
-    have hq' : e q ∈ closedSubgroupGenerated {e σ.1} := by
+    have hq' : e q ∈ closedSubgroupGenerated {e σ.val} := by
       unfold DegreeData.frobeniusClosure at hq
       unfold DegreeData.FiniteResidueAbstractField.conjugate at hq
       rw [D.finiteReciprocityNaturalityFrobeniusConjugationLift_coe] at hq
-      change e q ∈ (closedSubgroupGenerated {e σ.1}).toSubgroup
+      change e q ∈ (closedSubgroupGenerated {e σ.val}).toSubgroup
       simpa [e] using hq
     have hmap := map_mem_closedSubgroupGenerated_singleton
-      (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
-      (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ).1
+      (ContinuousMonoidHom.ofClass e.symm)
+      (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ).val
       (by
         rw [D.finiteReciprocityNaturalityFrobeniusConjugationLift_coe]
         exact hq')
@@ -1037,14 +1037,14 @@ theorem finiteReciprocityNaturalityConjugation_frobeniusRestriction
         (conjugateClosedSubgroup_mono hLK s)
         (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ) := by
   change finiteReciprocityNaturalityConjugation K.field L hLK s
-      (D.extensionRestriction K.field L hLK σ.1) =
+      (D.extensionRestriction K.field L hLK σ.val) =
     D.extensionRestriction
       (K.conjugate s : D.FiniteResidueAbstractField).field
       (conjugateClosedSubgroup L s)
       (conjugateClosedSubgroup_mono hLK s)
-      (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ).1
+      (D.finiteReciprocityNaturalityFrobeniusConjugationLift K L hLK s σ).val
   rw [D.finiteReciprocityNaturalityFrobeniusConjugationLift_coe]
-  refine Quotient.inductionOn' σ.1 ?_
+  refine Quotient.inductionOn σ.val ?_
   intro k
   rfl
 
@@ -1075,7 +1075,7 @@ theorem finiteReciprocityNaturalityFrobeniusFixedField_conjugate
   · rintro ⟨k, hk, hkg⟩
     let ks : (K.conjugate s : D.FiniteResidueAbstractField).field.toSubgroup :=
       conjugateSubgroupEquiv K.field s k
-    have hksg : ks.1 = g := by
+    have hksg : ks.val = g := by
       dsimp [ks]
       change (k : G) = s * g * s⁻¹ at hkg
       rw [hkg]
@@ -1098,7 +1098,7 @@ theorem finiteReciprocityNaturalityFrobeniusFixedField_conjugate
               K.field L hLK s (QuotientGroup.mk k) =
             QuotientGroup.mk ks := by
         apply QuotientGroup.eq_iff_div_mem.mpr
-        simp [ks]
+        simp only [MonoidHom.coe_ofClass, div_self', one_mem, ks]
       rw [hmk] at hmap
       exact hmap
     refine ⟨ks, ?_, hksg⟩
@@ -1110,7 +1110,7 @@ theorem finiteReciprocityNaturalityFrobeniusFixedField_conjugate
   · rintro ⟨ks, hks, hksg⟩
     let k : K.field.toSubgroup :=
       (conjugateSubgroupEquiv K.field s).symm ks
-    have hkValue : k.1 = s * g * s⁻¹ := by
+    have hkValue : k.val = s * g * s⁻¹ := by
       dsimp [k]
       change (ks : G) = g at hksg
       change s * (ks : G) * s⁻¹ = s * g * s⁻¹
@@ -1250,44 +1250,14 @@ theorem finiteReciprocityNaturality_conjugation_commutes
     K.toFiniteResidueAbstractField D
   let KRs : D.FiniteResidueAbstractField :=
     Ks.toFiniteResidueAbstractField D
-  have hKRs_conjugate : KR.conjugate s = KRs := by
-    dsimp [KRs, Ks, KR]
-    unfold FiniteAbstractField.toFiniteResidueAbstractField
-    unfold FiniteAbstractField.conjugate
-    unfold DegreeData.FiniteResidueAbstractField.conjugate
-    rfl
-  let hLsfiniteKs : Finite
-      (Ks.field.toSubgroup ⧸
-        extensionSubgroup Ks.field (conjugateClosedSubgroup L s)
-          (conjugateClosedSubgroup_mono hLK s)) := by
-    change Finite
-      ((conjugateClosedSubgroup K.field s).toSubgroup ⧸
-        extensionSubgroup (conjugateClosedSubgroup K.field s)
-          (conjugateClosedSubgroup L s)
-          (conjugateClosedSubgroup_mono hLK s))
-    exact hLsfinite
-  let hLsfiniteKRs : Finite
-      (KRs.field.toSubgroup ⧸
-        extensionSubgroup KRs.field (conjugateClosedSubgroup L s)
-          (conjugateClosedSubgroup_mono hLK s)) := by
-    simpa only [KRs, FiniteAbstractField.toFiniteResidueAbstractField] using
-      hLsfiniteKs
-  let hLnormalKR : (extensionSubgroup KR.field L hLK).Normal := by
-    simpa only [KR, FiniteAbstractField.toFiniteResidueAbstractField] using
-      hLnormal
-  let hLsnormalKs :
-      (extensionSubgroup Ks.field (conjugateClosedSubgroup L s)
-        (conjugateClosedSubgroup_mono hLK s)).Normal := by
-    change
-      (extensionSubgroup (conjugateClosedSubgroup K.field s)
-        (conjugateClosedSubgroup L s)
-        (conjugateClosedSubgroup_mono hLK s)).Normal
+  have hKRs_conjugate : KR.conjugate s = KRs := rfl
+  let : Finite (KRs.field.toSubgroup ⧸ extensionSubgroup KRs.field Ls hLsKs) := hLsfinite
+  let : (extensionSubgroup KR.field L hLK).Normal := hLnormal
+  let hLsnormalKs : (extensionSubgroup Ks.field Ls hLsKs).Normal := by
+    change (extensionSubgroup (conjugateClosedSubgroup K.field s)
+      (conjugateClosedSubgroup L s) (conjugateClosedSubgroup_mono hLK s)).Normal
     infer_instance
-  let hLsnormalKRs :
-      (extensionSubgroup KRs.field (conjugateClosedSubgroup L s)
-        (conjugateClosedSubgroup_mono hLK s)).Normal := by
-    simpa only [KRs, FiniteAbstractField.toFiniteResidueAbstractField] using
-      hLsnormalKs
+  let : (extensionSubgroup KRs.field Ls hLsKs).Normal := hLsnormalKs
   apply AddMonoidHom.ext
   intro q
   let σ := D.chosenFiniteReciprocityFrobeniusLift KR L hLK q.toMul
@@ -1312,15 +1282,15 @@ theorem finiteReciprocityNaturality_conjugation_commutes
     rw [← hσ]
     symm
     change finiteReciprocityNaturalityConjugation K.field L hLK s
-        (D.extensionRestriction KR.field L hLK σ.1) =
+        (D.extensionRestriction KR.field L hLK σ.val) =
       D.extensionRestriction KRs.field
         (conjugateClosedSubgroup L s)
-        (conjugateClosedSubgroup_mono hLK s) σs.1
+        (conjugateClosedSubgroup_mono hLK s) σs.val
     unfold σs
     cases hKRs_conjugate
     dsimp only [id]
     rw [D.finiteReciprocityNaturalityFrobeniusConjugationLift_coe]
-    refine Quotient.inductionOn' σ.1 ?_
+    refine Quotient.inductionOn σ.val ?_
     intro k
     rfl
   let S := D.frobeniusFixedField KR L hLK σ

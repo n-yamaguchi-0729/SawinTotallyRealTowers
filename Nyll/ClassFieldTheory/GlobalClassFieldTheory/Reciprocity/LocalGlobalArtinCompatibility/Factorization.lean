@@ -41,8 +41,7 @@ open ClassFormation
 open CyclicCohomology
 open KummerTheory
 
-attribute [local instance]
-  finitePadicAuxiliaryExtensionQuotientIsMulCommutative
+attribute [local instance] numberFieldTowerExtensionQuotientIsMulCommutative
 
 variable
     {K : Type u} {L : Type v}
@@ -60,7 +59,7 @@ private theorem numberFieldTowerFiniteQuotientCoordinate_mem_primary
           (numberFieldTowerFiniteQuotientCoordinate
             (K := K) (L := L) τ) = σ')
     (hprimary :
-      σ' ∈ CommGroup.primaryComponent (Gal(L/K)) p.1) :
+      σ' ∈ CommGroup.primaryComponent (Gal(L/K)) p.val) :
     numberFieldTowerFiniteQuotientCoordinate
         (K := K) (L := L) τ ∈
       CommGroup.primaryComponent
@@ -69,19 +68,19 @@ private theorem numberFieldTowerFiniteQuotientCoordinate_mem_primary
             (numberFieldTowerBaseSubgroup K L)
             (numberFieldTowerTopSubgroup L)
             (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-        p.1 := by
+        p.val := by
   obtain ⟨m, hm⟩ := hprimary
   refine ⟨m, ?_⟩
   apply (numberFieldTowerExtensionQuotientEquivGaloisGroup K L).injective
   calc
     (numberFieldTowerExtensionQuotientEquivGaloisGroup K L)
         (numberFieldTowerFiniteQuotientCoordinate
-          (K := K) (L := L) τ ^ (p.1 ^ m)) =
+          (K := K) (L := L) τ ^ (p.val ^ m)) =
       (numberFieldTowerExtensionQuotientEquivGaloisGroup K L
         (numberFieldTowerFiniteQuotientCoordinate
-          (K := K) (L := L) τ)) ^ (p.1 ^ m) := map_pow _ _ _
-    _ = σ' ^ (p.1 ^ m) :=
-      congrArg (fun g => g ^ (p.1 ^ m)) hτσ
+          (K := K) (L := L) τ)) ^ (p.val ^ m) := map_pow _ _ _
+    _ = σ' ^ (p.val ^ m) :=
+      congrArg (fun g => g ^ (p.val ^ m)) hτσ
     _ = 1 := hm
     _ = numberFieldTowerExtensionQuotientEquivGaloisGroup K L 1 :=
       (map_one _).symm
@@ -93,16 +92,16 @@ private theorem exists_finitePlacePrimary_localGlobalRepresentative
     (p : Nat.Primes)
     (σ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1)
+        (chosenFinitePlaceExtension (L := L) v).val)
     (hprimary :
-      σ.1 ∈
+      σ.val ∈
         CommGroup.primaryComponent
-          (Gal(L/K)) p.1) :
+          (Gal(L/K)) p.val) :
     ∃ z : (v.adicCompletion K)ˣ,
       chosenFinitePlaceArtinMonoidHom
-          (K := K) (L := L) v z = σ.1 ∧
+          (K := K) (L := L) v z = σ.val ∧
       globalNormResidueMonoidHom K L
-          (IdeleGroup.finitePlaceIdeleClass v z) = σ.1 := by
+          (IdeleGroup.finitePlaceIdeleClass v z) = σ.val := by
   let := numberFieldTowerExtensionSubgroup_normal K L
   obtain ⟨τ, hτσ, hτdecomposition, hτdegree, n, hn, hdegree⟩ :=
     exists_numberFieldTowerFinitePadicLift_of_finitePlace
@@ -116,14 +115,14 @@ private theorem exists_finitePlacePrimary_localGlobalRepresentative
               (numberFieldTowerBaseSubgroup K L)
               (numberFieldTowerTopSubgroup L)
               (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          p.1 :=
+          p.val :=
     numberFieldTowerFiniteQuotientCoordinate_mem_primary
-      (K := K) (L := L) p τ σ.1 hτσ hprimary
+      (K := K) (L := L) p τ σ.val hτσ hprimary
   let data :=
     numberFieldTowerFinitePadicAuxiliaryLocalGlobalRepresentative
       (K := K) (L := L) v p τ hτdegree hτdecomposition
       n hn hdegree hprimaryQuotient
-  exact ⟨data.1, data.2.1.trans hτσ, data.2.2.trans hτσ⟩
+  exact ⟨data.val, data.property.1.trans hτσ, data.property.2.trans hτσ⟩
 
 omit [NumberField L] in
 /-- Triviality of the actual chosen finite-place Artin symbol is
@@ -226,17 +225,17 @@ theorem
     (p : Nat.Primes)
     (σ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1)
+        (chosenFinitePlaceExtension (L := L) v).val)
     (_hgenerate :
-      Subgroup.closure ({σ.1} : Set (Gal(L/K))) = ⊤)
+      Subgroup.closure ({σ.val} : Set (Gal(L/K))) = ⊤)
     (hprimary :
-      σ.1 ∈ CommGroup.primaryComponent (Gal(L/K)) p.1)
+      σ.val ∈ CommGroup.primaryComponent (Gal(L/K)) p.val)
     (x : (v.adicCompletion K)ˣ)
     (hx :
       chosenFinitePlaceArtinMonoidHom
-          (K := K) (L := L) v x = σ.1) :
+          (K := K) (L := L) v x = σ.val) :
     globalNormResidueMonoidHom K L
-        (IdeleGroup.finitePlaceIdeleClass v x) = σ.1 := by
+        (IdeleGroup.finitePlaceIdeleClass v x) = σ.val := by
   obtain ⟨z, hlocal, hglobal⟩ :=
     exists_finitePlacePrimary_localGlobalRepresentative
       (K := K) (L := L) v p σ hprimary
@@ -328,7 +327,7 @@ theorem finitePlaceGlobalNormResidueFactor_eq_subtype_on_primary
   have hσdecomposition :
       σG ∈
         absoluteValueDecompositionGroup K
-          (chosenFinitePlaceExtension (L := L) v).1 := by
+          (chosenFinitePlaceExtension (L := L) v).val := by
     change σG ∈ finitePlaceDecompositionGroup
       (K := K) (L := L) v
     rw [
@@ -340,7 +339,7 @@ theorem finitePlaceGlobalNormResidueFactor_eq_subtype_on_primary
           (K := K) (L := L) v).range).property
   let δ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1 :=
+        (chosenFinitePlaceExtension (L := L) v).val :=
     ⟨σG, hσdecomposition⟩
   have hσprimary :
       σG ∈ CommGroup.primaryComponent (Gal(L / K)) p := by

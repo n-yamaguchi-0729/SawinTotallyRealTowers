@@ -49,37 +49,38 @@ theorem exists_absoluteCharacter_with_real_value_of_radical_annihilator
     (hThree : (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm
       (⟨3, Nat.prime_three⟩ : Nat.Primes) ∈ T)
     (S : Finset (HeightOneSpectrum (𝓞 ℚ)))
-    (chi : ∀ v : ↥S, finitePlaceAbsoluteDecompositionGroup ℚ v.1 →ₜ*
+    (chi : ∀ v : ↥S, finitePlaceAbsoluteDecompositionGroup ℚ v.val →ₜ*
       Multiplicative (ZMod 2))
     (hchi : absolutePowerClassDualRestriction ℚ 2
       (finiteSupportLocalReciprocityPowerClassFunctional ℚ 2 S
-        (fun v => finitePlaceDecompositionH1ToAdic ℚ 2 v.1
+        (fun v => finitePlaceDecompositionH1ToAdic ℚ 2 v.val
           (h1OfCharacter (chi v)))) = 0)
     (ε : Multiplicative (ZMod 2)) :
     ∃ gamma : Field.absoluteGaloisGroup ℚ →ₜ* Multiplicative (ZMod 2),
       (∀ v : InfinitePlace ℚ,
         gamma (absoluteInfinitePlaceArtinNegOne ℚ v) = ε) ∧
-      (∀ (v : ↥S), v.1 ∉ T →
-        ∀ sigma : finitePlaceAbsoluteInertiaSubgroup ℚ v.1,
-          chi v sigma.1 =
-            gamma (finitePlaceAbsoluteDecompositionInclusion ℚ v.1 sigma.1)) ∧
+      (∀ (v : ↥S), v.val ∉ T →
+        ∀ sigma : finitePlaceAbsoluteInertiaSubgroup ℚ v.val,
+          chi v sigma.val =
+            gamma (finitePlaceAbsoluteDecompositionInclusion ℚ v.val sigma.val)) ∧
       (∀ (v : HeightOneSpectrum (𝓞 ℚ)), v ∉ S → v ∉ T →
         ∀ sigma : finitePlaceAbsoluteInertiaSubgroup ℚ v,
-          gamma (finitePlaceAbsoluteDecompositionInclusion ℚ v sigma.1) = 1) := by
+          gamma (finitePlaceAbsoluteDecompositionInclusion ℚ v sigma.val) = 1) := by
+  let : Fact ((2 : ℕ+) : ℕ).Prime := ⟨Nat.prime_two⟩
   obtain ⟨gamma, hInside, hOutside⟩ :=
     exists_absoluteCharacter_of_finiteSupport_radical_annihilator
       ℚ (2 : ℕ+) S chi hchi
   refine ⟨absoluteCharacterWithRealValue gamma ε,
     absoluteCharacterWithRealValue_infinite gamma ε, ?_, ?_⟩
   · intro v hv sigma
-    have hNe : v.1 ≠ (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm
+    have hNe : v.val ≠ (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm
         (⟨3, Nat.prime_three⟩ : Nat.Primes) := by
       intro h
       exact hv (h.symm ▸ hThree)
     have hValue : absoluteCharacterWithRealValue gamma ε
-        (finitePlaceAbsoluteDecompositionInclusion ℚ v.1 sigma.1) =
-        gamma (finitePlaceAbsoluteDecompositionInclusion ℚ v.1 sigma.1) :=
-      absoluteCharacterWithRealValue_inertia gamma ε v.1 hNe sigma
+        (finitePlaceAbsoluteDecompositionInclusion ℚ v.val sigma.val) =
+        gamma (finitePlaceAbsoluteDecompositionInclusion ℚ v.val sigma.val) :=
+      absoluteCharacterWithRealValue_inertia gamma ε v.val hNe sigma
     exact (hInside v sigma).trans hValue.symm
   · intro v hv hT sigma
     have hNe : v ≠ (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm
@@ -87,8 +88,8 @@ theorem exists_absoluteCharacter_with_real_value_of_radical_annihilator
       intro h
       exact hT (h.symm ▸ hThree)
     have hValue : absoluteCharacterWithRealValue gamma ε
-        (finitePlaceAbsoluteDecompositionInclusion ℚ v sigma.1) =
-        gamma (finitePlaceAbsoluteDecompositionInclusion ℚ v sigma.1) :=
+        (finitePlaceAbsoluteDecompositionInclusion ℚ v sigma.val) =
+        gamma (finitePlaceAbsoluteDecompositionInclusion ℚ v sigma.val) :=
       absoluteCharacterWithRealValue_inertia gamma ε v hNe sigma
     exact hValue.trans (hOutside v hv sigma)
 

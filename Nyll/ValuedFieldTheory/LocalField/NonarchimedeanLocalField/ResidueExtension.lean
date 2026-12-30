@@ -108,14 +108,9 @@ theorem residueField_isScalarTower_of_valuationExtension
     [Valuation.HasExtension (ValuativeRel.valuation L) (ValuativeRel.valuation N)]
     [Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation N)] :
     IsScalarTower 𝓀[K] 𝓀[L] 𝓀[N] := by
-  apply IsScalarTower.of_algebraMap_eq
-  intro x
-  obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective x
-  rw [residueField_algebraMap_residue K N, residueField_algebraMap_residue K L,
-    residueField_algebraMap_residue L N]
-  apply congrArg (IsLocalRing.residue 𝒪[N])
-  apply Subtype.ext
-  exact IsScalarTower.algebraMap_apply K L N (a : K)
+  let : IsScalarTower 𝒪[K] 𝒪[L] 𝒪[N] := IsScalarTower.of_algebraMap_eq fun a ↦
+    Subtype.ext (IsScalarTower.algebraMap_apply K L N (a : K))
+  infer_instance
 
 /-- The induced map on residue-field unit groups. -/
 def residueUnitsMapOfValuationExtension (K : Type u) (L : Type v) [Field K] [ValuativeRel K]
@@ -383,7 +378,7 @@ theorem maximalIdeal_ramificationIdx_mul_inertiaDeg_eq_finrank (K : Type u) (L :
     [Algebra K L] [FiniteDimensional K L]
     [Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation L)]
     [Module.Finite 𝒪[K] 𝒪[L]] :
-    Ideal.ramificationIdx' (𝓂[K] : Ideal 𝒪[K]) (𝓂[L] : Ideal 𝒪[L]) *
+    (𝓂[L] : Ideal 𝒪[L]).ramificationIdx 𝒪[K] *
       (𝓂[L] : Ideal 𝒪[L]).inertiaDeg 𝒪[K] =
         Module.finrank K L := by
   classical
@@ -396,8 +391,7 @@ theorem maximalIdeal_ramificationIdx_mul_inertiaDeg_eq_finrank (K : Type u) (L :
   let : Unique ((𝓂[K] : Ideal 𝒪[K]).primesOver 𝒪[L]) :=
     { default := ⟨𝓂[L], hprimes ▸ Set.mem_singleton _⟩
       uniq := fun q => Subtype.ext (Set.mem_singleton_iff.mp (hprimes ▸ q.property)) }
-  rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ hp,
-    IsFractionRing.finrank_eq 𝒪[K] K 𝒪[L] L]
+  rw [IsFractionRing.finrank_eq 𝒪[K] K 𝒪[L] L]
   simpa only [Fintype.sum_unique, hq] using
     (Ideal.sum_ramification_inertia_eq_finrank (𝓂[K] : Ideal 𝒪[K]) 𝒪[L])
 
@@ -410,7 +404,7 @@ theorem maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank
     [Algebra K L] [FiniteDimensional K L]
     [Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation L)]
     [Module.Finite 𝒪[K] 𝒪[L]] :
-    Ideal.ramificationIdx' (𝓂[K] : Ideal 𝒪[K]) (𝓂[L] : Ideal 𝒪[L]) *
+    (𝓂[L] : Ideal 𝒪[L]).ramificationIdx 𝒪[K] *
       Module.finrank 𝓀[K] 𝓀[L] =
         Module.finrank K L := by
   rw [← maximalIdeal_inertiaDeg_eq_residue_finrank K L]
@@ -429,7 +423,7 @@ theorem maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank_of_isIntegra
     [Algebra K L] [FiniteDimensional K L] [Algebra.IsSeparable K L]
     [Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation L)]
     [IsIntegralClosure 𝒪[L] 𝒪[K] L] :
-    Ideal.ramificationIdx' (𝓂[K] : Ideal 𝒪[K]) (𝓂[L] : Ideal 𝒪[L]) *
+    (𝓂[L] : Ideal 𝒪[L]).ramificationIdx 𝒪[K] *
       Module.finrank 𝓀[K] 𝓀[L] =
         Module.finrank K L := by
   let : Module.Finite 𝒪[K] 𝒪[L] :=
@@ -450,7 +444,7 @@ theorem residue_finrank_eq_finrank_of_ramificationIdx_eq_one_of_isIntegralClosur
     [Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation L)]
     [IsIntegralClosure 𝒪[L] 𝒪[K] L]
     (h :
-      Ideal.ramificationIdx' (𝓂[K] : Ideal 𝒪[K]) (𝓂[L] : Ideal 𝒪[L]) = 1) :
+      (𝓂[L] : Ideal 𝒪[L]).ramificationIdx 𝒪[K] = 1) :
     Module.finrank 𝓀[K] 𝓀[L] = Module.finrank K L := by
   have hdegree :=
     maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank_of_isIntegralClosure K L
@@ -468,7 +462,7 @@ theorem residueAlgEquiv_card_eq_finrank_of_ramificationIdx_eq_one_of_isIntegralC
     [Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation L)]
     [IsIntegralClosure 𝒪[L] 𝒪[K] L]
     (h :
-      Ideal.ramificationIdx' (𝓂[K] : Ideal 𝒪[K]) (𝓂[L] : Ideal 𝒪[L]) = 1) :
+      (𝓂[L] : Ideal 𝒪[L]).ramificationIdx 𝒪[K] = 1) :
     Nat.card (𝓀[L] ≃ₐ[𝓀[K]] 𝓀[L]) = Module.finrank K L := by
   rw [residueAlgEquiv_card_eq_finrank K L,
     residue_finrank_eq_finrank_of_ramificationIdx_eq_one_of_isIntegralClosure K L h]

@@ -77,7 +77,7 @@ theorem chosenUnramifiedFrobeniusLift_exponent
         D.frobeniusExponent K L hLK
           (D.chosenUnramifiedFrobeniusLift K L hLK) =
       D.extensionNormalizedDegree K L hLK
-        (D.chosenUnramifiedFrobeniusLift K L hLK).1 :=
+        (D.chosenUnramifiedFrobeniusLift K L hLK).val :=
       (D.extensionNormalizedDegree_frobenius_eq_pow K L hLK
         (D.chosenUnramifiedFrobeniusLift K L hLK)).symm
     _ = Multiplicative.ofAdd (1 : ZHat) := by
@@ -365,9 +365,9 @@ theorem unramifiedNormQuotientValuation_injective
           Euc.toFiniteAbstractFieldExtension_isUnramified
           g hg hzero.1 u
     change v.unitAddSubgroup E.field at ε
-    change relativeNorm A K.field L hLK ε.1 = u.1 at hε
+    change relativeNorm A K.field L hLK ε.val = u.val at hε
     apply (finiteNormClass_eq_zero_iff A K.field L hLK a).2
-    refine ⟨b + ε.1, ?_⟩
+    refine ⟨b + ε.val, ?_⟩
     rw [map_add, hε]
     change normb + (a - normb) = a
     abel

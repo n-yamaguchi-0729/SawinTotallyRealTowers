@@ -15,10 +15,10 @@ public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 /-!
 # The actual projective-resolution comparison for group cohomology
 
-These are the existing linear Yoneda map and its Ext comparison, with their original public
-names and construction. They depend only on a group, not on finiteness or commutativity. Keeping
-the calculation here lets both the finite-cyclic comparison and native Shapiro use the same
-resolution-independent homology map.
+The linear Yoneda map induces a natural comparison of left derived functors.
+For group cohomology, we compute the comparison with Abelian Ext on cycles.
+The sign in degree n comes from extending the Yoneda complex to integer degrees.
+This works for arbitrary groups and is used by the cyclic and Shapiro comparisons.
 -/
 
 @[expose] public section
@@ -52,91 +52,108 @@ theorem resolutionLinearYonedaMap_f
     (resolutionLinearYonedaMap P P' phi A).f n =
       ModuleCat.ofHom (Linear.leftComp R A (phi.hom.f n)) := rfl
 
+/-- Naturality of the left derived Yoneda comparison, with its two factors explicit. -/
 theorem resolution_isoExt_hom_naturality
     {X X' : Rep R G} {f : X ⟶ X'}
     (P : ProjectiveResolution X) (P' : ProjectiveResolution X')
     (phi : ProjectiveResolution.Hom P P' f) (A : Rep R G) (i : ℕ) :
-    (((_root_.Ext R (Rep R G) i).map f.op).app A) ≫ (P.isoExt i A).hom =
-      (P'.isoExt i A).hom ≫
-        HomologicalComplex.homologyMap
-          (resolutionLinearYonedaMap P P' phi A) i := by
-  dsimp [ProjectiveResolution.isoExt, _root_.Ext]
-  have h := ProjectiveResolution.isoLeftDerivedObj_inv_naturality
-    f P P' phi.hom phi.hom_f_zero_comp_π_f_zero
-      ((linearYoneda R (Rep R G)).obj A).rightOp i
-  have hUnop := congr_arg Quiver.Hom.unop h
-  have hLeftDerivedRaw :
-      ((((linearYoneda R (Rep R G)).obj A).rightOp.leftDerived i).map f).unop ≫
-        (P.isoLeftDerivedObj
-          ((linearYoneda R (Rep R G)).obj A).rightOp i).inv.unop =
-      (P'.isoLeftDerivedObj
-          ((linearYoneda R (Rep R G)).obj A).rightOp i).inv.unop ≫
-        ((((linearYoneda R (Rep R G)).obj A).rightOp.mapHomologicalComplex
-            (ComplexShape.down ℕ) ⋙
-          HomologicalComplex.homologyFunctor
-            (ModuleCat R)ᵒᵖ (ComplexShape.down ℕ) i).map phi.hom).unop := by
-    simpa only [unop_comp] using hUnop
-  let FP := ((linearYoneda R (Rep R G)).obj A).rightOp.mapHomologicalComplex
-    (ComplexShape.down ℕ)
-  let KP := FP.obj P.complex
-  let KP' := FP.obj P'.complex
-  let eP : KP.unop.homology i ≅
-      unop ((HomologicalComplex.homologyFunctor
-        (ModuleCat R)ᵒᵖ (ComplexShape.down ℕ) i).obj KP) :=
-    by
-      simpa only [HomologicalComplex.homologyFunctor_obj] using KP.homologyUnop i
-  let eP' : KP'.unop.homology i ≅
-      unop ((HomologicalComplex.homologyFunctor
-        (ModuleCat R)ᵒᵖ (ComplexShape.down ℕ) i).obj KP') :=
-    by
-      simpa only [HomologicalComplex.homologyFunctor_obj] using KP'.homologyUnop i
-  let hMap : KP'.unop.homology i ⟶ KP.unop.homology i := by
-    change
-      (P'.complex.linearYonedaObj R A).homology i ⟶
-        (P.complex.linearYonedaObj R A).homology i
-    exact HomologicalComplex.homologyMap
-      (resolutionLinearYonedaMap P P' phi A) i
-  have hOp := HomologicalComplex.homologyOp_hom_naturality
-    (resolutionLinearYonedaMap P P' phi A) i
-  have hOp' := congr_arg Quiver.Hom.unop hOp
-  have hNaturality :
-      eP'.hom ≫
-        ((((linearYoneda R (Rep R G)).obj A).rightOp.mapHomologicalComplex
-              (ComplexShape.down ℕ) ⋙
-            HomologicalComplex.homologyFunctor
-              (ModuleCat R)ᵒᵖ (ComplexShape.down ℕ) i).map phi.hom).unop =
-        hMap ≫ eP.hom := by
-    change
-      (HomologicalComplex.homologyMap
-          ((HomologicalComplex.opFunctor
-            (ModuleCat.{u} R) (ComplexShape.up ℕ)).map
-              (resolutionLinearYonedaMap P P' phi A).op) i ≫
-        (HomologicalComplex.homologyOp
-          (P'.complex.linearYonedaObj R A) i).hom).unop =
-      ((HomologicalComplex.homologyOp
-          (P.complex.linearYonedaObj R A) i).hom ≫
-        (HomologicalComplex.homologyMap
-          (resolutionLinearYonedaMap P P' phi A) i).op).unop
-    exact hOp'
-  change
-    ((((linearYoneda R (Rep R G)).obj A).rightOp.leftDerived i).map f).unop ≫
-        (P.isoLeftDerivedObj
-          ((linearYoneda R (Rep R G)).obj A).rightOp i).inv.unop ≫
-        eP.inv =
-      (P'.isoLeftDerivedObj
-          ((linearYoneda R (Rep R G)).obj A).rightOp i).inv.unop ≫
-        eP'.inv ≫
-        hMap
-  rw [← Category.assoc, hLeftDerivedRaw]
-  simp only [Category.assoc]
-  apply (cancel_epi
-    (P'.isoLeftDerivedObj
-      ((linearYoneda R (Rep R G)).obj A).rightOp i).inv.unop).mpr
-  apply (cancel_epi eP'.hom).mp
-  rw [
-    ← Category.assoc, hNaturality, Category.assoc, Iso.hom_inv_id,
+    let F := ((linearYoneda R (Rep R G)).obj A).rightOp
+    let comparison {Y : Rep R G} (Q : ProjectiveResolution Y) :=
+      (Q.isoLeftDerivedObj F i).inv.unop ≫
+        (HomologicalComplex.homologyUnop
+          ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex) i).inv
+    ((F.leftDerived i).map f).unop ≫ comparison P =
+      comparison P' ≫ HomologicalComplex.homologyMap
+        (resolutionLinearYonedaMap P P' phi A) i := by
+  intro F comparison
+  let T := F.mapHomologicalComplex (ComplexShape.down ℕ)
+  let e := HomologicalComplex.homologyUnop (T.obj P.complex) i
+  let e' := HomologicalComplex.homologyUnop (T.obj P'.complex) i
+  let ψ := resolutionLinearYonedaMap P P' phi A
+  have h : ((F.leftDerived i).map f).unop ≫ (P.isoLeftDerivedObj F i).inv.unop =
+      (P'.isoLeftDerivedObj F i).inv.unop ≫
+        (HomologicalComplex.homologyMap (T.map phi.hom) i).unop := by
+    simpa only [unop_comp] using! congrArg Quiver.Hom.unop
+      (ProjectiveResolution.isoLeftDerivedObj_inv_naturality f P P' phi.hom
+        phi.hom_f_zero_comp_π_f_zero F i)
+  have he : e'.hom ≫ (HomologicalComplex.homologyMap (T.map phi.hom) i).unop =
+      HomologicalComplex.homologyMap ψ i ≫ e.hom :=
+    congrArg Quiver.Hom.unop (HomologicalComplex.homologyOp_hom_naturality ψ i)
+  change _ ≫ (P.isoLeftDerivedObj F i).inv.unop ≫ e.inv =
+    ((P'.isoLeftDerivedObj F i).inv.unop ≫ e'.inv) ≫ HomologicalComplex.homologyMap ψ i
+  rw [← Category.assoc, h, Category.assoc, Category.assoc]
+  congr 1
+  rw [← cancel_epi e'.hom, ← Category.assoc, he, Category.assoc, Iso.hom_inv_id,
     Category.comp_id, Iso.hom_inv_id_assoc]
 
+open HomologicalComplex CochainComplex.HomComplex
+
+private theorem extendLinearYonedaObjIso_f
+    {X : Rep R G} (P : ProjectiveResolution X) (A : Rep R G) (n : ℕ) :
+    ((P.complex.linearYonedaObj R A).extendXIso ComplexShape.embeddingUpNat
+      (i := n) (i' := (n : ℤ)) rfl).inv ≫
+      (P.complex.extendLinearYonedaObjIso R A).hom.f (n : ℤ) =
+    (P.complex.linearYonedaObjXIso R A n n).hom := by
+  simp only [ChainComplex.extendLinearYonedaObjIso, Iso.trans_hom, Functor.mapIso_hom,
+    asIso_hom, HomologicalComplex.comp_f, ιStupidTrunc_f,
+    ιStupidTruncf'_eq _ ComplexShape.embeddingUpNat (i := n) (i' := (n : ℤ)) rfl,
+    ComplexShape.Embedding.extendFunctor_map,
+    extendMap_f _ ComplexShape.embeddingUpNat (i := n) (i' := (n : ℤ)) rfl,
+    Category.assoc, Iso.inv_hom_id_assoc]
+  rfl
+
+-- The sign depends only on the degree, so it is the same for both resolutions.
+private theorem comparison_inv_on_cycles
+    {X : Rep R G} (P : ProjectiveResolution X) (A : Rep R G) (n : ℕ)
+    (x : (P.complex.linearYonedaObj R A).cycles n)
+    (f : P.complex.X n ⟶ A)
+    (hx : (P.complex.linearYonedaObj R A).iCycles n x = f)
+    (hf : P.complex.d (n + 1) n ≫ f = 0) :
+    (P.extIsoHomologyLinearYonedaObj (R := R) A n).inv
+        ((P.complex.linearYonedaObj R A).homologyπ n x) =
+      (((n : ℤ) * (n + 1)) / 2).negOnePow • P.extMk f (n + 1) rfl hf := by
+  let K := P.complex.linearYonedaObj R A
+  let e := P.complex.extendLinearYonedaObjIso R A
+  let D := linearLeftHomologyData R (P.complex.extend ComplexShape.embeddingDownNat)
+    ((CochainComplex.singleFunctor (Rep R G) 0).obj A) (n : ℤ)
+  let c := (K.extendCyclesIso ComplexShape.embeddingUpNat (j := n) rfl).inv ≫
+    cyclesMap e.hom (n : ℤ) ≫ D.cyclesIso.hom
+  have hπ : K.homologyπ n ≫ (P.complex.linearYonedaObjHomologyIso R A n n).hom =
+      c ≫ D.π := by
+    change K.homologyπ n ≫ (K.extendHomologyIso ComplexShape.embeddingUpNat
+      (j := n) rfl).inv ≫ homologyMap e.hom (n : ℤ) ≫ D.homologyIso.hom = _
+    erw [homologyπ_extendHomologyIso_inv_assoc,
+      homologyπ_naturality_assoc e.hom]
+    simp only [c, Category.assoc]
+    congr 2
+    exact D.homologyπ_comp_homologyIso_hom
+  have hi : c ≫ D.i = K.iCycles n ≫ (P.complex.linearYonedaObjXIso R A n n).hom := by
+    dsimp only [c]
+    rw [Category.assoc, Category.assoc, D.cyclesIso_hom_comp_i]
+    change _ ≫ cyclesMap e.hom _ ≫ iCycles _ _ = _
+    rw [cyclesMap_i, extendCyclesIso_inv_iCycles_assoc]
+    exact congrArg (fun t => K.iCycles n ≫ t) (extendLinearYonedaObjIso_f P A n)
+  have hcx := ConcreteCategory.congr_hom hi x
+  simp only [ModuleCat.comp_apply] at hcx
+  apply P.extAddEquivCohomologyClass.injective
+  rw [Units.smul_def, map_zsmul]
+  change P.extAddEquivCohomologyClass (P.extAddEquivCohomologyClass.symm
+    ((K.homologyπ n ≫ (P.complex.linearYonedaObjHomologyIso R A n n).hom) x)) =
+    (↑(((n : ℤ) * (n + 1)) / 2).negOnePow : ℤ) •
+      P.extEquivCohomologyClass (P.extMk f (n + 1) rfl hf)
+  refine (P.extAddEquivCohomologyClass.apply_symm_apply _).trans ?_
+  rw [hπ, ProjectiveResolution.extEquivCohomologyClass_extMk]
+  let z : Cocycle P.cochainComplex ((CochainComplex.singleFunctor (Rep R G) 0).obj A)
+      (n : ℤ) := c x
+  change CohomologyClass.mk z = _
+  refine Eq.trans ?_ (map_zsmul (CohomologyClass.mkAddMonoidHom _ _ _) _ _)
+  apply congrArg CohomologyClass.mk
+  apply Cocycle.ext
+  change K.iCycles n x = f at hx
+  rw [hx] at hcx
+  exact hcx.trans (P.complex.linearYonedaObjXIso_hom_apply R A (-n) n n f rfl (by lia))
+
+/-- A lift of the identity intertwines the comparisons for two projective resolutions. -/
 theorem groupCohomologyIso_hom_naturality
     (P P' : ProjectiveResolution (Rep.trivial R G R))
     (phi : ProjectiveResolution.Hom P P' (𝟙 _))
@@ -145,19 +162,28 @@ theorem groupCohomologyIso_hom_naturality
       (groupCohomologyIso A i P').hom ≫
         HomologicalComplex.homologyMap
           (resolutionLinearYonedaMap P P' phi A) i := by
-  have hIsoExt :
-      (P.isoExt i A).hom =
-        (P'.isoExt i A).hom ≫
-          HomologicalComplex.homologyMap
-            (resolutionLinearYonedaMap P P' phi A) i := by
-    simpa only [op_id, CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
-      using resolution_isoExt_hom_naturality P P' phi A i
-  change
-    (groupCohomologyIsoExt A i).hom ≫ (P.isoExt i A).hom =
-      ((groupCohomologyIsoExt A i).hom ≫ (P'.isoExt i A).hom) ≫
-        HomologicalComplex.homologyMap
-          (resolutionLinearYonedaMap P P' phi A) i
-  rw [hIsoExt, Category.assoc]
+  let φ := resolutionLinearYonedaMap P P' phi A
+  have h : homologyMap φ i ≫ (P.extIsoHomologyLinearYonedaObj (R := R) A i).inv =
+      (P'.extIsoHomologyLinearYonedaObj (R := R) A i).inv := by
+    rw [← cancel_epi ((P'.complex.linearYonedaObj R A).homologyπ i),
+      homologyπ_naturality_assoc]
+    apply ConcreteCategory.hom_ext
+    intro x
+    simp only [ConcreteCategory.comp_apply]
+    let f := (P'.complex.linearYonedaObj R A).iCycles i x
+    have hf : P'.complex.d (i + 1) i ≫ f = 0 :=
+      ConcreteCategory.congr_hom ((P'.complex.linearYonedaObj R A).iCycles_d i (i + 1)) x
+    have hx : (P.complex.linearYonedaObj R A).iCycles i (cyclesMap φ i x) =
+        phi.hom.f i ≫ f := ConcreteCategory.congr_hom (cyclesMap_i φ i) x
+    rw [comparison_inv_on_cycles P' A i x f rfl hf,
+      comparison_inv_on_cycles P A i _ _ hx (by rw [← phi.hom.comm_assoc, hf, comp_zero])]
+    have he := ProjectiveResolution.mk₀_comp_extMk f _ rfl hf phi
+    simp only [Abelian.Ext.mk₀_id_comp] at he
+    rw [he]
+  dsimp only [groupCohomologyIso, Iso.trans_hom]
+  rw [← cancel_mono (P.extIsoHomologyLinearYonedaObj (R := R) A i).inv]
+  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, φ] at h ⊢
+  rw [h, Iso.hom_inv_id, Category.comp_id]
 
 /-- The existing comparison with the bar resolution is its actual cochain homology map. -/
 theorem groupCohomologyIso_bar_hom_eq_homologyMap
@@ -165,26 +191,12 @@ theorem groupCohomologyIso_bar_hom_eq_homologyMap
     (groupCohomologyIso A n (Rep.barResolution R G)).hom =
       HomologicalComplex.homologyMap
         (groupCohomology.inhomogeneousCochainsIso A).hom n := by
-  change
-    (groupCohomologyIsoExt A n).hom ≫
-        (Rep.barResolution.extIso R G A n).hom = _
-  rw [show groupCohomologyIsoExt A n =
-    isoOfQuasiIsoAt
-        (HomotopyEquiv.ofIso
-          (groupCohomology.inhomogeneousCochainsIso A)).hom n ≪≫
-      (Rep.barResolution.extIso R G A n).symm from rfl]
-  simp only [Iso.trans_hom]
   let e := Rep.barResolution.extIso R G A n
   let q := isoOfQuasiIsoAt
     (HomotopyEquiv.ofIso
       (groupCohomology.inhomogeneousCochainsIso A)).hom n
-  calc
-    ((q.hom ≫ e.inv) ≫ e.hom) =
-        q.hom ≫ (e.inv ≫ e.hom) :=
-      Category.assoc q.hom e.inv e.hom
-    _ = q.hom ≫ 𝟙 _ :=
-      congrArg (fun f ↦ q.hom ≫ f) e.inv_hom_id
-    _ = q.hom := Category.comp_id q.hom
-    _ = _ := isoOfQuasiIsoAt_hom _ _
+  change (q.hom ≫ e.inv) ≫ e.hom = _
+  rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  exact isoOfQuasiIsoAt_hom _ _
 
 end ClassFieldTower.Cohomology

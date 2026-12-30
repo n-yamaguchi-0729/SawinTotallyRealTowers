@@ -61,7 +61,7 @@ theorem mem_finiteIntermediateUnitNormRange_of_overfield
       (K.field.toSubgroup ⧸ extensionSubgroup K.field P.field P.below)]
     (uP : v.unitAddSubgroup (P.toFiniteAbstractField K))
     (aK : ambientFixedAddSubgroup A K.field)
-    (haK : relativeNorm A K.field P.field P.below uP.1 = aK) :
+    (haK : relativeNorm A K.field P.field P.below uP.val = aK) :
     aK ∈ v.finiteIntermediateUnitNormRange E K M := by
   let hMfinite : Finite
       (K.field.toSubgroup ⧸ extensionSubgroup K.field M.field M.below) :=
@@ -95,11 +95,11 @@ theorem mem_finiteIntermediateUnitNormRange_of_overfield
     (v.unitAddSubgroup (M.toFiniteAbstractField K)).subtype).range
   refine ⟨uM, ?_⟩
   change relativeNorm A K.field M.field M.below
-      (relativeNorm A M.field P.field hPM uP.1) = aK
+      (relativeNorm A M.field P.field hPM uP.val) = aK
   calc
-    _ = relativeNorm A K.field P.field (hPM.trans M.below) uP.1 :=
-      T.norm_trans_apply A uP.1
-    _ = relativeNorm A K.field P.field P.below uP.1 := by rfl
+    _ = relativeNorm A K.field P.field (hPM.trans M.below) uP.val :=
+      T.norm_trans_apply A uP.val
+    _ = relativeNorm A K.field P.field P.below uP.val := by rfl
     _ = aK := haK
 
 /-- The universal unit norm group
@@ -123,7 +123,7 @@ theorem mem_infiniteUnitNormSubgroup_iff
     a ∈ v.infiniteUnitNormSubgroup E K ↔
       ∀ M : FiniteIntermediateField E K.field,
         a ∈ v.finiteIntermediateUnitNormRange E K M := by
-  simp [infiniteUnitNormSubgroup]
+  simp only [infiniteUnitNormSubgroup, AddSubgroup.mem_iInf]
 
 /--
 Proves the bound `v.finiteIntermediateUnitNormRange E K M ≤ finiteIntermediateNormRange A E
@@ -143,8 +143,8 @@ theorem finiteIntermediateUnitNormRange_le_normRange
       (v.unitAddSubgroup (M.toFiniteAbstractField K)).subtype).range ≤
         (relativeNorm A K.field M.field M.below).range
   rintro a ⟨u, hu⟩
-  refine ⟨u.1, ?_⟩
-  change relativeNorm A K.field M.field M.below u.1 = a at hu
+  refine ⟨u.val, ?_⟩
+  change relativeNorm A K.field M.field M.below u.val = a at hu
   exact hu
 
 /-- Proves the bound `v.infiniteUnitNormSubgroup E K ≤ infiniteNormSubgroup A E K.field`. -/

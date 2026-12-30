@@ -40,7 +40,7 @@ noncomputable def localBlockFamilyHerbrandH0Equiv
       τ ∈ Subgroup.zpowers σ) :
     letI _localAction : ∀ i,
         MulDistribMulAction
-          (absoluteValueDecompositionGroup K (d i).extension.1)
+          (absoluteValueDecompositionGroup K (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ :=
       fun i ↦ decompositionGroupLocalUnitsAction
@@ -52,7 +52,7 @@ noncomputable def localBlockFamilyHerbrandH0Equiv
             (d i).base (d i).base_isNontrivial
             (d i).extension) :=
       fun i ↦ inducedMulDistribMulAction
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
     letI _familyAction :
         MulDistribMulAction (L ≃ₐ[K] L)
           (LocalBlockFamily d) :=
@@ -63,14 +63,14 @@ noncomputable def localBlockFamilyHerbrandH0Equiv
     letI _decompositionFintype : ∀ i,
         Fintype
           (absoluteValueDecompositionGroup K
-            (d i).extension.1) :=
+            (d i).extension.val) :=
       fun _ ↦ Fintype.ofFinite _
     HerbrandH0 (L ≃ₐ[K] L)
         (LocalBlockFamily d) ≃*
       ∀ i,
         HerbrandH0
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ := by
   letI localAction := localBlockFamilyLocalAction d

@@ -42,10 +42,10 @@ private theorem finiteInertia_fixes_layer
     (hM : IsUnramifiedAtFinitePlacesOutside F M T)
     (v : HeightOneSpectrum (𝓞 F)) (hv : v ∉ T)
     (σ : finitePlaceAbsoluteInertiaSubgroup F v) :
-    (σ.1.1 : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F) ∈
+    (σ.val.val : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F) ∈
       M.toIntermediateField.fixingSubgroup := by
   have : IsGalois F M.toIntermediateField := M.isGalois
-  let s : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := σ.1.1
+  let s : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := σ.val.val
   let wM := restrictAbsoluteValueExtensionToIntermediate
     (HeightOneSpectrum.adicAbv F v) (finitePlaceAbsoluteValueExtension F v) M.toIntermediateField
   let P := finitePlaceExtensionCentre (K := F) (L := M) v wM
@@ -66,8 +66,8 @@ theorem absoluteToMaximalRealProPOutside_inertia (p : ℕ)
     (T : Set (HeightOneSpectrum (𝓞 ℚ))) (v : HeightOneSpectrum (𝓞 ℚ))
     (hv : v ∉ T) (σ : finitePlaceAbsoluteInertiaSubgroup ℚ v) :
     absoluteToMaximalRealProPOutside p T
-      (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.1) = 1 := by
-  let s : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ := σ.1.1
+      (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.val) = 1 := by
+  let s : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ := σ.val.val
   have hmax : maximalRealProPOutside p T ≤ IntermediateField.fixedField (Subgroup.zpowers s) := by
     apply iSup_le
     intro E

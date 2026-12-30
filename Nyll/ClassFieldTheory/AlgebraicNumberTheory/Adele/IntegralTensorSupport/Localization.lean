@@ -117,7 +117,7 @@ theorem relativeIntegerLocalizationLinearMap_mem_localizedLattice
         (localizedScaledRelativeIntegerLattice
           (K := K) (L := L) w)
   · intro y z _ _ hy hz
-    simpa using
+    simpa only [map_add] using
       (Submodule.add_mem
         (localizedScaledRelativeIntegerLattice
           (K := K) (L := L) w) hy hz)
@@ -127,7 +127,8 @@ theorem relativeIntegerLocalizationLinearMap_mem_localizedLattice
         (K := K) (L := L) w).smul_mem
         (algebraMap (𝓞 K)
           (RelativeBaseIntegerLocalization (K := K) w) a) hy
-    simpa [relativeIntegerLocalizationLinearMap] using hsmul
+    simpa only [relativeIntegerLocalizationLinearMap, map_smul,
+      AlgHom.toLinearMap_apply, IsScalarTower.coe_toAlgHom', algebraMap_smul] using hsmul
 
 /-- Away from the finite bad set, every algebraic integer of `L` maps
 into the span of the scaled relative integral basis. -/
@@ -181,13 +182,14 @@ theorem algebraMap_mem_localizedScaledRelativeIntegerLattice_of_notMem
             (K := K) (L := L) w) x ∈
         localizedScaledRelativeIntegerLattice
           (K := K) (L := L) w := by
-    simpa [relativeIntegerLocalizationLinearMap, hdu_spec] using hmap
+    simpa only [hdu_spec, algebraMap_smul, relativeIntegerLocalizationLinearMap,
+      map_smul, AlgHom.toLinearMap_apply, IsScalarTower.coe_toAlgHom'] using hmap
   have hinv :=
     (localizedScaledRelativeIntegerLattice
       (K := K) (L := L) w).smul_mem
       (↑(du⁻¹) :
         RelativeBaseIntegerLocalization (K := K) w) hmap'
-  simpa [← smul_smul] using hinv
+  simpa only [Submodule.smul_mem_iff''] using hinv
 
 /-- Outside the explicitly constructed finite set of bad places, the
 localized scaled lattice is the whole localization of `𝓞 L`. -/

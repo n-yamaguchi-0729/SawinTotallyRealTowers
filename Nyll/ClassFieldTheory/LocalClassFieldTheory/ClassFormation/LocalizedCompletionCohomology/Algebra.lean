@@ -50,11 +50,11 @@ noncomputable def localizedCompletionBaseAlgebra
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L) :
     Algebra vK.Completion (LocalizedCompletion vK w) := by
-  let hK : Algebra K w.1.Completion :=
-    AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let hSMulK : SMul K w.1.Completion := hK.toSMul
-  let hCompletion : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK : Algebra K w.val.Completion :=
+    AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let hSMulK : SMul K w.val.Completion := hK.toSMul
+  let hCompletion : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   exact inferInstance
 
 /-- The named finite-dimensional certificate for an algebraic localization
@@ -121,35 +121,35 @@ noncomputable def localizedCompletionToAlgHom
     L →ₐ[K] LocalizedCompletion vK w := by
   intro hBase hGlobal hTower
   exact
-    { __ := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    { __ := AbsoluteValue.toAlgebraicLocalization vK w.val w.property
       commutes' := fun x ↦ by
         change
           AbsoluteValue.toAlgebraicLocalization
-              vK w.1 w.2 (algebraMap K L x) =
+              vK w.val w.property (algebraMap K L x) =
             algebraMap vK.Completion
               (LocalizedCompletion vK w)
               (algebraMap K vK.Completion x)
         exact
           AbsoluteValue.toAlgebraicLocalization_algebraMap
-            vK w.1 w.2 x }
+            vK w.val w.property x }
 
 /-- The algebraic localization is generated over the completed base by the
 canonical image of the global extension. -/
 theorem localizedCompletion_adjoin_range_eq_top
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra K (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower K vK.Completion (LocalizedCompletion vK w) :=
       localizedCompletionIsScalarTower vK w
     IntermediateField.adjoin vK.Completion
       (Set.range
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2)) = ⊤ := by
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property)) = ⊤ := by
   intro hK hSMulK hCompletion hGlobal hTower
   exact
     HilbertRamification.decompositionField_localization_adjoin_range_eq_top
@@ -161,20 +161,20 @@ theorem localizedCompletion_adjoin_image_eq_top_of_adjoin_eq_top
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L) (β : L)
     (hβ : IntermediateField.adjoin K {β} = ⊤) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra K (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower K vK.Completion (LocalizedCompletion vK w) :=
       localizedCompletionIsScalarTower vK w
     IntermediateField.adjoin vK.Completion
-      {AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 β} = ⊤ := by
+      {AbsoluteValue.toAlgebraicLocalization vK w.val w.property β} = ⊤ := by
   intro hK hSMulK hCompletion hGlobal hTower
   let toF := localizedCompletionToAlgHom vK w
-  let βw := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 β
+  let βw := AbsoluteValue.toAlgebraicLocalization vK w.val w.property β
   have hfieldRange :
       toF.fieldRange = IntermediateField.adjoin K {βw} := by
     rw [AlgHom.fieldRange_eq_map, ← hβ,
@@ -191,7 +191,7 @@ theorem localizedCompletion_adjoin_image_eq_top_of_adjoin_eq_top
     exact IntermediateField.subset_adjoin vK.Completion
       {βw} (Set.mem_singleton βw)
   have hrange :
-      Set.range (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2) ⊆ R := by
+      Set.range (AbsoluteValue.toAlgebraicLocalization vK w.val w.property) ⊆ R := by
     rintro _ ⟨x, rfl⟩
     change toF x ∈ R
     have hx : toF x ∈ toF.fieldRange := ⟨x, rfl⟩
@@ -208,17 +208,17 @@ over the completed base. -/
 theorem localizedCompletion_generator_isSeparable
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L) (x : L) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra K (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower K vK.Completion (LocalizedCompletion vK w) :=
       localizedCompletionIsScalarTower vK w
     IsSeparable vK.Completion
-      (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) := by
+      (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) := by
   intro hK hSMulK hCompletion hGlobal hTower
   exact
     HilbertRamification.decompositionField_toLocalization_isSeparable
@@ -229,17 +229,17 @@ splits in the algebraic localization. -/
 theorem localizedCompletion_generator_minpoly_splits
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L) (x : L) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra K (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower K vK.Completion (LocalizedCompletion vK w) :=
       localizedCompletionIsScalarTower vK w
     ((minpoly vK.Completion
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x)).map
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x)).map
       (algebraMap vK.Completion
         (LocalizedCompletion vK w))).Splits := by
   intro hK hSMulK hCompletion hGlobal hTower
@@ -255,11 +255,11 @@ theorem localizedCompletion_isAbelianGalois
     [IsAbelianGalois K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra K (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower K vK.Completion (LocalizedCompletion vK w) :=
@@ -271,7 +271,7 @@ theorem localizedCompletion_isAbelianGalois
       (LocalizedCompletion vK w) :=
     localizedCompletionIsGalois vK w
   let e :
-      absoluteValueDecompositionGroup K w.1 ≃*
+      absoluteValueDecompositionGroup K w.val ≃*
         (LocalizedCompletion vK w ≃ₐ[vK.Completion]
           LocalizedCompletion vK w) :=
     decompositionGroupEquivAlgebraicLocalizationAut
@@ -289,75 +289,75 @@ decomposition group at `w`. -/
 theorem localizedCompletion_baseField_comap_eq_fixedField_decompositionGroup
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra K (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower K vK.Completion (LocalizedCompletion vK w) :=
       localizedCompletionIsScalarTower vK w
     ((algebraMap vK.Completion
         (LocalizedCompletion vK w)).fieldRange).comap
-      (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2) =
+      (AbsoluteValue.toAlgebraicLocalization vK w.val w.property) =
         (IntermediateField.fixedField
-          (absoluteValueDecompositionGroup K w.1)).toSubfield := by
+          (absoluteValueDecompositionGroup K w.val)).toSubfield := by
   intro hK hSMulK hCompletion hGlobal hTower
   let _ : IsGalois vK.Completion
       (LocalizedCompletion vK w) :=
     localizedCompletionIsGalois vK w
   ext x
   change
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x ∈
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property x ∈
         Set.range
           (algebraMap vK.Completion
             (LocalizedCompletion vK w)) ↔
       x ∈ IntermediateField.fixedField
-        (absoluteValueDecompositionGroup K w.1)
+        (absoluteValueDecompositionGroup K w.val)
   rw [InfiniteGalois.mem_range_algebraMap_iff_fixed,
     IntermediateField.mem_fixedField_iff]
   constructor
   · intro hfixed σ hσ
-    let δ : absoluteValueDecompositionGroup K w.1 := ⟨σ, hσ⟩
+    let δ : absoluteValueDecompositionGroup K w.val := ⟨σ, hσ⟩
     apply
       (AbsoluteValue.toAlgebraicLocalization
-        vK w.1 w.2).injective
+        vK w.val w.property).injective
     calc
       AbsoluteValue.toAlgebraicLocalization
-          vK w.1 w.2 (σ x) =
+          vK w.val w.property (σ x) =
         decompositionGroupEquivAlgebraicLocalizationAut
             vK hvK w δ
           (AbsoluteValue.toAlgebraicLocalization
-            vK w.1 w.2 x) :=
+            vK w.val w.property x) :=
         (localizationRamificationGroups_decompositionGroupEquiv_toLocalization
           vK hvK w δ x).symm
       _ = AbsoluteValue.toAlgebraicLocalization
-            vK w.1 w.2 x :=
+            vK w.val w.property x :=
         hfixed _
   · intro hZ τ
-    let δ : absoluteValueDecompositionGroup K w.1 :=
+    let δ : absoluteValueDecompositionGroup K w.val :=
       (decompositionGroupEquivAlgebraicLocalizationAut
         vK hvK w).symm τ
     have hδ : ((δ : L ≃ₐ[K] L) x) = x :=
       hZ δ δ.property
     calc
       τ (AbsoluteValue.toAlgebraicLocalization
-          vK w.1 w.2 x) =
+          vK w.val w.property x) =
         decompositionGroupEquivAlgebraicLocalizationAut
             vK hvK w δ
           (AbsoluteValue.toAlgebraicLocalization
-            vK w.1 w.2 x) := by
+            vK w.val w.property x) := by
         rw [MulEquiv.apply_symm_apply]
       _ = AbsoluteValue.toAlgebraicLocalization
-            vK w.1 w.2 ((δ : L ≃ₐ[K] L) x) :=
+            vK w.val w.property ((δ : L ≃ₐ[K] L) x) :=
         localizationRamificationGroups_decompositionGroupEquiv_toLocalization
           vK hvK w δ x
       _ = AbsoluteValue.toAlgebraicLocalization
-            vK w.1 w.2 x :=
+            vK w.val w.property x :=
         congrArg
           (AbsoluteValue.toAlgebraicLocalization
-            vK w.1 w.2) hδ
+            vK w.val w.property) hδ
 
 
 end LocalClassFieldTheory

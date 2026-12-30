@@ -51,7 +51,7 @@ noncomputable def principalUnitLogPartialSumOfWithZeroValuation
     (u : (CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1)
     (hnK : ∀ n : ℕ, (((n + 1 : ℕ) : K) ≠ 0)) :
     principalUnitLogPartialSumOfWithZeroValuation v u hnK 0 = 0 := by
-  simp [principalUnitLogPartialSumOfWithZeroValuation]
+  simp only [principalUnitLogPartialSumOfWithZeroValuation, logOnePlusPartialSumField_zero]
 
 /--
 Establishes the identity `principalUnitLogPartialSumOfWithZeroValuation v u hnK 1 =
@@ -64,7 +64,7 @@ principalUnitSubOneOfWithZeroValuation v u`.
     (hnK : ∀ n : ℕ, (((n + 1 : ℕ) : K) ≠ 0)) :
     principalUnitLogPartialSumOfWithZeroValuation v u hnK 1 =
       principalUnitSubOneOfWithZeroValuation v u := by
-  simp [principalUnitLogPartialSumOfWithZeroValuation]
+  simp only [principalUnitLogPartialSumOfWithZeroValuation, logOnePlusPartialSumField_one]
 
 /--
 Establishes the identity `principalUnitLogSeriesOfWithZeroValuation v (1 :
@@ -77,7 +77,8 @@ Establishes the identity `principalUnitLogSeriesOfWithZeroValuation v (1 :
     principalUnitLogSeriesOfWithZeroValuation v
         (1 : (CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1)
         hnK = 0 := by
-  simp [principalUnitLogSeriesOfWithZeroValuation]
+  simp only [principalUnitLogSeriesOfWithZeroValuation,
+    principalUnitSubOne_one_ofWithZeroValuation, logOnePlusSeriesField_zero_ofWithZeroValuation]
 
 /-- Above the usual `1/(p-1)` threshold, the principal-unit logarithm has the
 same valuation as the additive parameter `u - 1`. -/
@@ -105,7 +106,7 @@ theorem principalUnitLogSeries_valuation_eq_subOne_of_inv_sub_one_lt
       v (principalUnitSubOneOfWithZeroValuation v u) <
         (1 : WithZero (Multiplicative ℤ)) :=
     principalUnitSubOne_val_lt_one_ofWithZeroValuation v u
-  simpa [principalUnitLogSeriesOfWithZeroValuation] using
+  simpa only [principalUnitLogSeriesOfWithZeroValuation] using
     valuation_logOnePlusSeriesField_eq_self_of_inv_sub_one_lt
       (v := v) (p := p)
       (x := principalUnitSubOneOfWithZeroValuation v u) hne
@@ -170,7 +171,8 @@ theorem principalUnitLogSeries_eq_zero_iff_subOne_eq_zero_of_inv_sub_one_lt
         (v := v) (p := p) u hnK hnval hne (hthreshold hne) hcomplete)
         hlog
   · intro hsub
-    simp [principalUnitLogSeriesOfWithZeroValuation, hsub]
+    simp only [principalUnitLogSeriesOfWithZeroValuation, hsub,
+      logOnePlusSeriesField_zero_ofWithZeroValuation]
 
 /-- On a threshold-controlled principal-unit domain, the logarithm has kernel
 exactly the identity. -/
@@ -403,7 +405,7 @@ theorem principalUnitLogSeries_expSeries_eq_zero_iff_ofWithZeroValuation
           (1 : (CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1) :=
       (principalUnitExpSeries_eq_one_iff_ofWithZeroValuation
         (v := v) (p := p) (x := (0 : K)) hnKexp hnvalExp hvx hcomplete).2 rfl
-    simp [hExp]
+    simp only [hExp, principalUnitLogSeries_one_ofWithZeroValuation]
 
 /-- Product of principal units, rewritten as the `log(1 + z)` argument for
 `z = (u - 1) + (w - 1) + (u - 1)(w - 1)`. -/
@@ -418,7 +420,7 @@ theorem principalUnitLogSeries_mul_argument_ofWithZeroValuation
           principalUnitSubOneOfWithZeroValuation v w +
             principalUnitSubOneOfWithZeroValuation v u *
               principalUnitSubOneOfWithZeroValuation v w) hnK := by
-  simp [principalUnitLogSeriesOfWithZeroValuation,
+  simp only [principalUnitLogSeriesOfWithZeroValuation,
     principalUnitSubOne_mul_ofWithZeroValuation]
 
 /-- Finite-logarithm-polynomial version of
@@ -434,7 +436,7 @@ theorem principalUnitLogPartialSum_mul_argument_ofWithZeroValuation
           principalUnitSubOneOfWithZeroValuation v w +
             principalUnitSubOneOfWithZeroValuation v u *
               principalUnitSubOneOfWithZeroValuation v w) hnK N := by
-  simp [principalUnitLogPartialSumOfWithZeroValuation,
+  simp only [principalUnitLogPartialSumOfWithZeroValuation,
     principalUnitSubOne_mul_ofWithZeroValuation]
 
 /-- The logarithm series for a product of first principal units, written with
@@ -475,7 +477,7 @@ theorem hasSum_principalUnitLogSeries_mul_argument_ofWithZeroValuation
       (principalUnitSubOneOfWithZeroValuation v u)
       (principalUnitSubOneOfWithZeroValuation v w)
       hnK hnval hvu hvw hcomplete
-  simpa [principalUnitLogSeries_mul_argument_ofWithZeroValuation] using hsum
+  simpa only [principalUnitLogSeries_mul_argument_ofWithZeroValuation] using hsum
 
 /-- Finite logarithm polynomials for a product of first principal units
 converge to the product logarithm-series value, in the explicit
@@ -505,7 +507,7 @@ theorem tendsto_principalUnitLogPartialSum_mul_argument_ofWithZeroValuation
   have hsum :=
     hasSum_principalUnitLogSeries_mul_argument_ofWithZeroValuation
       (v := v) (p := p) u w hnK hnval hcomplete
-  simpa [logOnePlusPartialSumField] using hsum.tendsto_sum_nat
+  simpa only [logOnePlusPartialSumField] using hsum.tendsto_sum_nat
 
 /-- The principal-unit logarithm series has the value
 `principalUnitLogSeriesOfWithZeroValuation`. -/
@@ -532,7 +534,7 @@ theorem hasSum_principalUnitLogSeries_ofWithZeroValuation
       v (principalUnitSubOneOfWithZeroValuation v u) <
         (1 : WithZero (Multiplicative ℤ)) :=
     principalUnitSubOne_val_lt_one_ofWithZeroValuation v u
-  simpa [principalUnitLogSeriesOfWithZeroValuation] using
+  simpa only [principalUnitLogSeriesOfWithZeroValuation] using
     hasSum_signedLogSeriesTermField_logOnePlusSeriesField_ofWithZeroValuation_of_lt_one
       (v := v) (p := p)
       (principalUnitSubOneOfWithZeroValuation v u) hnK hnval hvx hcomplete
@@ -561,7 +563,7 @@ theorem tendsto_principalUnitLogPartialSum_ofWithZeroValuation
       v (principalUnitSubOneOfWithZeroValuation v u) <
         (1 : WithZero (Multiplicative ℤ)) :=
     principalUnitSubOne_val_lt_one_ofWithZeroValuation v u
-  simpa [principalUnitLogPartialSumOfWithZeroValuation,
+  simpa only [principalUnitLogPartialSumOfWithZeroValuation,
     principalUnitLogSeriesOfWithZeroValuation] using
     tendsto_logOnePlusPartialSumField_ofWithZeroValuation_of_lt_one
       (v := v) (p := p)
@@ -610,7 +612,7 @@ theorem principalUnitLogPartialSum_add_eq_sum_add_terms_ofWithZeroValuation
             (principalUnitSubOneOfWithZeroValuation v u) hnK n +
           signedLogSeriesTermField
             (principalUnitSubOneOfWithZeroValuation v w) hnK n) := by
-  simpa [principalUnitLogPartialSumOfWithZeroValuation] using
+  simpa only [principalUnitLogPartialSumOfWithZeroValuation] using
     logOnePlusPartialSumField_add_eq_sum_add_terms
       (principalUnitSubOneOfWithZeroValuation v u)
       (principalUnitSubOneOfWithZeroValuation v w) hnK N
@@ -661,7 +663,7 @@ theorem eq_of_tendsto_sub_zero
       Tendsto (fun n => (f n - g n) + g n) atTop (𝓝 (0 + b)) :=
     hsub.add hg
   have hf' : Tendsto f atTop (𝓝 b) := by
-    simpa [sub_eq_add_neg, add_assoc] using hfg
+    simpa only [sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero, zero_add] using hfg
   exact tendsto_nhds_unique hf hf'
 
 /-- The principal-unit logarithm product defect is the same as the field-level
@@ -684,7 +686,7 @@ theorem principalUnitLogPartialSum_product_defect_eq_field_defect_ofWithZeroValu
           logOnePlusPartialSumField
             (principalUnitSubOneOfWithZeroValuation v w) hnK N) := by
   rw [principalUnitLogPartialSum_mul_argument_ofWithZeroValuation]
-  simp [principalUnitLogPartialSumOfWithZeroValuation]
+  simp only [principalUnitLogPartialSumOfWithZeroValuation]
 
 /-- Principal-unit logarithm additivity reduced to the one remaining analytic
 bridge: the difference between the product logarithm partial sums and the
@@ -762,7 +764,7 @@ theorem principalUnitLogSeries_mul_eq_add_of_tendsto_field_defect_ofWithZeroValu
   apply principalUnitLogSeries_mul_eq_add_of_tendsto_defect_ofWithZeroValuation
     (v := v) (p := p) u w hnK hnval hcomplete
   let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
-  simpa [principalUnitLogPartialSum_product_defect_eq_field_defect_ofWithZeroValuation
+  simpa only [principalUnitLogPartialSum_product_defect_eq_field_defect_ofWithZeroValuation
     (v := v) u w hnK] using hdefect
 
 /-- Principal-unit logarithm as a multiplicative homomorphism, conditional only
@@ -962,7 +964,7 @@ theorem fieldUnitLogHomOfPrincipalUnitHom_eq_one_of_root_decomposition
     {x : Kˣ}
     (hx : e ((ζ, 1), (1 : Multiplicative ℤ)) = x) :
     fieldUnitLogHomOfPrincipalUnitHom (F := F) e φ x = 1 := by
-  simpa using
+  simpa only [fieldUnitLogHomOfPrincipalUnitHom_apply, map_one] using
     fieldUnitLogHomOfPrincipalUnitHom_apply_of_decomposition_eq
       (F := F) e φ ((ζ, 1), (1 : Multiplicative ℤ)) hx
 
@@ -977,7 +979,7 @@ theorem fieldUnitLogHomOfPrincipalUnitHom_eq_of_principal_decomposition
       e (((1 : CompleteDVF.higherPrincipalUnitGroup.residueRootsOfUnityGroup F),
           u), (1 : Multiplicative ℤ)) = x) :
     fieldUnitLogHomOfPrincipalUnitHom (F := F) e φ x = φ u := by
-  simpa using
+  simpa only [fieldUnitLogHomOfPrincipalUnitHom_apply] using
     fieldUnitLogHomOfPrincipalUnitHom_apply_of_decomposition_eq
       (F := F) e φ
       (((1 : CompleteDVF.higherPrincipalUnitGroup.residueRootsOfUnityGroup F), u),
@@ -995,7 +997,7 @@ theorem fieldUnitLogHomOfPrincipalUnitHom_eq_one_of_uniformizer_decomposition
           (1 : (LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F) 1)),
         Multiplicative.ofAdd m) = x) :
     fieldUnitLogHomOfPrincipalUnitHom (F := F) e φ x = 1 := by
-  simpa using
+  simpa only [fieldUnitLogHomOfPrincipalUnitHom_apply, map_one] using
     fieldUnitLogHomOfPrincipalUnitHom_apply_of_decomposition_eq
       (F := F) e φ
       (((1 : CompleteDVF.higherPrincipalUnitGroup.residueRootsOfUnityGroup F),
@@ -1025,8 +1027,8 @@ theorem fieldUnitLogHomOfPrincipalUnitHom_eq_one_of_completeDVF_root
       fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
         F hπ)
     (φ := φ) (ζ := ζ)
-  simp
-    [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply]
+  simp only [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply,
+    OneMemClass.coe_one, map_one, mul_one, toAdd_one, zpow_ofNat, pow_zero]
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup
   (fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
@@ -1051,8 +1053,8 @@ theorem fieldUnitLogHomOfPrincipalUnitHom_eq_of_completeDVF_principal
       fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
         F hπ)
     (φ := φ) (u := u)
-  simp
-    [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply]
+  simp only [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply,
+    OneMemClass.coe_one, map_one, one_mul, toAdd_one, zpow_ofNat, pow_zero, mul_one]
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup
   (fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
@@ -1076,8 +1078,8 @@ theorem fieldUnitLogHomOfPrincipalUnitHom_eq_one_of_completeDVF_uniformizer
       fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
         F hπ)
     (φ := φ) (m := 1)
-  simp
-    [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply]
+  simp only [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply,
+    OneMemClass.coe_one, map_one, mul_one, toAdd_ofAdd, zpow_ofNat, pow_one, one_mul]
 
 /-- Conditional field-unit logarithm for the field-unit logarithm theorem: once the remaining
 field-level defect convergence proves additivity on `U¹`, the resulting
@@ -1200,9 +1202,7 @@ theorem fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuationUniformizer
         (CompleteDVF.higherPrincipalUnitGroup.valuationSubringUnitFieldUnitHom
           (completeDVFOfWithZeroValuation v) (u : _)) =
       principalUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuation
-        (v := v) (p := p) hnK hnval hcomplete hdefect u := by
-  simpa [fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuationUniformizer,
-    fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuation] using
+        (v := v) (p := p) hnK hnval hcomplete hdefect u :=
     fieldUnitLogHomOfPrincipalUnitHom_eq_of_completeDVF_principal
       (F := completeDVFOfWithZeroValuation v) hπ
       (principalUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuation
@@ -1287,9 +1287,7 @@ theorem fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuationUniformizer
     fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuationUniformizer
         (v := v) (p := p) hπ hnK hnval hcomplete hdefect
         (CompleteDVF.higherPrincipalUnitGroup.valuationSubringUnitFieldUnitHom
-          (completeDVFOfWithZeroValuation v) (ζ : _)) = 1 := by
-  simpa [fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuationUniformizer,
-    fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuation] using
+          (completeDVFOfWithZeroValuation v) (ζ : _)) = 1 :=
     fieldUnitLogHomOfPrincipalUnitHom_eq_one_of_completeDVF_root
       (F := completeDVFOfWithZeroValuation v) hπ
       (principalUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuation
@@ -1371,9 +1369,7 @@ theorem fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuationUniformizer
           atTop (𝓝 (0 : K))) :
     fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuationUniformizer
         (v := v) (p := p) hπ hnK hnval hcomplete hdefect
-        (Units.mk0 (π : K) hπ.ne_zero) = 1 := by
-  simpa [fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuationUniformizer,
-    fieldUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuation] using
+        (Units.mk0 (π : K) hπ.ne_zero) = 1 :=
     fieldUnitLogHomOfPrincipalUnitHom_eq_one_of_completeDVF_uniformizer
       (F := completeDVFOfWithZeroValuation v) hπ
       (principalUnitLogSeriesHomOfTendstoFieldDefect_ofWithZeroValuation

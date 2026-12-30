@@ -35,13 +35,13 @@ noncomputable def completionTensorMap_leftCanonicalHom
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) :
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     vK.Completion ⊗[K] L →ₐ[vK.Completion]
-      ∀ w : AbsoluteValueExtension vK L, w.1.Completion := by
+      ∀ w : AbsoluteValueExtension vK L, w.val.Completion := by
   letI : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
   exact AlgHom.pi fun w ↦
     absoluteValueExtension_localizationTensorHom vK w
 
@@ -51,11 +51,11 @@ theorem completionTensorMap_leftCanonicalHom_tmul_apply
     (vK : AbsoluteValue K ℝ) (b : vK.Completion) (a : L)
     (w : AbsoluteValueExtension vK L) :
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     completionTensorMap_leftCanonicalHom vK (b ⊗ₜ[K] a) w =
-      algebraMap vK.Completion w.1.Completion b *
-        AbsoluteValue.toCompletionAlgHom (K := K) w.1 a := by
+      algebraMap vK.Completion w.val.Completion b *
+        AbsoluteValue.toCompletionAlgHom (K := K) w.val a := by
   intro sharedOwner1
   exact absoluteValueExtension_localizationTensorHom_tmul vK w b a
 
@@ -67,18 +67,18 @@ noncomputable def completionTensorMap_canonicalHom
     letI := Algebra.TensorProduct.rightAlgebra
       (R := K) (A := L) (B := vK.Completion)
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     L ⊗[K] vK.Completion →ₐ[vK.Completion]
-      ∀ w : AbsoluteValueExtension vK L, w.1.Completion := by
+      ∀ w : AbsoluteValueExtension vK L, w.val.Completion := by
   letI := Algebra.TensorProduct.rightAlgebra
     (R := K) (A := L) (B := vK.Completion)
   letI : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
   let e := Algebra.TensorProduct.comm K L vK.Completion
   let h : vK.Completion ⊗[K] L →ₐ[vK.Completion]
-      ∀ w : AbsoluteValueExtension vK L, w.1.Completion :=
+      ∀ w : AbsoluteValueExtension vK L, w.val.Completion :=
     completionTensorMap_leftCanonicalHom vK
   exact
     { toRingHom := h.toRingHom.comp e.toRingEquiv.toRingHom
@@ -97,11 +97,11 @@ theorem completionTensorMap_canonicalHom_tmul_apply
     let := Algebra.TensorProduct.rightAlgebra
       (R := K) (A := L) (B := vK.Completion)
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     completionTensorMap_canonicalHom vK (a ⊗ₜ[K] b) w =
-      AbsoluteValue.toCompletionAlgHom (K := K) w.1 a *
-        algebraMap vK.Completion w.1.Completion b := by
+      AbsoluteValue.toCompletionAlgHom (K := K) w.val a *
+        algebraMap vK.Completion w.val.Completion b := by
   intro sharedOwner1 sharedOwner2
   simp only [completionTensorMap_canonicalHom]
   change completionTensorMap_leftCanonicalHom (L := L) vK

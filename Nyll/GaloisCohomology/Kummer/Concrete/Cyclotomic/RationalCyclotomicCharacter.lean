@@ -45,24 +45,24 @@ noncomputable instance rationalCyclotomicField_hasEnoughRootsOfUnity
       ℚ rationalCyclotomicField (Set.mem_univ n) (NeZero.ne n)
   cyc := rootsOfUnity.isCyclic rationalCyclotomicField n
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+local instance (p : Nat.Primes) : Fact p.val.Prime :=
+  ⟨p.property⟩
 
 /-- The product, over all rational primes, of mathlib's `p`-adic
 cyclotomic characters of `Gal(rationalCyclotomicField / ℚ)`. -/
 noncomputable def rationalCyclotomicCharacterPrimeProduct :
     (rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField) →ₜ*
-      ((p : Nat.Primes) → ℤ_[p.1]ˣ) where
+      ((p : Nat.Primes) → ℤ_[p.val]ˣ) where
   toMonoidHom :=
     MonoidHom.pi fun p =>
-      (cyclotomicCharacter rationalCyclotomicField p.1).comp
+      (cyclotomicCharacter rationalCyclotomicField p.val).comp
         (MulSemiringAction.toRingAut
           (rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField)
           rationalCyclotomicField)
   continuous_toFun :=
     continuous_pi fun p =>
       cyclotomicCharacter.continuous
-        p.1 ℚ rationalCyclotomicField
+        p.val ℚ rationalCyclotomicField
 
 /-- Evaluation at a prime is the corresponding mathlib cyclotomic
 character. -/
@@ -71,7 +71,7 @@ theorem rationalCyclotomicCharacterPrimeProduct_apply
     (σ : rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField)
     (p : Nat.Primes) :
     rationalCyclotomicCharacterPrimeProduct σ p =
-      cyclotomicCharacter rationalCyclotomicField p.1
+      cyclotomicCharacter rationalCyclotomicField p.val
         (MulSemiringAction.toRingAut
           (rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField)
           rationalCyclotomicField σ) :=
@@ -90,27 +90,27 @@ theorem rationalCyclotomicCharacterPrimeProduct_toZModPow
     Units.map (PadicInt.toZModPow k).toMonoidHom
         (rationalCyclotomicCharacterPrimeProduct σ p) =
       IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (σ.restrictNormal
           (rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)) := by
-  let n : ℕ+ := ⟨p.1 ^ k, pow_pos p.2.pos k⟩
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)) := by
+  let n : ℕ+ := ⟨p.val ^ k, pow_pos p.property.pos k⟩
   let F := rationalCyclotomicLevel n
-  let : IsCyclotomicExtension {p.1 ^ k} ℚ F := by
+  let : IsCyclotomicExtension {p.val ^ k} ℚ F := by
     change IsCyclotomicExtension {(n : ℕ)} ℚ (rationalCyclotomicLevel n)
     exact rationalCyclotomicLevel_isCyclotomicExtension n
   let ζ : F :=
-    IsCyclotomicExtension.zeta (p.1 ^ k) ℚ F
-  have hζ : IsPrimitiveRoot ζ (p.1 ^ k) :=
-    IsCyclotomicExtension.zeta_spec (p.1 ^ k) ℚ F
+    IsCyclotomicExtension.zeta (p.val ^ k) ℚ F
+  have hζ : IsPrimitiveRoot ζ (p.val ^ k) :=
+    IsCyclotomicExtension.zeta_spec (p.val ^ k) ℚ F
   let t : rationalCyclotomicField :=
     algebraMap F rationalCyclotomicField ζ
-  have ht : t ^ (p.1 ^ k) = 1 := by
+  have ht : t ^ (p.val ^ k) = 1 := by
     dsimp only [t]
     rw [← map_pow, hζ.pow_eq_one, map_one]
   let g : rationalCyclotomicField ≃+* rationalCyclotomicField :=
@@ -120,22 +120,22 @@ theorem rationalCyclotomicCharacterPrimeProduct_toZModPow
   have hinfinite :
       g t =
         t ^ ((cyclotomicCharacter
-          rationalCyclotomicField p.1 g).val.toZModPow k).val :=
-    cyclotomicCharacter.spec p.1 g t ht
+          rationalCyclotomicField p.val g).val.toZModPow k).val :=
+    cyclotomicCharacter.spec p.val g t ht
   have hfinite :
       (σ.restrictNormal F) ζ =
         ζ ^ (IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k) F (σ.restrictNormal F)).val.val :=
+          (p.val ^ k) F (σ.restrictNormal F)).val.val :=
     IsCyclotomicExtension.Rat.galEquivZMod_apply_of_pow_eq
-      (p.1 ^ k) F (σ.restrictNormal F) hζ.pow_eq_one
-  have hζmap : IsPrimitiveRoot t (p.1 ^ k) := by
+      (p.val ^ k) F (σ.restrictNormal F) hζ.pow_eq_one
+  have hζmap : IsPrimitiveRoot t (p.val ^ k) := by
     exact hζ.map_of_injective
       (algebraMap F rationalCyclotomicField).injective
   change
     Units.map (PadicInt.toZModPow k).toMonoidHom
         (rationalCyclotomicCharacterPrimeProduct σ p) =
       IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k) F (σ.restrictNormal F)
+        (p.val ^ k) F (σ.restrictNormal F)
   apply Units.ext
   apply ZMod.val_injective
   apply hζmap.pow_inj (ZMod.val_lt _) (ZMod.val_lt _)
@@ -151,10 +151,10 @@ theorem rationalCyclotomicCharacterPrimeProduct_toZModPow
       (AlgEquiv.restrictNormal_commutes σ F ζ).symm
     _ = algebraMap F rationalCyclotomicField
         (ζ ^ (IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k) F (σ.restrictNormal F)).val.val) := by
+          (p.val ^ k) F (σ.restrictNormal F)).val.val) := by
       rw [hfinite]
     _ = t ^ (IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k) F (σ.restrictNormal F)).val.val := by
+        (p.val ^ k) F (σ.restrictNormal F)).val.val := by
       rw [map_pow]
 
 end PrimePowerCharacter
@@ -163,7 +163,7 @@ end PrimePowerCharacter
 integer-unit target. -/
 noncomputable def rationalCyclotomicCharacter :
     (rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField) →ₜ* ZHatˣ :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     zHatUnitsContinuousMulEquivPrimeProduct.symm).comp
       rationalCyclotomicCharacterPrimeProduct
 

@@ -44,29 +44,29 @@ to equation `(*)`. -/
 private theorem restricted_norm_action
     {R : Type uG} [Group R] (H : Subgroup R) [H.Normal] [Fintype H]
     (B : Rep.{uA} ℤ R) (r : R) (x : B.V) :
-    (∑ h : H, B.ρ h.1 (B.ρ r x)) =
-      B.ρ r (∑ h : H, B.ρ h.1 x) := by
+    (∑ h : H, B.ρ h.val (B.ρ r x)) =
+      B.ρ r (∑ h : H, B.ρ h.val x) := by
   rw [map_sum]
   let e : H ≃ H := (MulAut.conjNormal r).symm.toEquiv
   calc
-    (∑ h : H, B.ρ h.1 (B.ρ r x)) =
-        ∑ h : H, B.ρ r (B.ρ (e h).1 x) := by
+    (∑ h : H, B.ρ h.val (B.ρ r x)) =
+        ∑ h : H, B.ρ r (B.ρ (e h).val x) := by
       apply Finset.sum_congr rfl
       intro h _
-      have he : (e h).1 = r⁻¹ * h.1 * r := by
+      have he : (e h).val = r⁻¹ * h.val * r := by
         exact MulAut.conjNormal_symm_apply r h
       calc
-        B.ρ h.1 (B.ρ r x) = B.ρ (h.1 * r) x := by
+        B.ρ h.val (B.ρ r x) = B.ρ (h.val * r) x := by
           rw [map_mul]
           rfl
-        _ = B.ρ (r * (e h).1) x := by
+        _ = B.ρ (r * (e h).val) x := by
           rw [he]
           rw [mul_assoc, mul_inv_cancel_left]
-        _ = B.ρ r (B.ρ (e h).1 x) := by
+        _ = B.ρ r (B.ρ (e h).val x) := by
           rw [map_mul]
           rfl
-    _ = ∑ h : H, B.ρ r (B.ρ h.1 x) := by
-      exact e.sum_comp (fun h : H => B.ρ r (B.ρ h.1 x))
+    _ = ∑ h : H, B.ρ r (B.ρ h.val x) := by
+      exact e.sum_comp (fun h : H => B.ρ r (B.ρ h.val x))
 
 private theorem restricted_rep_norm_action
     {R : Type uG} [Group R] (H : Subgroup R) [H.Normal] [Fintype H]
@@ -74,11 +74,11 @@ private theorem restricted_rep_norm_action
     let U : Rep.{uA} ℤ H := Rep.res H.subtype B
     U.norm.asHom.hom (B.ρ r x) = B.ρ r (U.norm.asHom.hom x) := by
   intro U
-  have hnorm (y : B.V) : U.norm.asHom.hom y = ∑ h : H, B.ρ h.1 y :=
-    LinearMap.sum_apply Finset.univ (fun h : H => B.ρ h.1) y
+  have hnorm (y : B.V) : U.norm.asHom.hom y = ∑ h : H, B.ρ h.val y :=
+    LinearMap.sum_apply Finset.univ (fun h : H => B.ρ h.val) y
   calc
-    U.norm.asHom.hom (B.ρ r x) = ∑ h : H, B.ρ h.1 (B.ρ r x) := hnorm _
-    _ = B.ρ r (∑ h : H, B.ρ h.1 x) := restricted_norm_action H B r x
+    U.norm.asHom.hom (B.ρ r x) = ∑ h : H, B.ρ h.val (B.ρ r x) := hnorm _
+    _ = B.ρ r (∑ h : H, B.ρ h.val x) := restricted_norm_action H B r x
     _ = B.ρ r (U.norm.asHom.hom x) := congrArg (B.ρ r) (hnorm x).symm
 
 /-- Transport the ordinary conjugation action back to a field stabilized
@@ -94,7 +94,7 @@ private theorem transport_fixed_coe
     {R : Type uG} [Group R] [TopologicalSpace R]
     (B : Rep.{uA} ℤ R) (F' F : ClosedSubgroup R) (h : F' = F)
     (a : ambientFixedAddSubgroup B F') :
-    (((h ▸ a : ambientFixedAddSubgroup B F) : B.V)) = a.1 := by
+    (((h ▸ a : ambientFixedAddSubgroup B F) : B.V)) = a.val := by
   cases h
   rfl
 
@@ -122,7 +122,7 @@ theorem conjugateStableAction_coe
     (hF : conjugateClosedSubgroup F s = F)
     (a : ambientFixedAddSubgroup B F) :
     ((conjugateStableAction B F s hF a : ambientFixedAddSubgroup B F) : B.V) =
-      B.ρ s⁻¹ a.1 := by
+      B.ρ s⁻¹ a.val := by
   exact transport_fixed_coe B _ F hF _
 
 /-- Relative norm is equivariant for a conjugation stabilizing both
@@ -178,14 +178,14 @@ theorem universalNormDescent_cyclic_lift_and_correction
       Limits.IsZero (IntegralGroupCohomology.Universe.tate U (-1)))
     {ι : Type v} (s : Finset ι) (φ : R) (τ : ι → R)
     (u : B.V) (uᵢ : ι → B.V)
-    (huFixed : ∀ q : H, B.ρ q.1 u = u)
-    (huᵢFixed : ∀ (i : ι) (q : H), B.ρ q.1 (uᵢ i) = uᵢ i)
+    (huFixed : ∀ q : H, B.ρ q.val u = u)
+    (huᵢFixed : ∀ (i : ι) (q : H), B.ρ q.val (uᵢ i) = uᵢ i)
     (hstar : B.ρ φ u - u =
       ∑ i ∈ s, (B.ρ (τ i) (uᵢ i) - uᵢ i)) :
     ∃ (uBar : B.V) (uBarᵢ : ι → B.V) (y : B.V),
-      (∑ q : H, B.ρ q.1 uBar) = u ∧
-      (∀ i, (∑ q : H, B.ρ q.1 (uBarᵢ i)) = uᵢ i) ∧
-      B.ρ g.1 y - y =
+      (∑ q : H, B.ρ q.val uBar) = u ∧
+      (∀ i, (∑ q : H, B.ρ q.val (uBarᵢ i)) = uᵢ i) ∧
+      B.ρ g.val y - y =
         B.ρ φ uBar - uBar -
           ∑ i ∈ s, (B.ρ (τ i) (uBarᵢ i) - uBarᵢ i) := by
   let U : Rep.{uA} ℤ H := Rep.res H.subtype B
@@ -234,7 +234,7 @@ theorem rep_norm_eq_generatorPowerSum
     {Q : Type uG} [Group Q] [Fintype Q]
     (B : Rep.{uA} ℤ Q) (g : Q) (hg : ∀ q, q ∈ Subgroup.zpowers g)
     (n : ℕ) (hcard : Fintype.card Q = n) (x : B.V) :
-    B.norm.asHom.hom x = ∑ i : Fin n, B.ρ (g ^ i.1) x := by
+    B.norm.asHom.hom x = ∑ i : Fin n, B.ρ (g ^ i.val) x := by
   classical
   have horder : orderOf g = n := by
     calc
@@ -242,14 +242,14 @@ theorem rep_norm_eq_generatorPowerSum
         orderOf_eq_card_of_forall_mem_zpowers hg
       _ = Fintype.card Q := Nat.card_eq_fintype_card
       _ = n := hcard
-  let e : Fin n ≃ Q := Equiv.ofBijective (fun i => g ^ i.1) (by
+  let e : Fin n ≃ Q := Equiv.ofBijective (fun i => g ^ i.val) (by
     constructor
     · intro i j hij
       apply Fin.ext
-      have hmod : i.1 ≡ j.1 [MOD orderOf g] :=
+      have hmod : i.val ≡ j.val [MOD orderOf g] :=
         (pow_eq_pow_iff_modEq).mp hij
       rw [horder] at hmod
-      exact hmod.eq_of_lt_of_lt i.2 j.2
+      exact hmod.eq_of_lt_of_lt i.isLt j.isLt
     · intro q
       have himage :
           Finset.image (fun i => g ^ i) (Finset.range n) = Finset.univ := by
@@ -261,7 +261,7 @@ theorem rep_norm_eq_generatorPowerSum
       obtain ⟨i, hi, hiq⟩ := Finset.mem_image.mp hq
       exact ⟨⟨i, Finset.mem_range.mp hi⟩, hiq⟩)
   have hsum : (∑ q : Q, B.ρ q x) =
-      ∑ i : Fin n, B.ρ (g ^ i.1) x :=
+      ∑ i : Fin n, B.ρ (g ^ i.val) x :=
     (e.sum_comp (fun q : Q => B.ρ q x)).symm
   simpa [Rep.norm, Representation.norm] using hsum
 
@@ -272,12 +272,12 @@ theorem rep_norm_eq_generatorIterateSum
     (B : Rep.{uA} ℤ Q) (g : Q) (hg : ∀ q, q ∈ Subgroup.zpowers g)
     (n : ℕ) (hcard : Fintype.card Q = n)
     (f : B.V → B.V) (hf : ∀ z, B.ρ g z = f z) (x : B.V) :
-    B.norm.asHom.hom x = ∑ i : Fin n, (f^[i.1]) x := by
+    B.norm.asHom.hom x = ∑ i : Fin n, (f^[i.val]) x := by
   rw [rep_norm_eq_generatorPowerSum B g hg n hcard x]
   apply Finset.sum_congr rfl
   intro i _
   rw [rep_action_pow_eq_iterate]
-  exact congrFun (congrArg (fun h : B.V → B.V => h^[i.1]) (funext hf)) x
+  exact congrFun (congrArg (fun h : B.V → B.V => h^[i.val]) (funext hf)) x
 
 end
 

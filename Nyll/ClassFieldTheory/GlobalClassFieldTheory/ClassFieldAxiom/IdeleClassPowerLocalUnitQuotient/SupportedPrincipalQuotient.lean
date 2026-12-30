@@ -106,7 +106,7 @@ noncomputable def sUnitEquivSupportedPrincipalIdeleSubgroup
             (K := K)
             (S ∪ T : Set (HeightOneSpectrum (𝓞 K))) := by
       rw [hx]
-      exact y.1.property
+      exact y.val.property
     have hxS : x ∈ SUnitGroup (K := K) (S ∪ T) := by
       apply
         (_root_.principalIdele_mem_supportedAt_iff_sUnit
@@ -314,7 +314,7 @@ theorem supportedIdeleToClassPowerQuotient_ker
       exact hpDiv
     apply Subgroup.mem_sup.mpr
     refine ⟨hU, hh, pU, hpU, ?_⟩
-    simp [pU]
+    simp only [mul_div_cancel, pU]
   · intro hx
     apply (QuotientGroup.eq_one_iff _).mpr
     rcases Subgroup.mem_sup.mp hx with
@@ -357,7 +357,7 @@ theorem supportedIdeleToClassPowerQuotient_surjective
       (supportedIdeleToClassPowerQuotient
         (K := K) n S T) := by
   intro q
-  refine q.inductionOn' ?_
+  refine Quotient.inductionOn q ?_
   intro c
   obtain ⟨a, rfl⟩ := IdeleGroup.toStandardClass_surjective K c
   have ha :

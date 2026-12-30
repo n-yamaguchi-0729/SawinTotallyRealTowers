@@ -108,7 +108,7 @@ theorem finiteIdeleClassEmbedding_fixed_of_mem_fixingSubgroup
         algebraMap F E ((AlgEquiv.refl : F ≃ₐ[ℚ] F) x) := by
     apply Subtype.ext
     exact (AlgEquiv.restrictNormal_commutes σ E (IntermediateField.inclusion hFE x)).trans
-      ((IntermediateField.mem_fixingSubgroup_iff F σ).1 hσ x.1 x.2)
+      ((IntermediateField.mem_fixingSubgroup_iff F σ).1 hσ x.val x.property)
   rw [NumberField.IdeleClassGroup.congr_fieldInclusion
     (AlgEquiv.refl : F ≃ₐ[ℚ] F) (finiteIdeleClassAutomorphism K E σ) hcommute c,
     NumberField.IdeleClassGroup.congr_refl]

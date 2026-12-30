@@ -6,6 +6,8 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import StacksFrontier.RingTheory.LocalRing.AdicCompleteRingEquiv
+import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.FiniteExtension.DVRLocalExtension
 public import Nyll.ClassFieldTheory.LubinTate.Padic.ChangedUniformizerCoefficient
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Complete
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.ValuationExtension
@@ -101,18 +103,6 @@ theorem padicCompletedUnramifiedValuation_isAdicComplete
   let v := padicCompletedUnramifiedValuation p
   let e : W ≃+* v.valuationSubring :=
     padicCompletedUnramifiedWittRingEquivValuationSubring p
-  let : Algebra W v.valuationSubring := e.toRingHom.toAlgebra
-  let eLin : W ≃ₗ[W] v.valuationSubring :=
-    { toFun := e
-      invFun := e.symm
-      left_inv := e.left_inv
-      right_inv := e.right_inv
-      map_add' := e.map_add
-      map_smul' := by
-        intro r x
-        change e (r * x) =
-          (algebraMap W v.valuationSubring r) * e x
-        exact e.map_mul r x }
   have hcompleteW :
       IsAdicComplete (IsLocalRing.maximalIdeal W) W := by
     rw [show IsLocalRing.maximalIdeal W =
@@ -122,23 +112,7 @@ theorem padicCompletedUnramifiedValuation_isAdicComplete
     infer_instance
   let : IsAdicComplete (IsLocalRing.maximalIdeal W) W :=
     hcompleteW
-  have hcompleteAsW :
-      IsAdicComplete (IsLocalRing.maximalIdeal W)
-        v.valuationSubring :=
-    isAdicComplete_of_linearEquiv
-      (M := W) (N := v.valuationSubring)
-      (IsLocalRing.maximalIdeal W) eLin
-  have hcompleteMap :
-      IsAdicComplete
-        ((IsLocalRing.maximalIdeal W).map
-          (algebraMap W v.valuationSubring))
-        v.valuationSubring :=
-    (isAdicComplete_map_algebraMap_iff
-      (I := IsLocalRing.maximalIdeal W)
-      (S := v.valuationSubring)).2 hcompleteAsW
-  rw [RingHom.algebraMap_toAlgebra,
-    ValuationTheory.ringEquiv_map_maximalIdeal e] at hcompleteMap
-  simpa only [v] using hcompleteMap
+  exact isAdicComplete_maximalIdeal_of_ringEquiv e
 
 /-- The completed-unramified Witt fraction field, packaged with its actual
 complete rank-one discrete valuation. -/
@@ -363,9 +337,6 @@ theorem padicCompletedUnramifiedIntegerMap_map_maximalIdeal
           (padicCompletedUnramifiedCompleteDVF p).valuationSubring :=
       ValuationTheory.ringEquiv_map_maximalIdeal e
 
-open _root_.ValuationTheory.DiscreteValuationField.ValuedExtension (
-  valuation_hasExtension_of_local_valuationSubring_map
-) in
 /-- The canonical valuation on the completed-unramified coefficient field
 extends the p-adic valuation.  This is obtained from the actual local map of
 valuation rings, rather than postulated as part of the completed field
@@ -379,9 +350,9 @@ theorem padicCompletedUnramifiedValuation_hasExtension
     apply ((IsLocalRing.local_hom_tfae f).out 3 1).mp
     rw [padicCompletedUnramifiedIntegerMap_map_maximalIdeal]
   exact
-    valuation_hasExtension_of_local_valuationSubring_map
-        (padicLocalField p).toCompleteDVF
-        (padicCompletedUnramifiedCompleteDVF p)
+    hasExtension_of_local_valuationSubring_map
+        (padicLocalField p).toCompleteDVF.valuation
+        (padicCompletedUnramifiedCompleteDVF p).valuation
         f
         (padicCompletedUnramifiedIntegerMap_coe p)
 
@@ -406,9 +377,7 @@ noncomputable def padicCompletedUnramifiedFrobenius
   let φ : E ≃+* E :=
     IsFractionRing.ringEquivOfRingEquiv
       (WittVector.frobeniusEquiv p k)
-  refine
-    { __ := φ
-      commutes' := ?_ }
+  refine AlgEquiv.ofCommutes φ ?_
   intro x
   have h :
       φ.toRingHom.comp (algebraMap ℚ_[p] E) =
@@ -524,23 +493,23 @@ theorem padicCompletedUnramifiedFrobenius_continuous
   change
     (Valued.v :
       Valuation (padicCompletedUnramifiedField p) ℤᵐ⁰).restrict
-        (padicCompletedUnramifiedFrobenius p x) < γ.1
+        (padicCompletedUnramifiedFrobenius p x) < γ.val
   change
     (Valued.v :
       Valuation (padicCompletedUnramifiedField p) ℤᵐ⁰).restrict
-        x < γ.1 at hx
+        x < γ.val at hx
   rw [Valuation.restrict_lt_iff_lt_embedding] at hx ⊢
   change
     padicCompletedUnramifiedValuation p
         (padicCompletedUnramifiedFrobenius p x) <
       MonoidWithZeroHom.ValueGroup₀.embedding
         (f := (.ofClass
-          (padicCompletedUnramifiedValuation p))) γ.1
+          (padicCompletedUnramifiedValuation p))) γ.val
   change
     padicCompletedUnramifiedValuation p x <
       MonoidWithZeroHom.ValueGroup₀.embedding
         (f := (.ofClass
-          (padicCompletedUnramifiedValuation p))) γ.1 at hx
+          (padicCompletedUnramifiedValuation p))) γ.val at hx
   rw [padicCompletedUnramifiedFrobenius_valuation]
   exact hx
 

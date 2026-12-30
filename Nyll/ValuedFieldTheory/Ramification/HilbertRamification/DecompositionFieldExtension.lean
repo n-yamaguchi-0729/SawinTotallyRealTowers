@@ -47,15 +47,15 @@ theorem absoluteValueRestrictIntermediateField_isNontrivial
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) (E : IntermediateField K L) :
-    (absoluteValueRestrictIntermediateField w.1 E).IsNontrivial := by
+    (absoluteValueRestrictIntermediateField w.val E).IsNontrivial := by
   rcases hvK with ⟨a, ha, hva⟩
   refine ⟨algebraMap K E a, ?_, ?_⟩
   · intro hzero
     apply ha
     apply (algebraMap K E).injective
     simpa using hzero
-  change w.1 (algebraMap E L (algebraMap K E a)) ≠ 1
-  rw [← IsScalarTower.algebraMap_apply K E L, w.2 a]
+  change w.val (algebraMap E L (algebraMap K E a)) ≠ 1
+  rw [← IsScalarTower.algebraMap_apply K E L, w.property a]
   exact hva
 
 /-- Regard `w` as an exact extension of its restriction to an intermediate
@@ -75,14 +75,14 @@ theorem decompositionField_unique_extension_over_decompositionField
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (w' : AbsoluteValueExtension
-      (absoluteValueRestrictIntermediateField w.1
-        (HilbertRamification.absoluteValueDecompositionField K w.1)) L) :
-    w' = absoluteValueExtensionOverRestriction w.1
-      (HilbertRamification.absoluteValueDecompositionField K w.1) := by
-  let Z := HilbertRamification.absoluteValueDecompositionField K w.1
-  let wZ := absoluteValueRestrictIntermediateField w.1 Z
+      (absoluteValueRestrictIntermediateField w.val
+        (HilbertRamification.absoluteValueDecompositionField K w.val)) L) :
+    w' = absoluteValueExtensionOverRestriction w.val
+      (HilbertRamification.absoluteValueDecompositionField K w.val) := by
+  let Z := HilbertRamification.absoluteValueDecompositionField K w.val
+  let wZ := absoluteValueRestrictIntermediateField w.val Z
   let wLZ : AbsoluteValueExtension wZ L :=
-    absoluteValueExtensionOverRestriction w.1 Z
+    absoluteValueExtensionOverRestriction w.val Z
   have hwZ : wZ.IsNontrivial :=
     absoluteValueRestrictIntermediateField_isNontrivial vK hvK w Z
   rcases absoluteValueConjugacy wZ hwZ wLZ w' with ⟨σ, hσ⟩
@@ -96,8 +96,8 @@ theorem decompositionField_unique_extension_over_decompositionField
     simpa [σK, z,
       RamificationTheory.HilbertRamification.ValuationSubring.restrictAutomorphismScalars]
       using σ.commutes z
-  have hD : σK ∈ HilbertRamification.absoluteValueDecompositionGroup K w.1 := by
-    rw [← HilbertRamification.absoluteValueDecompositionField_fixingSubgroup_eq K w.1]
+  have hD : σK ∈ HilbertRamification.absoluteValueDecompositionGroup K w.val := by
+    rw [← HilbertRamification.absoluteValueDecompositionField_fixingSubgroup_eq K w.val]
     exact hfix
   have hstab :
       absoluteValueExtensionConjugate vK w σK = w :=
@@ -106,9 +106,9 @@ theorem decompositionField_unique_extension_over_decompositionField
   apply Subtype.ext
   have hw' := congrArg Subtype.val hσ
   calc
-    w'.1 = (absoluteValueExtensionConjugate wZ wLZ σ).1 := hw'
-    _ = (absoluteValueExtensionConjugate vK w σK).1 := rfl
-    _ = w.1 := congrArg Subtype.val hstab
+    w'.val = (absoluteValueExtensionConjugate wZ wLZ σ).val := hw'
+    _ = (absoluteValueExtensionConjugate vK w σK).val := rfl
+    _ = w.val := congrArg Subtype.val hstab
 
 end Valuations
 end AlgebraicNumberTheory

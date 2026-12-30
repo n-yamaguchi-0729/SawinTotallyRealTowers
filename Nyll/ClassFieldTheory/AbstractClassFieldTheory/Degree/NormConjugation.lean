@@ -53,32 +53,32 @@ representing its right conjugate `K^s`. -/
 def conjugateSubgroupEquiv [ContinuousMul G]
     (K : ClosedSubgroup G) (s : G) :
     K.toSubgroup ≃* (conjugateClosedSubgroup K s).toSubgroup where
-  toFun k := ⟨s⁻¹ * k.1 * s, by
-    change s⁻¹ * k.1 * s ∈ conjugateClosedSubgroup K s
-    rw [conjugateClosedSubgroup_mem, mul_assoc s⁻¹ k.1 s,
+  toFun k := ⟨s⁻¹ * k.val * s, by
+    change s⁻¹ * k.val * s ∈ conjugateClosedSubgroup K s
+    rw [conjugateClosedSubgroup_mem, mul_assoc s⁻¹ k.val s,
       mul_inv_cancel_left, mul_inv_cancel_right]
-    exact k.2⟩
-  invFun x := ⟨s * x.1 * s⁻¹,
-    (conjugateClosedSubgroup_mem K s x.1).mp x.2⟩
+    exact k.property⟩
+  invFun x := ⟨s * x.val * s⁻¹,
+    (conjugateClosedSubgroup_mem K s x.val).mp x.property⟩
   left_inv k := by
     apply Subtype.ext
-    change s * (s⁻¹ * k.1 * s) * s⁻¹ = k.1
-    rw [mul_assoc s⁻¹ k.1 s, mul_inv_cancel_left, mul_inv_cancel_right]
+    change s * (s⁻¹ * k.val * s) * s⁻¹ = k.val
+    rw [mul_assoc s⁻¹ k.val s, mul_inv_cancel_left, mul_inv_cancel_right]
   right_inv x := by
     apply Subtype.ext
-    change s⁻¹ * (s * x.1 * s⁻¹) * s = x.1
-    rw [mul_assoc s x.1 s⁻¹, inv_mul_cancel_left, inv_mul_cancel_right]
+    change s⁻¹ * (s * x.val * s⁻¹) * s = x.val
+    rw [mul_assoc s x.val s⁻¹, inv_mul_cancel_left, inv_mul_cancel_right]
   map_mul' a b := by
     apply Subtype.ext
-    change s⁻¹ * (a.1 * b.1) * s = (s⁻¹ * a.1 * s) * (s⁻¹ * b.1 * s)
+    change s⁻¹ * (a.val * b.val) * s = (s⁻¹ * a.val * s) * (s⁻¹ * b.val * s)
     simpa only [MulAut.conj_apply, inv_inv] using
-      (MulAut.conj s⁻¹).map_mul a.1 b.1
+      (MulAut.conj s⁻¹).map_mul a.val b.val
 
 /-- Establishes the identity `(conjugateSubgroupEquiv K s k).1 = s⁻¹ * k.1 * s`. -/
 @[simp]
 theorem conjugateSubgroupEquiv_apply_coe [ContinuousMul G]
     (K : ClosedSubgroup G) (s : G) (k : K.toSubgroup) :
-    (conjugateSubgroupEquiv K s k).1 = s⁻¹ * k.1 * s :=
+    (conjugateSubgroupEquiv K s k).val = s⁻¹ * k.val * s :=
   rfl
 
 /-- Conjugation carries the subgroup for `L/K` exactly to the subgroup for
@@ -94,13 +94,13 @@ theorem map_extensionSubgroup_conjugate [ContinuousMul G]
   ext x
   constructor
   · rintro ⟨k, hk, rfl⟩
-    change s⁻¹ * k.1 * s ∈ conjugateClosedSubgroup L s
+    change s⁻¹ * k.val * s ∈ conjugateClosedSubgroup L s
     rw [conjugateClosedSubgroup_mem]
     simpa [mul_assoc] using hk
   · intro hx
     refine ⟨(conjugateSubgroupEquiv K s).symm x, ?_, ?_⟩
-    · change s * x.1 * s⁻¹ ∈ L.toSubgroup
-      exact (conjugateClosedSubgroup_mem L s x.1).mp hx
+    · change s * x.val * s⁻¹ ∈ L.toSubgroup
+      exact (conjugateClosedSubgroup_mem L s x.val).mp hx
     · exact (conjugateSubgroupEquiv K s).apply_symm_apply x
 
 /-- Conjugation identifies the relative coset spaces even when the
@@ -230,21 +230,21 @@ private theorem relativeCosetAction_conjugate
         (conjugateFixedElement A L s a)
         (relativeConjugateCosetEquiv K L hLK s q) =
       A.ρ s⁻¹ (relativeCosetAction A K L hLK a q) := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro k
   rw [relativeConjugateCosetEquiv_mk, relativeCosetAction_mk,
     relativeCosetAction_mk, conjugateFixedElement_coe]
   calc
-    A.ρ (s⁻¹ * k.1 * s) (A.ρ s⁻¹ a.1) =
-        A.ρ ((s⁻¹ * k.1 * s) * s⁻¹) a.1 := by
-      have hm := congrArg (fun φ => φ a.1)
-        (map_mul A.ρ (s⁻¹ * k.1 * s) s⁻¹)
+    A.ρ (s⁻¹ * k.val * s) (A.ρ s⁻¹ a.val) =
+        A.ρ ((s⁻¹ * k.val * s) * s⁻¹) a.val := by
+      have hm := congrArg (fun φ => φ a.val)
+        (map_mul A.ρ (s⁻¹ * k.val * s) s⁻¹)
       exact hm.symm
-    _ = A.ρ (s⁻¹ * k.1) a.1 := by
+    _ = A.ρ (s⁻¹ * k.val) a.val := by
       congr 2
       exact mul_inv_cancel_right _ _
-    _ = A.ρ s⁻¹ (A.ρ k.1 a.1) := by
-      exact congrArg (fun φ => φ a.1) (map_mul A.ρ s⁻¹ k.1)
+    _ = A.ρ s⁻¹ (A.ρ k.val a.val) := by
+      exact congrArg (fun φ => φ a.val) (map_mul A.ρ s⁻¹ k.val)
 
 /-- Relative norms commute with the right conjugation used in the second
 diagram of norm--conjugation naturality:

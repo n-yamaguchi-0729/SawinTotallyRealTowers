@@ -96,7 +96,7 @@ theorem mem_unramifiedExtensionOfDegree_iff (D : DegreeData G)
     (f : ℕ) (hf : 0 < f) (g : G) :
     g ∈ unramifiedExtensionOfDegree D K f hf ↔
       ∃ k : K.toSubgroup,
-        k ∈ unramifiedDegreeKernelWithin D K f hf ∧ k.1 = g :=
+        k ∈ unramifiedDegreeKernelWithin D K f hf ∧ k.val = g :=
   Iff.rfl
 
 /-- Proves the bound `(unramifiedExtensionOfDegree D K f hf).toSubgroup ≤ K.toSubgroup`. -/
@@ -106,7 +106,7 @@ theorem unramifiedExtensionOfDegree_le (D : DegreeData G)
     (unramifiedExtensionOfDegree D K f hf).toSubgroup ≤
       K.toSubgroup := by
   rintro g ⟨k, _, rfl⟩
-  exact k.2
+  exact k.property
 
 /--
 Establishes the identity `extensionSubgroup K.field (unramifiedExtensionOfDegree D K f hf)
@@ -286,7 +286,7 @@ theorem finiteUnramifiedExtension_degree (D : DegreeData G)
     Nat.card (↑(⊤ : Subgroup (Multiplicative (ZMod f)))) =
         Nat.card (Multiplicative (ZMod f)) :=
       Nat.card_congr
-        { toFun := fun x ↦ x.1
+        { toFun := fun x ↦ x.val
           invFun := fun x ↦ ⟨x, Subgroup.mem_top x⟩
           left_inv := fun x ↦ Subtype.ext rfl
           right_inv := fun _ ↦ rfl }
@@ -364,10 +364,10 @@ theorem exists_nsmul_mem_of_valueGroup_mem_nhds
   intro z
   apply hWU
   apply hW₀W
-  have hzHAdd : f • (z.1 : ZHat) ∈ HAdd := by
+  have hzHAdd : f • (z.val : ZHat) ∈ HAdd := by
     rw [hHAdd]
-    exact ⟨z.1, zHatMulNat_apply f z.1⟩
-  have hzH : Multiplicative.ofAdd (f • (z.1 : ZHat)) ∈
+    exact ⟨z.val, zHatMulNat_apply f z.val⟩
+  have hzH : Multiplicative.ofAdd (f • (z.val : ZHat)) ∈
       (H : Subgroup ZHatMul) := hzHAdd
   exact hHWm hzH
 

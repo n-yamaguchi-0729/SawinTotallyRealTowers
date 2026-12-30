@@ -62,7 +62,7 @@ theorem dense_torsion_pi_of_finite
       exact orderOf_dvd_iff_pow_eq_one.mp
         (Finset.dvd_prod_of_mem
           (fun j => orderOf (x j)) hi)
-    · simp [y, hi]
+    · simp only [dite_eq_ite, Pi.pow_apply, hi, ↓reduceIte, one_pow, Pi.one_apply, y]
 
 /-- The torsion subgroup of the finite cyclotomic factor is dense. -/
 theorem dense_torsion_cyclotomicFinitePart :
@@ -70,6 +70,6 @@ theorem dense_torsion_cyclotomicFinitePart :
       (CommGroup.torsion CyclotomicFinitePart :
         Set CyclotomicFinitePart) :=
   dense_torsion_pi_of_finite
-    (fun p : Nat.Primes => padicUnitFiniteFactor p.1)
+    (fun p : Nat.Primes => padicUnitFiniteFactor p.val)
 
 end KummerTheory

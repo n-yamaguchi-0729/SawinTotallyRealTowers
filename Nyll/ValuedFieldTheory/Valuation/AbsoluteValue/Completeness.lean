@@ -46,7 +46,7 @@ theorem absoluteValue_uniformSpace_eq_toNormedField
     intro p
     change v (-p.1 + p.2) = v (p.1 - p.2)
     simpa [sub_eq_add_neg, add_comm] using (v.map_sub p.1 p.2).symm
-  simp [hdist, AbsoluteValue.map_sub]
+  simp only [AbsoluteValue.map_sub, hdist]
 
 /-- Completeness in the absolute-value uniformity is the same as
 completeness of the corresponding `WithAbs` normed field. -/

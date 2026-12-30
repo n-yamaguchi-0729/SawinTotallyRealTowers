@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -41,7 +41,7 @@ def coindEvaluation (φ : G →* H) (A : Rep R G) : res φ (coind φ A) ⟶ A :=
 
 /-- The actual counit evaluates the same equivariant function at the group identity. -/
 theorem coindEvaluation_apply (φ : G →* H) (A : Rep R G) (f : coind φ A) :
-    (coindEvaluation φ A).hom f = f.1 1 := rfl
+    (coindEvaluation φ A).hom f = f.val 1 := rfl
 
 end Rep
 
@@ -69,13 +69,13 @@ theorem shapiro_bar_cochains_square :
   intro x
   change ((freeLift R G (coind S.subtype A) f).hom
       ((barMapComponent R S.subtype n).hom
-        (Finsupp.single x (MonoidAlgebra.single (1 : S) (1 : R))))).1 1 =
-    (freeLift R S A (fun y => (f (S.subtype ∘ y)).1 1)).hom
+        (Finsupp.single x (MonoidAlgebra.single (1 : S) (1 : R))))).val 1 =
+    (freeLift R S A (fun y => (f (S.subtype ∘ y)).val 1)).hom
       (Finsupp.single x (MonoidAlgebra.single (1 : S) (1 : R)))
   rw [barMapComponent_generator]
   change (Representation.freeLift (coind S.subtype A).ρ f
-      (Finsupp.single (S.subtype ∘ x) (MonoidAlgebra.single (1 : G) (1 : R)))).1 1 =
-    Representation.freeLift A.ρ (fun y => (f (S.subtype ∘ y)).1 1)
+      (Finsupp.single (S.subtype ∘ x) (MonoidAlgebra.single (1 : G) (1 : R)))).val 1 =
+    Representation.freeLift A.ρ (fun y => (f (S.subtype ∘ y)).val 1)
       (Finsupp.single x (MonoidAlgebra.single (1 : S) (1 : R)))
   rw [Representation.freeLift_single_single, Representation.freeLift_single_single]
   simp only [map_one, one_apply_eq_self, one_smul]

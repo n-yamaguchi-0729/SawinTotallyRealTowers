@@ -93,16 +93,16 @@ noncomputable def equalCharacteristicLubinTateAmbientTorsionEnd
     AddMonoid.End
       (equalCharacteristicLubinTateAmbientTorsionAddSubgroup F t n) where
   toFun x :=
-    ⟨equalCharacteristicLubinTateAmbientBracket F ι t n a x.1,
+    ⟨equalCharacteristicLubinTateAmbientBracket F ι t n a x.val,
       equalCharacteristicLubinTateAmbientBracket_torsion
-        F ι t n a x.1 x.2⟩
+        F ι t n a x.val x.property⟩
   map_zero' := by
     apply Subtype.ext
     exact (equalCharacteristicLubinTateAmbientBracket F ι t n a).map_zero
   map_add' x y := by
     apply Subtype.ext
     exact (equalCharacteristicLubinTateAmbientBracket F ι t n a).map_add
-      x.1 y.1
+      x.val y.val
 
 /-- States the theorem `equalCharacteristicLubinTateAmbientTorsionEnd_apply`. -/
 @[simp]
@@ -112,8 +112,8 @@ theorem equalCharacteristicLubinTateAmbientTorsionEnd_apply
     (ι : F.residueField →+* A) (t : A)
     (n : ℕ) (a : F.residueField⟦X⟧)
     (x : equalCharacteristicLubinTateAmbientTorsionAddSubgroup F t n) :
-    (equalCharacteristicLubinTateAmbientTorsionEnd F ι t n a x).1 =
-      equalCharacteristicLubinTateAmbientBracket F ι t n a x.1 :=
+    (equalCharacteristicLubinTateAmbientTorsionEnd F ι t n a x).val =
+      equalCharacteristicLubinTateAmbientBracket F ι t n a x.val :=
   rfl
 
 /-- The bracket of `1` fixes all ambient division points, also at level
@@ -128,14 +128,14 @@ theorem equalCharacteristicLubinTateAmbientBracket_one_apply_of_torsion
   cases n with
   | zero =>
       have hx0 : x = 0 := by
-        simpa [IsEqualCharacteristicLubinTateAmbientTorsion,
+        simpa only [IsEqualCharacteristicLubinTateAmbientTorsion,
           equalCharacteristicLubinTateAmbientPiIterate_zero] using hx
       subst x
       exact (equalCharacteristicLubinTateAmbientBracket F ι t 0 1).map_zero
   | succ n =>
       have h := congrArg (fun f : AddMonoid.End A ↦ f x)
         (equalCharacteristicLubinTateAmbientBracket_C F ι t n 1)
-      simpa [equalCharacteristicLubinTateAmbientCoefficientEnd_apply] using h
+      simpa only [map_one, equalCharacteristicLubinTateAmbientCoefficientEnd_apply, one_mul] using h
 
 /-- A unit power series acts by an automorphism of every ambient division
 group. -/
@@ -156,25 +156,25 @@ noncomputable def equalCharacteristicLubinTateAmbientTorsionUnitAut
     change equalCharacteristicLubinTateAmbientBracket F ι t n
       (↑(a⁻¹) : F.residueField⟦X⟧)
         (equalCharacteristicLubinTateAmbientBracket F ι t n
-          (a : F.residueField⟦X⟧) x.1) = x.1
+          (a : F.residueField⟦X⟧) x.val) = x.val
     rw [← equalCharacteristicLubinTateAmbientBracket_mul_apply_of_torsion
       F ι t n (↑(a⁻¹) : F.residueField⟦X⟧)
-        (a : F.residueField⟦X⟧) x.1 x.2]
-    simpa using
+        (a : F.residueField⟦X⟧) x.val x.property]
+    simpa only [Units.inv_mul] using
       equalCharacteristicLubinTateAmbientBracket_one_apply_of_torsion
-        F ι t n x.1 x.2
+        F ι t n x.val x.property
   right_inv x := by
     apply Subtype.ext
     change equalCharacteristicLubinTateAmbientBracket F ι t n
       (a : F.residueField⟦X⟧)
         (equalCharacteristicLubinTateAmbientBracket F ι t n
-          (↑(a⁻¹) : F.residueField⟦X⟧) x.1) = x.1
+          (↑(a⁻¹) : F.residueField⟦X⟧) x.val) = x.val
     rw [← equalCharacteristicLubinTateAmbientBracket_mul_apply_of_torsion
       F ι t n (a : F.residueField⟦X⟧)
-        (↑(a⁻¹) : F.residueField⟦X⟧) x.1 x.2]
-    simpa using
+        (↑(a⁻¹) : F.residueField⟦X⟧) x.val x.property]
+    simpa only [Units.mul_inv] using
       equalCharacteristicLubinTateAmbientBracket_one_apply_of_torsion
-        F ι t n x.1 x.2
+        F ι t n x.val x.property
   map_add' x y :=
     (equalCharacteristicLubinTateAmbientTorsionEnd F ι t n
       (a : F.residueField⟦X⟧)).map_add x y
@@ -187,9 +187,9 @@ theorem equalCharacteristicLubinTateAmbientTorsionUnitAut_apply
     (ι : F.residueField →+* A) (t : A)
     (n : ℕ) (a : F.residueField⟦X⟧ˣ)
     (x : equalCharacteristicLubinTateAmbientTorsionAddSubgroup F t n) :
-    (equalCharacteristicLubinTateAmbientTorsionUnitAut F ι t n a x).1 =
+    (equalCharacteristicLubinTateAmbientTorsionUnitAut F ι t n a x).val =
       equalCharacteristicLubinTateAmbientBracket F ι t n
-        (a : F.residueField⟦X⟧) x.1 :=
+        (a : F.residueField⟦X⟧) x.val :=
   rfl
 
 /-- Equality of the first `n` coefficients makes two ambient brackets

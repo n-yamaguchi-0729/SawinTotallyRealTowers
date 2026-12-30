@@ -36,7 +36,7 @@ variable (p : ℕ+) [Fact (p : ℕ).Prime]
 
 private theorem absoluteMuPLinearEquivZMod_symm_coe_intCast
     (hmu : (primitiveRoots p K).Nonempty) (i : ℤ) :
-    ((absoluteMuPLinearEquivZMod K p hmu).symm (i : ZMod p)).toMul.1 =
+    ((absoluteMuPLinearEquivZMod K p hmu).symm (i : ZMod p)).toMul.val =
       (finiteKummerCoefficientAddHom K (AlgebraicClosure K)
         p hmu (ULift.up.{u} (i : ZMod p))).toMul := by
   let hzeta : IsPrimitiveRoot hmu.choose p :=
@@ -60,7 +60,7 @@ private theorem absoluteMuPLinearEquivZMod_symm_coe_intCast
 coefficient value in the algebraic closure. -/
 theorem absoluteMuPLinearEquivZMod_symm_coe
     (hmu : (primitiveRoots p K).Nonempty) (z : ZMod p) :
-    ((absoluteMuPLinearEquivZMod K p hmu).symm z).toMul.1 =
+    ((absoluteMuPLinearEquivZMod K p hmu).symm z).toMul.val =
       (finiteKummerCoefficientAddHom K (AlgebraicClosure K)
         p hmu (ULift.up.{u} z)).toMul := by
   obtain ⟨i, rfl⟩ := ZMod.intCast_surjective z

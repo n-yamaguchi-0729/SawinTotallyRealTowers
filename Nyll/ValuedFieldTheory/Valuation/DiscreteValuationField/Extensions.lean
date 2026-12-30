@@ -11,7 +11,7 @@ public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Complete
 public import Mathlib.RingTheory.Valuation.Extension
 public import Mathlib.RingTheory.RamificationInertia.Basic
 public import Mathlib.NumberTheory.RamificationInertia.Inertia
-public import Mathlib.NumberTheory.RamificationInertia.Ramification
+public import Mathlib.RingTheory.RamificationInertia.Ramification
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.Algebra.Group.Units.Hom
 
@@ -55,9 +55,7 @@ omit [FiniteDimensional K L]
 /-- The canonical ramification index of the target maximal ideal over the
 base maximal ideal. -/
 noncomputable def ramificationIndex : ℕ :=
-  Ideal.ramificationIdx'
-    (base.maximalIdeal : Ideal base.valuationSubring)
-    (target.maximalIdeal : Ideal target.valuationSubring)
+  (target.maximalIdeal : Ideal target.valuationSubring).ramificationIdx base.valuationSubring
 
 /-- The canonical residue degree of the target maximal ideal over the base
 maximal ideal. -/

@@ -8,7 +8,7 @@ module
 
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.AdditiveEquiv
+public import Mathlib.Algebra.Group.Equiv.TypeTags
 public import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.PrincipalUnits
 /-!
 # Residue units
@@ -266,7 +266,7 @@ theorem integerUnitsModPrincipalUnitsEquivResidueUnits_mk_eq_mk_iff
 def integerUnitsModPrincipalUnitsAddEquivResidueUnits
     (K : Type u) [Field K] [ValuativeRel K] :
     Additive (IntegerUnitsModPrincipalUnits K) ≃+ Additive (ResidueUnits K) :=
-  additiveEquivOfMulEquiv (integerUnitsModPrincipalUnitsEquivResidueUnits K)
+  MulEquiv.toAdditive (integerUnitsModPrincipalUnitsEquivResidueUnits K)
 
 /-- Equality in `𝒪[K]ˣ / U¹`, expressed by a first-principal-unit quotient. -/
 theorem IntegerUnitsModPrincipalUnits_mk_eq_mk_iff

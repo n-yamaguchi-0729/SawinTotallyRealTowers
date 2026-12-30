@@ -77,19 +77,17 @@ theorem equalCharacteristicPowerSeriesLaurent_baseChange_commutes
           (equalCharacteristicCompletedUnramifiedField F.residueField)).comp
         (algebraMap F.residueField⟦X⟧ F.residueField⸨X⸩) := by
   ext f m
-  cases m with
-  | ofNat i =>
-      simp [RingHom.comp_apply]
-  | negSucc i =>
-      simp only [RingHom.comp_apply]
-      change
-        ((↑(PowerSeries.map
-              (algebraMap F.residueField (AlgebraicClosure F.residueField)) f) :
-            (AlgebraicClosure F.residueField)⸨X⸩).coeff (Int.negSucc i)) =
-          algebraMap F.residueField (AlgebraicClosure F.residueField)
-            ((↑f : F.residueField⸨X⸩).coeff (Int.negSucc i))
-      rw [PowerSeries.coeff_coe, PowerSeries.coeff_coe]
-      simp only [Int.negSucc_lt_zero, ite_true, map_zero]
+  simp only [RingHom.comp_apply]
+  change
+    ((↑(PowerSeries.map
+          (algebraMap F.residueField (AlgebraicClosure F.residueField)) f) :
+        (AlgebraicClosure F.residueField)⸨X⸩).coeff m) =
+      algebraMap F.residueField (AlgebraicClosure F.residueField)
+        ((↑f : F.residueField⸨X⸩).coeff m)
+  rw [PowerSeries.coeff_coe, PowerSeries.coeff_coe]
+  split
+  · exact (map_zero _).symm
+  · rw [PowerSeries.coeff_map]
 
 /-- Passing the integral polynomial to the Laurent fraction field gives
 exactly the completed primitive polynomial. -/

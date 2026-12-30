@@ -198,7 +198,7 @@ private theorem relativeInfinitePlaceValue_same
     (v : InfinitePlace K)
     (z : (v.Completion ⊗[K] L)ˣ) :
     relativeInfinitePlaceValue (L := L) v z v = z := by
-  simp [relativeInfinitePlaceValue]
+  simp only [relativeInfinitePlaceValue, ↓reduceDIte]
 
 omit [NumberField K] [NumberField L] [FiniteDimensional K L] in
 @[simp]
@@ -207,7 +207,7 @@ private theorem relativeInfinitePlaceValue_of_ne
     (z : (v.Completion ⊗[K] L)ˣ)
     (h : w ≠ v) :
     relativeInfinitePlaceValue (L := L) v z w = 1 := by
-  simp [relativeInfinitePlaceValue, h]
+  simp only [relativeInfinitePlaceValue, h, ↓reduceDIte]
 
 /-- Restricted local tensor data supported at one archimedean place. -/
 noncomputable def relativeInfinitePlaceData
@@ -287,7 +287,7 @@ private theorem relativeFinitePlaceValue_same
     (v : HeightOneSpectrum (𝓞 K))
     (z : (v.adicCompletion K ⊗[K] L)ˣ) :
     relativeFinitePlaceValue (L := L) v z v = z := by
-  simp [relativeFinitePlaceValue]
+  simp only [relativeFinitePlaceValue, ↓reduceDIte]
 
 omit [NumberField L] [FiniteDimensional K L] in
 @[simp]
@@ -296,7 +296,7 @@ theorem relativeFinitePlaceValue_of_ne
     (z : (v.adicCompletion K ⊗[K] L)ˣ)
     (h : w ≠ v) :
     relativeFinitePlaceValue (L := L) v z w = 1 := by
-  simp [relativeFinitePlaceValue, h]
+  simp only [relativeFinitePlaceValue, h, ↓reduceDIte]
 
 /-- Restricted local data supported at one finite place. -/
 noncomputable def relativeFinitePlaceData

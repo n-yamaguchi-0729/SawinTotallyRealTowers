@@ -35,7 +35,7 @@ theorem quotientProjection_comp_subgroupInclusion (N : Subgroup G) [N.Normal] :
     (ProCGroups.ContinuousMonoidHom.quotientMk N).comp (ProCGroups.ContinuousMonoidHom.subtype N) =
       1 := by
   ext x
-  exact (QuotientGroup.eq_one_iff (N := N) (x : G)).2 x.2
+  exact (QuotientGroup.eq_one_iff (N := N) (x : G)).2 x.property
 
 section Small
 

@@ -98,7 +98,7 @@ def homogeneousOneCochainOfH1Lifted
 @[simp]
 theorem homogeneousOneCochainOfH1Lifted_apply
     (χ : ContinuousH1ZMod (p := p) (G := G)) (g h : G) :
-    (homogeneousOneCochainOfH1Lifted χ).1 g h =
+    (homogeneousOneCochainOfH1Lifted χ).val g h =
       ULift.up (χ (Additive.ofMul (g⁻¹ * h))) :=
   rfl
 
@@ -116,7 +116,7 @@ theorem homogeneousOneCochainOfH1Lifted_mem_cycles
       (homogeneousOneCochainOfH1Lifted χ)
   have hdh := congrArg (fun τ => τ g h k) hd
   rw [hdh]
-  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, ContinuousMap.zero_apply]
+  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, zero_apply]
   apply ULift.ext
   change χ (Additive.ofMul (h⁻¹ * k)) -
       (χ (Additive.ofMul (g⁻¹ * k)) - χ (Additive.ofMul (g⁻¹ * h))) = 0
@@ -186,32 +186,32 @@ theorem homogeneousOneCochainOfCocycleLifted_mem_cycles
 theorem homogeneousOneCochainOfCocycleLifted_cocycle_identity
     (z : ClassFieldTower.Cohomology.trivialZModPCocyclesLifted p G 1)
     (g h k : G) :
-    (homogeneousOneCochainOfCocycleLifted z).1 h k -
-        ((homogeneousOneCochainOfCocycleLifted z).1 g k -
-          (homogeneousOneCochainOfCocycleLifted z).1 g h) = 0 := by
+    (homogeneousOneCochainOfCocycleLifted z).val h k -
+        ((homogeneousOneCochainOfCocycleLifted z).val g k -
+          (homogeneousOneCochainOfCocycleLifted z).val g h) = 0 := by
   have hd := TopRep.homogeneousCochains.d_apply
     (ClassFieldTower.Cohomology.trivialZModPLifted p G) 1
       (homogeneousOneCochainOfCocycleLifted z)
   have hdh := congrArg (fun τ => τ g h k) hd
-  have hz := congrArg (fun τ => τ.1 g h k)
+  have hz := congrArg (fun τ => τ.val g h k)
     (homogeneousOneCochainOfCocycleLifted_mem_cycles z)
   change (((ClassFieldTower.Cohomology.trivialZModPCochainsLifted p G).d 1 2).hom
-    (homogeneousOneCochainOfCocycleLifted z)).1 g h k = 0 at hz
+    (homogeneousOneCochainOfCocycleLifted z)).val g h k = 0 at hz
   rw [hdh] at hz
   simpa [TopRep.d_succ, TopRep.d_zero, TopRep.hom_sub,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun] using hz
+    sub_apply, coind₁ι_toFun, coind₁Map_toFun] using hz
 
 theorem homogeneousOneCochainOfCocycleLifted_invariant
     (z : ClassFieldTower.Cohomology.trivialZModPCocyclesLifted p G 1)
     (a g h : G) :
-    (homogeneousOneCochainOfCocycleLifted z).1 (a⁻¹ * g) (a⁻¹ * h) =
-      (homogeneousOneCochainOfCocycleLifted z).1 g h := by
-  have hz := (homogeneousOneCochainOfCocycleLifted z).2 a
+    (homogeneousOneCochainOfCocycleLifted z).val (a⁻¹ * g) (a⁻¹ * h) =
+      (homogeneousOneCochainOfCocycleLifted z).val g h := by
+  have hz := (homogeneousOneCochainOfCocycleLifted z).property a
   have hzh := congrArg (fun τ => τ g h) hz
   have hzh' :
       (ClassFieldTower.Cohomology.trivialZModPLifted p G).ρ a
-          ((homogeneousOneCochainOfCocycleLifted z).1 (a⁻¹ * g) (a⁻¹ * h)) =
-        (homogeneousOneCochainOfCocycleLifted z).1 g h := by
+          ((homogeneousOneCochainOfCocycleLifted z).val (a⁻¹ * g) (a⁻¹ * h)) =
+        (homogeneousOneCochainOfCocycleLifted z).val g h := by
     simpa only [ContRepresentation.coind₁_apply_apply] using hzh
   exact
     (ClassFieldTower.Cohomology.trivialZModPLifted_action p G a _).symm.trans hzh'
@@ -219,9 +219,9 @@ theorem homogeneousOneCochainOfCocycleLifted_invariant
 theorem homogeneousOneCochainOfCocycleLifted_cocycle_identity_down
     (z : ClassFieldTower.Cohomology.trivialZModPCocyclesLifted p G 1)
     (g h k : G) :
-    ((homogeneousOneCochainOfCocycleLifted z).1 h k).down -
-        (((homogeneousOneCochainOfCocycleLifted z).1 g k).down -
-          ((homogeneousOneCochainOfCocycleLifted z).1 g h).down) = 0 := by
+    ((homogeneousOneCochainOfCocycleLifted z).val h k).down -
+        (((homogeneousOneCochainOfCocycleLifted z).val g k).down -
+          ((homogeneousOneCochainOfCocycleLifted z).val g h).down) = 0 := by
   have hz := congrArg (fun x : ULift.{u} (ZMod p) ↦ x.down)
     (homogeneousOneCochainOfCocycleLifted_cocycle_identity z g h k)
   exact hz
@@ -229,8 +229,8 @@ theorem homogeneousOneCochainOfCocycleLifted_cocycle_identity_down
 theorem homogeneousOneCochainOfCocycleLifted_invariant_down
     (z : ClassFieldTower.Cohomology.trivialZModPCocyclesLifted p G 1)
     (a g h : G) :
-    ((homogeneousOneCochainOfCocycleLifted z).1 (a⁻¹ * g) (a⁻¹ * h)).down =
-      ((homogeneousOneCochainOfCocycleLifted z).1 g h).down :=
+    ((homogeneousOneCochainOfCocycleLifted z).val (a⁻¹ * g) (a⁻¹ * h)).down =
+      ((homogeneousOneCochainOfCocycleLifted z).val g h).down :=
   congrArg (fun x : ULift.{u} (ZMod p) ↦ x.down)
     (homogeneousOneCochainOfCocycleLifted_invariant z a g h)
 
@@ -238,9 +238,9 @@ theorem homogeneousOneCochainOfCocycleLifted_invariant_down
 def h1OfCocycleLifted
     (z : ClassFieldTower.Cohomology.trivialZModPCocyclesLifted p G 1) :
     ContinuousH1ZMod (p := p) (G := G) where
-  toFun g := ((homogeneousOneCochainOfCocycleLifted z).1 1 g.toMul).down
+  toFun g := ((homogeneousOneCochainOfCocycleLifted z).val 1 g.toMul).down
   map_zero' := by
-    change ((homogeneousOneCochainOfCocycleLifted z).1 1 1).down = 0
+    change ((homogeneousOneCochainOfCocycleLifted z).val 1 1).down = 0
     have hz := homogeneousOneCochainOfCocycleLifted_cocycle_identity_down z 1 1 1
     have hz' := sub_eq_zero.mp hz
     abel_nf at hz'
@@ -252,28 +252,28 @@ def h1OfCocycleLifted
     have hinv := homogeneousOneCochainOfCocycleLifted_invariant_down
       z g.toMul g.toMul (g.toMul * h.toMul)
     have hinv' :
-        ((homogeneousOneCochainOfCocycleLifted z).1 1 h.toMul).down =
-          ((homogeneousOneCochainOfCocycleLifted z).1 g.toMul
+        ((homogeneousOneCochainOfCocycleLifted z).val 1 h.toMul).down =
+          ((homogeneousOneCochainOfCocycleLifted z).val g.toMul
             (g.toMul * h.toMul)).down := by
       convert hinv using 1; group
     rw [← hinv'] at hz
-    change ((homogeneousOneCochainOfCocycleLifted z).1 1
+    change ((homogeneousOneCochainOfCocycleLifted z).val 1
         (g.toMul * h.toMul)).down =
-      ((homogeneousOneCochainOfCocycleLifted z).1 1 g.toMul).down +
-        ((homogeneousOneCochainOfCocycleLifted z).1 1 h.toMul).down
+      ((homogeneousOneCochainOfCocycleLifted z).val 1 g.toMul).down +
+        ((homogeneousOneCochainOfCocycleLifted z).val 1 h.toMul).down
     have heq := sub_eq_zero.mp hz
     have hadd := (eq_sub_iff_add_eq).mp heq
     simpa only [add_comm] using hadd.symm
   continuous_toFun := ((ContinuousLinearEquiv.ulift :
       ULift.{u} (ZMod p) ≃L[ZMod p] ZMod p).continuous).comp
-    ((homogeneousOneCochainOfCocycleLifted z).1 1 |>.continuous)
+    ((homogeneousOneCochainOfCocycleLifted z).val 1 |>.continuous)
 
 /-- The recovered character evaluates the original cocycle at the identity. -/
 theorem h1OfCocycleLifted_apply
     (z : ClassFieldTower.Cohomology.trivialZModPCocyclesLifted p G 1)
     (g : Additive G) :
     h1OfCocycleLifted z g =
-      ((homogeneousOneCochainOfCocycleLifted z).1 1 g.toMul).down :=
+      ((homogeneousOneCochainOfCocycleLifted z).val 1 g.toMul).down :=
   rfl
 
 theorem h1OfCocycleLifted_cocycleOfH1Lifted
@@ -372,36 +372,36 @@ theorem trivialZModPCochainsLifted_d_zero_one :
     (ClassFieldTower.Cohomology.trivialZModPLifted p G) 0 sigma
   have hdh := congrArg (fun tau => tau g h) hd
   rw [hdh]
-  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, ContinuousMap.zero_apply]
-  change sigma.1 h - sigma.1 g = 0
-  have hg := congrArg (fun tau => tau g) (sigma.2 g)
-  have hh := congrArg (fun tau => tau h) (sigma.2 h)
-  have hg' : sigma.1 1 = sigma.1 g := by
+  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, zero_apply]
+  change sigma.val h - sigma.val g = 0
+  have hg := congrArg (fun tau => tau g) (sigma.property g)
+  have hh := congrArg (fun tau => tau h) (sigma.property h)
+  have hg' : sigma.val 1 = sigma.val g := by
     have hg'' :
         ((TopRep.resolutionX
           (ClassFieldTower.Cohomology.trivialZModPLifted p G) 0).ρ g)
-            (sigma.1 1) = sigma.1 g := by
+            (sigma.val 1) = sigma.val g := by
       simpa only [ContRepresentation.coind₁_apply_apply, inv_mul_cancel] using hg
     have htriv :
         ((TopRep.resolutionX
           (ClassFieldTower.Cohomology.trivialZModPLifted p G) 0).ρ g)
-            (sigma.1 1) = sigma.1 1 := by
+            (sigma.val 1) = sigma.val 1 := by
       change (ClassFieldTower.Cohomology.trivialZModPLifted p G).ρ g
-        (sigma.1 1) = sigma.1 1
+        (sigma.val 1) = sigma.val 1
       exact ClassFieldTower.Cohomology.trivialZModPLifted_action p G g _
     exact htriv.symm.trans hg''
-  have hh' : sigma.1 1 = sigma.1 h := by
+  have hh' : sigma.val 1 = sigma.val h := by
     have hh'' :
         ((TopRep.resolutionX
           (ClassFieldTower.Cohomology.trivialZModPLifted p G) 0).ρ h)
-            (sigma.1 1) = sigma.1 h := by
+            (sigma.val 1) = sigma.val h := by
       simpa only [ContRepresentation.coind₁_apply_apply, inv_mul_cancel] using hh
     have htriv :
         ((TopRep.resolutionX
           (ClassFieldTower.Cohomology.trivialZModPLifted p G) 0).ρ h)
-            (sigma.1 1) = sigma.1 1 := by
+            (sigma.val 1) = sigma.val 1 := by
       change (ClassFieldTower.Cohomology.trivialZModPLifted p G).ρ h
-        (sigma.1 1) = sigma.1 1
+        (sigma.val 1) = sigma.val 1
       exact ClassFieldTower.Cohomology.trivialZModPLifted_action p G h _
     exact htriv.symm.trans hh''
   rw [← hg', ← hh']
@@ -491,7 +491,7 @@ def homogeneousOneCochainOfH1
 @[simp]
 theorem homogeneousOneCochainOfH1_apply
     (χ : ContinuousH1ZMod (p := p) (G := G₀)) (g h : G₀) :
-    (homogeneousOneCochainOfH1 χ).1 g h =
+    (homogeneousOneCochainOfH1 χ).val g h =
       χ (Additive.ofMul (g⁻¹ * h)) :=
   rfl
 
@@ -509,7 +509,7 @@ theorem homogeneousOneCochainOfH1_mem_cycles
       (homogeneousOneCochainOfH1 χ)
   have hdh := congrArg (fun τ => τ g h k) hd
   rw [hdh]
-  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, ContinuousMap.zero_apply]
+  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, zero_apply]
   change χ (Additive.ofMul (h⁻¹ * k)) -
       (χ (Additive.ofMul (g⁻¹ * k)) - χ (Additive.ofMul (g⁻¹ * h))) = 0
   have hχ := χ.map_add
@@ -582,32 +582,32 @@ theorem homogeneousOneCochainOfCocycle_mem_cycles
 theorem homogeneousOneCochainOfCocycle_cocycle_identity
     (z : ClassFieldTower.Cohomology.trivialZModPCocycles p G₀ 1)
     (g h k : G₀) :
-    (homogeneousOneCochainOfCocycle z).1 h k -
-        ((homogeneousOneCochainOfCocycle z).1 g k -
-          (homogeneousOneCochainOfCocycle z).1 g h) = 0 := by
+    (homogeneousOneCochainOfCocycle z).val h k -
+        ((homogeneousOneCochainOfCocycle z).val g k -
+          (homogeneousOneCochainOfCocycle z).val g h) = 0 := by
   have hd := TopRep.homogeneousCochains.d_apply
     (ClassFieldTower.Cohomology.trivialZModP p G₀) 1
       (homogeneousOneCochainOfCocycle z)
   have hdh := congrArg (fun τ => τ g h k) hd
-  have hz := congrArg (fun τ => τ.1 g h k)
+  have hz := congrArg (fun τ => τ.val g h k)
     (homogeneousOneCochainOfCocycle_mem_cycles z)
   change (((ClassFieldTower.Cohomology.trivialZModPCochains p G₀).d 1 2).hom
-    (homogeneousOneCochainOfCocycle z)).1 g h k = 0 at hz
+    (homogeneousOneCochainOfCocycle z)).val g h k = 0 at hz
   rw [hdh] at hz
   simpa [TopRep.d_succ, TopRep.d_zero, TopRep.hom_sub,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun] using hz
+    sub_apply, coind₁ι_toFun, coind₁Map_toFun] using hz
 
 theorem homogeneousOneCochainOfCocycle_invariant
     (z : ClassFieldTower.Cohomology.trivialZModPCocycles p G₀ 1)
     (a g h : G₀) :
-    (homogeneousOneCochainOfCocycle z).1 (a⁻¹ * g) (a⁻¹ * h) =
-      (homogeneousOneCochainOfCocycle z).1 g h := by
-  have hz := (homogeneousOneCochainOfCocycle z).2 a
+    (homogeneousOneCochainOfCocycle z).val (a⁻¹ * g) (a⁻¹ * h) =
+      (homogeneousOneCochainOfCocycle z).val g h := by
+  have hz := (homogeneousOneCochainOfCocycle z).property a
   have hzh := congrArg (fun τ => τ g h) hz
   have hzh' :
       (ClassFieldTower.Cohomology.trivialZModP p G₀).ρ a
-          ((homogeneousOneCochainOfCocycle z).1 (a⁻¹ * g) (a⁻¹ * h)) =
-        (homogeneousOneCochainOfCocycle z).1 g h := by
+          ((homogeneousOneCochainOfCocycle z).val (a⁻¹ * g) (a⁻¹ * h)) =
+        (homogeneousOneCochainOfCocycle z).val g h := by
     simpa only [ContRepresentation.coind₁_apply_apply] using hzh
   exact
     (ClassFieldTower.Cohomology.trivialZModP_action p G₀ a _).symm.trans hzh'
@@ -616,13 +616,13 @@ theorem homogeneousOneCochainOfCocycle_invariant
 def h1OfCocycle
     (z : ClassFieldTower.Cohomology.trivialZModPCocycles p G₀ 1) :
     ContinuousH1ZMod (p := p) (G := G₀) where
-  toFun g := (homogeneousOneCochainOfCocycle z).1 1 g.toMul
+  toFun g := (homogeneousOneCochainOfCocycle z).val 1 g.toMul
   map_zero' := by
-    change (homogeneousOneCochainOfCocycle z).1 1 1 = (0 : ZMod p)
+    change (homogeneousOneCochainOfCocycle z).val 1 1 = (0 : ZMod p)
     have hz := homogeneousOneCochainOfCocycle_cocycle_identity z 1 1 1
-    change (homogeneousOneCochainOfCocycle z).1 1 1 -
-      ((homogeneousOneCochainOfCocycle z).1 1 1 -
-        (homogeneousOneCochainOfCocycle z).1 1 1) = (0 : ZMod p) at hz
+    change (homogeneousOneCochainOfCocycle z).val 1 1 -
+      ((homogeneousOneCochainOfCocycle z).val 1 1 -
+        (homogeneousOneCochainOfCocycle z).val 1 1) = (0 : ZMod p) at hz
     have hz' := sub_eq_zero.mp hz
     simp only [ClassFieldTower.Cohomology.trivialZModP] at hz'
     abel_nf at hz'
@@ -631,31 +631,31 @@ def h1OfCocycle
     intro g h
     have hz := homogeneousOneCochainOfCocycle_cocycle_identity
       z 1 g.toMul (g.toMul * h.toMul)
-    change (homogeneousOneCochainOfCocycle z).1 g.toMul
+    change (homogeneousOneCochainOfCocycle z).val g.toMul
         (g.toMul * h.toMul) -
-      ((homogeneousOneCochainOfCocycle z).1 1 (g.toMul * h.toMul) -
-        (homogeneousOneCochainOfCocycle z).1 1 g.toMul) = (0 : ZMod p) at hz
+      ((homogeneousOneCochainOfCocycle z).val 1 (g.toMul * h.toMul) -
+        (homogeneousOneCochainOfCocycle z).val 1 g.toMul) = (0 : ZMod p) at hz
     have hinv := homogeneousOneCochainOfCocycle_invariant
       z g.toMul g.toMul (g.toMul * h.toMul)
     have hinv' :
-        (homogeneousOneCochainOfCocycle z).1 1 h.toMul =
-          (homogeneousOneCochainOfCocycle z).1 g.toMul
+        (homogeneousOneCochainOfCocycle z).val 1 h.toMul =
+          (homogeneousOneCochainOfCocycle z).val g.toMul
             (g.toMul * h.toMul) := by
       convert hinv using 1; group
     rw [← hinv'] at hz
-    change (homogeneousOneCochainOfCocycle z).1 1 (g.toMul * h.toMul) =
-      (homogeneousOneCochainOfCocycle z).1 1 g.toMul +
-        (homogeneousOneCochainOfCocycle z).1 1 h.toMul
+    change (homogeneousOneCochainOfCocycle z).val 1 (g.toMul * h.toMul) =
+      (homogeneousOneCochainOfCocycle z).val 1 g.toMul +
+        (homogeneousOneCochainOfCocycle z).val 1 h.toMul
     have heq := sub_eq_zero.mp hz
     have hadd := (eq_sub_iff_add_eq).mp heq
     simpa only [add_comm] using hadd.symm
-  continuous_toFun := (homogeneousOneCochainOfCocycle z).1 1 |>.continuous
+  continuous_toFun := (homogeneousOneCochainOfCocycle z).val 1 |>.continuous
 
 theorem h1OfCocycle_cocycleOfH1
     (χ : ContinuousH1ZMod (p := p) (G := G₀)) :
     h1OfCocycle (cocycleOfH1 χ) = χ := by
   ext g
-  change (homogeneousOneCochainOfCocycle (cocycleOfH1 χ)).1 1 g.toMul = χ g
+  change (homogeneousOneCochainOfCocycle (cocycleOfH1 χ)).val 1 g.toMul = χ g
   rw [homogeneousOneCochainOfCocycle_cocycleOfH1]
   change χ (Additive.ofMul (1⁻¹ * g.toMul)) = χ g
   rw [inv_one, one_mul, ofMul_toMul]
@@ -670,8 +670,8 @@ theorem cocycleOfH1_h1OfCocycle
   rw [homogeneousOneCochainOfCocycle_cocycleOfH1]
   apply Subtype.ext
   ext g h
-  change (homogeneousOneCochainOfCocycle z).1 1 (g⁻¹ * h) =
-    (homogeneousOneCochainOfCocycle z).1 g h
+  change (homogeneousOneCochainOfCocycle z).val 1 (g⁻¹ * h) =
+    (homogeneousOneCochainOfCocycle z).val g h
   have hz := homogeneousOneCochainOfCocycle_invariant z g g h
   convert hz using 1; group
 
@@ -744,36 +744,36 @@ theorem trivialZModPCochains_d_zero_one :
     (ClassFieldTower.Cohomology.trivialZModP p G₀) 0 sigma
   have hdh := congrArg (fun tau => tau g h) hd
   rw [hdh]
-  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, ContinuousMap.zero_apply]
-  change sigma.1 h - sigma.1 g = 0
-  have hg := congrArg (fun tau => tau g) (sigma.2 g)
-  have hh := congrArg (fun tau => tau h) (sigma.2 h)
-  have hg' : sigma.1 1 = sigma.1 g := by
+  simp only [Nat.reduceAdd, ZeroMemClass.coe_zero, zero_apply]
+  change sigma.val h - sigma.val g = 0
+  have hg := congrArg (fun tau => tau g) (sigma.property g)
+  have hh := congrArg (fun tau => tau h) (sigma.property h)
+  have hg' : sigma.val 1 = sigma.val g := by
     have hg'' :
         ((TopRep.resolutionX
           (ClassFieldTower.Cohomology.trivialZModP p G₀) 0).ρ g)
-            (sigma.1 1) = sigma.1 g := by
+            (sigma.val 1) = sigma.val g := by
       simpa only [ContRepresentation.coind₁_apply_apply, inv_mul_cancel] using hg
     have htriv :
         ((TopRep.resolutionX
           (ClassFieldTower.Cohomology.trivialZModP p G₀) 0).ρ g)
-            (sigma.1 1) = sigma.1 1 := by
+            (sigma.val 1) = sigma.val 1 := by
       change (ClassFieldTower.Cohomology.trivialZModP p G₀).ρ g
-        (sigma.1 1) = sigma.1 1
+        (sigma.val 1) = sigma.val 1
       exact ClassFieldTower.Cohomology.trivialZModP_action p G₀ g _
     exact htriv.symm.trans hg''
-  have hh' : sigma.1 1 = sigma.1 h := by
+  have hh' : sigma.val 1 = sigma.val h := by
     have hh'' :
         ((TopRep.resolutionX
           (ClassFieldTower.Cohomology.trivialZModP p G₀) 0).ρ h)
-            (sigma.1 1) = sigma.1 h := by
+            (sigma.val 1) = sigma.val h := by
       simpa only [ContRepresentation.coind₁_apply_apply, inv_mul_cancel] using hh
     have htriv :
         ((TopRep.resolutionX
           (ClassFieldTower.Cohomology.trivialZModP p G₀) 0).ρ h)
-            (sigma.1 1) = sigma.1 1 := by
+            (sigma.val 1) = sigma.val 1 := by
       change (ClassFieldTower.Cohomology.trivialZModP p G₀).ρ h
-        (sigma.1 1) = sigma.1 1
+        (sigma.val 1) = sigma.val 1
       exact ClassFieldTower.Cohomology.trivialZModP_action p G₀ h _
     exact htriv.symm.trans hh''
   rw [← hg', ← hh']

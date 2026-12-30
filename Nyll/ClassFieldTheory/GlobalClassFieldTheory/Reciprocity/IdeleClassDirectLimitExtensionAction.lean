@@ -53,11 +53,11 @@ theorem rationalIdeleClassEquivFixed_action_coe
         (rationalIdeleClassEquivFixed E
           (Additive.ofMul
             (_root_.relativeIdeleClassBaseChangeMulEquiv
-              (K := ℚ) (L := E) c))).1 =
+              (K := ℚ) (L := E) c))).val =
       (rationalIdeleClassEquivFixed E
         (Additive.ofMul
           (_root_.relativeIdeleClassBaseChangeMulEquiv
-            (K := ℚ) (L := E) (τ • c)))).1 := by
+            (K := ℚ) (L := E) (τ • c)))).val := by
   change
     Additive.ofMul
         (σ • rationalIntermediateIdeleClassToDirectLimit E
@@ -85,9 +85,9 @@ theorem rationalIdeleClassEquivFixed_ambientAlgEquiv
     (c : IdeleClassGroup E) :
     (ideleClassRepresentation ℚ).ρ σ
         (rationalIdeleClassEquivFixed E
-          (Additive.ofMul c)).1 =
+          (Additive.ofMul c)).val =
       (rationalIdeleClassEquivFixed F
-        (Additive.ofMul (ideleClassCongr e c))).1 := by
+        (Additive.ofMul (ideleClassCongr e c))).val := by
   change
     Additive.ofMul
         (σ • rationalIntermediateIdeleClassToDirectLimit E c) =
@@ -127,10 +127,10 @@ private theorem
       (IdeleClassGroup
         (abstractRelativeFixedField ℚ (SeparableClosure ℚ) hLK))) :
     (rationalAbstractRelativeFixedFieldIdeleClassEquivFixedOfFiniteDimensional
-        K L hLK c).1 =
+        K L hLK c).val =
       (rationalIdeleClassEquivFixed
         ((abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ) hLK).restrictScalars ℚ) c).1 := by
+          ℚ (SeparableClosure ℚ) hLK).restrictScalars ℚ) c).val := by
   rfl
 
 private theorem
@@ -154,7 +154,7 @@ private theorem
         (_root_.relativeIdeleClassBaseChangeMulEquiv
           (K := ℚ)
           (L := abstractRelativeFixedField
-            ℚ (SeparableClosure ℚ) hLK))) c)).1 =
+            ℚ (SeparableClosure ℚ) hLK))) c)).val =
       (rationalIdeleClassEquivFixed
         ((abstractRelativeFixedField
           ℚ (SeparableClosure ℚ) hLK).restrictScalars ℚ)
@@ -163,7 +163,7 @@ private theorem
             (K := ℚ)
             (L := abstractRelativeFixedField
               ℚ (SeparableClosure ℚ) hLK)
-            (Additive.toMul c)))).1 := by
+            (Additive.toMul c)))).val := by
   let E := abstractRelativeFixedField ℚ (SeparableClosure ℚ) hLK
   let eFixed :=
     rationalAbstractRelativeFixedFieldIdeleClassEquivFixedOfFiniteDimensional
@@ -173,20 +173,20 @@ private theorem
       (_root_.relativeIdeleClassBaseChangeMulEquiv
         (K := ℚ) (L := E))
   calc
-    (eFixed (eRelative c)).1 =
+    (eFixed (eRelative c)).val =
         (rationalIdeleClassEquivFixed
-          (E.restrictScalars ℚ) (eRelative c)).1 :=
+          (E.restrictScalars ℚ) (eRelative c)).val :=
       rationalAbstractRelativeFixedFieldIdeleClassEquivFixed_coe
         K L hLK (eRelative c)
     _ = (rationalIdeleClassEquivFixed
           (E.restrictScalars ℚ)
           (Additive.ofMul
             (_root_.relativeIdeleClassBaseChangeMulEquiv
-              (K := ℚ) (L := E) (Additive.toMul c)))).1 :=
+              (K := ℚ) (L := E) (Additive.toMul c)))).val :=
       congrArg
         (fun d =>
           (rationalIdeleClassEquivFixed
-            (E.restrictScalars ℚ) d).1)
+            (E.restrictScalars ℚ) d).val)
         (relativeIdeleClassBaseChangeAddEquiv_apply E c)
 
 private theorem
@@ -222,11 +222,11 @@ private theorem
         (_root_.relativeIdeleClassBaseChangeMulEquiv
           (K := ℚ) (L := E))
     (ideleClassRepresentation ℚ).ρ σ
-        (eFixed (eRelative c)).1 =
+        (eFixed (eRelative c)).val =
       (eFixed
         (eRelative
           (Additive.ofMul
-            (τ₀ • Additive.toMul c)))).1 := by
+            (τ₀ • Additive.toMul c)))).val := by
   intro E eFixed eRelative
   let E₀ := E.restrictScalars ℚ
   let τQ : E₀ ≃ₐ[ℚ] E₀ := τ₀
@@ -249,9 +249,9 @@ private theorem
       (E := E₀) (F := E₀)
       σ τQ hστQ cQ
   have hLeft :
-      (eFixed (eRelative c)).1 =
+      (eFixed (eRelative c)).val =
         (rationalIdeleClassEquivFixed
-          E₀ (Additive.ofMul cQ)).1 := by
+          E₀ (Additive.ofMul cQ)).val := by
     exact
       rationalAbstractRelativeFixedFieldIdeleClassEquivFixed_baseChange_coe
         K L hLK c
@@ -268,29 +268,29 @@ private theorem
     rfl
   have hRight :
       (rationalIdeleClassEquivFixed
-        E₀ (Additive.ofMul (ideleClassCongr τQ cQ))).1 =
+        E₀ (Additive.ofMul (ideleClassCongr τQ cQ))).val =
         (eFixed
           (eRelative
             (Additive.ofMul
-              (τ₀ • Additive.toMul c)))).1 := by
+              (τ₀ • Additive.toMul c)))).val := by
     calc
       _ = (rationalIdeleClassEquivFixed
-            E₀ (Additive.ofMul cτQ)).1 :=
+            E₀ (Additive.ofMul cτQ)).val :=
         congrArg
           (fun d =>
             (rationalIdeleClassEquivFixed
-              E₀ (Additive.ofMul d)).1)
+              E₀ (Additive.ofMul d)).val)
           hCongr
       _ = (rationalIdeleClassEquivFixed
             E₀
             (Additive.ofMul
               (_root_.relativeIdeleClassBaseChangeMulEquiv
                 (K := ℚ) (L := E)
-                (τ₀ • Additive.toMul c)))).1 :=
+                (τ₀ • Additive.toMul c)))).val :=
         congrArg
           (fun d =>
             (rationalIdeleClassEquivFixed
-              E₀ (Additive.ofMul d)).1)
+              E₀ (Additive.ofMul d)).val)
           hcτRaw
       _ = _ :=
         (rationalAbstractRelativeFixedFieldIdeleClassEquivFixed_baseChange_coe
@@ -299,15 +299,15 @@ private theorem
             (τ₀ • Additive.toMul c))).symm
   calc
     (ideleClassRepresentation ℚ).ρ σ
-        (eFixed (eRelative c)).1 =
+        (eFixed (eRelative c)).val =
         (ideleClassRepresentation ℚ).ρ σ
           (rationalIdeleClassEquivFixed
-            E₀ (Additive.ofMul cQ)).1 :=
+            E₀ (Additive.ofMul cQ)).val :=
       congrArg ((ideleClassRepresentation ℚ).ρ σ) hLeft
     _ = (rationalIdeleClassEquivFixed
           E₀
           (Additive.ofMul
-            (ideleClassCongr τQ cQ))).1 :=
+            (ideleClassCongr τQ cQ))).val :=
       hAction
     _ = _ := hRight
 
@@ -409,11 +409,11 @@ private theorem
         eFixed.apply_symm_apply (eAmbient x)
   have hστ : ∀ y : E,
       ((τ₀ y : E) : SeparableClosure ℚ) =
-        σ.1 (y : SeparableClosure ℚ) := by
+        σ.val (y : SeparableClosure ℚ) := by
     intro y
     change
       ((τ y : E) : SeparableClosure ℚ) =
-        σ.1 (y : SeparableClosure ℚ)
+        σ.val (y : SeparableClosure ℚ)
     simpa only [τ, eQ] using
       (abstractExtensionQuotientEquivGaloisGroup_mk_apply_val
         ℚ (SeparableClosure ℚ) K L hLK hnormal σ y).symm
@@ -421,7 +421,7 @@ private theorem
   calc
     (eAmbient
         (M.ρ
-          (QuotientGroup.mk' (extensionSubgroup K L hLK) σ) x)).1 =
+          (QuotientGroup.mk' (extensionSubgroup K L hLK) σ) x)).val =
         relativeCosetAction (ideleClassRepresentation ℚ)
           K L hLK (eAmbient x)
           (QuotientGroup.mk'
@@ -431,29 +431,29 @@ private theorem
           (QuotientGroup.mk'
             (extensionSubgroup K L hLK) σ) x
     _ =
-        (ideleClassRepresentation ℚ).ρ σ.1
-          (eAmbient x).1 := by
+        (ideleClassRepresentation ℚ).ρ σ.val
+          (eAmbient x).val := by
       change
         relativeCosetAction (ideleClassRepresentation ℚ)
             K L hLK (eAmbient x) (QuotientGroup.mk σ) =
-          (ideleClassRepresentation ℚ).ρ σ.1
-            (eAmbient x).1
+          (ideleClassRepresentation ℚ).ρ σ.val
+            (eAmbient x).val
       exact
         relativeCosetAction_mk
           (ideleClassRepresentation ℚ) K L hLK
           (eAmbient x) σ
     _ =
-        (ideleClassRepresentation ℚ).ρ σ.1
-          (eFixed (eRelative c)).1 := by
+        (ideleClassRepresentation ℚ).ρ σ.val
+          (eFixed (eRelative c)).val := by
       rw [hc]
     _ =
         (eFixed
           (eRelative
             (Additive.ofMul
-              (τ₀ • Additive.toMul c)))).1 := by
+              (τ₀ • Additive.toMul c)))).val := by
       exact
         rationalAbstractRelativeFixedFieldIdeleClassEquivFixed_action_baseChange_coe
-          K L hLK σ.1 τ₀ hστ c
+          K L hLK σ.val τ₀ hστ c
 
 private theorem rationalTowerRelativeIdeleClassBaseChangeAddEquiv_smul
     (F E : Type)
@@ -710,7 +710,7 @@ theorem rationalAbstractExtensionIdeleClassEquiv_action
   let : MulDistribMulAction (E ≃ₐ[F] E)
       (RelativeIdeleGroup.ClassGroup F E) :=
     RelativeIdeleGroup.Cohomology.ideleClassMulDistribMulAction F E
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   exact
     rationalAbstractExtensionIdeleClassEquiv_action_mk

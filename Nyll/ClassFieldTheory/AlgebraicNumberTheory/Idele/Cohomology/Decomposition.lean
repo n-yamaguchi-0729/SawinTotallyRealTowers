@@ -67,9 +67,9 @@ elements on `S`, and integral local units away from `S`. -/
 abbrev FiniteSPlaceFactors
     (S : Finset (HeightOneSpectrum (𝓞 F))) :=
   (∀ v : {v : HeightOneSpectrum (𝓞 F) // v ∈ S},
-      (v.1.adicCompletion F)ˣ) ×
+      (v.val.adicCompletion F)ˣ) ×
     (∀ v : {v : HeightOneSpectrum (𝓞 F) // v ∉ S},
-      (v.1.adicCompletionIntegers F).units)
+      (v.val.adicCompletionIntegers F).units)
 
 /-- The complete product model for `I_F^S`, including every
 archimedean component. -/
@@ -95,7 +95,7 @@ noncomputable def finiteIdeleOfSPlaceFactors
   refine ⟨f, S.eventually_cofinite_notMem.mono ?_⟩
   intro v hv
   simp only [f, dite_eq_right hv]
-  exact (x.2 ⟨v, hv⟩).2
+  exact (x.2 ⟨v, hv⟩).property
 
 @[simp]
 theorem finiteIdeleOfSPlaceFactors_apply_mem
@@ -103,7 +103,7 @@ theorem finiteIdeleOfSPlaceFactors_apply_mem
     (x : FiniteSPlaceFactors (F := F) S)
     (v : HeightOneSpectrum (𝓞 F)) (hv : v ∈ S) :
     finiteIdeleOfSPlaceFactors S x v = x.1 ⟨v, hv⟩ := by
-  simp [finiteIdeleOfSPlaceFactors, hv]
+  simp only [finiteIdeleOfSPlaceFactors, RestrictedProduct.mk_apply, hv, ↓reduceDIte]
 
 @[simp]
 theorem finiteIdeleOfSPlaceFactors_apply_notMem
@@ -112,7 +112,7 @@ theorem finiteIdeleOfSPlaceFactors_apply_notMem
     (v : HeightOneSpectrum (𝓞 F)) (hv : v ∉ S) :
     finiteIdeleOfSPlaceFactors S x v =
       (x.2 ⟨v, hv⟩ : (v.adicCompletion F)ˣ) := by
-  simp [finiteIdeleOfSPlaceFactors, hv]
+  simp only [finiteIdeleOfSPlaceFactors, RestrictedProduct.mk_apply, hv, ↓reduceDIte]
 
 /-- The finite part of the actual `S`-idele group is exactly the
 displayed product of local multiplicative groups and local unit groups. -/
@@ -121,26 +121,26 @@ noncomputable def finiteSupportedAtEquivSPlaceFactors
     FiniteIdeleGroup.supportedAt (K := F) (S : Set _) ≃*
       FiniteSPlaceFactors (F := F) S where
   toFun a :=
-    ⟨fun v ↦ a.1 v.1,
-      fun v ↦ ⟨a.1 v.1, a.2 v.1 v.2⟩⟩
+    ⟨fun v ↦ a.val v.val,
+      fun v ↦ ⟨a.val v.val, a.property v.val v.property⟩⟩
   invFun x :=
     ⟨finiteIdeleOfSPlaceFactors S x, by
       intro v hv
       rw [finiteIdeleOfSPlaceFactors_apply_notMem S x v hv]
-      exact (x.2 ⟨v, hv⟩).2⟩
+      exact (x.2 ⟨v, hv⟩).property⟩
   left_inv a := by
     apply Subtype.ext
     ext v
     by_cases hv : v ∈ S
-    · simp [finiteIdeleOfSPlaceFactors_apply_mem, hv]
-    · simp [finiteIdeleOfSPlaceFactors_apply_notMem, hv]
+    · simp only [hv, finiteIdeleOfSPlaceFactors_apply_mem]
+    · simp only [hv, not_false_eq_true, finiteIdeleOfSPlaceFactors_apply_notMem]
   right_inv x := by
     apply Prod.ext
     · funext v
-      exact finiteIdeleOfSPlaceFactors_apply_mem S x v.1 v.2
+      exact finiteIdeleOfSPlaceFactors_apply_mem S x v.val v.property
     · funext v
       apply Subtype.ext
-      exact finiteIdeleOfSPlaceFactors_apply_notMem S x v.1 v.2
+      exact finiteIdeleOfSPlaceFactors_apply_notMem S x v.val v.property
   map_mul' a b := by
     apply Prod.ext
     · funext v
@@ -159,17 +159,17 @@ noncomputable def ideleSupportedAtEquivInfiniteProd
     IdeleGroup.supportedAt (K := F) (S : Set _) ≃*
       InfiniteIdeleGroup F ×
         FiniteIdeleGroup.supportedAt (K := F) (S : Set _) where
-  toFun a := ⟨IdeleGroup.infinitePart a.1, ⟨IdeleGroup.finiteCoordinates a.1, a.2⟩⟩
-  invFun x := ⟨IdeleGroup.ofComponents x.1 x.2.1, by
-    change IdeleGroup.finiteCoordinates (IdeleGroup.ofComponents x.1 x.2.1) ∈
+  toFun a := ⟨IdeleGroup.infinitePart a.val, ⟨IdeleGroup.finiteCoordinates a.val, a.property⟩⟩
+  invFun x := ⟨IdeleGroup.ofComponents x.1 x.2.val, by
+    change IdeleGroup.finiteCoordinates (IdeleGroup.ofComponents x.1 x.2.val) ∈
       FiniteIdeleGroup.supportedAt (S : Set _)
     rw [IdeleGroup.finiteCoordinates_ofComponents]
-    exact x.2.2⟩
-  left_inv a := Subtype.ext (IdeleGroup.ofComponents_parts a.1)
-  right_inv x := Prod.ext (IdeleGroup.infinitePart_ofComponents x.1 x.2.1)
-    (Subtype.ext (IdeleGroup.finiteCoordinates_ofComponents x.1 x.2.1))
-  map_mul' a b := Prod.ext (map_mul IdeleGroup.infinitePart a.1 b.1)
-    (Subtype.ext (map_mul IdeleGroup.finiteCoordinates a.1 b.1))
+    exact x.2.property⟩
+  left_inv a := Subtype.ext (IdeleGroup.ofComponents_parts a.val)
+  right_inv x := Prod.ext (IdeleGroup.infinitePart_ofComponents x.1 x.2.val)
+    (Subtype.ext (IdeleGroup.finiteCoordinates_ofComponents x.1 x.2.val))
+  map_mul' a b := Prod.ext (map_mul IdeleGroup.infinitePart a.val b.val)
+    (Subtype.ext (map_mul IdeleGroup.finiteCoordinates a.val b.val))
 
 /-- The actual `S`-idele group identified with its complete family of
 archimedean, unrestricted finite, and integral finite local factors. -/
@@ -185,7 +185,7 @@ noncomputable def ideleSupportedAtEquivSPlaceFactors
 theorem ideleSupportedAtEquivSPlaceFactors_infinite
     (S : Finset (HeightOneSpectrum (𝓞 F)))
     (a : IdeleGroup.supportedAt (K := F) (S : Set _)) :
-    (ideleSupportedAtEquivSPlaceFactors S a).1 = IdeleGroup.infinitePart a.1 :=
+    (ideleSupportedAtEquivSPlaceFactors S a).1 = IdeleGroup.infinitePart a.val :=
   rfl
 
 @[simp]
@@ -194,7 +194,7 @@ theorem ideleSupportedAtEquivSPlaceFactors_inside
     (a : IdeleGroup.supportedAt (K := F) (S : Set _))
     (v : {v : HeightOneSpectrum (𝓞 F) // v ∈ S}) :
     (ideleSupportedAtEquivSPlaceFactors S a).2.1 v =
-      IdeleGroup.finiteCoordinates a.1 v.1 :=
+      IdeleGroup.finiteCoordinates a.val v.val :=
   rfl
 
 @[simp]
@@ -203,8 +203,8 @@ theorem ideleSupportedAtEquivSPlaceFactors_outside_coe
     (a : IdeleGroup.supportedAt (K := F) (S : Set _))
     (v : {v : HeightOneSpectrum (𝓞 F) // v ∉ S}) :
     ((ideleSupportedAtEquivSPlaceFactors S a).2.2 v :
-        (v.1.adicCompletion F)ˣ) =
-      IdeleGroup.finiteCoordinates a.1 v.1 :=
+        (v.val.adicCompletion F)ˣ) =
+      IdeleGroup.finiteCoordinates a.val v.val :=
   rfl
 
 section FiniteTensorFamily
@@ -241,7 +241,7 @@ noncomputable def localBlockFamilyAction {ι : Type uι}
     MulDistribMulAction (L ≃ₐ[K] L)
       (LocalBlockFamily d) := by
   letI : ∀ i, MulDistribMulAction
-      (absoluteValueDecompositionGroup K (d i).extension.1)
+      (absoluteValueDecompositionGroup K (d i).extension.val)
       (LocalizedCompletion
         (d i).base (d i).extension)ˣ :=
     fun i ↦ decompositionGroupLocalUnitsAction
@@ -252,7 +252,7 @@ noncomputable def localBlockFamilyAction {ι : Type uι}
         (d i).base (d i).base_isNontrivial
         (d i).extension) :=
     fun i ↦ inducedMulDistribMulAction
-      (absoluteValueDecompositionGroup K (d i).extension.1)
+      (absoluteValueDecompositionGroup K (d i).extension.val)
   exact piMulDistribMulAction (L ≃ₐ[K] L)
     (fun i ↦ LocalPlaceBlock
       (d i).base (d i).base_isNontrivial
@@ -265,22 +265,22 @@ noncomputable def localTensorFamilyEquivLocalBlockFamily
     {ι : Type uι} (d : ι → LocalPlaceDatum K L) :
     LocalTensorFamily d ≃* LocalBlockFamily d := by
   letI : ∀ i, MulDistribMulAction
-      (absoluteValueDecompositionGroup K (d i).extension.1)
+      (absoluteValueDecompositionGroup K (d i).extension.val)
       (LocalizedCompletion
         (d i).base (d i).extension)ˣ :=
     fun i ↦ decompositionGroupLocalUnitsAction
       (d i).base (d i).base_isNontrivial
       (d i).extension
   letI hK : ∀ i,
-      Algebra K (d i).extension.1.Completion :=
+      Algebra K (d i).extension.val.Completion :=
     fun i ↦ AbsoluteValue.extensionCompletionAlgebra
-      (K := K) (d i).extension.1
-  letI : ∀ i, SMul K (d i).extension.1.Completion :=
+      (K := K) (d i).extension.val
+  letI : ∀ i, SMul K (d i).extension.val.Completion :=
     fun i ↦ (hK i).toSMul
   letI : ∀ i, Algebra (d i).base.Completion
-      (d i).extension.1.Completion :=
+      (d i).extension.val.Completion :=
     fun i ↦ AbsoluteValue.completionAlgebra
-      (d i).base (d i).extension.1 (d i).extension.2
+      (d i).base (d i).extension.val (d i).extension.property
   exact MulEquiv.piCongrRight fun i ↦
     localTensorUnitsEquivLocalPlaceBlock
       (d i).base (d i).base_isNontrivial
@@ -302,17 +302,17 @@ theorem localTensorFamilyEquivLocalBlockFamily_smul
       (d i).extension
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) (d i).extension.1
-  let _ : SMul K (d i).extension.1.Completion :=
+      (K := K) (d i).extension.val
+  let _ : SMul K (d i).extension.val.Completion :=
     hK.toSMul
   let _ :=
     AbsoluteValue.completionAlgebra
-      (d i).base (d i).extension.1
-      (d i).extension.2
+      (d i).base (d i).extension.val
+      (d i).extension.property
   let _ : ∀ w' : AbsoluteValueExtension (d i).base L,
-      Algebra (d i).base.Completion w'.1.Completion :=
+      Algebra (d i).base.Completion w'.val.Completion :=
     fun w' ↦ AbsoluteValue.completionAlgebra
-      (d i).base w'.1 w'.2
+      (d i).base w'.val w'.property
   let _ :=
     localTensorUnitsAction (K := K) (L := L)
       (d i).base
@@ -321,7 +321,7 @@ theorem localTensorFamilyEquivLocalBlockFamily_smul
         (d i).base (d i).base_isNontrivial
         (d i).extension) :=
     inducedMulDistribMulAction
-      (absoluteValueDecompositionGroup K (d i).extension.1)
+      (absoluteValueDecompositionGroup K (d i).extension.val)
   change
     localTensorUnitsEquivLocalPlaceBlock
         (d i).base (d i).base_isNontrivial

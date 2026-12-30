@@ -66,9 +66,9 @@ theorem fieldInclusion_finite (a : AdeleRing (𝓞 K) K)
 /-- At an infinite place, scalar inclusion is the actual archimedean completion map. -/
 theorem fieldInclusion_infinite (a : AdeleRing (𝓞 K) K) (W : InfinitePlace L) :
     let v := infinitePlaceBelow (K := K) W
-    let : W.1.LiesOver v.1 := ⟨rfl⟩
+    let : W.val.LiesOver v.val := ⟨rfl⟩
     (fieldInclusion K L a).1 W =
-      AbsoluteValue.Completion.map v.1 W.1 (a.1 v) := by
+      AbsoluteValue.Completion.map v.val W.val (a.1 v) := by
   intro v sharedOwner
   rw [fieldInclusion_apply, relativeAdeleBaseChangeRingEquiv_infiniteComponent_tmul,
     map_one, mul_one]

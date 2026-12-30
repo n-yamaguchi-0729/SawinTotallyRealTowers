@@ -158,9 +158,11 @@ theorem mem_sUnitKummerNormSupport_of_asIdeal_dvd_natCast
   by_contra hwSupport
   have hnValLt :
       w.valuation K ((n : ℕ) : K) < 1 := by
-    simpa using
-      (IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_dvd
-        (K := K) w ((n : ℕ) : 𝓞 K)).2 hw
+    have hcast : (((n : ℕ) : 𝓞 K) : K) = ((n : ℕ) : K) :=
+      map_natCast (algebraMap (𝓞 K) K) (n : ℕ)
+    rw [← hcast]
+    exact (IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_dvd
+      (K := K) w ((n : ℕ) : 𝓞 K)).2 hw
   exact
     (ne_of_lt hnValLt)
       (valuation_natCast_eq_one_of_not_mem_sUnitKummerNormSupport
@@ -188,6 +190,46 @@ theorem supportedAt_sUnitKummerNormSupport_sup_principalSubgroup_eq_top
       (Finset.mem_union_right _ hv)
   · exact le_rfl
 
+/-- Supported representatives are norms if the places in the support split completely,
+all infinite norms are surjective, and the extension is unramified elsewhere. -/
+private theorem ideleClassNorm_range_eq_top_of_supported_splitting
+    {M : Type v} [Field M] [NumberField M] [Algebra K M]
+    [FiniteDimensional K M] [IsGalois K M]
+    (S : Finset (HeightOneSpectrum (𝓞 K)))
+    (hLarge : IdeleGroup.supportedAt (K := K) (S : Set _) ⊔ IdeleGroup.principalSubgroup K = ⊤)
+    (hSplit : ∀ w ∈ S, _root_.FinitePlaceSplitsCompletely (K := K) (L := M) w)
+    (hInfinite : ∀ w : InfinitePlace K, _root_.infiniteTensorNormSubgroup (K := K) (L := M) w = ⊤)
+    (hAway : ∀ w ∉ S, _root_.ChosenFinitePlaceIsUnramified (K := K) (L := M) w) :
+    (_root_.ideleClassNorm K M).range = ⊤ := by
+  classical
+  apply top_unique
+  intro c _
+  obtain ⟨a, rfl⟩ := IdeleGroup.toStandardClass_surjective K c
+  have ha : a ∈ IdeleGroup.supportedAt (K := K) (S : Set _) ⊔ IdeleGroup.principalSubgroup K := by
+    rw [hLarge]
+    exact Subgroup.mem_top a
+  obtain ⟨u, hu, q, hq, rfl⟩ := Subgroup.mem_sup.mp ha
+  have heq : IdeleGroup.toStandardClass K u = IdeleGroup.toStandardClass K (u * q) := by
+    rw [IdeleGroup.toStandardClass_eq_iff, inv_mul_cancel_left]
+    exact hq
+  rw [← heq]
+  apply _root_.ideleClassNorm_range_mem_mk_of_mem_ideleNorm_range K M
+  rw [IdeleGroup.norm_range_eq_relativeNorm_range K M]
+  apply (_root_.mem_relativeIdeleNorm_range_iff_localTensorNorms (K := K) (L := M) u).2
+  constructor
+  · intro w
+    rw [hInfinite w]
+    exact Subgroup.mem_top _
+  intro w
+  rw [_root_.finitePlaceLocalTensorNorm_range_eq_chosenLocalNormSubgroup (K := K) (L := M) w]
+  by_cases hw : w ∈ S
+  · rw [_root_.chosenFinitePlaceLocalNormSubgroup_eq_top_of_splitsCompletely
+      (K := K) (L := M) w (hSplit w hw)]
+    exact Subgroup.mem_top _
+  apply _root_.adicCompletionIntegerUnits_le_chosenFinitePlaceLocalNormSubgroup
+    (K := K) (L := M) w (hAway w hw)
+  exact (IdeleGroup.mem_supportedAt_iff (K := K) (S : Set _) u).mp hu w hw
+
 /-- On the chosen Kummer norm support, the principal part of the
 local power subgroup consists exactly of powers of `S`-units. -/
 theorem
@@ -198,22 +240,10 @@ theorem
     let S' := sUnitKummerNormSupport (K := K) n S
     principalIdelePowerLocalUnitSubgroup (K := K) n S' ∅ =
       sUnitNthPowersInField (K := K) n S' := by
+  intro S'
   classical
-  dsimp only
-  let hnK : ((n : ℕ) : K) ≠ 0 := by
-    exact_mod_cast n.ne_zero
-  let S' := sUnitKummerNormSupport (K := K) n S
-  change
-    principalIdelePowerLocalUnitSubgroup (K := K) n S' ∅ =
-      sUnitNthPowersInField (K := K) n S'
-  have hLarge :
-      IdeleGroup.supportedAt
-            (K := K) (S' : Set (HeightOneSpectrum (𝓞 K))) ⊔
-          IdeleGroup.principalSubgroup K =
-        ⊤ := by
-    simpa only [S'] using
-      supportedAt_sUnitKummerNormSupport_sup_principalSubgroup_eq_top
-        (K := K) n S
+  let hnK : ((n : ℕ) : K) ≠ 0 := by exact_mod_cast n.ne_zero
+  have hLarge := supportedAt_sUnitKummerNormSupport_sup_principalSubgroup_eq_top (K := K) n S
   apply le_antisymm
   · intro b hb
     have hbData :=
@@ -268,134 +298,23 @@ theorem
       simpa only [M] using
         chosenSimpleKummerExtension_infiniteTensorNormSubgroup_eq_top_of_mem_nthPowerSubgroup
           (K := K) n hnK hmu b w hbLocal
-    have hAway :
-        ∀ w : HeightOneSpectrum (𝓞 K), w ∉ S' →
-          _root_.ChosenFinitePlaceIsUnramified
-            (K := K) (L := M) w := by
+    have hAway : ∀ w ∉ S', _root_.ChosenFinitePlaceIsUnramified (K := K) (L := M) w := by
       intro w hw
-      have hbVal :
-          w.valuation K (b : K) = 1 :=
-        (mem_SUnitGroup_iff
-          (K := K) S' b).mp hbSUnit w hw
-      have hnVal :
-          w.valuation K ((n : ℕ) : K) = 1 := by
-        exact
-          valuation_natCast_eq_one_of_not_mem_sUnitKummerNormSupport
-            (K := K) n S hw
+      have hbVal := (mem_SUnitGroup_iff (K := K) S' b).mp hbSUnit w hw
+      have hnVal := valuation_natCast_eq_one_of_not_mem_sUnitKummerNormSupport (K := K) n S hw
       simpa only [M] using
         KummerTheory.chosenSimpleKummerExtension_chosenFinitePlaceIsUnramified_of_valuation_eq_one
           (K := K) n hnK hmu b w hbVal hnVal
-    have hNormTop :
-        (_root_.ideleClassNorm K M).range =
-          ⊤ := by
-      apply top_unique
-      intro c _
-      obtain ⟨a, rfl⟩ :=
-        IdeleGroup.toStandardClass_surjective K c
-      have ha :
-          a ∈
-            IdeleGroup.supportedAt
-                (K := K)
-                (S' : Set (HeightOneSpectrum (𝓞 K))) ⊔
-              IdeleGroup.principalSubgroup K := by
-        rw [hLarge]
-        exact Subgroup.mem_top a
-      rcases Subgroup.mem_sup.mp ha with
-        ⟨u, hu, q, hq, huq⟩
-      have hInfinite :
-          ∀ w : InfinitePlace K,
-            IdeleGroup.infiniteComponent w u ∈
-              _root_.infiniteTensorNormSubgroup
-                (K := K) (L := M) w := by
-        intro w
-        rw [hInfiniteTop w]
-        exact Subgroup.mem_top _
-      have hFinite :
-          ∀ w : HeightOneSpectrum (𝓞 K),
-            IdeleGroup.finiteComponent w u ∈
-              (localTensorNorm
-                (K := K) (L := M) w).range := by
-        intro w
-        rw [
-          _root_.finitePlaceLocalTensorNorm_range_eq_chosenLocalNormSubgroup
-            (K := K) (L := M) w]
-        by_cases hwS : w ∈ S'
-        · rw [
-            _root_.chosenFinitePlaceLocalNormSubgroup_eq_top_of_splitsCompletely
-              (K := K) (L := M) w (hSplitS w hwS)]
-          exact Subgroup.mem_top _
-        · apply
-            _root_.adicCompletionIntegerUnits_le_chosenFinitePlaceLocalNormSubgroup
-              (K := K) (L := M) w (hAway w hwS)
-          exact
-            (IdeleGroup.mem_supportedAt_iff
-              (K := K)
-              (S' : Set (HeightOneSpectrum (𝓞 K))) u).mp
-                hu w (by simpa using hwS)
-      have huNorm : u ∈ (IdeleGroup.norm K M).range := by
-        rw [IdeleGroup.norm_range_eq_relativeNorm_range K M]
-        exact (_root_.mem_relativeIdeleNorm_range_iff_localTensorNorms
-          (K := K) (L := M) u).2 ⟨hInfinite, hFinite⟩
-      obtain ⟨z, hz⟩ := huNorm
-      refine ⟨IdeleGroup.toStandardClass M z, ?_⟩
-      rw [_root_.ideleClassNorm_mk, hz]
-      have hqOne :
-          IdeleGroup.toStandardClass K q = 1 :=
-        (IdeleGroup.toStandardClass_eq_one_iff K q).mpr hq
-      rw [← huq, map_mul, hqOne]
-      exact
-        (mul_one
-          (IdeleGroup.toStandardClass K u :
-            IdeleClassGroup K)).symm
-    have hLower :
-        Module.finrank K M ≤
-          (_root_.ideleClassNorm K M).range.index :=
-      le_of_eq (Reciprocity.ideleClassNorm_index_eq_finrank_abelian K M).symm
-    have hDegreeLe :
-        Module.finrank K M ≤ 1 := by
-      simpa only [hNormTop, Subgroup.index_top] using hLower
-    have hDegree :
-        Module.finrank K M = 1 :=
-      le_antisymm hDegreeLe Module.finrank_pos
-    have hAlgMap :
-        Function.Bijective (algebraMap K M) :=
-      (Algebra.finrank_eq_one_iff_bijective_algebraMap).mp
-        hDegree
-    let beta : Mˣ :=
-      KummerTheory.chosenSimpleKummerRootUnit K n hnK b
-    have hbeta :
-        beta ^ (n : ℕ) =
-          Units.map (algebraMap K M).toMonoidHom b := by
-      simpa only [M, beta] using
-        KummerTheory.chosenSimpleKummerRootUnit_pow K n hnK b
-    obtain ⟨x, hx⟩ := hAlgMap.2 (beta : M)
-    have hx_ne : x ≠ 0 := by
-      intro hx_zero
-      apply beta.ne_zero
-      calc
-        (beta : M) = algebraMap K M x := hx.symm
-        _ = 0 := by rw [hx_zero, map_zero]
-    let xUnit : Kˣ := Units.mk0 x hx_ne
-    have hbPower :
-        b ∈ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
-      apply (MonoidHom.mem_range (G := Kˣ)).mpr
-      refine ⟨xUnit, ?_⟩
-      rw [powMonoidHom_apply]
-      apply Units.ext
-      apply (algebraMap K M).injective
-      change
-        algebraMap K M (x ^ (n : ℕ)) =
-          algebraMap K M (b : K)
-      calc
-        algebraMap K M (x ^ (n : ℕ)) =
-            (beta : M) ^ (n : ℕ) := by
-          rw [map_pow, hx]
-        _ = algebraMap K M (b : K) := by
-          simpa using congrArg Units.val hbeta
-    exact
-      (mem_sUnitNthPowersInField_iff
-        (K := K) n S' b).2
-          ⟨hbSUnit, hbPower⟩
+    have hNormTop := ideleClassNorm_range_eq_top_of_supported_splitting
+      (K := K) (M := M) S' hLarge hSplitS hInfiniteTop hAway
+    have hDegree : Module.finrank K M = 1 := by
+      rw [← Reciprocity.ideleClassNorm_index_eq_finrank_abelian K M, hNormTop, Subgroup.index_top]
+    have hbij := Algebra.finrank_eq_one_iff_bijective_algebraMap.mp hDegree
+    have hUnits := Units.map_bijective (f := (algebraMap K M).toMonoidHom) hbij
+    obtain ⟨x, hx⟩ := hUnits.surjective (KummerTheory.chosenSimpleKummerRootUnit K n hnK b)
+    refine (mem_sUnitNthPowersInField_iff (K := K) n S' b).2 ⟨hbSUnit, x, hUnits.injective ?_⟩
+    rw [powMonoidHom_apply, map_pow, hx]
+    exact KummerTheory.chosenSimpleKummerRootUnit_pow K n hnK b
   · simpa only [Finset.union_empty] using
       sUnitNthPowersInField_le_principalIdelePowerLocalUnitSubgroup
         (K := K) n S' ∅

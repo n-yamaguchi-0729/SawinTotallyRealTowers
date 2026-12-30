@@ -44,7 +44,7 @@ include hpOdd
 /-- Quotient restriction followed by the arithmetic-stage equivalence is
 exactly actual absolute restriction to that field. -/
 theorem openNormalArithmeticStageAbsoluteRestriction_factor :
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
       (openNormalQuotientContinuousEquivArithmeticStageGalois F (n : ℕ) hpOdd U)).comp
         ((OpenNormalSubgroup.quotientProj U).comp
           (absoluteToMaxEverywhereUnramifiedProP F (n : ℕ))) =
@@ -55,10 +55,10 @@ theorem openNormalArithmeticStageAbsoluteRestriction_factor :
   intro x
   apply Subtype.ext
   change ((openNormalQuotientEquivArithmeticStageGalois F (n : ℕ) hpOdd U
-      (QuotientGroup.mk (absoluteToMaxEverywhereUnramifiedProP F (n : ℕ) sigma))) x).1 =
+      (QuotientGroup.mk (absoluteToMaxEverywhereUnramifiedProP F (n : ℕ) sigma))) x).val =
     (AlgEquiv.restrictNormalHom
       (openNormalArithmeticStage F (n : ℕ) hpOdd U).field
-        (absoluteGaloisGroupContinuousMulEquiv F sigma) x).1
+        (absoluteGaloisGroupContinuousMulEquiv F sigma) x).val
   rw [AlgEquiv.restrictNormalHom_apply]
   let L := IntermediateField.fixedField
     (U : Subgroup (MaxEverywhereUnramifiedProPGaloisGroup F (n : ℕ)))
@@ -70,8 +70,8 @@ theorem openNormalArithmeticStageAbsoluteRestriction_factor :
   change ((IntermediateField.liftAlgEquiv L)
       ((AlgEquiv.restrictNormalHom L
         (absoluteToMaxEverywhereUnramifiedProP F (n : ℕ) sigma))
-          ((IntermediateField.liftAlgEquiv L).symm x))).1 =
-    (absoluteGaloisGroupContinuousMulEquiv F sigma) x.1
+          ((IntermediateField.liftAlgEquiv L).symm x))).val =
+    (absoluteGaloisGroupContinuousMulEquiv F sigma) x.val
   rw [IntermediateField.liftAlgEquiv_apply]
   let M := maximalEverywhereUnramifiedProP F (n : ℕ)
   have hL := AlgEquiv.restrictNormal_commutes
@@ -97,7 +97,7 @@ theorem openNormalQuotient_absoluteH2Inflation_eq_zero
   let eH := continuousCohomologyZModPLiftedLinearEquiv (p := (n : ℕ)) e 2
   let y := eH.symm x
   have hy : (continuousCohomologyZModPMapLifted (n : ℕ)
-      (ContinuousMonoidHom.toContinuousMonoidHom e) 2).hom y = x :=
+      (ContinuousMonoidHom.ofClass e) 2).hom y = x :=
     eH.apply_symm_apply x
   have h := openNormalArithmeticStage_absoluteH2Map_eq_zero F n hpOdd U hmu y
   rw [← openNormalArithmeticStageAbsoluteRestriction_factor F n hpOdd U,
@@ -108,7 +108,7 @@ theorem openNormalQuotient_absoluteH2Inflation_eq_zero
         ((continuousCohomologyZModPMapLifted (n : ℕ)
           (OpenNormalSubgroup.quotientProj U) 2).hom
           ((continuousCohomologyZModPMapLifted (n : ℕ)
-            (ContinuousMonoidHom.toContinuousMonoidHom e) 2).hom y)) = 0 at h
+            (ContinuousMonoidHom.ofClass e) 2).hom y)) = 0 at h
   rw [hy] at h
   exact h
 
@@ -124,6 +124,6 @@ theorem absoluteUnramifiedH2Inflation_eq_zero_of_primitiveRoots
   obtain ⟨V, xV, hxV⟩ := exists_openNormalSubgroupInClass_inflation_eq_degree_two
     (maxEverywhereUnramifiedProPGaloisGroup_hasPGroupOpenNormalBasis F (n : ℕ) hpOdd) x
   rw [← hxV]
-  exact openNormalQuotient_absoluteH2Inflation_eq_zero F n hpOdd V.1 hmu xV
+  exact openNormalQuotient_absoluteH2Inflation_eq_zero F n hpOdd V.val hmu xV
 
 end ClassFieldTower.Martinet.Shafarevich

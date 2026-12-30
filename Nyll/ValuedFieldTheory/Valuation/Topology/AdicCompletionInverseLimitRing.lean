@@ -6,6 +6,8 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+public import Mathlib.RingTheory.AdicCompletion.Algebra
+
 public import Nyll.ValuedFieldTheory.Valuation.ValuedAdicComplete
 public import Nyll.ValuedFieldTheory.Valuation.Topology.CompatibleInverseLimit
 public import Nyll.ValuedFieldTheory.Valuation.AbsoluteValue.Theory.Core
@@ -73,8 +75,7 @@ theorem adicCompletion_coordinates_surjective
   refine ⟨(adicCompletionAlgEquiv I).symm z, ?_, ?_⟩
   · exact (adicCompletionAlgEquiv I).apply_symm_apply z
   · intro n
-    simp [adicCompletionAlgEquiv,
-      AdicCompletion.mk_ofAlgEquiv_symm]
+    simp only [adicCompletionAlgEquiv, AdicCompletion.mk_ofAlgEquiv_symm]
 
 /-- The adic inverse-limit equivalence, uniqueness in coordinates: two elements with the same
 finite reductions modulo every `I ^ n` are equal. -/
@@ -212,7 +213,7 @@ def adicQuotientInverseLimit_mk
 def adicQuotientInverseLimit_eval
     {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ) :
     adicQuotientInverseLimit I →+* R ⧸ I ^ n where
-  toFun x := (adicQuotientInverseLimitCompatibleFamiliesEquiv I x).1 n
+  toFun x := (adicQuotientInverseLimitCompatibleFamiliesEquiv I x).val n
   map_one' := by rfl
   map_mul' _ _ := by rfl
   map_zero' := by rfl
@@ -252,7 +253,7 @@ theorem adicQuotientInverseLimit_eval_factorPow
     Ideal.Quotient.factorPow I hmn
         (adicQuotientInverseLimit_eval I n x) =
       adicQuotientInverseLimit_eval I m x :=
-  (adicQuotientInverseLimitCompatibleFamiliesEquiv I x).2 hmn
+  (adicQuotientInverseLimitCompatibleFamiliesEquiv I x).property hmn
 
 /-- The canonical prodiscrete topology on the all-level inverse limit.  The
 finite quotient stages are discrete inside this one representation boundary;
@@ -288,14 +289,14 @@ theorem adicQuotientInverseLimit_discreteEval_continuous
   let : (n : ℕ) → TopologicalSpace (R ⧸ I ^ n) := fun _ => ⊥
   let representation := adicQuotientInverseLimitRepresentationHomeomorph I
   have hraw : Continuous fun x : adicQuotientInverseLimit I =>
-      (adicQuotientInverseLimitCompatibleFamiliesEquiv I x).1 n :=
+      (adicQuotientInverseLimitCompatibleFamiliesEquiv I x).val n :=
     (continuous_apply n).comp
-      (continuous_subtype_val.comp representation.continuous)
+      (continuous_subtypeVal.comp representation.continuous)
   have hmodel :=
     (DiscreteAdicQuotient.homeomorph I n).symm.continuous.comp hraw
   change Continuous (fun x : adicQuotientInverseLimit I =>
     DiscreteAdicQuotient.of I n
-      ((adicQuotientInverseLimitCompatibleFamiliesEquiv I x).1 n))
+      ((adicQuotientInverseLimitCompatibleFamiliesEquiv I x).val n))
   exact hmodel
 
 /-- The quotient algebra equivalence induced by equal ideals sends inverse
@@ -305,7 +306,7 @@ theorem quotientEquivAlgOfEq_apply_symm
     (h₁ h₂ : I = J) (y : R ⧸ J) :
     (Ideal.quotientEquivAlgOfEq R h₁)
       ((Ideal.quotientEquivAlgOfEq R h₂).symm y) = y := by
-  refine Quotient.inductionOn' y ?_
+  refine Quotient.inductionOn y ?_
   intro r
   rw [Ideal.quotientEquivAlgOfEq_symm]
   change (Ideal.quotientEquivAlgOfEq R h₁)
@@ -325,7 +326,7 @@ theorem transitionMap_quotientEquivAlgOfEq
       (AdicCompletion.transitionMap I R hmn
         ((Ideal.quotientEquivAlgOfEq R hn).symm y)) =
       Ideal.Quotient.factorPow I hmn y := by
-  refine Quotient.inductionOn' y ?_
+  refine Quotient.inductionOn y ?_
   intro r
   rw [Ideal.quotientEquivAlgOfEq_symm]
   change (Ideal.quotientEquivAlgOfEq R hm)
@@ -556,30 +557,30 @@ noncomputable def adicQuotientCompatibleFamiliesHomeomorph
     let cylinder : Set
         (compatibleRingFamilies (fun n : ℕ => R ⧸ I ^ n)
           (fun {_ _} hmn => Ideal.Quotient.factorPow I hmn)) :=
-      {q' | q'.1 n = q.1 n}
+      {q' | q'.val n = q.val n}
     have hcont_coord :
         Continuous fun q' :
             compatibleRingFamilies (fun n : ℕ => R ⧸ I ^ n)
               (fun {_ _} hmn => Ideal.Quotient.factorPow I hmn) =>
-          q'.1 n := by
-      exact (continuous_apply n).comp continuous_subtype_val
+          q'.val n := by
+      exact (continuous_apply n).comp continuous_subtypeVal
     have hcyl_open : IsOpen cylinder := by
-      exact (isOpen_discrete ({q.1 n} : Set (R ⧸ I ^ n))).preimage hcont_coord
+      exact (isOpen_discrete ({q.val n} : Set (R ⧸ I ^ n))).preimage hcont_coord
     have hqmem : q ∈ cylinder := rfl
     exact mem_of_superset (hcyl_open.mem_nhds hqmem) (by
       intro q' hq'
       apply hns
-      have hred' : Ideal.Quotient.mk (I ^ n) (e.symm q') = q'.1 n := by
+      have hred' : Ideal.Quotient.mk (I ^ n) (e.symm q') = q'.val n := by
         calc
-          Ideal.Quotient.mk (I ^ n) (e.symm q') = (e (e.symm q')).1 n :=
+          Ideal.Quotient.mk (I ^ n) (e.symm q') = (e (e.symm q')).val n :=
             (adicQuotientInverseLimitEquiv_apply I (e.symm q') n).symm
-          _ = q'.1 n := by
+          _ = q'.val n := by
             rw [e.apply_symm_apply]
-      have hred : Ideal.Quotient.mk (I ^ n) (e.symm q) = q.1 n := by
+      have hred : Ideal.Quotient.mk (I ^ n) (e.symm q) = q.val n := by
         calc
-          Ideal.Quotient.mk (I ^ n) (e.symm q) = (e (e.symm q)).1 n :=
+          Ideal.Quotient.mk (I ^ n) (e.symm q) = (e (e.symm q)).val n :=
             (adicQuotientInverseLimitEquiv_apply I (e.symm q) n).symm
-          _ = q.1 n := by
+          _ = q.val n := by
             rw [e.apply_symm_apply]
       have hmk : Ideal.Quotient.mk (I ^ n) (e.symm q') =
           Ideal.Quotient.mk (I ^ n) (e.symm q) := by
@@ -652,7 +653,7 @@ def adicPositiveQuotientInverseLimit_eval
     {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ) :
     adicPositiveQuotientInverseLimit I →+* R ⧸ I ^ (n + 1) where
   toFun x :=
-    (adicPositiveQuotientInverseLimitCompatibleFamiliesEquiv I x).1 n
+    (adicPositiveQuotientInverseLimitCompatibleFamiliesEquiv I x).val n
   map_one' := by rfl
   map_mul' _ _ := by rfl
   map_zero' := by rfl
@@ -691,7 +692,7 @@ theorem adicPositiveQuotientInverseLimit_eval_factorPow
     Ideal.Quotient.factorPow I (Nat.succ_le_succ hmn)
         (adicPositiveQuotientInverseLimit_eval I n x) =
       adicPositiveQuotientInverseLimit_eval I m x :=
-  (adicPositiveQuotientInverseLimitCompatibleFamiliesEquiv I x).2 hmn
+  (adicPositiveQuotientInverseLimitCompatibleFamiliesEquiv I x).property hmn
 
 /-- The positive adic inverse limit carries the topology induced by its discrete coordinates. -/
 noncomputable instance adicPositiveQuotientInverseLimit.instTopologicalSpace
@@ -728,14 +729,14 @@ theorem adicPositiveQuotientInverseLimit_discreteEval_continuous
   let representation :=
     adicPositiveQuotientInverseLimitRepresentationHomeomorph I
   have hraw : Continuous fun x : adicPositiveQuotientInverseLimit I =>
-      (adicPositiveQuotientInverseLimitCompatibleFamiliesEquiv I x).1 n :=
+      (adicPositiveQuotientInverseLimitCompatibleFamiliesEquiv I x).val n :=
     (continuous_apply n).comp
-      (continuous_subtype_val.comp representation.continuous)
+      (continuous_subtypeVal.comp representation.continuous)
   have hmodel :=
     (DiscreteAdicQuotient.homeomorph I (n + 1)).symm.continuous.comp hraw
   change Continuous (fun x : adicPositiveQuotientInverseLimit I =>
     DiscreteAdicQuotient.of I (n + 1)
-      ((adicPositiveQuotientInverseLimitCompatibleFamiliesEquiv I x).1 n))
+      ((adicPositiveQuotientInverseLimitCompatibleFamiliesEquiv I x).val n))
   exact hmodel
 
 /-- Defines `adicQuotientInverseLimit_toPositive`. -/
@@ -878,11 +879,11 @@ noncomputable def adicPositiveQuotientCompatibleFamiliesHomeomorph
     exact e.left_inv x
   · intro q
     ext n
-    change Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) = q.1 n
+    change Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) = q.val n
     calc
-      Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) = (e (e.symm q)).1 n :=
+      Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) = (e (e.symm q)).val n :=
         (adicPositiveQuotientInverseLimitEquiv_apply I (e.symm q) n).symm
-      _ = q.1 n := by rw [e.apply_symm_apply]
+      _ = q.val n := by rw [e.apply_symm_apply]
   · change Continuous fun x : R => c x
     exact Continuous.subtype_mk
       (continuous_pi fun n => by
@@ -901,34 +902,34 @@ noncomputable def adicPositiveQuotientCompatibleFamiliesHomeomorph
         (compatibleRingFamilies (fun n : ℕ => R ⧸ I ^ (n + 1))
           (fun {_ _} hmn =>
             Ideal.Quotient.factorPow I (Nat.succ_le_succ hmn))) :=
-      {q' | q'.1 n = q.1 n}
+      {q' | q'.val n = q.val n}
     have hcont_coord :
         Continuous fun q' : compatibleRingFamilies
             (fun n : ℕ => R ⧸ I ^ (n + 1))
             (fun {_ _} hmn =>
               Ideal.Quotient.factorPow I (Nat.succ_le_succ hmn)) =>
-          q'.1 n := by
-      exact (continuous_apply n).comp continuous_subtype_val
+          q'.val n := by
+      exact (continuous_apply n).comp continuous_subtypeVal
     have hcyl_open : IsOpen cylinder := by
       exact
-        (isOpen_discrete ({q.1 n} : Set (R ⧸ I ^ (n + 1)))).preimage
+        (isOpen_discrete ({q.val n} : Set (R ⧸ I ^ (n + 1)))).preimage
           hcont_coord
     have hqmem : q ∈ cylinder := rfl
     exact mem_of_superset (hcyl_open.mem_nhds hqmem) (by
       intro q' hq'
       apply hns
-      have hred' : Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q') = q'.1 n := by
+      have hred' : Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q') = q'.val n := by
         calc
-          Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q') = (e (e.symm q')).1 n :=
+          Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q') = (e (e.symm q')).val n :=
             (adicPositiveQuotientInverseLimitEquiv_apply
               I (e.symm q') n).symm
-          _ = q'.1 n := by rw [e.apply_symm_apply]
-      have hred : Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) = q.1 n := by
+          _ = q'.val n := by rw [e.apply_symm_apply]
+      have hred : Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) = q.val n := by
         calc
-          Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) = (e (e.symm q)).1 n :=
+          Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) = (e (e.symm q)).val n :=
             (adicPositiveQuotientInverseLimitEquiv_apply
               I (e.symm q) n).symm
-          _ = q.1 n := by rw [e.apply_symm_apply]
+          _ = q.val n := by rw [e.apply_symm_apply]
       have hmk : Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q') =
           Ideal.Quotient.mk (I ^ (n + 1)) (e.symm q) := by
         rw [hred', hred, hq']

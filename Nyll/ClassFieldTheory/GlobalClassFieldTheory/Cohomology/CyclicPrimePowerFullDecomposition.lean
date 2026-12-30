@@ -149,10 +149,10 @@ theorem
       (K := K) (L := L)
       hp hexponent hcard v hproper
   have hwMbot :
-      absoluteValueDecompositionGroup K wM.1 = ⊥ := by
+      absoluteValueDecompositionGroup K wM.val = ⊥ := by
     change
       absoluteValueDecompositionGroup K
-        (w.1.comp (f := algebraMap M L)
+        (w.val.comp (f := algebraMap M L)
           (algebraMap M L).injective) = ⊥
     rw [← absoluteValueDecompositionGroup_map_restrictNormalHom
       (M := M) vK hvK w]
@@ -160,7 +160,7 @@ theorem
   change
     absoluteValueDecompositionGroup K
       (chosenFinitePlaceExtension
-        (L := M) v).1 = ⊥
+        (L := M) v).val = ⊥
   exact
     absoluteValueDecompositionGroup_eq_bot_independent_extension
       vK hvK wM
@@ -194,11 +194,7 @@ theorem ideleClassNorm_range_eq_top_of_splitsCompletely_outside
           infiniteTensorNormSubgroup
             (K := K) (L := E) w := by
     intro w
-    change
-      IdeleGroup.infiniteComponent w
-          (a * (IdeleGroup.principalIdele K x)⁻¹) ∈
-        infiniteTensorNormSubgroup
-          (K := K) (L := E) w
+    dsimp only [b]
     rw [map_mul, map_inv]
     exact hinfinite w
   have hFinite :
@@ -210,7 +206,9 @@ theorem ideleClassNorm_range_eq_top_of_splitsCompletely_outside
     rw [
       finitePlaceLocalTensorNorm_range_eq_chosenLocalNormSubgroup
         (K := K) (L := E) v]
-    simpa [b] using hfinite v
+    dsimp only [b]
+    rw [map_mul, map_inv]
+    exact hfinite v
   have hb :
       b ∈ (RelativeIdeleGroup.norm K E).range :=
     (mem_relativeIdeleNorm_range_iff_localTensorNorms
@@ -276,7 +274,7 @@ theorem
         hp hexponent hcard v
     intro htop
     apply hv
-    simp [S, htop]
+    simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, htop, S]
   have hindex :
       (RelativeIdeleGroup.classNorm K
         (cyclicPrimeSubextension
@@ -288,9 +286,7 @@ theorem
         (K := K) (L := L)
         hp hexponent hcard)
       S hsplit
-  have hp_le_one : p ≤ 1 := by
-    simpa [hindex] using hLower
-  exact (Nat.not_lt_of_ge hp_le_one) hp.one_lt
+  exact hp.one_lt.not_ge (hLower.trans_eq hindex)
 
 /-- In a cyclic extension of prime-power degree, infinitely many finite
 places have full decomposition group.  The norm-index input in the
@@ -313,11 +309,8 @@ theorem cyclic_prime_power_infinite_fullDecompositionPlaces
     cyclicPrimeSubextension_isGalois
       (K := K) (L := L)
       hp hexponent hcard
-  let : IsCyclic (M ≃ₐ[K] M) := by
-    simpa [M] using
-      cyclicPrimeSubextension_isCyclic
-        (K := K) (L := L)
-        hp hexponent hcard
+  let : IsCyclic (M ≃ₐ[K] M) :=
+    cyclicPrimeSubextension_isCyclic (K := K) (L := L) hp hexponent hcard
   obtain ⟨σ, hσ⟩ :=
     IsCyclic.exists_generator (α := M ≃ₐ[K] M)
   have hLowerM :
@@ -325,16 +318,14 @@ theorem cyclic_prime_power_infinite_fullDecompositionPlaces
         (RelativeIdeleGroup.classNorm K M).range.index :=
     finrank_le_ideleClassNorm_index
       (K := K) (L := M) σ hσ
-  have hDegree : Module.finrank K M = p := by
-    simpa [M] using
-      cyclicPrimeSubextension_finrank
-        (K := K) (L := L)
-        hp hexponent hcard
+  have hDegree : Module.finrank K M = p :=
+    cyclicPrimeSubextension_finrank (K := K) (L := L) hp hexponent hcard
+  rw [hDegree] at hLowerM
   apply
     cyclic_prime_power_fullDecompositionPlaces_infinite_of_primeSubextension_normIndex
       (K := K) (L := L)
       hp hexponent hcard
-  simpa [M, hDegree] using hLowerM
+  exact hLowerM
 
 /-- Finset-avoidance form of the conditional full-decomposition
 infinitude result, convenient for recursively choosing new places. -/

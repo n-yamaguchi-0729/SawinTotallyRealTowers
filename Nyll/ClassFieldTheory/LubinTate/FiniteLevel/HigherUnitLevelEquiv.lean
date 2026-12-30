@@ -119,7 +119,7 @@ theorem
     ⟨root, hroot_injective⟩
   let roots : Finset target.valuationSubring :=
     Finset.univ.map rootEmbedding
-  have hroots_le : roots.1 ≤ p.roots := by
+  have hroots_le : roots.val ≤ p.roots := by
     rw [Finset.val_le_iff_val_subset]
     intro z hz
     obtain ⟨a, -, rfl⟩ := Finset.mem_map.mp hz
@@ -131,7 +131,7 @@ theorem
     calc
       roots.card =
           Fintype.card (standardLubinTateUnitParameter F n) := by
-        simp [roots, rootEmbedding]
+        simp only [Finset.card_map, Finset.card_univ, roots, rootEmbedding]
       _ = Nat.card (standardLubinTateUnitParameter F n) :=
         Nat.card_eq_fintype_card.symm
       _ = _ := standardLubinTateUnitParameter_natCard F n
@@ -182,7 +182,9 @@ private theorem
     Polynomial.derivative_add, Polynomial.derivative_pow,
     Polynomial.derivative_mul, Polynomial.derivative_X,
     Polynomial.derivative_C]
-  simp [standardLubinTatePrimitivePointIterateInteger]
+  simp only [map_natCast, mul_one, zero_mul, zero_add, Polynomial.eval₂_add, Polynomial.eval₂_mul,
+    Polynomial.eval₂_natCast, Polynomial.eval₂_X_pow, Polynomial.eval₂_C,
+    standardLubinTatePrimitivePointIterateInteger]
   ring
 
 /-- The derivative factor `q y^(q-1) + π` occurring at every iterate has
@@ -287,7 +289,8 @@ private theorem
         Nat.card F.residueField ^ n) : ℕ) : ℕ∞) := by
   induction i with
   | zero =>
-      simp [standardLubinTatePolynomialIterate]
+      rw [standardLubinTatePolynomialIterate_zero, Polynomial.derivative_X,
+        Polynomial.eval₂_one, AddValuation.map_one, zero_mul, Nat.cast_zero]
   | succ i ih =>
       have hi' : i ≤ n := Nat.le_trans (Nat.le_succ i) hi
       rw [standardLubinTatePolynomialIterate_derivative_eval₂_succ,
@@ -798,8 +801,8 @@ theorem
           hπ u n).derivative.eval beta =
         j (p.derivative.eval y) := by
     rw [← hxy]
-    simp [standardLubinTateChangedPrimitivePolynomialInCompositum,
-      p, j, Polynomial.derivative_map, Polynomial.eval_map]
+    simp only [standardLubinTateChangedPrimitivePolynomialInCompositum, Polynomial.derivative_map,
+      Polynomial.eval_map, Polynomial.eval₂_at_apply, j, p]
   rw [hderivative]
   rw [
     standardLubinTateChangedLevelToCompositum_addVal hπ u n
@@ -914,8 +917,8 @@ theorem
       ←
         standardLubinTateLevelToChangedLevelCompositumRamificationIndex_eq
           hπ u n]
-    simp [q, d, derivativeExponent, e, nsmul_eq_mul]
-    ring
+    exact (nsmul_eq_mul e (derivativeExponent : ℕ∞)).trans
+      (Nat.cast_mul e derivativeExponent).symm
   have hcombined :
       ((e * (d * (n + 2)) : ℕ) : ℕ∞) ≤
         IsDiscreteValuationRing.addVal target.valuationSubring

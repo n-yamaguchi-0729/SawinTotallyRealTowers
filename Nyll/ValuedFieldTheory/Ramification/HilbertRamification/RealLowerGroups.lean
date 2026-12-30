@@ -123,7 +123,7 @@ theorem realRamificationExponent_mono :
 /-- States the theorem `realRamificationExponent_neg_one`. -/
 @[simp] theorem realRamificationExponent_neg_one :
     realRamificationExponent (-1) = 0 := by
-  simp [realRamificationExponent]
+  simp only [realRamificationExponent, neg_add_cancel, Int.ceil_zero, Int.toNat_zero]
 
 /-- States the theorem `realRamificationExponent_eq_zero_of_le_neg_one`. -/
 theorem realRamificationExponent_eq_zero_of_le_neg_one
@@ -136,7 +136,8 @@ theorem realRamificationExponent_eq_zero_of_le_neg_one
 /-- States the theorem `realRamificationExponent_nat`. -/
 @[simp] theorem realRamificationExponent_nat (n : ℕ) :
     realRamificationExponent (n : ℝ) = n + 1 := by
-  simp [realRamificationExponent]
+  simp only [realRamificationExponent, Int.ceil_add_one, Int.ceil_natCast,
+    Int.toNat_natCast_add_one]
 
 /-- The maximal-ideal power representing the real lower index `s`. -/
 def realRamificationIdeal (target : ValuationTheory.DiscreteValuationField.DVF.{w, x} L)
@@ -151,19 +152,19 @@ theorem realRamificationIdeal_antitone {s t : ℝ} (hst : s ≤ t) :
 /-- States the theorem `realRamificationIdeal_neg_one`. -/
 @[simp] theorem realRamificationIdeal_neg_one :
     realRamificationIdeal target (-1) = ⊤ := by
-  simp [realRamificationIdeal]
+  simp only [realRamificationIdeal, realRamificationExponent_neg_one, pow_zero, Ideal.one_eq_top]
 
 /-- States the theorem `realRamificationIdeal_nat`. -/
 @[simp] theorem realRamificationIdeal_nat (n : ℕ) :
     realRamificationIdeal target (n : ℝ) = target.maximalIdeal ^ (n + 1) := by
-  simp [realRamificationIdeal]
+  simp only [realRamificationIdeal, realRamificationExponent_nat]
 
 /-- States the theorem `realRamificationIdeal_eq_top_of_le_neg_one`. -/
 theorem realRamificationIdeal_eq_top_of_le_neg_one
     {s : ℝ} (hs : s ≤ -1) :
     realRamificationIdeal target s = ⊤ := by
-  simp [realRamificationIdeal,
-    realRamificationExponent_eq_zero_of_le_neg_one hs]
+  simp only [realRamificationIdeal, realRamificationExponent_eq_zero_of_le_neg_one hs, pow_zero,
+    Ideal.one_eq_top]
 
 /-- The automorphism induced on the target valuation ring by uniqueness of the
 valuation extension. -/
@@ -438,7 +439,8 @@ theorem lowerRamificationGroup_normal
           (base := base) (target := target) huniq τ
           (valuationSubringAutOfUniqueExtension
             (base := base) (target := target) huniq σ b - b) := by
-    simp [b, map_sub]
+    simp only [valuationSubringAutOfUniqueExtension_mul_apply, map_sub,
+      valuationSubringAutOfUniqueExtension_apply_inv_apply, b]
   rwa [hrewrite]
 
 /-- Provides the instance `instNormal`. -/
@@ -458,7 +460,8 @@ instance lowerRamificationGroup.instNormal
     lowerRamificationGroup
       (base := base) (target := target) huniq (-1) = ⊤ := by
   ext σ
-  simp [mem_lowerRamificationGroup_iff]
+  simp only [mem_lowerRamificationGroup_iff, realRamificationIdeal_neg_one, Submodule.mem_top,
+    implies_true, Subgroup.mem_top]
 
 /-- The all-real extension is constant at the full Galois group below the
 distinguished endpoint `-1`. -/
@@ -469,8 +472,9 @@ theorem lowerRamificationGroup_eq_top_of_le_neg_one
     lowerRamificationGroup
       (base := base) (target := target) huniq s = ⊤ := by
   ext σ
-  simp [mem_lowerRamificationGroup_iff,
-    realRamificationIdeal_eq_top_of_le_neg_one (target := target) hs]
+  simp only [mem_lowerRamificationGroup_iff,
+    realRamificationIdeal_eq_top_of_le_neg_one (target := target) hs, Submodule.mem_top,
+    implies_true, Subgroup.mem_top]
 
 /-- Restriction of scalars from `Gal(L/M)` to `Gal(L/K)`. -/
 def galRestrictScalarsToIntermediate (M : IntermediateField K L) :

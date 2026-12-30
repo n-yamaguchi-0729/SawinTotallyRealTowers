@@ -45,11 +45,11 @@ omit [NumberField L] in
 private theorem infinitePlaceCompletionMap_isometry
     (v₀ : InfinitePlace K)
     (W : InfinitePlace L)
-    [W.1.LiesOver v₀.1] :
+    [W.val.LiesOver v₀.val] :
     Isometry
       (AbsoluteValue.Completion.map
-        v₀.1 W.1) :=
-  AbsoluteValue.Completion.isometry_map v₀.1 W.1
+        v₀.val W.val) :=
+  AbsoluteValue.Completion.isometry_map v₀.val W.val
 
 omit [NumberField L] in
 /-- Mapping a unit along an infinite-place completion map preserves its
@@ -57,17 +57,17 @@ positive norm. -/
 private theorem nnnormUnitHom_infinitePlaceCompletionMap
     (v₀ : InfinitePlace K)
     (W : InfinitePlace L)
-    [W.1.LiesOver v₀.1]
+    [W.val.LiesOver v₀.val]
     (x : v₀.Completionˣ) :
     nnnormUnitHom W.Completion
         (Units.map
           (AbsoluteValue.Completion.map
-            v₀.1 W.1) x) =
+            v₀.val W.val) x) =
       nnnormUnitHom v₀.Completion x := by
   apply Units.ext
   change
     ‖AbsoluteValue.Completion.map
-        v₀.1 W.1 (x : v₀.Completion)‖₊ =
+        v₀.val W.val (x : v₀.Completion)‖₊ =
       ‖(x : v₀.Completion)‖₊
   apply NNReal.eq
   exact
@@ -75,7 +75,7 @@ private theorem nnnormUnitHom_infinitePlaceCompletionMap
       (K := K) (L := L) v₀ W).norm_map_of_map_zero
       (map_zero
         (AbsoluteValue.Completion.map
-          v₀.1 W.1))
+          v₀.val W.val))
       (x : v₀.Completion)
 
 /-- The fiber of restriction of infinite places is the set of places
@@ -86,12 +86,12 @@ private noncomputable def infinitePlaceFiberEquivPlacesOver
       _root_.infinitePlaceBelow (K := K) W = v₀} ≃
       {W : InfinitePlace L // W ∈ v₀.placesOver L} where
   toFun W :=
-    ⟨W.1, ⟨congrArg (fun v : InfinitePlace K => v.1) W.2⟩⟩
+    ⟨W.val, ⟨congrArg (fun v : InfinitePlace K => v.val) W.property⟩⟩
   invFun W :=
-    ⟨W.1, by
-      change W.1.comap (algebraMap K L) = v₀
-      let : W.1.1.LiesOver v₀.1 := W.2
-      exact InfinitePlace.LiesOver.comap_eq W.1 v₀⟩
+    ⟨W.val, by
+      change W.val.comap (algebraMap K L) = v₀
+      let : W.val.val.LiesOver v₀.val := W.property
+      exact InfinitePlace.LiesOver.comap_eq W.val v₀⟩
   left_inv W := Subtype.ext rfl
   right_inv W := Subtype.ext rfl
 
@@ -103,7 +103,7 @@ private theorem infinitePlace_mult_eq_base_mult_mul_inertiaDeg
     (W : InfinitePlace L)
     (hW : W ∈ v₀.placesOver L) :
     W.mult = v₀.mult * v₀.inertiaDeg W := by
-  let : W.1.LiesOver v₀.1 := hW
+  let : W.val.LiesOver v₀.val := hW
   rcases v₀.isReal_or_isComplex with hvReal | hvComplex
   · rcases W.isReal_or_isComplex with hWReal | hWComplex
     · have hUnramified : W.IsUnramified K :=
@@ -147,21 +147,21 @@ private theorem infinitePlaceFiber_inertiaDeg_sum
     (v₀ : InfinitePlace K) :
     ∑ W : {W : InfinitePlace L //
         _root_.infinitePlaceBelow (K := K) W = v₀},
-      v₀.inertiaDeg W.1 =
+      v₀.inertiaDeg W.val =
         Module.finrank K L := by
   classical
   calc
     (∑ W : {W : InfinitePlace L //
           _root_.infinitePlaceBelow (K := K) W = v₀},
-        v₀.inertiaDeg W.1) =
+        v₀.inertiaDeg W.val) =
         ∑ W : {W : InfinitePlace L //
             W ∈ v₀.placesOver L},
-          v₀.inertiaDeg W.1 :=
+          v₀.inertiaDeg W.val :=
       Fintype.sum_equiv
         (infinitePlaceFiberEquivPlacesOver
           (K := K) (L := L) v₀)
-        (fun W => v₀.inertiaDeg W.1)
-        (fun W => v₀.inertiaDeg W.1)
+        (fun W => v₀.inertiaDeg W.val)
+        (fun W => v₀.inertiaDeg W.val)
         (fun _ => rfl)
     _ =
         ∑ W ∈ v₀.placesOver L,
@@ -183,27 +183,27 @@ private theorem infinitePlaceFiber_mult_sum
     (v₀ : InfinitePlace K) :
     ∑ W : {W : InfinitePlace L //
         _root_.infinitePlaceBelow (K := K) W = v₀},
-      W.1.mult =
+      W.val.mult =
         v₀.mult * Module.finrank K L := by
   classical
   calc
     (∑ W : {W : InfinitePlace L //
           _root_.infinitePlaceBelow (K := K) W = v₀},
-        W.1.mult) =
+        W.val.mult) =
         ∑ W : {W : InfinitePlace L //
             _root_.infinitePlaceBelow (K := K) W = v₀},
-          v₀.mult * v₀.inertiaDeg W.1 := by
+          v₀.mult * v₀.inertiaDeg W.val := by
       apply Finset.sum_congr rfl
       intro W _
       exact
         infinitePlace_mult_eq_base_mult_mul_inertiaDeg
-          (K := K) (L := L) v₀ W.1
-          ⟨congrArg (fun v : InfinitePlace K => v.1) W.2⟩
+          (K := K) (L := L) v₀ W.val
+          ⟨congrArg (fun v : InfinitePlace K => v.val) W.property⟩
     _ =
         v₀.mult *
           ∑ W : {W : InfinitePlace L //
               _root_.infinitePlaceBelow (K := K) W = v₀},
-            v₀.inertiaDeg W.1 := by
+            v₀.inertiaDeg W.val := by
       rw [Finset.mul_sum]
     _ = v₀.mult * Module.finrank K L := by
       rw [infinitePlaceFiber_inertiaDeg_sum
@@ -226,7 +226,7 @@ theorem archimedeanNorm_extension
           (infiniteComponent
             (_root_.infinitePlaceBelow (K := K) W) a) := by
     let v₀ := _root_.infinitePlaceBelow (K := K) W
-    let : W.1.LiesOver v₀.1 := ⟨rfl⟩
+    let : W.val.LiesOver v₀.val := ⟨rfl⟩
     rw [extension_infiniteComponent K L a W]
     exact
       nnnormUnitHom_infinitePlaceCompletionMap
@@ -255,11 +255,11 @@ theorem archimedeanNorm_extension
               _root_.infinitePlaceBelow (K := K) W = v₀},
             nnnormUnitHom
                 (_root_.infinitePlaceBelow
-                  (K := K) W.1).Completion
+                  (K := K) W.val).Completion
                 (infiniteComponent
                   (_root_.infinitePlaceBelow
-                    (K := K) W.1) a) ^
-              W.1.mult :=
+                    (K := K) W.val) a) ^
+              W.val.mult :=
       (Fintype.prod_fiberwise
         (_root_.infinitePlaceBelow (K := K))
         (fun W : InfinitePlace L =>
@@ -274,19 +274,19 @@ theorem archimedeanNorm_extension
               _root_.infinitePlaceBelow (K := K) W = v₀},
             nnnormUnitHom v₀.Completion
                 (infiniteComponent v₀ a) ^
-              W.1.mult := by
+              W.val.mult := by
       apply Finset.prod_congr rfl
       intro v₀ _
       apply Finset.prod_congr rfl
       intro W _
-      rw [W.2]
+      rw [W.property]
     _ =
         ∏ v₀ : InfinitePlace K,
           nnnormUnitHom v₀.Completion
               (infiniteComponent v₀ a) ^
             (∑ W : {W : InfinitePlace L //
                 _root_.infinitePlaceBelow (K := K) W = v₀},
-              W.1.mult) := by
+              W.val.mult) := by
       apply Finset.prod_congr rfl
       intro v₀ _
       exact
@@ -294,7 +294,7 @@ theorem archimedeanNorm_extension
           Finset.univ
           (fun W : {W : InfinitePlace L //
               _root_.infinitePlaceBelow (K := K) W = v₀} =>
-            W.1.mult)
+            W.val.mult)
           (nnnormUnitHom v₀.Completion
             (infiniteComponent v₀ a))
     _ =

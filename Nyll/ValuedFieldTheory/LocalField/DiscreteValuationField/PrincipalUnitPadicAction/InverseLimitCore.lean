@@ -192,7 +192,7 @@ The defining evaluation formula for `Internal.unitsEquivHigherUnitQuotientInvers
 -/
 theorem Internal.unitsEquivHigherUnitQuotientInverseLimit_apply
     (F : CompleteDVF.{u, v} K) (x : F.valuationSubringˣ) (n : ℕ) :
-    (unitsEquivHigherUnitQuotientInverseLimit F x).1 n =
+    (unitsEquivHigherUnitQuotientInverseLimit F x).val n =
       QuotientGroup.mk x := by
   let pi := chosenPrincipalUnitPadicUniformizer F
   have hpi : Irreducible pi := chosenPrincipalUnitPadicUniformizer_irreducible F
@@ -280,7 +280,7 @@ noncomputable def Internal.uniformizerHigherUnitInverseLimitHomeomorphIntrinsic
           uniformizerHigherUnitQuotientEquiv F i
             (dvrHigherUnitQuotientInverseLimit_eval
               (chosenPrincipalUnitPadicUniformizer F) i x)
-        exact (e x).2 hij)
+        exact (e x).property hij)
   · change Continuous fun x => e.symm x
     apply (dvrHigherUnitQuotientInverseLimit_continuous_iff
       (chosenPrincipalUnitPadicUniformizer F) (fun x => e.symm x)).2
@@ -288,12 +288,12 @@ noncomputable def Internal.uniformizerHigherUnitInverseLimitHomeomorphIntrinsic
     change Continuous fun x : Internal.higherUnitInverseLimitCarrier F =>
       DiscreteHigherUnitQuotient.of
         (chosenPrincipalUnitPadicUniformizer F) (n + 1)
-        ((uniformizerHigherUnitQuotientEquiv F n).symm (x.1 n))
+        ((uniformizerHigherUnitQuotientEquiv F n).symm (x.val n))
     exact
       (DiscreteHigherUnitQuotient.homeomorph
         (chosenPrincipalUnitPadicUniformizer F) (n + 1)).symm.continuous.comp
         (continuous_of_discreteTopology.comp
-          ((continuous_apply n).comp continuous_subtype_val))
+          ((continuous_apply n).comp continuous_subtypeVal))
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   higherPrincipalUnitGroup
@@ -345,7 +345,7 @@ theorem Internal.unitsHomeomorphHigherUnitQuotientInverseLimit_apply
     letI : (n : ℕ) → TopologicalSpace
         (F.valuationSubringˣ ⧸ (higherPrincipalUnitGroup F) (n + 1)) :=
       fun _ => ⊥
-    (Internal.unitsHomeomorphHigherUnitQuotientInverseLimit F x).1 n =
+    (Internal.unitsHomeomorphHigherUnitQuotientInverseLimit F x).val n =
       QuotientGroup.mk x := by
   let pi := chosenPrincipalUnitPadicUniformizer F
   let : TopologicalSpace F.valuationSubring :=
@@ -439,7 +439,7 @@ The defining evaluation formula for `Internal.principalUnitInverseLimitCarrierEv
 theorem Internal.principalUnitInverseLimitCarrierEval_apply
     (F : CompleteDVF.{u, v} K) (n : ℕ)
     (x : Internal.principalUnitInverseLimitCarrier F) :
-    principalUnitInverseLimitCarrierEval F n x = x.1 n :=
+    principalUnitInverseLimitCarrierEval F n x = x.val n :=
   rfl
 
 /-- Named compatibility law for a principal-unit inverse-limit family. -/

@@ -422,7 +422,7 @@ theorem unitReduction_ker_powerIdeal {O : Type*} [CommRing O]
       simpa [unitReduction] using congrArg Units.val hu
     have hmem : (u : O) - 1 ∈ uniformizerPowerIdeal π n := by
       rw [← Ideal.Quotient.eq_zero_iff_mem]
-      simp [map_sub, hval]
+      simp only [map_sub, hval, map_one, sub_self]
     rw [uniformizerPowerIdeal, Ideal.mem_span_singleton] at hmem
     rcases hmem with ⟨a, ha⟩
     use a
@@ -542,7 +542,7 @@ theorem uniformizerPowerIdeal_le_span_singleton {O : Type*} [CommRing O]
   | zero => cases hn
   | succ n =>
       rw [uniformizerPowerIdeal, Ideal.span_singleton_le_iff_mem, Ideal.mem_span_singleton]
-      exact ⟨π ^ n, by simp [pow_succ, mul_comm]⟩
+      exact ⟨π ^ n, by simp only [pow_succ, mul_comm]⟩
 
 /-- In a DVR, `π^n𝒪` lies in the Jacobson radical for `n ≥ 1` and `π` irreducible. -/
 theorem uniformizerPowerIdeal_le_jacobson_bot {O : Type*}
@@ -711,7 +711,7 @@ theorem higherUnitOneAdd_val {O : Type*}
     {π : O} (hπ : Irreducible π) (n : ℕ) (hn : 1 ≤ n) (a : O) :
     (((higherUnitOneAdd hπ n hn a : higherUnitSubgroup π n) : Oˣ) : O) =
       1 + π ^ n * a := by
-  simp [higherUnitOneAdd]
+  simp only [higherUnitOneAdd, IsUnit.unit_spec]
 
 /-- The coefficient of the explicit higher unit `1 + π^n a` is `a`. -/
 theorem chosenHigherUnitCoeff_oneAdd {O : Type*}

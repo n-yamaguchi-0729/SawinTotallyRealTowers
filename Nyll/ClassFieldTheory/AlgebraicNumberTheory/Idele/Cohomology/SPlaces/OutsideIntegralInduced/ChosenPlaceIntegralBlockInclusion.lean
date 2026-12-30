@@ -53,7 +53,7 @@ noncomputable def chosenFinitePlaceIntegralInducedBlockToLocalPlaceBlock
   by
     letI : MulDistribMulAction
         (absoluteValueDecompositionGroup K
-          (chosenFinitePlaceExtension (L := L) w₀).1)
+          (chosenFinitePlaceExtension (L := L) w₀).val)
         𝒪[ChosenFinitePlaceLocalizedCompletion
           (K := K) (L := L) w₀]ˣ :=
       chosenFinitePlaceDecompositionGroupIntegerUnitsAction
@@ -86,5 +86,5 @@ theorem chosenFinitePlaceIntegralInducedBlockToLocalPlaceBlock_injective
   funext g
   apply LocalFieldTheory.IsNonarchimedeanLocalField.integerUnitsToFieldUnits_injective
     (ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) w₀)
-  exact congrArg (fun z : ChosenFinitePlaceLocalPlaceBlock (K := K) (L := L) w₀ => z.1 g) hxy
+  exact congrArg (fun z : ChosenFinitePlaceLocalPlaceBlock (K := K) (L := L) w₀ => z.val g) hxy
 end ChosenFinitePlace

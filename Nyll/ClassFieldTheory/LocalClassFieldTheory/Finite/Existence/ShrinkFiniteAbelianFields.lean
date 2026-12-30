@@ -74,12 +74,12 @@ theorem shrinkIntermediateField_finiteDimensional
     let : Small.{0} K := nonarchimedeanLocalField_small K
     let : Algebra (Shrink.{0} K) (SeparableClosure K) :=
       shrinkSeparableClosureAlgebra K
-    FiniteDimensional (Shrink.{0} K) (shrinkIntermediateField K E.1) := by
+    FiniteDimensional (Shrink.{0} K) (shrinkIntermediateField K E.val) := by
   intro sharedOwner1 sharedOwner2
-  let : FiniteDimensional K E.1 := E.2.1
+  let : FiniteDimensional K E.val := E.property.1
   exact Module.Finite.of_equiv_equiv
-    (Shrink.ringEquiv K).symm (shrinkIntermediateFieldRingEquiv K E.1)
-    (shrinkIntermediateFieldRingEquiv_commutes K E.1)
+    (Shrink.ringEquiv K).symm (shrinkIntermediateFieldRingEquiv K E.val)
+    (shrinkIntermediateFieldRingEquiv_commutes K E.val)
 
 /-- The abelian Galois property is invariant under the base-field
 equivalence. -/
@@ -88,11 +88,11 @@ theorem shrinkIntermediateField_isAbelianGalois
     let : Small.{0} K := nonarchimedeanLocalField_small K
     let : Algebra (Shrink.{0} K) (SeparableClosure K) :=
       shrinkSeparableClosureAlgebra K
-    IsAbelianGalois (Shrink.{0} K) (shrinkIntermediateField K E.1) := by
+    IsAbelianGalois (Shrink.{0} K) (shrinkIntermediateField K E.val) := by
   intro sharedOwner1 sharedOwner2
-  let : IsAbelianGalois K E.1 := E.2.2
+  let : IsAbelianGalois K E.val := E.property.2
   exact ClassFieldTheory.isAbelianGalois_of_equiv_equiv
-    (Shrink.ringEquiv K).symm (shrinkIntermediateFieldRingEquiv K E.1)
-    (shrinkIntermediateFieldRingEquiv_commutes K E.1)
+    (Shrink.ringEquiv K).symm (shrinkIntermediateFieldRingEquiv K E.val)
+    (shrinkIntermediateFieldRingEquiv_commutes K E.val)
 
 end LocalFieldTheory

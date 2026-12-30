@@ -51,7 +51,7 @@ theorem
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K)
       (tau : (intrinsicAbstractBase F).toSubgroup),
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -76,9 +76,9 @@ theorem
           extensionSubgroup H₀ J₀ hJH := by
   intro i intrinsicClosureAlgebra embeddedClosureAlgebra e tau jF jI EI H₀ J₀ hJH
   change
-    tau.1 ∈ (AlgHom.fieldRange jI).fixingSubgroup ↔
+    tau.val ∈ (AlgHom.fieldRange jI).fixingSubgroup ↔
       (intrinsicBaseEquivAmbientEmbeddedField
-        K F i e tau).1 ∈
+        K F i e tau).val ∈
           (AlgHom.fieldRange j).fixingSubgroup
   rw [IntermediateField.mem_fixingSubgroup_iff,
     IntermediateField.mem_fixingSubgroup_iff]
@@ -87,18 +87,18 @@ theorem
     obtain ⟨y, rfl⟩ := hx
     change
       (intrinsicBaseEquivAmbientEmbeddedField
-        K F i e tau).1.1 (j y) = j y
+        K F i e tau).val.toEquiv (j y) = j y
     rw [
       intrinsicBaseEquivAmbientEmbeddedField_apply_val
         K F i e tau]
-    change e (tau.1 (jI y)) = j y
+    change e (tau.val (jI y)) = j y
     rw [htau (jI y) ⟨y, rfl⟩]
     exact e.apply_symm_apply (j y)
   · intro hpsi x hx
     obtain ⟨y, rfl⟩ := hx
     apply e.injective
     change
-      e (tau.1 (e.symm (j y))) =
+      e (tau.val (e.symm (j y))) =
         e (e.symm (j y))
     rw [e.apply_symm_apply]
     rw [← intrinsicBaseEquivAmbientEmbeddedField_apply_val
@@ -123,7 +123,7 @@ theorem
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -202,7 +202,7 @@ theorem ambientEmbeddedExtensionSubgroup_normal
       (extensionSubgroup H₀ J₀ hJH).Normal := by
   intro i intrinsicClosureAlgebra embeddedClosureAlgebra e _e H₀ J₀ hJH
   let jF : E →ₐ[F] SeparableClosure K :=
-    { j with commutes' := fun x => rfl }
+    { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
   let jI : E →ₐ[F] SeparableClosure F :=
     e.symm.toAlgHom.comp jF
   let EI :=
@@ -261,7 +261,7 @@ theorem ambientEmbeddedExtensionQuotient_finite
         (H₀.toSubgroup ⧸ extensionSubgroup H₀ J₀ hJH) := by
   intro i intrinsicClosureAlgebra embeddedClosureAlgebra e H₀ J₀ hJH hTargetNormal
   let jF : E →ₐ[F] SeparableClosure K :=
-    { j with commutes' := fun x => rfl }
+    { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
   let jI : E →ₐ[F] SeparableClosure F :=
     e.symm.toAlgHom.comp jF
   let EI :=
@@ -332,7 +332,7 @@ noncomputable def
         Gal(E / F) := by
   intro i intrinsicClosureAlgebra embeddedClosureAlgebra e H₀ J₀ hJH hTargetNormal
   let jF : E →ₐ[F] SeparableClosure K :=
-    { j with commutes' := fun x => rfl }
+    { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
   let jI : E →ₐ[F] SeparableClosure F :=
     e.symm.toAlgHom.comp jF
   let EI :=
@@ -377,7 +377,7 @@ theorem
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K)
       (tau : (intrinsicAbstractBase F).toSubgroup),
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -480,10 +480,10 @@ theorem
       j
           (ambientEmbeddedExtensionQuotientEquivGaloisGroup
             K F E j e (QuotientGroup.mk rho) x) =
-        rho.1.1 (j x) := by
+        rho.val.toEquiv (j x) := by
   intro i intrinsicClosureAlgebra embeddedClosureAlgebra e rho x H₀ J₀ hJH hTargetNormal
   let jF : E →ₐ[F] SeparableClosure K :=
-    { j with commutes' := fun y => rfl }
+    { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
   let jI : E →ₐ[F] SeparableClosure F :=
     e.symm.toAlgHom.comp jF
   let EI :=
@@ -516,7 +516,7 @@ theorem
     j
         (finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding
           F E jI (QuotientGroup.mk tau) x) =
-        e (tau.1 (jI x)) := by
+        e (tau.val (jI x)) := by
       rw [show
         j
             (finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding
@@ -536,10 +536,10 @@ theorem
                     F E jI (QuotientGroup.mk tau) x)))
         rw [e.apply_symm_apply]]
       exact congrArg e haction
-    _ = (psi tau).1.1 (j x) := by
+    _ = (psi tau).val.toEquiv (j x) := by
       rw [intrinsicBaseEquivAmbientEmbeddedField_apply_val]
       rfl
-    _ = rho.1.1 (j x) := by
+    _ = rho.val.toEquiv (j x) := by
       rw [hpsi]
 
 end LocalClassFieldTheory

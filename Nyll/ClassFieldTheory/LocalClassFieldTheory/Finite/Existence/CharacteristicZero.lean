@@ -9,6 +9,7 @@ module
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.CyclotomicKummerDescent
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.NormSubgroupSurjectivity
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.IntrinsicAbsoluteData
+import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.KummerNormOpen
 
 /-!
 # Local existence theorem in characteristic zero
@@ -18,8 +19,6 @@ subgroup attached to any finite-index subgroup of `Kˣ`.  Consequently the
 ordinary norm-subgroup order embedding is surjective, hence an order
 isomorphism.
 -/
-
-
 
 @[expose] public section
 
@@ -38,23 +37,8 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
 theorem finiteAbelianNormSubgroupMap_surjective_of_charZero :
     Function.Surjective (finiteAbelianNormSubgroupMap K) := by
   apply finiteAbelianNormSubgroupMap_surjective_of_normOpen K
-  intro H _hH
-  have hindex : H.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
-  let n : ℕ+ := ⟨H.index, Nat.pos_of_ne_zero hindex⟩
-  have hnK : ((n : ℕ) : K) ≠ 0 := by
-    exact_mod_cast n.ne_zero
-  obtain ⟨F, hnormF⟩ :=
-    exists_finiteGalois_normSubgroup_le_powMonoidHom_range K n hnK
-  let E : IntermediateField K (SeparableClosure K) := F
-  let : FiniteDimensional K E := F.finiteDimensional
-  let : IsGalois K E := F.isGalois
-  apply finiteIndexSubgroup_isNormOpen_of_normSubgroup_le K E H
-  intro x hx
-  have hxPower : x ∈ (powMonoidHom H.index : Kˣ →* Kˣ).range := by
-    simpa [E, n] using hnormF hx
-  obtain ⟨y, rfl⟩ :=
-    (MonoidHom.mem_range (G := Kˣ)).1 hxPower
-  exact H.pow_index_mem y
+  intro H _
+  exact finiteIndexSubgroup_isNormOpen_of_charZero K H
 
 /-- Characteristic-zero local existence as an order isomorphism: finite
 abelian subextensions, ordered by inclusion, correspond to native open

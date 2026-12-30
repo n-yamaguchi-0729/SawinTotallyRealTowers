@@ -204,8 +204,7 @@ def subgroupOrbitPolynomialCoeffFixedFieldDVF
     simpa only [c, Polynomial.coeff_map] using hmap
   have hcoe := congrArg (fun a : target.valuationSubring => (a : L)) hc
   rw [Subgroup.smul_def, AlgEquiv.smul_def]
-  simpa only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
-    valuationSubringAutOfUniqueExtension_apply_coe] using hcoe
+  exact hcoe
 
 /-- Product of generator displacements over the right coset `sigma H`. -/
 def cosetGeneratorDisplacementProductDVF
@@ -279,7 +278,7 @@ theorem subgroupOrbitPolynomialDVF_map_eval_eq_sign_mul_cosetProduct
           (base := base) (target := target) huniq tau z) =
         valuationSubringAutOfUniqueExtension
           (base := base) (target := target) huniq (sigma * tau) z by
-        simp [es]]
+        simp only [valuationSubringAutOfUniqueExtension_mul_apply, es]]
       ring
     _ = (-1) ^ Nat.card H * ∏ tau : H,
         (valuationSubringAutOfUniqueExtension
@@ -415,7 +414,8 @@ theorem cosetGeneratorDisplacementProductDVF_dvd_fixed_displacement
             es.toRingHom =
           g.map (algebraMap base.valuationSubring target.valuationSubring) := by
       ext n
-      simp [es]
+      simp only [Polynomial.coeff_map]
+      exact sigma.commutes (g.coeff n : K)
     simp only [p, Polynomial.map_sub, hcoeffmap, Polynomial.map_C,
       Polynomial.eval_sub, Polynomial.eval_map_algebraMap, Polynomial.eval_C]
     rw [hg']

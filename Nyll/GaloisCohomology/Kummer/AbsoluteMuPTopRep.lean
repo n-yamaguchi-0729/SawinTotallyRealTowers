@@ -53,8 +53,8 @@ def absoluteMuPActionAddHom (sigma : Field.absoluteGaloisGroup K) :
 @[simp]
 theorem absoluteMuPActionAddHom_apply_coe
     (sigma : Field.absoluteGaloisGroup K) (x : AbsoluteMuP K p) :
-    (absoluteMuPActionAddHom K p sigma x).toMul.1 =
-    (absoluteGaloisGroupContinuousMulEquiv K sigma) • x.toMul.1 :=
+    (absoluteMuPActionAddHom K p sigma x).toMul.val =
+    (absoluteGaloisGroupContinuousMulEquiv K sigma) • x.toMul.val :=
   absoluteMuNActionAddHom_apply_coe K p sigma x
 
 /-- The prime specialization of `absoluteMuNActionContinuousLinearMap`. -/
@@ -106,7 +106,7 @@ def absoluteKummerMuPRootCocycle (a : Kˣ)
 @[simp]
 theorem absoluteKummerMuPRootCocycle_apply_coe
     (a : Kˣ) (sigma : Field.absoluteGaloisGroup K) :
-    (absoluteKummerMuPRootCocycle K p a sigma).toMul.1 =
+    (absoluteKummerMuPRootCocycle K p a sigma).toMul.val =
       absoluteGaloisGroupContinuousMulEquiv K sigma •
           absoluteKummerChosenRoot K p a /
         absoluteKummerChosenRoot K p a :=
@@ -145,7 +145,7 @@ def absoluteKummerMuPHomogeneousOneCochain (a : Kˣ) :
 @[simp]
 theorem absoluteKummerMuPHomogeneousOneCochain_apply
     (a : Kˣ) (g h : Field.absoluteGaloisGroup K) :
-    (absoluteKummerMuPHomogeneousOneCochain K p a).1 g h =
+    (absoluteKummerMuPHomogeneousOneCochain K p a).val g h =
       absoluteKummerMuPRootCocycle K p a h -
         absoluteKummerMuPRootCocycle K p a g :=
   absoluteKummerMuNHomogeneousOneCochain_apply K (primePNat p) a g h
@@ -153,7 +153,7 @@ theorem absoluteKummerMuPHomogeneousOneCochain_apply
 /-- The prime specialization of `absoluteKummerMuNHomogeneousOneCochain_eq_action`. -/
 theorem absoluteKummerMuPHomogeneousOneCochain_eq_action
     (a : Kˣ) (g h : Field.absoluteGaloisGroup K) :
-    (absoluteKummerMuPHomogeneousOneCochain K p a).1 g h =
+    (absoluteKummerMuPHomogeneousOneCochain K p a).val g h =
       absoluteMuPActionContinuousLinearMap K p g
         (absoluteKummerMuPRootCocycle K p a (g⁻¹ * h)) :=
   absoluteKummerMuNHomogeneousOneCochain_eq_action K (primePNat p) a g h

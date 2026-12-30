@@ -124,7 +124,7 @@ noncomputable def laurentSeriesCoefficientCoord
       by_contra hnot
       have hxzero : x.coeff m = 0 :=
         HahnSeries.coeff_eq_zero_of_lt_order (not_le.mp hnot)
-      exact hm (by simp [hxzero]))
+      exact hm (by simp only [hxzero, map_zero, FunLike.coe_zero, Pi.zero_apply]))
 
 /-- A Laurent coordinate series records the corresponding basis coordinate coefficientwise. -/
 @[simp]
@@ -199,11 +199,8 @@ theorem laurentSeriesCoefficientBasis_span
           ∑ i : ι, algebraMap k l (b.repr (x.coeff m) i) * b i := by
         apply Finset.sum_congr rfl
         intro i _
-        change
-          ((HahnSeries.map (coord i) (algebraMap k l)) *
-            (HahnSeries.C (Γ := ℤ) (b i) : l⸨X⸩)).coeff m = _
-        rw [mul_comm]
-        simp [coord, mul_comm]
+        exact HahnSeries.coeff_mul_single_zero
+          (x := HahnSeries.map (coord i) (algebraMap k l)) (r := b i) (a := m)
       _ = x.coeff m := by
         simpa [Algebra.smul_def] using b.sum_repr (x.coeff m)
   rw [← hsum]
@@ -284,9 +281,7 @@ noncomputable def laurentSeriesCoefficientAlgEquiv
     [Field k] [Field l] [Algebra k l]
     (e : l ≃ₐ[k] l) : l⸨X⸩ ≃ₐ[k⸨X⸩] l⸨X⸩ := by
   letI : Algebra k⸨X⸩ l⸨X⸩ := laurentSeriesCoefficientAlgebra
-  refine
-    { laurentSeriesCoefficientRingEquiv e.toRingEquiv with
-      commutes' := ?_ }
+  refine AlgEquiv.ofCommutes (e := laurentSeriesCoefficientRingEquiv e.toRingEquiv) ?_
   intro x
   change laurentSeriesCoefficientMap e.toRingHom
       (laurentSeriesCoefficientMap (algebraMap k l) x) =
@@ -427,8 +422,8 @@ theorem equalCharacteristicLaurentFrobenius_coeff
     (equalCharacteristicLaurentFrobenius (k := k) (l := l) x).coeff m =
       (x.coeff m) ^ Nat.card k := by
   let : Fintype k := Fintype.ofFinite k
-  simp [equalCharacteristicLaurentFrobenius,
-    Nat.card_eq_fintype_card]
+  simp only [equalCharacteristicLaurentFrobenius, laurentSeriesCoefficientAlgEquiv_coeff,
+    FiniteField.frobeniusAlgEquivOfAlgebraic_apply, Nat.card_eq_fintype_card]
 
 /-- Laurent Frobenius fixes the Laurent uniformizer. -/
 @[simp]
@@ -526,15 +521,8 @@ degree. -/
 theorem equalCharacteristicFiniteUnramifiedExtension_finrank :
     Module.finrank k⸨X⸩
       (equalCharacteristicFiniteUnramifiedExtension k p n) = n := by
-  calc
-    Module.finrank k⸨X⸩
-        (equalCharacteristicFiniteUnramifiedExtension k p n) =
-        Module.finrank k⸨X⸩ (FiniteField.Extension k p n)⸨X⸩ :=
-      (equalCharacteristicFiniteUnramifiedExtensionAlgEquivLaurentSeries
-        k p n).toLinearEquiv.finrank_eq
-    _ = Module.finrank k (FiniteField.Extension k p n) :=
-      laurentSeriesCoefficient_finrank
-    _ = n := FiniteField.finrank_extension k p n
+  change Module.finrank k⸨X⸩ (FiniteField.Extension k p n)⸨X⸩ = n
+  exact laurentSeriesCoefficient_finrank.trans (FiniteField.finrank_extension k p n)
 
 /-- The chosen finite unramified Laurent-series extension is Galois. -/
 theorem equalCharacteristicFiniteUnramifiedExtension_isGalois :

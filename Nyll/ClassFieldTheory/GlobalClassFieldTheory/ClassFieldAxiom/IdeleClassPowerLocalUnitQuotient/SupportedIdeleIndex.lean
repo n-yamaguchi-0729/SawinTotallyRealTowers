@@ -57,7 +57,7 @@ theorem card_supportedIdeleQuotient_eq_localPowerIndexProduct
         ∏ v : ↥S,
           (n : ℕ) *
             ((n : ℕ) *
-              finitePlaceNthPowerDefect (K := K) n v.1) := by
+              finitePlaceNthPowerDefect (K := K) n v.val) := by
   classical
   rw [
     card_supportedIdeleQuotient_eq_localPowerClasses
@@ -73,7 +73,7 @@ theorem card_supportedIdeleQuotient_eq_localPowerIndexProduct
     intro v _
     exact
       card_finitePlace_nthPowerQuotient_eq_defect
-        (K := K) n hmu v.1
+        (K := K) n hmu v.val
 
 /-- The finite-place product-formula calculation, stated directly for
 the prime-ideal factors of the principal ideal `(n)`.
@@ -88,29 +88,23 @@ theorem prod_absNorm_maxPowDividing_natCast
           v ∈ S) :
     (∏ v : ↥S,
         Ideal.absNorm
-          (v.1.maxPowDividing
+          (v.val.maxPowDividing
             (Ideal.span {((n : ℕ) : 𝓞 K)}))) =
       (n : ℕ) ^ Module.finrank ℚ K := by
   classical
   let I : Ideal (𝓞 K) :=
     Ideal.span {((n : ℕ) : 𝓞 K)}
   have hI : I ≠ 0 := by
-    simp [I, n.ne_zero]
+    simp only [Submodule.zero_eq_bot, ne_eq, Submodule.span_eq_bot, Set.mem_singleton_iff,
+      forall_eq, Nat.cast_eq_zero, n.ne_zero, not_false_eq_true, I]
   let f : HeightOneSpectrum (𝓞 K) → ℕ :=
     fun v => Ideal.absNorm (v.maxPowDividing I)
   have hsupport : Function.mulSupport f ⊆ (S : Set _) := by
     intro v hv
     apply hS v
-    have hcount :
-        (Associates.mk v.asIdeal).count
-            (Associates.mk I).factors ≠ 0 := by
-      intro hzero
-      apply hv
-      simp [f, IsDedekindDomain.HeightOneSpectrum.maxPowDividing,
-        hzero]
-    exact
-      (Associates.count_ne_zero_iff_dvd
-        hI v.irreducible).mp hcount
+    apply UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors
+    apply (HeightOneSpectrum.maxPowDividing_ne_one_iff v).mp
+    exact fun h => hv (show f v = 1 from (congrArg Ideal.absNorm h).trans (map_one _))
   have hmap :
       Ideal.absNorm
           (∏ᶠ v : HeightOneSpectrum (𝓞 K),
@@ -118,11 +112,11 @@ theorem prod_absNorm_maxPowDividing_natCast
         ∏ᶠ v : HeightOneSpectrum (𝓞 K),
           Ideal.absNorm (v.maxPowDividing I) :=
     Ideal.absNorm.map_finprod
-      (Ideal.hasFiniteMulSupport hI)
+      (Ideal.hasFiniteMulSupport I)
   calc
     (∏ v : ↥S,
         Ideal.absNorm
-          (v.1.maxPowDividing
+          (v.val.maxPowDividing
             (Ideal.span {((n : ℕ) : 𝓞 K)}))) =
         ∏ v ∈ S, f v := by
       simpa [f, I] using Finset.prod_coe_sort S f
@@ -153,22 +147,22 @@ theorem prod_finitePlaceNthPowerDefect
           v ∈ S) :
     (∏ v : ↥S,
         finitePlaceNthPowerDefect
-          (K := K) n v.1) =
+          (K := K) n v.val) =
       (n : ℕ) ^ Module.finrank ℚ K := by
   calc
     (∏ v : ↥S,
         finitePlaceNthPowerDefect
-          (K := K) n v.1) =
+          (K := K) n v.val) =
         ∏ v : ↥S,
           Ideal.absNorm
-            (v.1.maxPowDividing
+            (v.val.maxPowDividing
               (Ideal.span
                 {((n : ℕ) : 𝓞 K)})) := by
       apply Finset.prod_congr rfl
       intro v _
       exact
         finitePlaceNthPowerDefect_eq_absNorm_maxPowDividing
-          (K := K) n v.1
+          (K := K) n v.val
     _ = _ :=
       prod_absNorm_maxPowDividing_natCast
         (K := K) n S hS
@@ -190,22 +184,23 @@ theorem prod_infinitePlace_nthPowerIndex
     simp only [hn, and_true]
     have hr :
         (∏ w : {w : InfinitePlace K // w.IsReal},
-            if w.1.IsReal then 2 else 1) =
+            if w.val.IsReal then 2 else 1) =
           ∏ _w : {w : InfinitePlace K // w.IsReal}, 2 := by
       apply Finset.prod_congr rfl
       intro w _
-      rw [ite_eq_left w.2]
+      rw [ite_eq_left w.property]
     have hc :
         (∏ w : {w : InfinitePlace K // w.IsComplex},
-            if w.1.IsReal then 2 else 1) =
+            if w.val.IsReal then 2 else 1) =
           ∏ _w : {w : InfinitePlace K // w.IsComplex}, 1 := by
       apply Finset.prod_congr rfl
       intro w _
       rw [ite_eq_right
-        (InfinitePlace.not_isReal_iff_isComplex.mpr w.2)]
+        (InfinitePlace.not_isReal_iff_isComplex.mpr w.property)]
     rw [hr, hc]
-    simp [InfinitePlace.nrRealPlaces]
-  · simp [hn]
+    simp only [Finset.prod_const, Finset.card_univ, one_pow, mul_one,
+      InfinitePlace.nrRealPlaces]
+  · simp only [hn, and_false, ↓reduceIte, Finset.prod_const_one]
 
 open scoped Classical in
 /-- The archimedean signature calculation used together with the finite
@@ -292,7 +287,7 @@ theorem card_supportedIdeleQuotient_eq_power_two_totalPlaceCard
           (n : ℕ) *
             ((n : ℕ) *
               finitePlaceNthPowerDefect
-                (K := K) n v.1)) =
+                (K := K) n v.val)) =
         (n : ℕ) ^ (2 * S.card) *
           (n : ℕ) ^ Module.finrank ℚ K := by
     calc
@@ -300,11 +295,11 @@ theorem card_supportedIdeleQuotient_eq_power_two_totalPlaceCard
           (n : ℕ) *
             ((n : ℕ) *
               finitePlaceNthPowerDefect
-                (K := K) n v.1)) =
+                (K := K) n v.val)) =
           ∏ v : ↥S,
             (n : ℕ) ^ 2 *
               finitePlaceNthPowerDefect
-                (K := K) n v.1 := by
+                (K := K) n v.val := by
         apply Finset.prod_congr rfl
         intro v _
         ring
@@ -312,13 +307,13 @@ theorem card_supportedIdeleQuotient_eq_power_two_totalPlaceCard
           (∏ _v : ↥S, (n : ℕ) ^ 2) *
             ∏ v : ↥S,
               finitePlaceNthPowerDefect
-                (K := K) n v.1 := by
+                (K := K) n v.val := by
         rw [Finset.prod_mul_distrib]
       _ = _ := by
         rw [
           prod_finitePlaceNthPowerDefect
             (K := K) n S hS]
-        simp [pow_mul]
+        simp only [Finset.univ_eq_attach, Finset.prod_const, Finset.card_attach, pow_mul]
   rw [
     card_supportedIdeleQuotient_eq_localPowerIndexProduct
       (K := K) n hmu S T,

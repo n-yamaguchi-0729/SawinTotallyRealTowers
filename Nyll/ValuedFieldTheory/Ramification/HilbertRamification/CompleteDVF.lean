@@ -109,7 +109,7 @@ private theorem inv_smul_valuationSubring_eq
     change target.valuation (sigma z) ≤ 1 ↔
       z ∈ sigma⁻¹ • target.valuation.valuationSubring
     rw [_root_.ValuationSubring.mem_inv_pointwise_smul_iff]
-    simp [AlgEquiv.smul_def, _root_.Valuation.mem_valuationSubring_iff]
+    simp only [AlgEquiv.smul_def, Valuation.mem_valuationSubring_iff]
   exact hComap.symm.trans hSubring.symm
 
 /-- Every automorphism of a finite separable extension of complete DVFs
@@ -119,12 +119,8 @@ theorem automorphism_stabilizes_valuationSubring
     (sigma : L ≃ₐ[K] L) :
     sigma • target.valuation.valuationSubring =
       target.valuation.valuationSubring := by
-  have hinv := inv_smul_valuationSubring_eq
-    (base := base) (target := target) sigma
-  calc
-    sigma • target.valuation.valuationSubring =
-        sigma • (sigma⁻¹ • target.valuation.valuationSubring) := by rw [hinv]
-    _ = target.valuation.valuationSubring := by simp [smul_smul]
+  simpa only [inv_inv] using
+    inv_smul_valuationSubring_eq (base := base) (target := target) sigma⁻¹
 
 /-- For a finite separable extension of complete DVFs, the full automorphism
 group is canonically the decomposition group of the target valuation ring. -/
@@ -162,8 +158,8 @@ def decompositionResidueAction :
         target.valuation.valuationSubring →*
       (target.residueField ≃ₐ[base.residueField] target.residueField) where
   toFun sigma :=
-    { ValuationSubring.residueAction K target.valuation.valuationSubring sigma with
-      commutes' := by
+    AlgEquiv.ofCommutes (ValuationSubring.residueAction K target.valuation.valuationSubring sigma)
+      (by
         intro z
         obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective z
         change
@@ -189,7 +185,7 @@ def decompositionResidueAction :
         change
           (sigma : L ≃ₐ[K] L) (algebraMap K L (a : K)) =
             algebraMap K L (a : K)
-        exact (sigma : L ≃ₐ[K] L).commutes (a : K) }
+        exact (sigma : L ≃ₐ[K] L).commutes (a : K))
   map_one' := by
     apply AlgEquiv.ext
     intro z
@@ -459,7 +455,7 @@ theorem residueAction_surjective_of_isGalois
   rcases Ideal.Quotient.stabilizerHom_surjective
       (G := L ≃ₐ[K] L) base.maximalIdeal target.maximalIdeal rho with
     ⟨sigma, hsigma⟩
-  refine ⟨sigma.1, ?_⟩
+  refine ⟨sigma.val, ?_⟩
   rw [← hsigma]
   apply AlgEquiv.ext
   intro z

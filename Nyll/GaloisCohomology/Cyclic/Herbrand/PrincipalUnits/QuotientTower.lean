@@ -211,7 +211,7 @@ theorem integerUnitsSuccMap_comp_principalUnitsSuccQuot
     integerUnitsModPrincipalUnitsSuccMap_mk]
   change integerUnitsPrincipalQuotMk K n (u : 𝒪[K]ˣ) = 1
   rw [integerUnitsPrincipalQuotMk_eq_one_iff]
-  exact u.2
+  exact u.property
 
 /-- Exactness of `U_K^n/U_K^(n+1) → 𝒪_Kˣ/U_K^(n+1) → 𝒪_Kˣ/U_K^n`
 at the middle finite-filtration quotient. -/

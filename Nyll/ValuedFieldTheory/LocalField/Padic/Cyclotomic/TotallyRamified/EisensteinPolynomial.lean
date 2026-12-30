@@ -60,7 +60,8 @@ theorem padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt_eq_map
     padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt p k =
       (((cyclotomic (p ^ (k + 1)) ℤ).comp (X + 1)).map
         (algebraMap ℤ ℤ_[p])) := by
-  simp [padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt, Polynomial.map_comp]
+  simp only [padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt, algebraMap_int_eq, map_comp,
+    map_cyclotomic, Polynomial.map_add, map_X, Polynomial.map_one]
 
 /-- The translated cyclotomic polynomial remains Eisenstein after
 completion from `ℤ` to `ℤ_[p]`. -/
@@ -70,8 +71,8 @@ theorem padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt_isEisensteinAt
       (Ideal.span ({(p : ℤ_[p])} : Set ℤ_[p])) := by
   let F : ℤ[X] := (cyclotomic (p ^ (k + 1)) ℤ).comp (X + 1)
   let G : ℤ_[p][X] := padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt p k
-  have hF : F.IsEisensteinAt (Ideal.span ({(p : ℤ)} : Set ℤ)) := by
-    simpa [F] using cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt p k
+  have hF : F.IsEisensteinAt (Ideal.span ({(p : ℤ)} : Set ℤ)) :=
+    cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt p k
   have hGmonic : G.Monic := by
     dsimp [G, padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt]
     exact (cyclotomic.monic _ ℤ_[p]).comp_X_add_C 1
@@ -92,7 +93,8 @@ theorem padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt_isEisensteinAt
     rw [padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt_eq_map, coeff_map]
     obtain ⟨a, ha⟩ := hmemF
     refine ⟨(a : ℤ_[p]), ?_⟩
-    simpa [F] using congrArg (algebraMap ℤ ℤ_[p]) ha
+    simpa only [F, algebraMap_int_eq, eq_intCast, Int.cast_mul, Int.cast_natCast] using
+      congrArg (algebraMap ℤ ℤ_[p]) ha
   · rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
     intro hdiv
     change (p : ℤ_[p]) ^ 2 ∣
@@ -131,8 +133,8 @@ theorem padicCyclotomicTotallyRamifiedShiftedCyclotomicPadic_irreducible
   have hGmonic : G.Monic := (cyclotomic.monic _ ℤ_[p]).comp_X_add_C 1
   have hmap : Irreducible (G.map (algebraMap ℤ_[p] ℚ_[p])) :=
     hGmonic.irreducible_iff_irreducible_map_fraction_map.mp hG
-  simpa [G, padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt,
-    Polynomial.map_comp] using hmap
+  simpa only [G, padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt, map_comp,
+    map_cyclotomic, Polynomial.map_add, map_X, Polynomial.map_one] using hmap
 
 /-- The prime-power cyclotomic polynomial is irreducible over `ℚ_[p]`.
 This supplies the local irreducibility input for the ramification analysis. -/
@@ -140,11 +142,12 @@ theorem padicCyclotomicPolynomial_irreducible_prime_pow_succ
     (p k : ℕ) [Fact p.Prime] :
     Irreducible (cyclotomic (p ^ (k + 1)) ℚ_[p]) := by
   let F : ℚ_[p][X] := cyclotomic (p ^ (k + 1)) ℚ_[p]
-  have hs : Irreducible (F.comp (X + 1)) := by
-    simpa [F] using padicCyclotomicTotallyRamifiedShiftedCyclotomicPadic_irreducible p k
+  have hs : Irreducible (F.comp (X + 1)) :=
+    padicCyclotomicTotallyRamifiedShiftedCyclotomicPadic_irreducible p k
   have hb := hs.map (Polynomial.algEquivAevalXAddC (-1 : ℚ_[p]))
   rw [Polynomial.algEquivAevalXAddC_apply, ← comp_eq_aeval] at hb
-  simpa [F, comp_assoc] using hb
+  simpa only [F, map_neg, map_one, comp_assoc, add_comp, X_comp, one_comp,
+    neg_add_cancel_right, comp_X] using hb
 
 section CyclotomicExtension
 
@@ -199,7 +202,7 @@ theorem padicCyclotomic_finrank_eq_prime_sub_one_mul_pow
     Module.finrank ℚ_[p] L = (p - 1) * p ^ k := by
   rw [padicCyclotomicTotallyRamified_finrank_eq_totient ζ hζ hgen,
     Nat.totient_prime_pow (Fact.out : Nat.Prime p) (Nat.succ_pos k)]
-  simp [Nat.mul_comm]
+  simp only [Nat.succ_eq_add_one, add_tsub_cancel_right, Nat.mul_comm]
 
 /-- the totally ramified cyclotomic theorem(ii): the full Galois group is the unit group modulo
 `p ^ (k + 1)`. -/
@@ -221,12 +224,12 @@ theorem padicCyclotomic_norm_one_sub_primitiveRoot_eq_prime
     Algebra.norm ℚ_[p] (1 - ζ) = (p : ℚ_[p]) := by
   let n := p ^ (k + 1)
   let : NeZero n := ⟨pow_ne_zero _ (Fact.out : Nat.Prime p).ne_zero⟩
-  let : IsCyclotomicExtension {n} ℚ_[p] L := by
-    simpa [n] using padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top ζ hζ hgen
+  let : IsCyclotomicExtension {n} ℚ_[p] L :=
+    padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top ζ hζ hgen
   let : FiniteDimensional ℚ_[p] L :=
     IsCyclotomicExtension.finiteDimensional {n} ℚ_[p] L
-  have hirr : Irreducible (cyclotomic n ℚ_[p]) := by
-    simpa [n] using padicCyclotomicPolynomial_irreducible_prime_pow_succ p k
+  have hirr : Irreducible (cyclotomic n ℚ_[p]) :=
+    padicCyclotomicPolynomial_irreducible_prime_pow_succ p k
   by_cases hn : n = 2
   · have hp_dvd_two : p ∣ 2 := by
       rw [← hn]
@@ -234,7 +237,7 @@ theorem padicCyclotomic_norm_one_sub_primitiveRoot_eq_prime
     have hp2 : p = 2 :=
       ((Nat.dvd_prime Nat.prime_two).mp hp_dvd_two).resolve_left
         (Fact.out : Nat.Prime p).ne_one
-    have hζ2 : IsPrimitiveRoot ζ 2 := by simpa [n, hn] using hζ
+    have hζ2 : IsPrimitiveRoot ζ 2 := by simpa only [n, hn] using hζ
     have hfinrank : Module.finrank ℚ_[p] L = 1 := by
       calc
         Module.finrank ℚ_[p] L = Nat.totient (p ^ (k + 1)) :=
@@ -246,22 +249,16 @@ theorem padicCyclotomic_norm_one_sub_primitiveRoot_eq_prime
         calc
           1 - (-1 : L) = (2 : L) := by norm_num
           _ = algebraMap ℚ_[p] L (2 : ℚ_[p]) := by
-            simpa using (map_natCast (algebraMap ℚ_[p] L) 2).symm,
+            simpa only [Nat.cast_ofNat] using (map_natCast (algebraMap ℚ_[p] L) 2).symm,
       Algebra.norm_algebraMap, hfinrank, pow_one]
     exact_mod_cast hp2.symm
-  · have hprimePow : IsPrimePow n := by
-      simpa [n] using
-        (show IsPrimePow (p ^ (k + 1)) from
-          (show IsPrimePow p from (Fact.out : Nat.Prime p).isPrimePow).pow
-            (Nat.succ_ne_zero k))
+  · have hprimePow : IsPrimePow n :=
+      (Fact.out : Nat.Prime p).isPrimePow.pow (Nat.succ_ne_zero k)
     have hsub : Algebra.norm ℚ_[p] (ζ - 1) = (p : ℚ_[p]) := by
       rw [hζ.sub_one_norm_isPrimePow hprimePow hirr hn,
-        show n.minFac = p by
-          simpa [n] using
-            (Fact.out : Nat.Prime p).pow_minFac (Nat.succ_ne_zero k)]
-    have hn_ge_two : 2 ≤ n := by
-      exact le_trans (Fact.out : Nat.Prime p).two_le
-        (by simpa [n] using Nat.le_pow (a := p) (Nat.succ_pos k))
+        show n.minFac = p from (Fact.out : Nat.Prime p).pow_minFac (Nat.succ_ne_zero k)]
+    have hn_ge_two : 2 ≤ n :=
+      (Fact.out : Nat.Prime p).two_le.trans (Nat.le_pow (a := p) (Nat.succ_pos k))
     have hn_gt_two : 2 < n := lt_of_le_of_ne hn_ge_two (Ne.symm hn)
     have heven : Even (Module.finrank ℚ_[p] L) := by
       rw [padicCyclotomicTotallyRamified_finrank_eq_totient ζ hζ hgen]
@@ -278,7 +275,7 @@ theorem padicCyclotomicTotallyRamified_primitiveRoot_isIntegral_padicInt
     IsIntegral ℤ_[p] ζ := by
   refine ⟨X ^ (p ^ (k + 1)) - 1,
     monic_X_pow_sub_C 1 (pow_ne_zero _ (Fact.out : Nat.Prime p).ne_zero), ?_⟩
-  simp [hζ.pow_eq_one]
+  simp only [eval₂_sub, eval₂_X_pow, hζ.pow_eq_one, eval₂_one, sub_self]
 
 /-- The p-adic-integer minimal polynomial of `ζ - 1` is the Eisenstein
 translate `Φ_{p^(k+1)}(X+1)`. -/
@@ -289,17 +286,18 @@ theorem padicCyclotomicTotallyRamified_minpoly_sub_one_padicInt
       padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt p k := by
   let n := p ^ (k + 1)
   let : NeZero n := ⟨pow_ne_zero _ (Fact.out : Nat.Prime p).ne_zero⟩
-  let : IsCyclotomicExtension {n} ℚ_[p] L := by
-    simpa [n] using padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top ζ hζ hgen
-  have hirr : Irreducible (cyclotomic n ℚ_[p]) := by
-    simpa [n] using padicCyclotomicPolynomial_irreducible_prime_pow_succ p k
+  let : IsCyclotomicExtension {n} ℚ_[p] L :=
+    padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top ζ hζ hgen
+  have hirr : Irreducible (cyclotomic n ℚ_[p]) :=
+    padicCyclotomicPolynomial_irreducible_prime_pow_succ p k
   have hint : IsIntegral ℤ_[p] (ζ - 1) :=
     (padicCyclotomicTotallyRamified_primitiveRoot_isIntegral_padicInt ζ hζ).sub isIntegral_one
   apply Polynomial.map_injective (algebraMap ℤ_[p] ℚ_[p])
     (FaithfulSMul.algebraMap_injective ℤ_[p] ℚ_[p])
   rw [← minpoly.isIntegrallyClosed_eq_field_fractions' ℚ_[p] hint,
     hζ.minpoly_sub_one_eq_cyclotomic_comp hirr]
-  simp [padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt, Polynomial.map_comp]
+  simp only [padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt, map_comp, map_cyclotomic,
+    Polynomial.map_add, map_X, Polynomial.map_one]
 
 end CyclotomicExtension
 

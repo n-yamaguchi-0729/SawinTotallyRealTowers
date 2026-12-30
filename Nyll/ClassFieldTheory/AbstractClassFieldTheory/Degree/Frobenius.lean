@@ -55,16 +55,16 @@ theorem fieldImageAdd_eq_mulNat_range (D : DegreeData G)
 def restrictedDegreeInMulNatRange (D : DegreeData G)
     (K : FiniteResidueAbstractField D) (k : K.field.toSubgroup) :
     (zHatMulNat (K.residueDegree : ℕ)).toAddMonoidHom.range := by
-  refine ⟨(D.degree k.1).toAdd, ?_⟩
+  refine ⟨(D.degree k.val).toAdd, ?_⟩
   rw [← D.fieldImageAdd_eq_mulNat_range K]
-  change D.degree k.1 ∈ D.fieldImage K.field
+  change D.degree k.val ∈ D.fieldImage K.field
   exact ⟨k, rfl⟩
 
 /-- The restricted degree in the natural-multiple range has the original additive value. -/
 @[simp]
 theorem restrictedDegreeInMulNatRange_coe (D : DegreeData G)
     (K : FiniteResidueAbstractField D) (k : K.toSubgroup) :
-    (D.restrictedDegreeInMulNatRange K k).1 = (D.degree k.1).toAdd :=
+    (D.restrictedDegreeInMulNatRange K k).val = (D.degree k.val).toAdd :=
   rfl
 
 /-- The normalized degree map `d_K = (1 / f_K)d`. -/
@@ -94,14 +94,14 @@ def normalizedDegree (D : DegreeData G) (K : FiniteResidueAbstractField D) :
           D.restrictedDegreeInMulNatRange K y by
       apply Subtype.ext
       exact congrArg Multiplicative.toAdd
-        (map_mul D.degree x.1 y.1)]
+        (map_mul D.degree x.val y.val)]
     exact map_add (zHatDivide (K.residueDegree : ℕ) K.residueDegree.property) _ _
   continuous_toFun := by
     apply (map_continuous
       (zHatDivide (K.residueDegree : ℕ) K.residueDegree.property)).comp
     exact Continuous.subtype_mk
       (D.restrictedDegree K.field).continuous_toFun
-      (fun k => (D.restrictedDegreeInMulNatRange K k).2)
+      (fun k => (D.restrictedDegreeInMulNatRange K k).property)
 
 /-- The additive coordinate of normalized degree is obtained by dividing by the residue degree. -/
 @[simp]
@@ -116,7 +116,7 @@ theorem normalizedDegree_apply_toAdd (D : DegreeData G)
 theorem residueDegree_nsmul_normalizedDegree (D : DegreeData G)
     (K : FiniteResidueAbstractField D) (k : K.field.toSubgroup) :
     (K.residueDegree : ℕ) • (D.normalizedDegree K k).toAdd =
-      (D.degree k.1).toAdd := by
+      (D.degree k.val).toAdd := by
   exact zHatMulNat_zHatDivide (K.residueDegree : ℕ) K.residueDegree.property
     (D.restrictedDegreeInMulNatRange K k)
 
@@ -148,7 +148,7 @@ theorem normalizedDegree_ker (D : DegreeData G)
   ext k
   constructor
   · intro hk
-    change D.degree k.1 = 1
+    change D.degree k.val = 1
     apply Multiplicative.ext
     rw [← D.residueDegree_nsmul_normalizedDegree K k]
     change (K.residueDegree : ℕ) • (D.normalizedDegree K k).toAdd = 0
@@ -160,7 +160,7 @@ theorem normalizedDegree_ker (D : DegreeData G)
     change (K.residueDegree : ℕ) • (D.normalizedDegree K k).toAdd =
       (K.residueDegree : ℕ) • (1 : ZHatMul).toAdd
     rw [D.residueDegree_nsmul_normalizedDegree K k]
-    rw [show D.degree k.1 = 1 from hk]
+    rw [show D.degree k.val = 1 from hk]
     simp only [toAdd_one, nsmul_zero]
 
 /-- Inertia lies in the kernel of the normalized degree map. -/
@@ -180,7 +180,7 @@ def maximalUnramifiedDegreeEquiv (D : DegreeData G)
   apply MulEquiv.ofBijective dquot
   constructor
   · intro x y hxy
-    refine Quotient.inductionOn₂' x y ?_ hxy
+    refine Quotient.inductionOn₂ x y ?_ hxy
     intro a b hab
     apply QuotientGroup.eq.mpr
     change a⁻¹ * b ∈ D.fieldInertiaWithin K.field
@@ -275,7 +275,7 @@ theorem frobeniusRestrictionNaturality_normalizedDegree (D : DegreeData G)
       ((E.residueDegree : ℕ) •
         (D.normalizedDegree E.field l).toAdd)
   rw [D.residueDegree_nsmul_normalizedDegree E.base]
-  change (D.degree l.1).toAdd = _
+  change (D.degree l.val).toAdd = _
   rw [smul_smul, Nat.mul_comm (E.base.residueDegree : ℕ),
     E.residueDegree_mul_absoluteResidueDegree D,
     D.residueDegree_nsmul_normalizedDegree E.field]
@@ -315,7 +315,7 @@ theorem frobeniusRestrictionNaturality_quotient_square (D : DegreeData G)
       (D.maximalUnramifiedRestriction E.below σ)).toAdd =
       (E.residueDegree : ℕ) •
         (D.maximalUnramifiedDegreeEquiv E.field σ).toAdd := by
-  refine Quotient.inductionOn' σ ?_
+  refine Quotient.inductionOn σ ?_
   intro l
   simpa using D.frobeniusRestrictionNaturality_normalizedDegree E l
 

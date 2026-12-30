@@ -46,17 +46,14 @@ theorem shrinkSeparableClosure_isSepClosure :
       shrinkSeparableClosureAlgebra K
     IsSepClosure (Shrink.{0} K) (SeparableClosure K) := by
   intro sharedOwner1 sharedOwner2
-  have hAlg (a : Shrink.{0} K) :
-      algebraMap (Shrink.{0} K) (SeparableClosure K) a =
-        algebraMap K (SeparableClosure K) (Shrink.ringEquiv K a) := by
-    rfl
   have hcomp :
       (algebraMap (Shrink.{0} K) (SeparableClosure K)).comp
         (Shrink.ringEquiv K).symm.toRingHom =
       (RingEquiv.refl (SeparableClosure K)).toRingHom.comp
         (algebraMap K (SeparableClosure K)) := by
-    ext x
-    simp [hAlg]
+    apply RingHom.ext
+    intro x
+    exact congrArg (algebraMap K (SeparableClosure K)) ((Shrink.ringEquiv K).apply_symm_apply x)
   exact ⟨IsSepClosure.sep_closed K,
     Algebra.IsSeparable.of_equiv_equiv
       (Shrink.ringEquiv K).symm

@@ -76,7 +76,7 @@ theorem chosenNormalBasisPrincipalUnitSuccQuotToLatticeSuccQuotHom_injective
         (chosenNormalBasisPrincipalUnitSuccQuotMk (L := L) hV u) = 1 at hu
     rw [chosenNormalBasisPrincipalUnitSuccQuotToLatticeSuccQuotHom_mk] at hu
     have hu_n : (u : 𝒪[L]ˣ) ∈ chosenNormalBasisPrincipalUnitSet K L n := by
-      exact hVn ▸ u.2
+      exact hVn ▸ u.property
     have hzero :
         chosenNormalBasisPrincipalUnitLatticeClass K L n (u : 𝒪[L]ˣ) hu_n = 0 := by
       have h := congrArg
@@ -131,7 +131,7 @@ theorem chosenNormalBasisPrincipalUnitSuccQuotToLatticeSuccQuotHom_surjective_of
           Multiplicative.ofAdd yadd)
     yadd ?_
   intro x
-  have hxmax : (x : L) ∈ maximalIdealFieldSubmodule K L := hle x.2
+  have hxmax : (x : L) ∈ maximalIdealFieldSubmodule K L := hle x.property
   rcases (mem_maximalIdealFieldSubmodule_iff
       (K := K) (L := L) (x : L)).1 hxmax with ⟨a, ha, hax⟩
   have ha_pow : a ∈ (𝓂[L] ^ (1 : Nat) : Ideal 𝒪[L]) := by
@@ -147,7 +147,7 @@ theorem chosenNormalBasisPrincipalUnitSuccQuotToLatticeSuccQuotHom_surjective_of
     simpa using hax
   have hu_set : u ∈ chosenNormalBasisPrincipalUnitSet K L n := by
     rw [mem_chosenNormalBasisPrincipalUnitSet_iff, hu_sub_one]
-    exact x.2
+    exact x.property
   have huVn : u ∈ Vn := by
     change u ∈ (Vn : Set 𝒪[L]ˣ)
     rw [hVn]
@@ -216,7 +216,7 @@ theorem chosenNormalBasisPrincipalUnitSuccQuotMulEquivLatticeSuccQuot_mk
         (chosenNormalBasisPrincipalUnitSuccQuotMk (L := L) hV u) =
       Multiplicative.ofAdd
         (chosenNormalBasisPrincipalUnitLatticeClass K L n (u : 𝒪[L]ˣ)
-          (by exact hVn ▸ u.2)) :=
+          (by exact hVn ▸ u.property)) :=
   rfl
 
 /-- Existential high-degree boundary used in the proof of the local class-field-axiom theorem:
@@ -237,7 +237,7 @@ theorem exists_chosenNormalBasisPrincipalUnitSuccQuotMulEquivLatticeSuccQuot
                     Φ (chosenNormalBasisPrincipalUnitSuccQuotMk (L := L) hV u) =
                       Multiplicative.ofAdd
                         (chosenNormalBasisPrincipalUnitLatticeClass K L n
-                          (u : 𝒪[L]ˣ) (by exact hVn ▸ u.2)) := by
+                          (u : 𝒪[L]ˣ) (by exact hVn ▸ u.property)) := by
   rcases exists_chosenNormalBasisPrincipalUnitSubgroupSuccPair
       (K := K) (L := L) with ⟨c₁, hc₁⟩
   rcases exists_chosenNormalBasisPrincipalUnitSet_mul_error_mem_succ

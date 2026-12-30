@@ -107,7 +107,7 @@ def galoisSubextensionOfConjugateStableAbelianTower
     (L : FiniteAbelianSubextension K)
     (M : FiniteAbelianSubextension L.field)
     (hstable : ∀ s : K.toSubgroup,
-      conjugateClosedSubgroup M.field s.1 = M.field) :
+      conjugateClosedSubgroup M.field s.val = M.field) :
     FiniteGaloisSubextension K where
   field := M.field
   below := M.below.trans L.below
@@ -143,7 +143,7 @@ theorem galoisSubextensionOfConjugateStableAbelianTower_field
     (L : FiniteAbelianSubextension K)
     (M : FiniteAbelianSubextension L.field)
     (hstable : ∀ s : K.toSubgroup,
-      conjugateClosedSubgroup M.field s.1 = M.field) :
+      conjugateClosedSubgroup M.field s.val = M.field) :
     (galoisSubextensionOfConjugateStableAbelianTower
       L M hstable).field = M.field :=
   rfl

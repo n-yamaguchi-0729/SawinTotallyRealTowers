@@ -108,7 +108,7 @@ theorem maximalLocalArtin_restrict_chosenSimpleKummer
     maximalKummerRadicalExtension_finiteDimensional K n hnK hmu
   let : IsAbelianGalois K F :=
     kummerRadicalExtension_isAbelianGalois
-      (K := K) (Omega := SeparableClosure K) n hmu Delta.1
+      (K := K) (Omega := SeparableClosure K) n hmu Delta.val
   change intermediateFieldRestrictNormalHom E F hEF
       (abelianLocalArtinMonoidHom K F a) =
     abelianLocalArtinMonoidHom K E a
@@ -154,7 +154,7 @@ theorem maximalLocalKummerPairingRightHom_eq_localHilbertSymbolHom
       maximalLocalArtin_restrict_chosenSimpleKummer K n hnK hmu a b
   have hmaxVal :
       Units.map (algebraMap K F).toMonoidHom
-          (maximalLocalKummerPairingRightHom K n hnK hmu a b).1 =
+          (maximalLocalKummerPairingRightHom K n hnK hmu a b).val =
         rootQuotient (K := K) (L := F) betaF sigmaF := by
     have h := congrArg Subtype.val
       (maximalLocalKummerPairingRightHom_map_eq_rootQuotient_of_pow
@@ -162,14 +162,14 @@ theorem maximalLocalKummerPairingRightHom_eq_localHilbertSymbolHom
     exact h
   have hlocalVal :
       Units.map (algebraMap K E).toMonoidHom
-          (localHilbertSymbolHom K n hnK hmu b a).1 =
+          (localHilbertSymbolHom K n hnK hmu b a).val =
         rootQuotient (K := K) (L := E) betaE sigmaE := by
     have h := congrArg Subtype.val
       (localHilbertSymbol_map_eq_rootQuotient K n hnK hmu a b)
     change
       Units.map
           (algebraMap K (chosenSimpleKummerExtension K n hnK b)).toMonoidHom
-          (localHilbertSymbol K n hnK hmu a b).1 =
+          (localHilbertSymbol K n hnK hmu a b).val =
         rootQuotient
           (K := K) (L := chosenSimpleKummerExtension K n hnK b)
           (chosenSimpleKummerRootUnit K n hnK b)
@@ -179,12 +179,12 @@ theorem maximalLocalKummerPairingRightHom_eq_localHilbertSymbolHom
   apply Subtype.ext
   change
     Units.map (algebraMap K F).toMonoidHom
-        (maximalLocalKummerPairingRightHom K n hnK hmu a b).1 =
+        (maximalLocalKummerPairingRightHom K n hnK hmu a b).val =
       Units.map (algebraMap K F).toMonoidHom
-        (localHilbertSymbolHom K n hnK hmu b a).1
+        (localHilbertSymbolHom K n hnK hmu b a).val
   calc
     Units.map (algebraMap K F).toMonoidHom
-        (maximalLocalKummerPairingRightHom K n hnK hmu a b).1 =
+        (maximalLocalKummerPairingRightHom K n hnK hmu a b).val =
         rootQuotient (K := K) (L := F) betaF sigmaF := hmaxVal
     _ = Units.map (IntermediateField.inclusion hEF).toMonoidHom
           (rootQuotient (K := K) (L := E) betaE
@@ -194,7 +194,7 @@ theorem maximalLocalKummerPairingRightHom_eq_localHilbertSymbolHom
           (rootQuotient (K := K) (L := E) betaE sigmaE) := by
       rw [hrestrict]
     _ = Units.map (algebraMap K F).toMonoidHom
-          (localHilbertSymbolHom K n hnK hmu b a).1 := by
+          (localHilbertSymbolHom K n hnK hmu b a).val := by
       rw [← hlocalVal]
       apply Units.ext
       rfl

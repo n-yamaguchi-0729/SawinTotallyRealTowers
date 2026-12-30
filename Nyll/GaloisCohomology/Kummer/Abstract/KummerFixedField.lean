@@ -81,12 +81,12 @@ theorem setFixingSubgroup_isClosed
   change IsClosed ((K : Set G) ∩ {σ : G | ∀ a, a ∈ S → A.ρ σ a = a})
   apply K.isClosed'.inter
   have hset : {σ : G | ∀ a, a ∈ S → A.ρ σ a = a} =
-      ⋂ a : S, {σ : G | A.ρ σ a.1 = a.1} := by
+      ⋂ a : S, {σ : G | A.ρ σ a.val = a.val} := by
     ext σ
     simp only [Set.mem_ofPred_eq, Set.mem_iInter, Subtype.forall]
   rw [hset]
   exact isClosed_iInter fun a =>
-    isClosed_setOf_representation_fixed A hcontinuous a.1
+    isClosed_setOf_representation_fixed A hcontinuous a.val
 
 /-- The closed subgroup representing the abstract field `K(S)`.
 Its underlying subgroup is exactly the elements of `G_K` which fix `S`

@@ -61,7 +61,8 @@ theorem formalLogOnePlusProductArgument_eq_coe_polynomial
     MvPolynomial.eval (fun i : Fin 2 => if i = 0 then x else y)
         (formalLogOnePlusProductArgumentPolynomial A) =
       x + y + x * y := by
-  simp [formalLogOnePlusProductArgumentPolynomial]
+  simp only [Fin.isValue, formalLogOnePlusProductArgumentPolynomial, map_add, MvPolynomial.eval_X,
+    ↓reduceIte, one_ne_zero, map_mul]
 
 /--
 Establishes the identity `formalLogOnePlusProductArgument A = (1 + MvPowerSeries.X (0 : Fin 2)) *
@@ -164,7 +165,7 @@ theorem finsupp_fin_two_single_left_ne_single_right :
     Finsupp.single (0 : Fin 2) 1 ≠ Finsupp.single (1 : Fin 2) 1 := by
   intro h
   have hcoord := congrArg (fun e : Fin 2 →₀ ℕ => e (0 : Fin 2)) h
-  norm_num [Finsupp.single_apply, Finsupp.add_apply] at hcoord
+  norm_num [Finsupp.single_apply, add_apply] at hcoord
 
 /--
 Establishes the inequality `Finsupp.single (0 : Fin 2) 1 ≠ Finsupp.single (0 : Fin 2) 1 +
@@ -176,7 +177,7 @@ theorem finsupp_fin_two_single_left_ne_mixed :
         Finsupp.single (1 : Fin 2) 1 := by
   intro h
   have hcoord := congrArg (fun e : Fin 2 →₀ ℕ => e (1 : Fin 2)) h
-  norm_num [Finsupp.single_apply, Finsupp.add_apply] at hcoord
+  norm_num [Finsupp.single_apply, add_apply] at hcoord
 
 /--
 Establishes the inequality `Finsupp.single (1 : Fin 2) 1 ≠ Finsupp.single (0 : Fin 2) 1 +
@@ -188,7 +189,7 @@ theorem finsupp_fin_two_single_right_ne_mixed :
         Finsupp.single (1 : Fin 2) 1 := by
   intro h
   have hcoord := congrArg (fun e : Fin 2 →₀ ℕ => e (0 : Fin 2)) h
-  norm_num [Finsupp.single_apply, Finsupp.add_apply] at hcoord
+  norm_num [Finsupp.single_apply, add_apply] at hcoord
 
 /--
 Establishes the identity `MvPowerSeries.coeff (Finsupp.single (0 : Fin 2) 1)
@@ -251,18 +252,22 @@ theorem formalLogOnePlusProductArgument_coeff_ne_zero_left_coord_le_one
   have hgt : 1 < e (0 : Fin 2) := Nat.lt_of_not_ge hle
   have hleft : e ≠ Finsupp.single (0 : Fin 2) 1 := by
     intro he
-    have hcoord : e (0 : Fin 2) ≤ 1 := by simp [he]
+    have hcoord : e (0 : Fin 2) ≤ 1 := by rw [he, Finsupp.single_eq_same]
     exact (not_le_of_gt hgt) hcoord
   have hright : e ≠ Finsupp.single (1 : Fin 2) 1 := by
     intro he
-    have hcoord : e (0 : Fin 2) ≤ 1 := by simp [he]
+    have hcoord : e (0 : Fin 2) ≤ 1 := by
+      rw [he, Finsupp.single_eq_of_ne zero_ne_one]
+      exact Nat.zero_le _
     exact (not_le_of_gt hgt) hcoord
   have hmixed :
       e ≠
         Finsupp.single (0 : Fin 2) 1 +
           Finsupp.single (1 : Fin 2) 1 := by
     intro he
-    have hcoord : e (0 : Fin 2) ≤ 1 := by simp [he]
+    have hcoord : e (0 : Fin 2) ≤ 1 := by
+      rw [he, add_apply, Finsupp.single_eq_same,
+        Finsupp.single_eq_of_ne zero_ne_one, add_zero]
     exact (not_le_of_gt hgt) hcoord
   exact hcoeff
     (formalLogOnePlusProductArgument_coeff_eq_zero_of_not_basic
@@ -278,18 +283,22 @@ theorem formalLogOnePlusProductArgument_coeff_ne_zero_right_coord_le_one
   have hgt : 1 < e (1 : Fin 2) := Nat.lt_of_not_ge hle
   have hleft : e ≠ Finsupp.single (0 : Fin 2) 1 := by
     intro he
-    have hcoord : e (1 : Fin 2) ≤ 1 := by simp [he]
+    have hcoord : e (1 : Fin 2) ≤ 1 := by
+      rw [he, Finsupp.single_eq_of_ne one_ne_zero]
+      exact Nat.zero_le _
     exact (not_le_of_gt hgt) hcoord
   have hright : e ≠ Finsupp.single (1 : Fin 2) 1 := by
     intro he
-    have hcoord : e (1 : Fin 2) ≤ 1 := by simp [he]
+    have hcoord : e (1 : Fin 2) ≤ 1 := by rw [he, Finsupp.single_eq_same]
     exact (not_le_of_gt hgt) hcoord
   have hmixed :
       e ≠
         Finsupp.single (0 : Fin 2) 1 +
           Finsupp.single (1 : Fin 2) 1 := by
     intro he
-    have hcoord : e (1 : Fin 2) ≤ 1 := by simp [he]
+    have hcoord : e (1 : Fin 2) ≤ 1 := by
+      rw [he, add_apply, Finsupp.single_eq_of_ne one_ne_zero,
+        Finsupp.single_eq_same, zero_add]
     exact (not_le_of_gt hgt) hcoord
   exact hcoeff
     (formalLogOnePlusProductArgument_coeff_eq_zero_of_not_basic
@@ -301,7 +310,9 @@ theorem finsupp_fin_two_eq_zero_of_coords_eq_zero
     (hleft : e (0 : Fin 2) = 0) (hright : e (1 : Fin 2) = 0) :
     e = 0 := by
   ext i
-  fin_cases i <;> simp [hleft, hright]
+  fin_cases i
+  · exact hleft
+  · exact hright
 
 /-- Establishes the identity `e = Finsupp.single (0 : Fin 2) 1`. -/
 theorem finsupp_fin_two_eq_single_left_of_coords_eq
@@ -309,7 +320,9 @@ theorem finsupp_fin_two_eq_single_left_of_coords_eq
     (hleft : e (0 : Fin 2) = 1) (hright : e (1 : Fin 2) = 0) :
     e = Finsupp.single (0 : Fin 2) 1 := by
   ext i
-  fin_cases i <;> simp [hleft, hright]
+  fin_cases i
+  · exact hleft.trans Finsupp.single_eq_same.symm
+  · exact hright.trans (Finsupp.single_eq_of_ne one_ne_zero).symm
 
 /-- Establishes the identity `e = Finsupp.single (1 : Fin 2) 1`. -/
 theorem finsupp_fin_two_eq_single_right_of_coords_eq
@@ -317,7 +330,9 @@ theorem finsupp_fin_two_eq_single_right_of_coords_eq
     (hleft : e (0 : Fin 2) = 0) (hright : e (1 : Fin 2) = 1) :
     e = Finsupp.single (1 : Fin 2) 1 := by
   ext i
-  fin_cases i <;> simp [hleft, hright]
+  fin_cases i
+  · exact hleft.trans (Finsupp.single_eq_of_ne zero_ne_one).symm
+  · exact hright.trans Finsupp.single_eq_same.symm
 
 /-- Establishes the identity `e = Finsupp.single (0 : Fin 2) 1 + Finsupp.single (1 : Fin 2) 1`. -/
 theorem finsupp_fin_two_eq_mixed_of_coords_eq_one
@@ -327,7 +342,11 @@ theorem finsupp_fin_two_eq_mixed_of_coords_eq_one
       Finsupp.single (0 : Fin 2) 1 +
         Finsupp.single (1 : Fin 2) 1 := by
   ext i
-  fin_cases i <;> simp [hleft, hright]
+  fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue, hleft, add_apply, Finsupp.single_eq_same,
+      Finsupp.single_eq_of_ne zero_ne_one, add_zero]
+  · simp only [Fin.mk_one, Fin.isValue, hright, add_apply,
+      Finsupp.single_eq_of_ne one_ne_zero, Finsupp.single_eq_same, zero_add]
 
 /--
 Establishes the identity `e = Finsupp.single (0 : Fin 2) 1 ∨ e = Finsupp.single (1 : Fin 2) 1 ∨ e

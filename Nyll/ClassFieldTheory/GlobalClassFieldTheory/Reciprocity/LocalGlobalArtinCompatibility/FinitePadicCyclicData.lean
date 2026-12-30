@@ -42,8 +42,7 @@ variable
     [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L] [IsAbelianGalois K L]
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+attribute [local instance] rationalCyclotomicPrimeFact
 
 local instance numberFieldTowerExtensionNormal :
     (extensionSubgroup
@@ -61,30 +60,14 @@ local instance finitePadicTowerExtensionQuotientFinite :
           (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) :=
   numberFieldTowerExtensionQuotient_finite K L
 
-noncomputable local instance numberFieldTowerExtensionQuotientIsMulCommutative :
+local instance numberFieldTowerExtensionQuotientIsMulCommutative :
     IsMulCommutative
       ((numberFieldTowerBaseSubgroup K L).toSubgroup ⧸
         extensionSubgroup
           (numberFieldTowerBaseSubgroup K L)
           (numberFieldTowerTopSubgroup L)
-          (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) := by
-  let e :
-      ((numberFieldTowerBaseSubgroup K L).toSubgroup ⧸
-          extensionSubgroup
-            (numberFieldTowerBaseSubgroup K L)
-            (numberFieldTowerTopSubgroup L)
-            (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) ≃*
-        Gal(L / K) :=
-    numberFieldTowerExtensionQuotientEquivGaloisGroup K L
-  exact
-    { is_comm :=
-        ⟨fun x y => by
-          apply e.injective
-          rw [map_mul, map_mul]
-          exact
-            (inferInstance :
-              IsMulCommutative (Gal(L / K))).is_comm.comm
-                (e x) (e y)⟩ }
+          (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) :=
+  (numberFieldTowerExtensionQuotientEquivGaloisGroup K L).isMulCommutative.mpr inferInstance
 
 local instance numberFieldTowerBaseSubgroupCompactSpace :
     CompactSpace
@@ -115,7 +98,7 @@ Galois group. -/
 noncomputable def rationalSeparableClosurePadicCyclotomicDegree
     (p : Nat.Primes) :
     Gal(SeparableClosure ℚ / ℚ) →ₜ*
-      Multiplicative ℤ_[p.1] :=
+      Multiplicative ℤ_[p.val] :=
   (rationalCyclotomicPadicCoordinate p).comp
     rationalAbsoluteGaloisRestrictionToCyclotomicZHat
 
@@ -180,9 +163,9 @@ theorem rationalSeparableClosurePadicCyclotomicDegree_ker
       intro x hx
       apply Subtype.ext
       have hfix :
-          σ x.1 = x.1 :=
+          σ x.val = x.val :=
         (IntermediateField.mem_fixingSubgroup_iff
-          (IntermediateField.lift E) σ).1 hσ x.1
+          (IntermediateField.lift E) σ).1 hσ x.val
             ((IntermediateField.mem_lift x).2 hx)
       exact
         (AlgEquiv.restrictNormal_commutes
@@ -197,7 +180,7 @@ compatible embedded copy of the absolute Galois group of `K`. -/
 noncomputable def numberFieldTowerBaseSubgroupPadicCyclotomicDegree
     (p : Nat.Primes) :
     (numberFieldTowerBaseSubgroup K L).toSubgroup →ₜ*
-      Multiplicative ℤ_[p.1] :=
+      Multiplicative ℤ_[p.val] :=
   (rationalSeparableClosurePadicCyclotomicDegree p).comp
     (ClassFormation.continuousSubgroupSubtype
       (numberFieldTowerBaseSubgroup K L).toSubgroup)
@@ -212,7 +195,7 @@ noncomputable def numberFieldTowerFinitePadicCoordinate
             (numberFieldTowerBaseSubgroup K L)
             (numberFieldTowerTopSubgroup L)
             (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) ×
-        Multiplicative ℤ_[p.1]) := by
+        Multiplicative ℤ_[p.val]) := by
   let finiteCoordinate :=
     numberFieldTowerFiniteQuotientCoordinate
       (K := K) (L := L)
@@ -242,7 +225,7 @@ noncomputable def numberFieldTowerFinitePadicImage
             (numberFieldTowerBaseSubgroup K L)
             (numberFieldTowerTopSubgroup L)
             (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) ×
-        Multiplicative ℤ_[p.1]) := by
+        Multiplicative ℤ_[p.val]) := by
   let H :=
     numberFieldTowerBaseSubgroup K L
   let N :=
@@ -271,13 +254,13 @@ noncomputable def numberFieldTowerFinitePadicImageDegree
     (p : Nat.Primes) :
     (numberFieldTowerFinitePadicImage
         (K := K) (L := L) p).toSubgroup →ₜ*
-      Multiplicative ℤ_[p.1] := by
+      Multiplicative ℤ_[p.val] := by
   exact
-    { toFun := fun z => z.1.2
+    { toFun := fun z => z.val.2
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       continuous_toFun :=
-        continuous_snd.comp continuous_subtype_val }
+        continuous_snd.comp continuous_subtypeVal }
 
 /-- The kernel of the `p`-adic degree on the simultaneous-coordinate
 image is finite: its first projection injects it into the finite
@@ -300,15 +283,15 @@ theorem numberFieldTowerFinitePadicImageDegree_ker_finite
       (K := K) (L := L) p
   let first :
       degree.toMonoidHom.ker → Q :=
-    fun z => z.1.1.1
+    fun z => z.val.val.1
   apply Finite.of_injective first
   intro x y hxy
   apply Subtype.ext
   apply Subtype.ext
   apply Prod.ext
   · exact hxy
-  · have hx : x.1.1.2 = 1 := x.2
-    have hy : y.1.1.2 = 1 := y.2
+  · have hx : x.val.val.2 = 1 := x.property
+    have hy : y.val.val.2 = 1 := y.property
     exact hx.trans hy.symm
 
 /-- The simultaneous coordinate with codomain restricted to its actual
@@ -444,7 +427,7 @@ theorem numberFieldTowerFinitePadicCyclicPreimage_isOpen
             Subgroup P.toSubgroup) :
           Set P.toSubgroup) :=
     ClassFormation.padicCyclicClosure_isOpen_of_degree_ne_one
-      p.1 degree γ hγ
+      p.val degree γ hγ
   exact
     hΓ.preimage rangeRestriction.continuous_toFun
 
@@ -458,7 +441,7 @@ theorem numberFieldTowerFinitePadicCyclicImageDegree_injective
     (hdegree :
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ =
-        (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n)
+        (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n)
     (hprimary :
       numberFieldTowerFiniteQuotientCoordinate
           (K := K) (L := L) τ ∈
@@ -468,7 +451,7 @@ theorem numberFieldTowerFinitePadicCyclicImageDegree_injective
               (numberFieldTowerBaseSubgroup K L)
               (numberFieldTowerTopSubgroup L)
               (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          p.1) :
+          p.val) :
     let P :=
       numberFieldTowerFinitePadicImage
         (K := K) (L := L) p
@@ -481,7 +464,7 @@ theorem numberFieldTowerFinitePadicCyclicImageDegree_injective
         (ClassFormation.continuousSubgroupSubtype
           (ClassFormation.padicCyclicClosure γ).toSubgroup)) :
         ClassFormation.padicCyclicClosure γ →
-          Multiplicative ℤ_[p.1]) := by
+          Multiplicative ℤ_[p.val]) := by
   dsimp only
   let H :=
     numberFieldTowerBaseSubgroup K L
@@ -499,11 +482,11 @@ theorem numberFieldTowerFinitePadicCyclicImageDegree_injective
       (K := K) (L := L) p τ
   let finiteProjection :
       P.toSubgroup →ₜ* Q :=
-    { toFun := fun z => z.1.1
+    { toFun := fun z => z.val.1
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       continuous_toFun :=
-        continuous_fst.comp continuous_subtype_val }
+        continuous_fst.comp continuous_subtypeVal }
   let degree :=
     numberFieldTowerFinitePadicImageDegree
       (K := K) (L := L) p
@@ -519,7 +502,7 @@ theorem numberFieldTowerFinitePadicCyclicImageDegree_injective
   obtain ⟨m, hm⟩ := hprimary
   apply
     ClassFormation.padicCyclicClosure_degree_injective_of_primePower_finiteCoordinate
-        p.1 finiteProjection degree
+        p.val finiteProjection degree
         (γ := γ) (m := m) (n := n)
   · intro x y hxy
     apply Subtype.ext
@@ -539,7 +522,7 @@ theorem
     (hdegree :
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ =
-        (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n)
+        (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n)
     (hprimary :
       numberFieldTowerFiniteQuotientCoordinate
           (K := K) (L := L) τ ∈
@@ -549,7 +532,7 @@ theorem
               (numberFieldTowerBaseSubgroup K L)
               (numberFieldTowerTopSubgroup L)
               (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          p.1) :
+          p.val) :
     (numberFieldTowerFinitePadicCyclicPreimage
           (K := K) (L := L) p τ).toSubgroup ⊓
         (numberFieldTowerBaseSubgroupPadicCyclotomicDegree
@@ -596,7 +579,7 @@ theorem
           (K := K) (L := L) u =
         1 := by
     have hzfinite :=
-      congrArg (fun w : Γ.toSubgroup => w.1.1.1) hz
+      congrArg (fun w : Γ.toSubgroup => w.val.val.1) hz
     exact hzfinite
   exact
     (QuotientGroup.eq_one_iff (N := N) u).mp hfinite
@@ -651,7 +634,7 @@ theorem numberFieldTowerFinitePadicCyclicFixedSubgroup_generator_mem
   refine ⟨τ, ?_, rfl⟩
   change rangeRestriction τ ∈ Γ.toSubgroup
   exact
-    (ClassFormation.padicCyclicClosureGenerator γ).2
+    (ClassFormation.padicCyclicClosureGenerator γ).property
 
 /-- The auxiliary cyclic fixed subgroup lies in the subgroup fixing
 the compatible embedded copy of `K`. -/
@@ -667,7 +650,7 @@ theorem numberFieldTowerFinitePadicCyclicFixedSubgroup_le_baseSubgroup
     numberFieldTowerFinitePadicCyclicPreimage
       (K := K) (L := L) p τ
   rintro _ ⟨u, _, rfl⟩
-  exact u.2
+  exact u.property
 
 /-- The auxiliary fixed field is Galois over the compatible embedded
 copy of `K`.  On subgroup coordinates this is normality of the
@@ -702,7 +685,7 @@ theorem
     ext u
     rw [mem_extensionSubgroup_iff]
     change
-      u.1 ∈ U.toSubgroup.map H.toSubgroup.subtype ↔
+      u.val ∈ U.toSubgroup.map H.toSubgroup.subtype ↔
         u ∈ U.toSubgroup
     constructor
     · rintro ⟨z, hz, hzu⟩
@@ -736,7 +719,7 @@ theorem
   ext u
   rw [mem_extensionSubgroup_iff]
   change
-    u.1 ∈ U.toSubgroup.map H.toSubgroup.subtype ↔
+    u.val ∈ U.toSubgroup.map H.toSubgroup.subtype ↔
       u ∈ U.toSubgroup
   constructor
   · rintro ⟨z, hz, hzu⟩
@@ -755,7 +738,7 @@ theorem
     (hdegree :
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ =
-        (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n)
+        (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n)
     (hprimary :
       numberFieldTowerFiniteQuotientCoordinate
           (K := K) (L := L) τ ∈
@@ -765,7 +748,7 @@ theorem
               (numberFieldTowerBaseSubgroup K L)
               (numberFieldTowerTopSubgroup L)
               (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          p.1) :
+          p.val) :
     (numberFieldTowerFinitePadicCyclicFixedSubgroup
           (K := K) (L := L) p τ).toSubgroup ⊓
         (rationalSeparableClosurePadicCyclotomicDegree
@@ -787,10 +770,10 @@ theorem
           (K := K) (L := L) p).toMonoidHom.ker := by
     change
       rationalSeparableClosurePadicCyclotomicDegree
-          p u.1 =
+          p u.val =
         1
     calc
-      rationalSeparableClosurePadicCyclotomicDegree p u.1 =
+      rationalSeparableClosurePadicCyclotomicDegree p u.val =
           rationalSeparableClosurePadicCyclotomicDegree p σ :=
         congrArg
           (rationalSeparableClosurePadicCyclotomicDegree p) huσ
@@ -824,7 +807,7 @@ theorem numberFieldTowerFinitePadicCyclicFixedSubgroup_isOpen
     IsOpen
       (Subtype.val '' (U : Set H.toSubgroup))
   exact
-    (numberFieldTowerBaseSubgroup_isOpen K L).isOpenMap_subtype_val
+    (numberFieldTowerBaseSubgroup_isOpen K L).isOpenMap_subtypeVal
       (U : Set H.toSubgroup)
       (numberFieldTowerFinitePadicCyclicPreimage_isOpen
         (K := K) (L := L) p τ hτ)
@@ -910,7 +893,7 @@ theorem
     (hdegree :
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ =
-        (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n)
+        (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n)
     (hprimary :
       numberFieldTowerFiniteQuotientCoordinate
           (K := K) (L := L) τ ∈
@@ -920,7 +903,7 @@ theorem
               (numberFieldTowerBaseSubgroup K L)
               (numberFieldTowerTopSubgroup L)
               (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          p.1) :
+          p.val) :
     (numberFieldTowerFinitePadicAuxiliaryCompositumSubextension
         (K := K) (L := L) p τ).toFiniteGaloisExtension.IsUnramified
       rationalCyclotomicDegreeData := by
@@ -963,7 +946,7 @@ theorem
           (rationalCyclotomicZHatFieldGalEquivZHat
             (AlgEquiv.restrictNormalHom
               rationalCyclotomicZHatField σ))) =
-      (0 : ℤ_[p.1])
+      (0 : ℤ_[p.val])
   have hdegreeAdd :=
     congrArg Multiplicative.toAdd hdegreeOne
   change

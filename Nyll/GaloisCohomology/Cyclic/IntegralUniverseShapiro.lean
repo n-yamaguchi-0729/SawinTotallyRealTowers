@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -42,8 +42,8 @@ def coindLiftSubgroup (S : Subgroup G) : Subgroup (ULift.{v} G) :=
 /-- A lifted subgroup element is the same element of the lifted original subgroup. -/
 def coindLiftSubgroupEquiv (S : Subgroup G) :
     (coindLiftSubgroup S : Subgroup (ULift.{max u v} G)) ≃* ULift.{v} S where
-  toFun g := ULift.up ⟨g.1.down, g.2⟩
-  invFun g := ⟨ULift.up g.down.1, g.down.2⟩
+  toFun g := ULift.up ⟨g.val.down, g.property⟩
+  invFun g := ⟨ULift.up g.down.val, g.down.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -69,12 +69,12 @@ def nativeCoindIso (A : Rep.{v} ℤ S) :
   let : AddCommGroup Y.V := Y.hV1
   let : Module (ULift.{max u v} ℤ) Y.V := Y.hV2
   let l : X ≃ₗ[ULift.{max u v} ℤ] Y := {
-    toFun := fun f => ⟨fun g => ULift.up (f.down.1 g.down), by
+    toFun := fun f => ⟨fun g => ULift.up (f.down.val g.down), by
       intro s g
-      exact congrArg ULift.up (f.down.2 ⟨s.1.down, s.2⟩ g.down)⟩
-    invFun := fun f => ULift.up ⟨fun g => (f.1 (ULift.up g)).down, by
+      exact congrArg ULift.up (f.down.property ⟨s.val.down, s.property⟩ g.down)⟩
+    invFun := fun f => ULift.up ⟨fun g => (f.val (ULift.up g)).down, by
       intro s g
-      exact congrArg ULift.down (f.2 ⟨ULift.up s.1, s.2⟩ (ULift.up g))⟩
+      exact congrArg ULift.down (f.property ⟨ULift.up s.val, s.property⟩ (ULift.up g))⟩
     left_inv := by
       intro f
       apply ULift.ext
@@ -102,13 +102,13 @@ def nativeCoindIso (A : Rep.{v} ℤ S) :
 /-- The comparison evaluates the same original function at the original group element. -/
 theorem nativeCoindIso_hom_apply (A : Rep.{v} ℤ S)
     (f : (nativeFunctor G).obj (Rep.coind S.subtype A)) (g : G) :
-    ((nativeCoindIso A).hom f).1 (ULift.up g) = ULift.up (f.down.1 g) := rfl
+    ((nativeCoindIso A).hom f).val (ULift.up g) = ULift.up (f.down.val g) := rfl
 
 /-- The inverse comparison removes only the explicit group and carrier lifts. -/
 theorem nativeCoindIso_inv_apply (A : Rep.{v} ℤ S)
     (f : Rep.coind (coindLiftSubgroup S : Subgroup (ULift.{max u v} G)).subtype
       (coindLiftRepresentation A)) (g : G) :
-    ((nativeCoindIso A).inv f).down.1 g = (f.1 (ULift.up g)).down := rfl
+    ((nativeCoindIso A).inv f).down.val g = (f.val (ULift.up g)).down := rfl
 
 /-- Shapiro for the original coinduced representation with independent group and carrier. -/
 def coindIso (A : Rep.{v} ℤ S) (n : ℕ) :

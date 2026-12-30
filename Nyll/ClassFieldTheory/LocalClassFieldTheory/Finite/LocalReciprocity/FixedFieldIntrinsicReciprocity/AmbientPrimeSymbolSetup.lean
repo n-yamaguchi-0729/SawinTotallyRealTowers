@@ -131,7 +131,7 @@ noncomputable def ambientEmbeddedPrimeSymbolProperty
   letI : Algebra F (SeparableClosure K) :=
     i.toRingHom.toAlgebra
   let jF : E →ₐ[F] SeparableClosure K :=
-    { j with commutes' := fun x => rfl }
+    { j.toRingHom with commutes' := fun x => rfl }
   let jI : E →ₐ[F] SeparableClosure F :=
     e.symm.toAlgHom.comp jF
   let EI :=
@@ -256,7 +256,7 @@ theorem
     let : Algebra F (SeparableClosure K) :=
       i.toRingHom.toAlgebra
     let jF : E →ₐ[F] SeparableClosure K :=
-      { j with commutes' := fun x => rfl }
+      { j.toRingHom with commutes' := fun x => rfl }
     let jI : E →ₐ[F] SeparableClosure F :=
       e.symm.toAlgHom.comp jF
     let EI :=

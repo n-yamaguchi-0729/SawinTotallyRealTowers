@@ -26,8 +26,7 @@ noncomputable section
 namespace GlobalClassFieldTheory
 namespace Reciprocity
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+attribute [local instance] rationalCyclotomicPrimeFact
 
 /-- The chosen finite-place factor at the ramified prime `p` is the direct
 reduction of the rational `p`-adic unit. -/

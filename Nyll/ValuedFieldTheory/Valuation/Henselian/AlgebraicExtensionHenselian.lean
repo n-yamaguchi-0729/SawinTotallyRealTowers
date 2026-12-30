@@ -10,13 +10,13 @@ public import Nyll.ValuedFieldTheory.Valuation.Henselian.AlgebraicExtensionUniqu
 public import Nyll.ValuedFieldTheory.Valuation.Henselian.UniqueAlgebraicExtensions
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.ChevalleyExtension
 public import Nyll.ValuedFieldTheory.Valuation.Henselian.MonicFactorization
+import StacksFrontier.RingTheory.Henselian.IntegralDomain
 
 /-!
 # Henselianity of algebraic extension valuation rings
 
-Chevalley's theorem supplies an extension over every further algebraic field.
-Uniqueness over the original Henselian base makes this extension unique.
-The valuation-ring criterion then supplies Henselianity upstairs.
+The extension valuation ring is the integral closure of the base valuation ring.
+An integral map from a Henselian local ring to a domain makes the target Henselian local.
 -/
 
 @[expose] public section
@@ -32,29 +32,21 @@ include V in
 without rank, discreteness, completeness, or separability assumptions. -/
 theorem henselianRing_of_algebraic_extension :
     HenselianRing W (IsLocalRing.maximalIdeal W) := by
-  have hUnique :
-      AlgebraicNumberTheory.Valuations.HasUniqueAlgebraicValuationSubringExtensions W := by
-    intro M _ _ _
-    let : Algebra K M := ((algebraMap L M).comp (algebraMap K L)).toAlgebra
-    let : IsScalarTower K L M := IsScalarTower.of_algebraMap_eq (fun x => rfl)
-    have : Algebra.IsAlgebraic K M := Algebra.IsAlgebraic.trans K L M
-    obtain ⟨B, _, _, _, hWB⟩ :=
-      (open _root_.ValuationTheory.DiscreteValuationField.Valuation in
-        exists_extension_valuationSubring_with_hasExtension (L := M) W.valuation)
-    have : W.valuation.HasExtension B.valuation := hWB
-    have : V.valuation.HasExtension B.valuation :=
-      ValuationTheory.DiscreteValuationField.Valuation.hasExtension_trans
-        V.valuation W.valuation B.valuation
-    refine ⟨B, hWB, ?_⟩
-    intro C hWC
-    have : W.valuation.HasExtension C.valuation := hWC
-    have : V.valuation.HasExtension C.valuation :=
-      ValuationTheory.DiscreteValuationField.Valuation.hasExtension_trans
-        V.valuation W.valuation C.valuation
+  let : HenselianLocalRing V :=
+    { toIsLocalRing := ValuationSubring.isLocalRing V
+      is_henselian := fun f hf a ha hunit ↦
+        HenselianRing.is_henselian (I := IsLocalRing.maximalIdeal V) f hf a ha
+          (hunit.map (Ideal.Quotient.mk _)) }
+  have hsub : W.toSubring = (integralClosure V L).toSubring := by
     simpa only [ValuationSubring.valuationSubring_valuation] using
-      valuationSubring_eq_of_henselianRing V C.valuation B.valuation
-  exact _root_.DiscreteValuationField.henselianRing_of_monicResidualCoprimeFactorLifting
-    (open _root_.AlgebraicNumberTheory.Valuations in
-      monicResidualCoprimeFactorLifting_of_unique_algebraic_extensions W hUnique)
+      valuationSubring_eq_integralClosure_of_henselianRing V W.valuation
+  let e : W ≃+* integralClosure V L := RingEquiv.subringCongr hsub
+  have hintegral : (algebraMap V (integralClosure V L)).IsIntegral :=
+    Algebra.IsIntegral.isIntegral (R := V) (A := integralClosure V L)
+  obtain ⟨hW, _, _⟩ := RingHom.exists_henselianLocalRing_of_isIntegral_of_isDomain
+    (e.symm.toRingHom.comp (algebraMap V (integralClosure V L)))
+    (RingHom.IsIntegral.trans _ _ hintegral (RingHom.isIntegral_of_surjective _ e.symm.surjective))
+  let : HenselianLocalRing W := hW
+  infer_instance
 
 end ValuationTheory.Henselian

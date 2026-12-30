@@ -209,7 +209,7 @@ theorem exists_dvfUniformizerQuotientUnit
       _ = sigmaPi *
           valuationSubringAutOfUniqueExtension
             (base := base) (target := target) huniq sigma b := by
-        simp [sigmaPi]
+        simp only [map_mul, sigmaPi]
   rcases hpiDvd with ⟨a, ha⟩
   rcases hsigmaDvd with ⟨b, hb⟩
   have hpi0 : pi ≠ 0 := by
@@ -512,8 +512,8 @@ theorem dvfUniformizerQuotientUnit_eq_of_uniformizer_eq_unit_mul
             dvfUniformizerQuotientUnit
               (base := base) (target := target) huniq pi hpi sigma * a⁻¹ :
             target.valuationSubringˣ) : target.valuationSubring) * pi' := by
-      rw [hpiA]
-      simp [mul_assoc, mul_comm]
+      rw [hpiA, Units.val_mul, mul_assoc _ (↑a⁻¹ : target.valuationSubring),
+        Units.inv_mul_cancel_left, Units.val_mul]
 
 /-- Representative homomorphism from G_n to the literal principal-unit
 graded quotient. -/
@@ -801,12 +801,9 @@ def valuationSubringAlgEquivOfUniqueExtension
     (sigma : Gal(L/K)) :
     target.valuationSubring ≃ₐ[base.valuationSubring]
       target.valuationSubring :=
-  { valuationSubringAutOfUniqueExtension
-      (base := base) (target := target) huniq sigma with
-    commutes' := by
-      intro a
-      apply Subtype.ext
-      simp [valuationSubringAutOfUniqueExtension] }
+  AlgEquiv.ofCommutes
+    (valuationSubringAutOfUniqueExtension (base := base) (target := target) huniq sigma)
+    fun a => Subtype.ext (sigma.commutes (a : K))
 
 /-- Taylor's one-step argument over a general DVF. -/
 theorem polynomial_argument_sub_mem_succ_dvf
@@ -835,7 +832,8 @@ theorem polynomial_argument_sub_mem_succ_dvf
   have hEval :
       P.eval b - P.eval a = (b - a) * q.eval b := by
     rw [hdecomp]
-    simp [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub]
+    simp only [Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_sub,
+      Polynomial.eval_X, sub_self, zero_mul, add_zero, add_sub_cancel_left]
   have hqEval : q.eval a = P.derivative.eval a := by
     simpa [q] using
       ValuationTheory.DiscreteValuationField.divByMonic_X_sub_C_eval_eq_derivative_eval
@@ -1028,7 +1026,7 @@ theorem uniformizerGradedHom_injective_of_residue_isSeparable
         Q.eval (e generator) - Q.eval generator =
             Polynomial.aeval (e generator) P -
               Polynomial.aeval generator P := by
-          simp [Q, Polynomial.aeval_def]
+          simp only [Polynomial.eval_map_algebraMap, Polynomial.aeval_def, Q]
         _ = e (Polynomial.aeval generator P) -
               Polynomial.aeval generator P := by
           rw [← hmap]

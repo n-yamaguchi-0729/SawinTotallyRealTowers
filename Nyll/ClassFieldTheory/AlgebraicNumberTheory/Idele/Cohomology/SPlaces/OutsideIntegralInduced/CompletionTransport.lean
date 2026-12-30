@@ -47,18 +47,18 @@ variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
 /-- A completion belonging to a right coset, transported first by
 Galois conjugation and then into the chosen algebraic localization. -/
 noncomputable def rightCosetCompletionRingEquivLocalized
-    (q : InducedRightCosets (absoluteValueDecompositionGroup K w.1)) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
-    (rightCosetExtensionEquiv vK hvK w q).1.Completion ≃+*
+    (q : InducedRightCosets (absoluteValueDecompositionGroup K w.val)) :
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
+    (rightCosetExtensionEquiv vK hvK w q).val.Completion ≃+*
       LocalizedCompletion vK w := by
   intro hK hSMulK hCompletionAlgebra
   change
     (absoluteValueExtensionConjugate
-      vK w (Quotient.out q)).1.Completion ≃+*
+      vK w (Quotient.out q)).val.Completion ≃+*
       LocalizedCompletion vK w
   exact
     (conjugateExtensionCompletionRingEquiv
@@ -68,14 +68,14 @@ noncomputable def rightCosetCompletionRingEquivLocalized
 omit [NumberField K] [NumberField L] in
 /-- The right-coset transport is an isometry for the inherited norms. -/
 theorem rightCosetCompletionRingEquivLocalized_norm_eq
-    (q : InducedRightCosets (absoluteValueDecompositionGroup K w.1))
+    (q : InducedRightCosets (absoluteValueDecompositionGroup K w.val))
     (x : (absoluteValueExtensionConjugate
-      vK w (Quotient.out q)).1.Completion) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+      vK w (Quotient.out q)).val.Completion) :
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     ‖rightCosetCompletionRingEquivLocalized vK hvK w q x‖ = ‖x‖ := by
   intro hK hSMulK hCompletionAlgebra
   let z :=
@@ -83,7 +83,7 @@ theorem rightCosetCompletionRingEquivLocalized_norm_eq
       vK w (Quotient.out q) x
   have hcoe :
       (((localizedCompletionEquivCompletion vK hvK w).symm z :
-          LocalizedCompletion vK w) : w.1.Completion) = z := by
+          LocalizedCompletion vK w) : w.val.Completion) = z := by
     have h :=
       localizedCompletionEquivCompletion_coe
         vK hvK w
@@ -92,7 +92,7 @@ theorem rightCosetCompletionRingEquivLocalized_norm_eq
     exact h.symm
   change
     ‖(((localizedCompletionEquivCompletion vK hvK w).symm z :
-        LocalizedCompletion vK w) : w.1.Completion)‖ = ‖x‖
+        LocalizedCompletion vK w) : w.val.Completion)‖ = ‖x‖
   rw [hcoe]
   exact
     conjugateExtensionCompletionRingEquiv_norm_eq
@@ -101,19 +101,19 @@ theorem rightCosetCompletionRingEquivLocalized_norm_eq
 /-- The same transport restricted to the two valuation integer rings. -/
 noncomputable def rightCosetCompletionIntegersRingEquivLocalized
     (hvKna : IsNonarchimedean (vK : K → ℝ))
-    (q : InducedRightCosets (absoluteValueDecompositionGroup K w.1)) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    (q : InducedRightCosets (absoluteValueDecompositionGroup K w.val)) :
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Valued (LocalizedCompletion vK w) ℝ≥0 :=
       localizedCompletionFinitePlaceValued vK w hvKna
     let _ : ValuativeRel (LocalizedCompletion vK w) :=
       localizedCompletionFinitePlaceValuativeRel vK w hvKna
     (absoluteValueCompletionIntegers
       (absoluteValueExtensionConjugate
-        vK w (Quotient.out q)).1
+        vK w (Quotient.out q)).val
       (absoluteValueExtension_isNonarchimedean
         vK hvKna
         (absoluteValueExtensionConjugate
@@ -122,7 +122,7 @@ noncomputable def rightCosetCompletionIntegersRingEquivLocalized
   intro hK hSMulK hCompletionAlgebra hLocalValued hLocalRel
   let e :
       (absoluteValueExtensionConjugate
-        vK w (Quotient.out q)).1.Completion ≃+*
+        vK w (Quotient.out q)).val.Completion ≃+*
         LocalizedCompletion vK w :=
     rightCosetCompletionRingEquivLocalized vK hvK w q
   refine e.restrict _ _ ?_

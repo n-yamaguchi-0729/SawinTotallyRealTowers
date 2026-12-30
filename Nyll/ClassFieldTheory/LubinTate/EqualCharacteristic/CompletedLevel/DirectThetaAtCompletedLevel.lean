@@ -331,8 +331,9 @@ private theorem
     funext m
     cases m with
     | zero =>
-        simp [PowerSeries.coeff_zero_eq_constantCoeff_apply,
-          equalCharacteristicDirectThetaSeriesFrobeniusIterate_constantCoeff]
+        simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
+          equalCharacteristicDirectThetaSeriesFrobeniusIterate_constantCoeff, map_zero, pow_zero,
+          mul_one]
     | succ m => rw [zero_pow (Nat.succ_ne_zero m), mul_zero]
   rw [hterms]
   exact hasSum_zero

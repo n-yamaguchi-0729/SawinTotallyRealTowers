@@ -45,7 +45,7 @@ noncomputable def finitePlaceDecompositionH1ToAdic
       ContinuousH1ZMod (p := p) (G := finitePlaceAbsoluteDecompositionGroup F v) →+
         ContinuousH1ZMod (p := p) (G := Field.absoluteGaloisGroup (v.adicCompletion F)) :=
     { toFun := fun chi ↦ h1OfCharacter ((characterOfH1 chi).comp
-       (ContinuousMonoidHom.toContinuousMonoidHom
+       (ContinuousMonoidHom.ofClass
          (finitePlaceDecompositionAdicContinuousMulEquiv F v).symm))
       map_zero' := by ext sigma; rfl
       map_add' := by intro chi psi; ext sigma; rfl }

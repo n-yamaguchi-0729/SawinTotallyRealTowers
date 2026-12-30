@@ -125,7 +125,7 @@ theorem absolutePowerClassFiniteValuationLocalization_ker :
     change
       v.valuationOfNeZeroMod p
         ((idealNthPowerRadicalQuotientEquivEmptySelmer K
-          (p.toPNat (Fact.out : p.Prime).pos) (Additive.toMul y)).1) = 1
+          (p.toPNat (Fact.out : p.Prime).pos) (Additive.toMul y)).val) = 1
     have hv :=
       (idealNthPowerRadicalQuotientEquivEmptySelmer K
         (p.toPNat (Fact.out : p.Prime).pos) (Additive.toMul y)).property

@@ -51,11 +51,6 @@ Its instance registration is local to the finite-place calculation. -/
 
 attribute [local instance] rationalFinitePlaceCompletionRatAlgebra
 
-/-- Canonical structure for the rational cyclotomic completion tower.
-Its instance registration is local to the finite-place calculation. -/
-theorem rationalCyclotomicPrimeFact (q : Nat.Primes) : Fact q.1.Prime :=
-  ⟨q.2⟩
-
 attribute [local instance] rationalCyclotomicPrimeFact
 
 /-- Canonical structure for the rational cyclotomic completion tower.
@@ -303,7 +298,7 @@ theorem rationalPrimeFactorCompletionIsNonarchimedeanLocalField
 `p`. -/
 def rationalCyclotomicPrincipalPrimeModulus
     (p : Nat.Primes) (n : ℕ) : ℕ+ :=
-  ⟨p.1 ^ (n + 1), pow_pos p.2.pos (n + 1)⟩
+  ⟨p.val ^ (n + 1), pow_pos p.property.pos (n + 1)⟩
 
 /-- The rational finite-place completion used at the prime `p`. -/
 abbrev RationalCyclotomicPrincipalPrimeCompletion
@@ -324,7 +319,7 @@ noncomputable def rationalFinitePlaceCompletionIntegerRingEquivPadicInt
     (q : Nat.Primes) :
     𝒪[(HeightOneSpectrum.adicAbv ℚ
         (RayClass.rationalPrime q)).Completion] ≃+*
-      ℤ_[q.1] := by
+      ℤ_[q.val] := by
   let v : HeightOneSpectrum (𝓞 ℚ) :=
     RayClass.rationalPrime q
   let vQ := HeightOneSpectrum.adicAbv ℚ v
@@ -343,7 +338,7 @@ noncomputable def rationalFinitePlaceCompletionRingEquivPadic
     (q : Nat.Primes) :
     (HeightOneSpectrum.adicAbv ℚ
         (RayClass.rationalPrime q)).Completion ≃+*
-      ℚ_[q.1] :=
+      ℚ_[q.val] :=
   IsFractionRing.ringEquivOfRingEquiv
     (rationalFinitePlaceCompletionIntegerRingEquivPadicInt q)
 
@@ -354,7 +349,7 @@ theorem rationalFinitePlaceCompletionRingEquivPadic_algebraMap
         (algebraMap ℚ
           (HeightOneSpectrum.adicAbv ℚ
             (RayClass.rationalPrime q)).Completion a) =
-      algebraMap ℚ ℚ_[q.1] a := by
+      algebraMap ℚ ℚ_[q.val] a := by
   exact
     (rationalFinitePlaceCompletionRingEquivPadic q).toRingHom.map_rat_algebraMap a
 
@@ -371,7 +366,7 @@ theorem rationalFinitePlaceCompletionIntegerRingEquivPadicInt_coe
             (RayClass.rationalPrime q)).Completion]
           (HeightOneSpectrum.adicAbv ℚ
             (RayClass.rationalPrime q)).Completion a) =
-      algebraMap ℤ_[q.1] ℚ_[q.1]
+      algebraMap ℤ_[q.val] ℚ_[q.val]
         (rationalFinitePlaceCompletionIntegerRingEquivPadicInt q a) := by
   exact
     (IsFractionRing.ringEquivOfRingEquiv_algebraMap
@@ -385,33 +380,33 @@ theorem
     rationalFinitePlaceCompletionRingEquivPadic_semilinearValuationCompatible
     (p : Nat.Primes) :
     SemilinearValuationCompatible
-      (RationalCyclotomicPrincipalPrimeCompletion p) ℚ_[p.1]
+      (RationalCyclotomicPrincipalPrimeCompletion p) ℚ_[p.val]
       (rationalFinitePlaceCompletionRingEquivPadic p) := by
   let F := RationalCyclotomicPrincipalPrimeCompletion p
   let eK := rationalFinitePlaceCompletionRingEquivPadic p
-  let : Algebra F ℚ_[p.1] := eK.toRingHom.toAlgebra
+  let : Algebra F ℚ_[p.val] := eK.toRingHom.toAlgebra
   change
     (ValuativeRel.valuation F).HasExtension
-      (ValuativeRel.valuation ℚ_[p.1])
+      (ValuativeRel.valuation ℚ_[p.val])
   let eO :=
     (rationalFinitePlaceCompletionIntegerRingEquivPadicInt p).trans
-      (padicIntEquivValuationSubring p.1)
+      (padicIntEquivValuationSubring p.val)
   have hChosen :
       (localCompleteDVF F).valuation.HasExtension
-        (padicDVRValuation p.1) := by
+        (padicDVRValuation p.val) := by
     change
       (localCompleteDVF F).valuation.HasExtension
-        (padicCompleteDVF p.1).valuation
+        (padicCompleteDVF p.val).valuation
     apply
       valuation_hasExtension_of_valuationSubring_equiv
         (localCompleteDVF F)
-        (padicCompleteDVF p.1)
+        (padicCompleteDVF p.val)
         eO
     intro z
     change
       algebraMap
-          (padicDVRValuation p.1).valuationSubring ℚ_[p.1]
-          (padicIntEquivValuationSubring p.1
+          (padicDVRValuation p.val).valuationSubring ℚ_[p.val]
+          (padicIntEquivValuationSubring p.val
             (rationalFinitePlaceCompletionIntegerRingEquivPadicInt
               p z)) =
         rationalFinitePlaceCompletionRingEquivPadic p
@@ -420,26 +415,26 @@ theorem
     calc
       rationalFinitePlaceCompletionRingEquivPadic p
           (algebraMap 𝒪[F] F z) =
-        algebraMap ℤ_[p.1] ℚ_[p.1]
+        algebraMap ℤ_[p.val] ℚ_[p.val]
           (rationalFinitePlaceCompletionIntegerRingEquivPadicInt
             p z) :=
         rationalFinitePlaceCompletionIntegerRingEquivPadicInt_coe
           p z
       _ =
         algebraMap
-          (padicDVRValuation p.1).valuationSubring ℚ_[p.1]
-          (padicIntEquivValuationSubring p.1
+          (padicDVRValuation p.val).valuationSubring ℚ_[p.val]
+          (padicIntEquivValuationSubring p.val
             (rationalFinitePlaceCompletionIntegerRingEquivPadicInt
               p z)) := by
         rw [PadicInt.algebraMap_apply,
           ValuationSubring.algebraMap_apply]
         exact
-          (padicIntEquivValuationSubring_coe p.1
+          (padicIntEquivValuationSubring_coe p.val
             (rationalFinitePlaceCompletionIntegerRingEquivPadicInt
               p z)).symm
   have hBase :
       (ValuativeRel.valuation F).HasExtension
-        (padicDVRValuation p.1) := by
+        (padicDVRValuation p.val) := by
     rw [← localCompleteDVF_valuation_eq]
     exact hChosen
   refine
@@ -447,7 +442,7 @@ theorem
   exact
     hBase.val_isEquiv_comap.trans
       ((padicDVRValuation_isEquiv_valuativeRelValuation
-        p.1).comap (algebraMap F ℚ_[p.1]))
+        p.val).comap (algebraMap F ℚ_[p.val]))
 
 /-- The rational prime, pulled back from `ℤ_q` to the valuation ring of
 the absolute-value completion at `q`. -/
@@ -456,7 +451,7 @@ noncomputable def rationalPrimeFinitePlaceInteger
     𝒪[(HeightOneSpectrum.adicAbv ℚ
       (RayClass.rationalPrime q)).Completion] :=
   (rationalFinitePlaceCompletionIntegerRingEquivPadicInt q).symm
-    (q.1 : ℤ_[q.1])
+    (q.val : ℤ_[q.val])
 
 /-- The pulled-back rational prime is irreducible in the completion
 valuation ring. -/
@@ -468,7 +463,7 @@ theorem rationalPrimeFinitePlaceInteger_irreducible
       (rationalFinitePlaceCompletionIntegerRingEquivPadicInt
         q).symm.toMulEquiv).2
       ((PadicInt.prime_p :
-        Prime (q.1 : ℤ_[q.1])).irreducible)
+        Prime (q.val : ℤ_[q.val])).irreducible)
 
 /-- Coercing the pulled-back prime to the completion field gives the
 ordinary image of the rational number `q`. -/
@@ -482,7 +477,7 @@ theorem rationalPrimeFinitePlaceInteger_coe
       algebraMap ℚ
         (HeightOneSpectrum.adicAbv ℚ
           (RayClass.rationalPrime q)).Completion
-        (q.1 : ℚ) := by
+        (q.val : ℚ) := by
   apply
     (rationalFinitePlaceCompletionRingEquivPadic q).injective
   change
@@ -497,7 +492,7 @@ theorem rationalPrimeFinitePlaceInteger_coe
         (algebraMap ℚ
           (HeightOneSpectrum.adicAbv ℚ
             (RayClass.rationalPrime q)).Completion
-          (q.1 : ℚ))
+          (q.val : ℚ))
   calc
     rationalFinitePlaceCompletionRingEquivPadic q
         (algebraMap
@@ -506,12 +501,12 @@ theorem rationalPrimeFinitePlaceInteger_coe
           (HeightOneSpectrum.adicAbv ℚ
             (RayClass.rationalPrime q)).Completion
           (rationalPrimeFinitePlaceInteger q)) =
-      algebraMap ℤ_[q.1] ℚ_[q.1]
+      algebraMap ℤ_[q.val] ℚ_[q.val]
         ((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q)
           (rationalPrimeFinitePlaceInteger q)) :=
         rationalFinitePlaceCompletionIntegerRingEquivPadicInt_coe
           q (rationalPrimeFinitePlaceInteger q)
-    _ = (q.1 : ℚ_[q.1]) := by
+    _ = (q.val : ℚ_[q.val]) := by
       rw [rationalPrimeFinitePlaceInteger,
         (rationalFinitePlaceCompletionIntegerRingEquivPadicInt
           q).apply_symm_apply,
@@ -522,7 +517,7 @@ theorem rationalPrimeFinitePlaceInteger_coe
         (algebraMap ℚ
           (HeightOneSpectrum.adicAbv ℚ
             (RayClass.rationalPrime q)).Completion
-          (q.1 : ℚ)) := by
+          (q.val : ℚ)) := by
       rw [
         rationalFinitePlaceCompletionRingEquivPadic_algebraMap]
       norm_num
@@ -552,13 +547,11 @@ theorem rationalPrimeFinitePlaceFieldUnit_valuationMap
         (Additive.ofMul
           (rationalPrimeFinitePlaceFieldUnit q)) =
       -1 := by
-  simpa [IsNonarchimedeanLocalField.valuationMap_apply] using
-    (LocalFieldTheory.v_integerRingIrreducibleFieldUnit
-      (HeightOneSpectrum.adicAbv ℚ
-        (RayClass.rationalPrime q)).Completion
-      (rationalPrimeFinitePlaceInteger q)
-      (rationalPrimeFinitePlaceInteger_irreducible q)
-      (rationalPrimeFinitePlaceFieldUnit q) rfl)
+  exact LocalFieldTheory.v_integerRingIrreducibleFieldUnit
+    (HeightOneSpectrum.adicAbv ℚ (RayClass.rationalPrime q)).Completion
+    (rationalPrimeFinitePlaceInteger q)
+    (rationalPrimeFinitePlaceInteger_irreducible q)
+    (rationalPrimeFinitePlaceFieldUnit q) rfl
 
 /-- The rational `q`-unit part of `x`, pulled back from `ℤ_qˣ` to the
 valuation ring of the absolute-value completion. -/
@@ -616,7 +609,7 @@ theorem rationalPrimeUnitFinitePlaceIntegerUnit_coe
           (rationalPrimeUnitFinitePlaceIntegerUnit x q :
           𝒪[(HeightOneSpectrum.adicAbv ℚ
             (RayClass.rationalPrime q)).Completion])) =
-      algebraMap ℤ_[q.1] ℚ_[q.1]
+      algebraMap ℤ_[q.val] ℚ_[q.val]
         ((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q)
           (rationalPrimeUnitFinitePlaceIntegerUnit x q :
             𝒪[(HeightOneSpectrum.adicAbv ℚ
@@ -630,12 +623,12 @@ theorem rationalPrimeUnitFinitePlaceIntegerUnit_coe
         (rationalPrimeUnit x q : ℚ)
         (rationalPrimeUnit x q).ne_zero
         (padicValRat_rationalPrimeUnit x q) :
-          ℤ_[q.1]) : ℚ_[q.1]) := by
+          ℤ_[q.val]) : ℚ_[q.val]) := by
       rw [rationalPrimeUnitFinitePlaceIntegerUnit]
       simp only [Units.coe_map, PadicInt.algebraMap_apply]
-      exact congrArg (fun z : ℤ_[q.1] => (z : ℚ_[q.1]))
+      exact congrArg (fun z : ℤ_[q.val] => (z : ℚ_[q.val]))
         ((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q).apply_symm_apply _)
-    _ = ((rationalPrimeUnit x q : ℚ) : ℚ_[q.1]) := by
+    _ = ((rationalPrimeUnit x q : ℚ) : ℚ_[q.val]) := by
       rw [padicIntUnitOfRat_coe]
     _ =
       rationalFinitePlaceCompletionRingEquivPadic q
@@ -645,7 +638,7 @@ theorem rationalPrimeUnitFinitePlaceIntegerUnit_coe
           (rationalPrimeUnit x q : ℚ)) := by
       rw [
         rationalFinitePlaceCompletionRingEquivPadic_algebraMap]
-      exact (map_ratCast (algebraMap ℚ ℚ_[q.1])
+      exact (map_ratCast (algebraMap ℚ ℚ_[q.val])
         (rationalPrimeUnit x q : ℚ)).symm
 
 /-- The completion field unit underlying the pulled-back rational `q`-unit
@@ -670,12 +663,12 @@ theorem rationalPrimeUnitFinitePlaceField_valuationMap
 
 /-- The rational prime `q`, regarded as a unit of `ℚ`. -/
 def rationalPrimeGeneratorUnit (q : Nat.Primes) : ℚˣ :=
-  Units.mk0 (q.1 : ℚ) (by exact_mod_cast q.2.ne_zero)
+  Units.mk0 (q.val : ℚ) (by exact_mod_cast q.property.ne_zero)
 
 /-- The underlying rational number of the prime generator unit is `q`. -/
 @[simp]
 theorem rationalPrimeGeneratorUnit_coe (q : Nat.Primes) :
-    (rationalPrimeGeneratorUnit q : ℚ) = q.1 :=
+    (rationalPrimeGeneratorUnit q : ℚ) = q.val :=
   rfl
 
 /-- Reattaching the removed `q`-power to the rational `q`-unit recovers
@@ -683,7 +676,7 @@ the original rational field unit. -/
 theorem rationalPrimeGeneratorUnit_zpow_mul_rationalPrimeUnit
     (x : ℚˣ) (q : Nat.Primes) :
     rationalPrimeGeneratorUnit q ^
-          padicValRat q.1 (x : ℚ) *
+          padicValRat q.val (x : ℚ) *
         rationalPrimeUnit x q =
       x := by
   rw [rationalPrimeGeneratorUnit, rationalPrimeUnit,
@@ -743,7 +736,7 @@ theorem rationalPrincipalFinitePlaceInput_eq_algebraMap
     calc
       (Padic.adicCompletionEquiv (𝓞 ℚ) q).symm
           (component : v.adicCompletion ℚ) =
-        algebraMap ℚ ℚ_[q.1] (x : ℚ) := by
+        algebraMap ℚ ℚ_[q.val] (x : ℚ) := by
           dsimp only [component]
           rw [IdeleGroup.finiteComponent_principalIdele]
           exact
@@ -782,7 +775,7 @@ theorem rationalPrincipalFiniteComponent_valuationMap
             (IdeleGroup.finiteComponent
               (RayClass.rationalPrime q)
               (IdeleGroup.principalIdele ℚ x)))) =
-      -padicValRat q.1 (x : ℚ) := by
+      -padicValRat q.val (x : ℚ) := by
   let F :=
     (HeightOneSpectrum.adicAbv ℚ
       (RayClass.rationalPrime q)).Completion
@@ -816,7 +809,7 @@ theorem rationalPrincipalFiniteComponent_valuationMap
     IsNonarchimedeanLocalField.valuationMap F
         (Additive.ofMul
           (rationalPrincipalFinitePlaceInput x q)) =
-      -padicValRat q.1 (x : ℚ)
+      -padicValRat q.val (x : ℚ)
   rw [hInput]
   conv_lhs =>
     rw [← rationalPrimeGeneratorUnit_zpow_mul_rationalPrimeUnit
@@ -845,22 +838,22 @@ theorem rationalPrimePrincipalFiniteComponent_valuationMap
       -1 := by
   rw [rationalPrincipalFiniteComponent_valuationMap,
     rationalPrimeGeneratorUnit_coe,
-    padicValRat.self q.2.one_lt]
+    padicValRat.self q.property.one_lt]
 
 /-- A cyclotomic automorphism which raises the selected primitive root to
 the `q`-th power has cyclotomic character equal to the residue-prime unit. -/
 theorem rationalCyclotomicLevel_galEquivZMod_eq_unitOfCoprime
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ))
+    (hq : ¬ q.val ∣ (m : ℕ))
     (σ : KummerTheory.rationalCyclotomicLevel m ≃ₐ[ℚ]
       KummerTheory.rationalCyclotomicLevel m)
     (hσ :
       σ (rationalCyclotomicLevelPrimitiveRoot m) =
-        rationalCyclotomicLevelPrimitiveRoot m ^ q.1) :
+        rationalCyclotomicLevelPrimitiveRoot m ^ q.val) :
     IsCyclotomicExtension.Rat.galEquivZMod
         (m : ℕ) (KummerTheory.rationalCyclotomicLevel m) σ =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq) := by
+      ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq) := by
   let ζ := rationalCyclotomicLevelPrimitiveRoot m
   have hζ : IsPrimitiveRoot ζ (m : ℕ) :=
     rationalCyclotomicLevelPrimitiveRoot_isPrimitiveRoot m
@@ -872,18 +865,14 @@ theorem rationalCyclotomicLevel_galEquivZMod_eq_unitOfCoprime
     IsCyclotomicExtension.Rat.galEquivZMod_apply_of_pow_eq
       (m : ℕ) (KummerTheory.rationalCyclotomicLevel m) σ
       hζ.pow_eq_one
-  have hPowers :
-      ζ ^
-          (IsCyclotomicExtension.Rat.galEquivZMod
-            (m : ℕ) (KummerTheory.rationalCyclotomicLevel m) σ).val.val =
-        ζ ^ q.1 :=
-    hCharacterRoot.symm.trans hσ
+  have hPowers := hCharacterRoot.symm.trans hσ
   rw [(hζ.isOfFinOrder m.ne_zero).pow_inj_mod,
     ← hζ.eq_orderOf,
     ← ZMod.natCast_eq_natCast_iff',
-    ZMod.natCast_val] at hPowers
+    ZMod.natCast_zmod_val] at hPowers
   apply Units.ext
-  simpa using hPowers
+  rw [ZMod.coe_unitOfCoprime]
+  exact hPowers
 
 /-- The rational finite place used in the cyclotomic Artin calculation. -/
 abbrev rationalCyclotomicArtinPlace (q : Nat.Primes) :
@@ -918,9 +907,9 @@ Its instance registration is local to the finite-place calculation. -/
 noncomputable def rationalCyclotomicArtinExtensionAlgebra
     (m : ℕ+) (q : Nat.Primes) :
     Algebra ℚ
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1.Completion :=
+      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val.Completion :=
   AbsoluteValue.extensionCompletionAlgebra
-    (K := ℚ) (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1
+    (K := ℚ) (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val
 
 attribute [local instance] rationalCyclotomicArtinExtensionAlgebra
 
@@ -930,7 +919,7 @@ Its instance registration is local to the finite-place calculation. -/
 noncomputable def rationalCyclotomicArtinExtensionSMul
     (m : ℕ+) (q : Nat.Primes) :
     SMul ℚ
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1.Completion :=
+      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val.Completion :=
   (rationalCyclotomicArtinExtensionAlgebra m q).toSMul
 
 attribute [local instance] rationalCyclotomicArtinExtensionSMul
@@ -941,11 +930,11 @@ Its instance registration is local to the finite-place calculation. -/
 noncomputable def rationalCyclotomicArtinCompletionAlgebra
     (m : ℕ+) (q : Nat.Primes) :
     Algebra (rationalCyclotomicAdicAbsoluteValue (RayClass.rationalPrime q)).Completion
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1.Completion :=
+      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val.Completion :=
   AbsoluteValue.completionAlgebra
     (rationalCyclotomicAdicAbsoluteValue (RayClass.rationalPrime q))
-    (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1
-    (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).2
+    (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val
+    (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).property
 
 attribute [local instance] rationalCyclotomicArtinCompletionAlgebra
 
@@ -1055,7 +1044,7 @@ theorem rationalCyclotomicArtinExtensionFiniteDimensional
     (m : ℕ+) (q : Nat.Primes) :
     FiniteDimensional
       (rationalCyclotomicAdicAbsoluteValue (RayClass.rationalPrime q)).Completion
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1.Completion :=
+      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val.Completion :=
   completionModuleFinite
     (rationalCyclotomicAdicAbsoluteValue (RayClass.rationalPrime q))
     (RayClass.adicAbv_isNontrivial
@@ -1070,12 +1059,13 @@ theorem rationalCyclotomicArtinExtensionContinuousSMul
     (m : ℕ+) (q : Nat.Primes) :
     ContinuousSMul
       (rationalCyclotomicAdicAbsoluteValue (RayClass.rationalPrime q)).Completion
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1.Completion :=
+      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val.Completion :=
   continuousSMul_of_algebraMap _ _
     (AbsoluteValue.completionMap_isometry
       (rationalCyclotomicAdicAbsoluteValue (RayClass.rationalPrime q))
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).2).continuous
+      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val
+      (rationalCyclotomicChosenFinitePlaceExtension m
+        (RayClass.rationalPrime q)).property).continuous
 
 attribute [local instance] rationalCyclotomicArtinExtensionContinuousSMul
 
@@ -1084,10 +1074,10 @@ Its instance registration is local to the finite-place calculation. -/
 theorem rationalCyclotomicArtinExtensionLocallyCompact
     (m : ℕ+) (q : Nat.Primes) :
     LocallyCompactSpace
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1.Completion :=
+      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val.Completion :=
   LocallyCompactSpace.of_finiteDimensional_of_complete
     (rationalCyclotomicAdicAbsoluteValue (RayClass.rationalPrime q)).Completion
-    (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1.Completion
+    (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val.Completion
 
 attribute [local instance] rationalCyclotomicArtinExtensionLocallyCompact
 
@@ -1098,7 +1088,7 @@ theorem rationalCyclotomicArtinLocalizedLocallyCompact
     LocallyCompactSpace
       (rationalCyclotomicLocalizedCompletion m (RayClass.rationalPrime q)) := by
   let e : (rationalCyclotomicLocalizedCompletion m (RayClass.rationalPrime q)) ≃ᵢ
-      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).1.Completion :=
+      (rationalCyclotomicChosenFinitePlaceExtension m (RayClass.rationalPrime q)).val.Completion :=
     { toEquiv :=
         (localizedCompletionEquivCompletion
           (rationalCyclotomicAdicAbsoluteValue (RayClass.rationalPrime q))

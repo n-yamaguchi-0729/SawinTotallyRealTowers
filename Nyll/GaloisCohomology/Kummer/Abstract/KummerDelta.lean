@@ -40,8 +40,8 @@ subgroup. -/
 def ambientFixedAddSubgroup (A : Rep.{v} ℤ G) (H : ClosedSubgroup G) :
     AddSubgroup A.V := by
   exact
-    { carrier := {a | ∀ h : H.toSubgroup, A.ρ h.1 a = a}
-      zero_mem' := fun h => map_zero (A.ρ h.1)
+    { carrier := {a | ∀ h : H.toSubgroup, A.ρ h.val a = a}
+      zero_mem' := fun h => map_zero (A.ρ h.val)
       add_mem' := by
         intro a b ha hb h
         rw [map_add, ha h, hb h]
@@ -55,7 +55,7 @@ subgroup element. -/
 theorem mem_ambientFixedAddSubgroup_iff
     (A : Rep.{v} ℤ G) (H : ClosedSubgroup G) (a : A.V) :
     a ∈ ambientFixedAddSubgroup A H ↔
-      ∀ h : H.toSubgroup, A.ρ h.1 a = a :=
+      ∀ h : H.toSubgroup, A.ρ h.val a = a :=
   Iff.rfl
 
 /-- The `Delta = wp(A_L) ∩ A_K`, as an additive subgroup of the
@@ -90,12 +90,12 @@ theorem kummerRadical_fixed_of_ker_le_zmultiples
     (A : Rep.{v} ℤ G) (wp : A ⟶ A) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     (xi : A.V)
-    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi)
+    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi)
     (hker : AddMonoidHom.ker (AddMonoidHom.ofClass wp.hom) ≤
       AddSubgroup.zmultiples xi)
     {a : A.V} (ha : a ∈ kummerRadicalAddSubgroup A wp K L)
     (l : L.toSubgroup) :
-    A.ρ l.1 a = a := by
+    A.ρ l.val a = a := by
   have haDelta : wp.hom a ∈ kummerDeltaAddSubgroup A wp K L := ha
   have haImage : wp.hom a ∈
       (ambientFixedAddSubgroup A L).map
@@ -109,13 +109,13 @@ theorem kummerRadical_fixed_of_ker_le_zmultiples
     change wp.hom (a - b) = 0
     rw [map_sub, ← hba', sub_self]
   obtain ⟨z, hz⟩ := AddSubgroup.mem_zmultiples_iff.mp (hker hd_ker)
-  have hd_fixed : A.ρ l.1 (a - b) = a - b := by
+  have hd_fixed : A.ρ l.val (a - b) = a - b := by
     rw [← hz, map_zsmul, hxi_fixed ⟨l, hLK l.property⟩]
-  have hb : A.ρ l.1 b = b :=
+  have hb : A.ρ l.val b = b :=
     (mem_ambientFixedAddSubgroup_iff A L b).1 hb_fixed l
   calc
-    A.ρ l.1 a = A.ρ l.1 ((a - b) + b) := by rw [sub_add_cancel]
-    _ = A.ρ l.1 (a - b) + A.ρ l.1 b := by rw [map_add]
+    A.ρ l.val a = A.ρ l.val ((a - b) + b) := by rw [sub_add_cancel]
+    _ = A.ρ l.val (a - b) + A.ρ l.val b := by rw [map_add]
     _ = (a - b) + b := by rw [hd_fixed, hb]
     _ = a := sub_add_cancel a b
 
@@ -138,7 +138,7 @@ theorem finiteAbelian_kummerRadical_fixingSubgroup_eq
     (wp : A ⟶ A) (n : ℕ+) (xi : A.V)
     (hxi_order : addOrderOf xi = (n : ℕ))
     (hxi_kernel : wp.hom xi = 0)
-    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi)
+    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi)
     (hker : AddMonoidHom.ker (AddMonoidHom.ofClass wp.hom) ≤
       AddSubgroup.zmultiples xi)
     (hexponent :
@@ -158,7 +158,7 @@ theorem finiteAbelian_kummerRadical_fixingSubgroup_eq
     · refine ⟨a, ?_, rfl⟩
       rw [← hgenerate]
       intro l
-      exact (mem_closedSetFixingSubgroup_iff A hcontinuous K S l.1).1
+      exact (mem_closedSetFixingSubgroup_iff A hcontinuous K S l.val).1
         l.property |>.2 a ha
     · exact hwp_fixed a ha
   ext sigma

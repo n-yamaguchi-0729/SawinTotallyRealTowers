@@ -70,7 +70,7 @@ theorem FiniteProPPresentation.kernel_h1_eq_zero
     (chi : ContinuousH1ZMod (p := p) (G := sourceData.carrier))
     (n : P.quotient.toMonoidHom.ker) :
     chi (Additive.ofMul n) = 0 := by
-  have hn := P.kernel_le_character_ker hP (characterOfH1 chi) n.2
+  have hn := P.kernel_le_character_ker hP (characterOfH1 chi) n.property
   exact congrArg Multiplicative.toAdd hn
 
 /-- Continuous kernel characters fixed by conjugation from the free source. -/
@@ -92,7 +92,7 @@ def invariantKernelCharacterRelatorEval
         (FiniteGroupClass.pGroup p)}
     (P : FiniteProPPresentation p d r sourceData G)
     (chi : InvariantKernelCharacter P) : Fin r → Multiplicative (ZMod p) :=
-  fun i ↦ chi.1 ⟨P.relator i, P.relator_mem_kernel i⟩
+  fun i ↦ chi.val ⟨P.relator i, P.relator_mem_kernel i⟩
 
 /-- The displayed relators determine every invariant continuous kernel character. -/
 theorem invariantKernelCharacterRelatorEval_injective
@@ -106,24 +106,24 @@ theorem invariantKernelCharacterRelatorEval_injective
   apply Subtype.ext
   ext n
   let R : Subgroup sourceData.carrier := P.quotient.toMonoidHom.ker
-  let E : Subgroup R := chi.1.toMonoidHom.eqLocus psi.1.toMonoidHom
+  let E : Subgroup R := chi.val.toMonoidHom.eqLocus psi.val.toMonoidHom
   let K : Subgroup sourceData.carrier := E.map R.subtype
   have hRclosed : IsClosed (R : Set sourceData.carrier) :=
     ProCGroups.ContinuousMonoidHom.isClosed_ker P.quotient
   let _ : CompactSpace R := hRclosed.isClosedEmbedding_subtypeVal.compactSpace
   have hEclosed : IsClosed (E : Set R) :=
-    isClosed_eq chi.1.continuous_toFun psi.1.continuous_toFun
+    isClosed_eq chi.val.continuous_toFun psi.val.continuous_toFun
   have hEcompact : IsCompact (E : Set R) := hEclosed.isCompact
   have hKclosed : IsClosed (K : Set sourceData.carrier) := by
     rw [Subgroup.coe_map]
-    exact (hEcompact.image continuous_subtype_val).isClosed
+    exact (hEcompact.image continuous_subtypeVal).isClosed
   let _ : K.Normal := by
     refine ⟨?_⟩
     intro x hx f
     rcases hx with ⟨y, hy, rfl⟩
     refine ⟨MulAut.conjNormal f y, ?_, rfl⟩
-    change chi.1 (MulAut.conjNormal f y) = psi.1 (MulAut.conjNormal f y)
-    rw [chi.2 f y, psi.2 f y]
+    change chi.val (MulAut.conjNormal f y) = psi.val (MulAut.conjNormal f y)
+    rw [chi.property f y, psi.property f y]
     exact hy
   have hrel : Set.range P.relator ⊆ K := by
     rintro _ ⟨i, rfl⟩
@@ -133,10 +133,10 @@ theorem invariantKernelCharacterRelatorEval_injective
     change P.quotient.toMonoidHom.ker ≤ K
     rw [P.kernel_eq_closedNormalClosure]
     exact ProCGroups.Presentations.closedNormalClosure_le_closed_normal hKclosed hrel
-  have hnK : (n : sourceData.carrier) ∈ K := hRK n.2
+  have hnK : (n : sourceData.carrier) ∈ K := hRK n.property
   rcases hnK with ⟨y, hy, hyn⟩
   have hyn' : y = n := Subtype.ext hyn
-  change chi.1 y = psi.1 y at hy
+  change chi.val y = psi.val y at hy
   simpa [hyn'] using hy
 
 /-- Conjugation-invariant additive degree-one classes on the presentation kernel. -/
@@ -187,9 +187,9 @@ def invariantKernelH1CharacterEquiv
     (P : FiniteProPPresentation p d r sourceData G) :
     InvariantKernelH1 P ≃ InvariantKernelCharacter P where
   toFun chi :=
-    ⟨characterOfH1 chi.1, fun f n ↦ congrArg Multiplicative.ofAdd (chi.2 f n)⟩
+    ⟨characterOfH1 chi.val, fun f n ↦ congrArg Multiplicative.ofAdd (chi.property f n)⟩
   invFun chi :=
-    ⟨h1OfCharacter chi.1, fun f n ↦ congrArg Multiplicative.toAdd (chi.2 f n)⟩
+    ⟨h1OfCharacter chi.val, fun f n ↦ congrArg Multiplicative.toAdd (chi.property f n)⟩
   left_inv chi := by
     apply Subtype.ext
     ext n
@@ -207,7 +207,7 @@ def invariantKernelH1RelatorEval
         (FiniteGroupClass.pGroup p)}
     (P : FiniteProPPresentation p d r sourceData G) :
     InvariantKernelH1 P →ₗ[ZMod p] (Fin r → ZMod p) where
-  toFun chi i := chi.1 (Additive.ofMul ⟨P.relator i, P.relator_mem_kernel i⟩)
+  toFun chi i := chi.val (Additive.ofMul ⟨P.relator i, P.relator_mem_kernel i⟩)
   map_add' _ _ := rfl
   map_smul' c chi := by
     funext i
@@ -215,7 +215,7 @@ def invariantKernelH1RelatorEval
       { toFun := fun eta ↦ eta (Additive.ofMul ⟨P.relator i, P.relator_mem_kernel i⟩)
         map_zero' := rfl
         map_add' := fun _ _ ↦ rfl }
-    exact ZMod.map_smul ev c chi.1
+    exact ZMod.map_smul ev c chi.val
 
 /-- Linear evaluation on the displayed relators is injective. -/
 theorem invariantKernelH1RelatorEval_injective

@@ -70,7 +70,8 @@ theorem equalCharacteristicCompletedLevelBaseHom_changedUniformizer
   have h := DFunLike.congr_fun
     (equalCharacteristicPowerSeriesLaurent_baseChange_commutes F)
     ((a : F.residueField⟦X⟧) * PowerSeries.X)
-  simpa [RingHom.comp_apply, map_mul] using h.symm
+  simpa only [map_mul, LaurentSeries.coe_algebraMap, HahnSeries.ofPowerSeries_X,
+    RingHom.comp_apply, PowerSeries.map_X] using h.symm
 
 /-- The genuine analytic value `theta(lambda)` is a root of the target
 primitive polynomial over `k((T))`. -/
@@ -84,10 +85,9 @@ theorem equalCharacteristicDirectThetaAtCompletedPrimitiveRoot_isRoot_target
         equalCharacteristicCompletedLevelField F n) := by
   apply equalCharacteristicChangedPrimitivePolynomial_isRoot_of_primitive
     F a
-  · simpa [equalCharacteristicCompletedLevelBaseHom_changedUniformizer]
-      using equalCharacteristicDirectThetaAtCompletedPrimitiveRoot_torsion F a n
-  · simpa [equalCharacteristicCompletedLevelBaseHom_changedUniformizer]
-      using
+  · simpa only [equalCharacteristicCompletedLevelBaseHom_changedUniformizer] using
+    equalCharacteristicDirectThetaAtCompletedPrimitiveRoot_torsion F a n
+  · simpa only [equalCharacteristicCompletedLevelBaseHom_changedUniformizer] using
         equalCharacteristicDirectThetaAtCompletedPrimitiveRoot_not_torsion_pred
           F a n
 
@@ -110,8 +110,8 @@ noncomputable def equalCharacteristicDirectTargetLevelFieldToCompleted
       IsScalarTower.algebraMap_eq F.residueField⸨X⸩
         (equalCharacteristicCompletedUnramifiedField F.residueField)
         (equalCharacteristicCompletedLevelField F n)]
-    simpa [Polynomial.IsRoot, Polynomial.eval_map,
-      equalCharacteristicCompletedLevelBaseHom] using
+    simpa only [Polynomial.IsRoot, equalCharacteristicCompletedLevelBaseHom,
+      Polynomial.eval_map] using
       (equalCharacteristicDirectThetaAtCompletedPrimitiveRoot_isRoot_target
         F a n)
   let baseHom :
@@ -125,7 +125,7 @@ noncomputable def equalCharacteristicDirectTargetLevelFieldToCompleted
             equalCharacteristicCompletedLevelField F n)
           (minpoly F.residueField⸨X⸩
             (chosenEqualCharacteristicChangedPrimitiveRoot F a n)) = 0 := by
-    simpa [baseHom, Polynomial.aeval_def] using hrootAeval
+    simpa only [baseHom, Algebra.toRingHom_ofId, Polynomial.aeval_def] using hrootAeval
   let lift :
       AdjoinRoot (minpoly F.residueField⸨X⸩
         (chosenEqualCharacteristicChangedPrimitiveRoot F a n))

@@ -83,10 +83,10 @@ theorem IsAbelianGalois.of_base_equiv
   refine
     { is_comm.comm := fun σ τ => ?_ }
   let σ' : L ≃ₐ[K'] L :=
-    AlgEquiv.ofRingEquiv (f := σ.toRingEquiv)
+    AlgEquiv.ofCommutes (e := σ.toRingEquiv)
       (algEquiv_commutes_algebraMap_of_base_equiv e h σ)
   let τ' : L ≃ₐ[K'] L :=
-    AlgEquiv.ofRingEquiv (f := τ.toRingEquiv)
+    AlgEquiv.ofCommutes (e := τ.toRingEquiv)
       (algEquiv_commutes_algebraMap_of_base_equiv e h τ)
   apply AlgEquiv.ext
   intro x

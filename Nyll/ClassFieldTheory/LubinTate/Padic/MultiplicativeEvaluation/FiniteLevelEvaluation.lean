@@ -385,7 +385,7 @@ theorem padicStandardToMultiplicativeIntertwiner_eval_injective
         PowerSeries.HasEval z} →
         (standardLubinTateLevelCompleteDVF hπ n).valuationSubring :=
     fun z =>
-      standardLubinTateLevelPowerSeriesEval hπ n z.1 z.2 G
+      standardLubinTateLevelPowerSeriesEval hπ n z.val z.property G
   let forwardX :=
     standardLubinTateLevelPowerSeriesEval hπ n x hx H
   let forwardY :=

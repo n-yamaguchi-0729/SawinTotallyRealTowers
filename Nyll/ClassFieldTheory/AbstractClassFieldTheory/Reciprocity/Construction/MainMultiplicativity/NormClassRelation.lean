@@ -71,11 +71,11 @@ theorem relativeNorm_frobeniusPowerSum_alternating
       (D.fieldInertia_le_frobeniusFixedField K L hLK σ₃) π₃
     let p₄ := fixedFieldInclusion A S₄ (D.maximalUnramifiedField L)
       (D.fieldInertia_le_frobeniusFixedField K L hLK σ₄) π₄
-    let u := D.frobeniusPowerSum A K.field L hLK φ.1
+    let u := D.frobeniusPowerSum A K.field L hLK φ.val
         (D.frobeniusExponent K L hLK σ₄) p₄ +
-      D.frobeniusPowerSum A K.field L hLK φ.1
+      D.frobeniusPowerSum A K.field L hLK φ.val
         (D.frobeniusExponent K L hLK σ₁) p₁ -
-      D.frobeniusPowerSum A K.field L hLK φ.1
+      D.frobeniusPowerSum A K.field L hLK φ.val
         (D.frobeniusExponent K L hLK σ₃) p₃
     letI : Finite (K.field.toSubgroup ⧸ extensionSubgroup K.field S₁ hS₁K) :=
       D.frobeniusFixedField_finite K L hLK σ₁
@@ -112,11 +112,11 @@ theorem relativeNorm_frobeniusPowerSum_alternating
     (D.fieldInertia_le_frobeniusFixedField K L hLK σ₃) π₃
   let p₄ := fixedFieldInclusion A S₄ (D.maximalUnramifiedField L)
     (D.fieldInertia_le_frobeniusFixedField K L hLK σ₄) π₄
-  let s₁ := D.frobeniusPowerSum A K.field L hLK φ.1
+  let s₁ := D.frobeniusPowerSum A K.field L hLK φ.val
     (D.frobeniusExponent K L hLK σ₁) p₁
-  let s₃ := D.frobeniusPowerSum A K.field L hLK φ.1
+  let s₃ := D.frobeniusPowerSum A K.field L hLK φ.val
     (D.frobeniusExponent K L hLK σ₃) p₃
-  let s₄ := D.frobeniusPowerSum A K.field L hLK φ.1
+  let s₄ := D.frobeniusPowerSum A K.field L hLK φ.val
     (D.frobeniusExponent K L hLK σ₄) p₄
   let u := s₄ + s₁ - s₃
   let hS₁finite : Finite
@@ -142,7 +142,7 @@ theorem relativeNorm_frobeniusPowerSum_alternating
   change ((N (s₄ + s₁ - s₃) :
       ambientFixedAddSubgroup A (D.maximalUnramifiedField K.field)) : A.V) = _
   rw [map_sub, map_add]
-  change (N s₄).1 + (N s₁).1 - (N s₃).1 = _
+  change (N s₄).val + (N s₁).val - (N s₃).val = _
   rw [← h₄, ← h₁, ← h₃]
   rfl
 

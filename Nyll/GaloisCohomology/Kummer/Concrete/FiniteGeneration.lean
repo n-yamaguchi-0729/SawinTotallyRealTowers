@@ -52,7 +52,7 @@ theorem nthRootsOfUnityInBase_of_primitiveRoots
   let eta : rootsOfUnity (n : ℕ) L := ⟨u, hu⟩
   let e : rootsOfUnity (n : ℕ) K ≃* rootsOfUnity (n : ℕ) L :=
     rootsOfUnityEquivOfPrimitiveRoots (algebraMap K L).injective hmu
-  refine ⟨(e.symm eta : rootsOfUnity (n : ℕ) K).1, ?_⟩
+  refine ⟨(e.symm eta : rootsOfUnity (n : ℕ) K).val, ?_⟩
   apply Units.ext
   exact rootsOfUnityEquivOfPrimitiveRoots_symm_apply
     (algebraMap K L).injective hmu eta
@@ -138,7 +138,7 @@ theorem finiteKummerRootSet_adjoin_eq_top
     obtain ⟨delta, rfl⟩ := D.radicalQuotientMk_surjective q
     have hroot_mem : (D.root delta : L) ∈
         finiteKummerRootSet (K := K) (L := L) n := by
-      refine ⟨(D.root delta).ne_zero, delta.1, ?_⟩
+      refine ⟨(D.root delta).ne_zero, delta.val, ?_⟩
       exact congrArg Units.val (D.root_pow_eq_map delta)
     have hroot_fixed_val : sigma (D.root delta : L) = D.root delta :=
       hsigma ⟨D.root delta,

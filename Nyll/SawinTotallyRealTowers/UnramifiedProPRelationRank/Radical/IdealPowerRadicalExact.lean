@@ -39,7 +39,7 @@ variable (K : Type*) [Field K] [NumberField K]
 /-- Ordinary integral units regarded as elements of the ideal-power radical. -/
 noncomputable def integralUnitToIdealNthPowerRadical
     (n : ℕ+) :
-    (𝓞 K)ˣ →* (idealNthPowerRadicalKummerSubgroup K n).1 where
+    (𝓞 K)ˣ →* (idealNthPowerRadicalKummerSubgroup K n).val where
   toFun u := ⟨NumberField.ringUnitToFieldUnit u, by
     change toPrincipalIdeal (𝓞 K) K
         (NumberField.ringUnitToFieldUnit u) ∈
@@ -183,12 +183,12 @@ theorem range_ordinaryUnitToIdealRadical_eq_ker_toClassTorsion
       (ClassGroup.mk_eq_one_iff_mem_principal
         (idealNthRoot K n a)).mp hclass
     have hx :
-        toPrincipalIdeal (𝓞 K) K (a.1 / b ^ (n : ℕ)) = 1 := by
+        toPrincipalIdeal (𝓞 K) K (a.val / b ^ (n : ℕ)) = 1 := by
       rw [map_div, map_pow, hb, ← idealNthRoot_pow K n a]
       exact div_self' _
     obtain ⟨u, hu⟩ :=
       (RayClass.toPrincipalIdeal_eq_one_iff_mem_integralUnits
-        (a.1 / b ^ (n : ℕ))).mp hx
+        (a.val / b ^ (n : ℕ))).mp hx
     refine ⟨QuotientGroup.mk'
         (powMonoidHom (n : ℕ) : (𝓞 K)ˣ →* (𝓞 K)ˣ).range u, ?_⟩
     rw [ordinaryUnitNthPowerQuotientToIdealRadical_mk]
@@ -199,7 +199,7 @@ theorem range_ordinaryUnitToIdealRadical_eq_ker_toClassTorsion
       (idealNthPowerRadicalKummerSubgroup K n)).2
     refine ⟨b⁻¹, ?_⟩
     change (b⁻¹) ^ (n : ℕ) =
-      NumberField.ringUnitToFieldUnit u / a.1
+      NumberField.ringUnitToFieldUnit u / a.val
     rw [hu]
     rw [div_div, mul_comm (b ^ (n : ℕ)), ← div_div, div_self', one_div, inv_pow]
 

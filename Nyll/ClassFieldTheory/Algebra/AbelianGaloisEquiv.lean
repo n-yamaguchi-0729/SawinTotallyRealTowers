@@ -38,8 +38,8 @@ theorem isAbelianGalois_of_equiv_equiv
       g (algebraMap K L x) = algebraMap M N (f x) := by
     exact congrArg (fun h : K →+* N => h x) hcomp.symm
   let transport (σ : Gal(N/M)) : Gal(L/K) :=
-    AlgEquiv.ofRingEquiv
-      (f := (g.trans σ.toRingEquiv).trans g.symm) (by
+    AlgEquiv.ofCommutes
+      (e := (g.trans σ.toRingEquiv).trans g.symm) (by
         intro x
         apply g.injective
         simp only [RingEquiv.trans_apply, RingEquiv.apply_symm_apply]
@@ -49,7 +49,7 @@ theorem isAbelianGalois_of_equiv_equiv
   have htransport_mul (σ τ : Gal(N/M)) :
       transport (σ * τ) = transport σ * transport τ := by
     ext x
-    simp only [transport, AlgEquiv.ofRingEquiv_apply, RingEquiv.trans_apply,
+    simp only [transport, AlgEquiv.ofCommutes_apply, RingEquiv.trans_apply,
       AlgEquiv.mul_apply, RingEquiv.apply_symm_apply]
     congr 1
   have htransport_injective : Function.Injective transport := by
@@ -59,7 +59,7 @@ theorem isAbelianGalois_of_equiv_equiv
     have hx' := congrArg g hx
     change σ.toRingEquiv x = τ.toRingEquiv x
     simpa only [transport,
-      AlgEquiv.ofRingEquiv_apply, RingEquiv.trans_apply,
+      AlgEquiv.ofCommutes_apply, RingEquiv.trans_apply,
       RingEquiv.apply_symm_apply, RingEquiv.symm_apply_apply] using hx'
   let : IsMulCommutative Gal(N/M) :=
     .of_comm fun σ τ => htransport_injective (by
@@ -87,8 +87,8 @@ noncomputable def galEquiv_of_equiv_equiv
     apply g.injective
     rw [g.apply_symm_apply, hbase, f.apply_symm_apply]
   let forward (σ : Gal(N/M)) : Gal(L/K) :=
-    AlgEquiv.ofRingEquiv
-      (f := (g.trans σ.toRingEquiv).trans g.symm) (by
+    AlgEquiv.ofCommutes
+      (e := (g.trans σ.toRingEquiv).trans g.symm) (by
         intro x
         apply g.injective
         simp only [RingEquiv.trans_apply, RingEquiv.apply_symm_apply]
@@ -96,8 +96,8 @@ noncomputable def galEquiv_of_equiv_equiv
         change σ (algebraMap M N (f x)) = algebraMap M N (f x)
         exact σ.commutes (f x))
   let backward (τ : Gal(L/K)) : Gal(N/M) :=
-    AlgEquiv.ofRingEquiv
-      (f := (g.symm.trans τ.toRingEquiv).trans g) (by
+    AlgEquiv.ofCommutes
+      (e := (g.symm.trans τ.toRingEquiv).trans g) (by
         intro x
         apply g.symm.injective
         simp only [RingEquiv.trans_apply, RingEquiv.symm_apply_apply]
@@ -111,13 +111,11 @@ noncomputable def galEquiv_of_equiv_equiv
     right_inv := ?_ }
   · intro σ
     ext x
-    simp only [AlgEquiv.ofRingEquiv_apply, RingEquiv.coe_trans, RingEquiv.coe_mk,
-      AlgEquiv.toEquiv_eq_coe, AlgEquiv.ofRingEquiv_toEquiv, EquivLike.coe_coe, Equiv.coe_fn_mk,
-      Function.comp_apply, RingEquiv.apply_symm_apply, backward, forward]
+    change g (g.symm (σ (g (g.symm x)))) = σ x
+    rw [g.apply_symm_apply, g.apply_symm_apply]
   · intro τ
     ext x
-    simp only [AlgEquiv.ofRingEquiv_apply, RingEquiv.coe_trans, RingEquiv.coe_mk,
-      AlgEquiv.toEquiv_eq_coe, AlgEquiv.ofRingEquiv_toEquiv, EquivLike.coe_coe, Equiv.coe_fn_mk,
-      Function.comp_apply, RingEquiv.symm_apply_apply, forward, backward]
+    change g.symm (g (τ (g.symm (g x)))) = τ x
+    rw [g.symm_apply_apply, g.symm_apply_apply]
 
 end ClassFieldTheory

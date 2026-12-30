@@ -58,9 +58,9 @@ theorem normalizedFiniteKummerTwoCocycle_H2π
   rw [discreteContinuousH2AddEquiv_π (R := ℤ)]
   apply (groupCohomology.H2π_eq_iff _ _).mpr
   let a : ULift.{0} (ZMod (p : ℕ)) :=
-    (((trivialZModPCochainsLifted (p : ℕ) Gal(E/K)).iCycles 2).hom z).1 1 1 1
+    (((trivialZModPCochainsLifted (p : ℕ) Gal(E/K)).iCycles 2).hom z).val 1 1 1
   let c : Gal(E/K) → Gal(E/K) → ULift.{0} (ZMod (p : ℕ)) := fun g h ↦
-    (((trivialZModPCochainsLifted (p : ℕ) Gal(E/K)).iCycles 2).hom z).1 1 g (g * h)
+    (((trivialZModPCochainsLifted (p : ℕ) Gal(E/K)).iCycles 2).hom z).val 1 g (g * h)
   refine ⟨fun _ : Gal(E/K) ↦ -a, ?_⟩
   funext gh
   change -a - -a + -a = (c gh.1 gh.2 - a) - c gh.1 gh.2

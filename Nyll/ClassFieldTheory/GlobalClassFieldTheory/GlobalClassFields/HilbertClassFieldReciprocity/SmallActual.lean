@@ -77,9 +77,9 @@ noncomputable def smallHilbertClassFieldReciprocityData :
         (K := smallHilbertClassFieldBase K)).trans
       (smallHilbertClassGroupCongr
         (smallHilbertClassFieldBaseEquiv (K := K)).symm))
-  refine ⟨d.1, ?_⟩
+  refine ⟨d.val, ?_⟩
   intro c
-  exact d.2 c
+  exact d.property c
 
 /-- The reciprocity equivalence from the actual small Hilbert Galois group
 to the ordinary ideal class group of the original number field. -/
@@ -87,7 +87,7 @@ noncomputable def smallHilbertClassFieldGaloisEquivClassGroup :
     Gal((smallHilbertClassField K) /
         (smallHilbertClassFieldBase K)) ≃*
       ClassGroup (𝓞 K) :=
-  (smallHilbertClassFieldReciprocityData (K := K)).1
+  (smallHilbertClassFieldReciprocityData (K := K)).val
 
 /-- Under the small-Hilbert reciprocity equivalence, the actual global
 norm-residue symbol of an idèle class is its ordinary ideal class,
@@ -107,7 +107,7 @@ theorem smallHilbertClassFieldGaloisEquivClassGroup_globalNormResidue
           (QuotientGroup.mk'
             (smallHilbertClassFieldNormSubgroup
               (K := smallHilbertClassFieldBase K)) c)) := by
-  exact (smallHilbertClassFieldReciprocityData (K := K)).2 c
+  exact (smallHilbertClassFieldReciprocityData (K := K)).property c
 
 /-- Representative form of small-Hilbert reciprocity: the global
 norm-residue symbol of an actual idèle maps to its ordinary ideal
@@ -132,7 +132,7 @@ theorem smallHilbertClassFieldGaloisEquivClassGroup_idele
               (smallHilbertClassFieldNormSubgroup
                 (K := smallHilbertClassFieldBase K))
               (IdeleGroup.toStandardClass (smallHilbertClassFieldBase K) a))) :=
-      (smallHilbertClassFieldReciprocityData (K := K)).2 _
+      (smallHilbertClassFieldReciprocityData (K := K)).property _
     _ = _ :=
       congrArg
         (smallHilbertClassGroupCongr

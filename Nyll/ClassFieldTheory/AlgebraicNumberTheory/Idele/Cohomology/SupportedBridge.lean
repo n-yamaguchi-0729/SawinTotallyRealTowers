@@ -66,7 +66,7 @@ theorem mem_finitePlacesAbove_iff
     (W : HeightOneSpectrum (𝓞 L)) :
     W ∈ finitePlacesAbove (K := K) (L := L) S ↔
       finitePlaceBelow (K := K) W ∈ S := by
-  simp [finitePlacesAbove]
+  simp only [finitePlacesAbove, SetLike.mem_coe, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 /-- Galois conjugation does not change the place lying below a finite
@@ -355,7 +355,7 @@ noncomputable def sUnitEquivRelativePrincipalSupportedIntersection
             relativeIdeleLocalTensorDecompositionSupportedSubgroup
               (K := K) (L := L) S := by
         rw [hx]
-        exact y.1.property
+        exact y.val.property
       have hOrdinary :=
         (relativeIdeleBaseChange_mem_supportedAt_iff
           (K := K) (L := L) S
@@ -467,7 +467,7 @@ theorem mem_ramifiedBaseFinitePlaces_iff
       ∃ W : HeightOneSpectrum (𝓞 L),
         W.asIdeal.LiesOver v.asIdeal ∧
           ¬ Algebra.IsUnramifiedAt (𝓞 K) W.asIdeal := by
-  simp [ramifiedBaseFinitePlaces]
+  simp only [ramifiedBaseFinitePlaces, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
 
 /-- The idele-class Herbrand support: contractions of a sufficiently large support
 for `I_L`, together with every ramified base finite place. -/

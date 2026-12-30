@@ -129,7 +129,7 @@ theorem addVal_integerMap_eq_ramificationIndex_nsmul
         ((unit.isUnit : IsUnit (unit : base.valuationSubring)).map
           (integerMap base.toDVF target.toDVF))
   rw [hmap_unit, zero_add]
-  simp [e, nsmul_eq_mul, mul_comm]
+  simp only [nsmul_eq_mul, mul_comm, e]
 
 /-- The target additive valuation of the image of a base uniformizer is the
 ramification index. -/

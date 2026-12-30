@@ -322,8 +322,8 @@ theorem chosenFinitePlaceIntegerToLocalizedCompletion_coe
         ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v) =
       AbsoluteValue.toAlgebraicLocalization
         (HeightOneSpectrum.adicAbv K v)
-        (chosenFinitePlaceExtension (L := L) v).1
-        (chosenFinitePlaceExtension (L := L) v).2
+        (chosenFinitePlaceExtension (L := L) v).val
+        (chosenFinitePlaceExtension (L := L) v).property
         (x : L) := by
   let vK := HeightOneSpectrum.adicAbv K v
   let w := chosenFinitePlaceExtension (L := L) v
@@ -336,14 +336,14 @@ theorem chosenFinitePlaceIntegerToLocalizedCompletion_coe
         (K := K) (L := L) v w)
   have hRight :
       eField (AbsoluteValue.toAlgebraicLocalization
-          vK w.1 w.2 (x : L)) =
+          vK w.val w.property (x : L)) =
         FinitePlace.embedding W (x : L) := by
     change
       finitePlaceExtensionAdicCompletionRingEquiv
           (K := K) (L := L) v w
           (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
             vK (RayClass.adicAbv_isNontrivial v) w
-            (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 (x : L))) =
+            (AbsoluteValue.toAlgebraicLocalization vK w.val w.property (x : L))) =
         FinitePlace.embedding W (x : L)
     rw [AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion_coe,
       AbsoluteValue.toAlgebraicLocalization_apply]
@@ -376,7 +376,7 @@ theorem chosenFinitePlaceIntegerToLocalizedCompletion_coe
     _ = FinitePlace.embedding W (x : L) := by
       rw [finitePlaceIntegerToCompletion_coe]
       exact finitePlaceCompletionRingEquiv_toCompletion W (x : L)
-    _ = eField (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 (x : L)) :=
+    _ = eField (AbsoluteValue.toAlgebraicLocalization vK w.val w.property (x : L)) :=
       hRight.symm
 
 /-- Restriction of a decomposition-group automorphism to global integers
@@ -388,13 +388,13 @@ theorem chosenFinitePlaceIntegerToLocalizedCompletion_equivariant
     [FiniteDimensional K L] [IsGalois K L]
     (v : HeightOneSpectrum (𝓞 K))
     (σ : HilbertRamification.absoluteValueDecompositionGroup K
-      (chosenFinitePlaceExtension (L := L) v).1)
+      (chosenFinitePlaceExtension (L := L) v).val)
     (x : 𝓞 L) :
     let vK := HeightOneSpectrum.adicAbv K v
     let w := chosenFinitePlaceExtension (L := L) v
-    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    letI : SMul K w.1.Completion := hK.toSMul
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    letI : SMul K w.val.Completion := hK.toSMul
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     (HilbertRamification.decompositionGroupEquivAlgebraicLocalizationAut
         vK (RayClass.adicAbv_isNontrivial v) w σ)
         ((chosenFinitePlaceIntegerToLocalizedCompletion
@@ -412,8 +412,8 @@ theorem chosenFinitePlaceIntegerToLocalizedCompletion_equivariant
   change
     (HilbertRamification.decompositionGroupEquivAlgebraicLocalizationAut
         vK (RayClass.adicAbv_isNontrivial v) w σ)
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 (x : L)) =
-      AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property (x : L)) =
+      AbsoluteValue.toAlgebraicLocalization vK w.val w.property
         ((σ : L ≃ₐ[K] L) (x : L))
   exact
     HilbertRamification.localizationRamificationGroups_decompositionGroupEquiv_toLocalization
@@ -496,16 +496,16 @@ theorem chosenFinitePlaceLocalizedResidueEquiv_equivariant
     [FiniteDimensional K L] [IsGalois K L]
     (v : HeightOneSpectrum (𝓞 K))
     (σ : HilbertRamification.absoluteValueDecompositionGroup K
-      (chosenFinitePlaceExtension (L := L) v).1)
+      (chosenFinitePlaceExtension (L := L) v).val)
     (x : 𝓞 L) :
     let vK := HeightOneSpectrum.adicAbv K v
     let w := chosenFinitePlaceExtension (L := L) v
     let W := finitePlaceExtensionCentre (K := K) (L := L) v w
     let C := ChosenFinitePlaceBaseCompletion (K := K) v
     let E := ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v
-    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    letI : SMul K w.1.Completion := hK.toSMul
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    letI : SMul K w.val.Completion := hK.toSMul
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     chosenFinitePlaceLocalizedResidueEquiv (K := K) (L := L) v
         (Ideal.Quotient.mk W.asIdeal
           (NumberField.RingOfIntegers.mapAlgEquiv (σ : L ≃ₐ[K] L) x)) =
@@ -577,26 +577,26 @@ theorem rationalFinitePlaceCompletion_residueField_card
   let p : Nat.Primes :=
     Rat.HeightOneSpectrum.primesEquiv
       (R := 𝓞 ℚ) v
-  let : Fact p.1.Prime := ⟨p.2⟩
+  let : Fact p.val.Prime := ⟨p.property⟩
   let eIntegers :
       𝒪[ChosenFinitePlaceBaseCompletion (K := ℚ) v] ≃+*
         v.adicCompletionIntegers ℚ :=
     finitePlaceCompletionIntegerRingEquiv v
   let ePadicIntegers :
-      v.adicCompletionIntegers ℚ ≃+* ℤ_[p.1] :=
+      v.adicCompletionIntegers ℚ ≃+* ℤ_[p.val] :=
     (Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v).toRingEquiv
   let eResidue :
       𝓀[ChosenFinitePlaceBaseCompletion (K := ℚ) v] ≃+*
-        ZMod p.1 :=
+        ZMod p.val :=
     (IsLocalRing.ResidueField.mapEquiv
       (eIntegers.trans ePadicIntegers)).trans
         (LocalFieldTheory.DiscreteValuationField.Examples.Qp.padicIntResidueFieldEquivZMod
-          p.1)
+          p.val)
   change Nat.card
-      𝓀[ChosenFinitePlaceBaseCompletion (K := ℚ) v] = p.1
+      𝓀[ChosenFinitePlaceBaseCompletion (K := ℚ) v] = p.val
   calc
     Nat.card
           𝓀[ChosenFinitePlaceBaseCompletion (K := ℚ) v] =
-        Nat.card (ZMod p.1) :=
+        Nat.card (ZMod p.val) :=
       Nat.card_congr eResidue.toEquiv
-    _ = p.1 := Nat.card_zmod p.1
+    _ = p.val := Nat.card_zmod p.val

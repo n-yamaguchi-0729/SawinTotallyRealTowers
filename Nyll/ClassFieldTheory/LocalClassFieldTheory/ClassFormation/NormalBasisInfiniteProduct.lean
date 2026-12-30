@@ -170,7 +170,7 @@ theorem tendsto_galoisGroupIntegerUnits_tateNorm_of_tendsto
       galoisGroupIntegerUnitsMulDistribMulActionOfIsIntegralClosure_smul] using he
   have hprod := tendsto_finsetProd
     (Finset.univ : Finset (Gal(L / K))) (fun sigma _ => hσ sigma)
-  convert hprod using 1 <;> simp [tateNorm]
+  convert hprod using 1 <;> simp only [tateNorm, Units.coe_prod]
 
 omit [FiniteDimensional K L] [IsGalois K L]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
@@ -211,11 +211,11 @@ theorem tendsto_galoisGroupIntegerUnits_sigmaMinusOne_of_tendsto
   have hfL : Tendsto
       (fun d : Nat => (((f d : 𝒪[L]ˣ) : 𝒪[L]) : L)) atTop
       (nhds (((x : 𝒪[L]ˣ) : 𝒪[L]) : L)) :=
-    continuous_subtype_val.tendsto ((x : 𝒪[L]ˣ) : 𝒪[L]) |>.comp hf
+    continuous_subtypeVal.tendsto ((x : 𝒪[L]ˣ) : 𝒪[L]) |>.comp hf
   have hgL : Tendsto
       (fun d : Nat => (((g • f d : 𝒪[L]ˣ) : 𝒪[L]) : L)) atTop
       (nhds (((g • x : 𝒪[L]ˣ) : 𝒪[L]) : L)) :=
-    continuous_subtype_val.tendsto ((g • x : 𝒪[L]ˣ) : 𝒪[L]) |>.comp hgO
+    continuous_subtypeVal.tendsto ((g • x : 𝒪[L]ˣ) : 𝒪[L]) |>.comp hgO
   have hinv_coe (u : 𝒪[L]ˣ) :
       ((((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L])) : L) =
         ((((u : 𝒪[L]ˣ) : 𝒪[L])) : L)⁻¹ := by
@@ -227,7 +227,8 @@ theorem tendsto_galoisGroupIntegerUnits_sigmaMinusOne_of_tendsto
     apply Units.ne_zero x
     apply Subtype.ext
     exact hx0))
-  convert h using 1 <;> simp [sigmaMinusOne, hinv_coe]
+  convert h using 1 <;>
+    simp only [sigmaMinusOne, Units.val_mul, MulMemClass.coe_mul, hinv_coe]
 
 /-- Regard a normal-basis correction sequence as the usual sequence of
 successively deeper principal units. -/
@@ -358,7 +359,7 @@ theorem chosenNormalBasisPrincipalUnitCorrectionProduct_div_mem
             (chosenNormalBasisPrincipalUnitCorrectionProduct (L := L) z (m + d) /
                 chosenNormalBasisPrincipalUnitCorrectionProduct (L := L) z m) *
               z (m + d) := by
-        simp [div_eq_mul_inv, mul_assoc, mul_comm]
+        simp only [mul_comm, div_eq_mul_inv, mul_assoc]
       rw [hEq]
       exact hmul (n + m) (Nat.le_add_right n m) _ ih _ hzlevel
 
@@ -415,7 +416,7 @@ theorem chosenNormalBasisPrincipalUnitCorrectionProduct_limit_mem
         (((chosenNormalBasisPrincipalUnitCorrectionProduct (L := L) z d : 𝒪[L]ˣ) :
           𝒪[L]) : L))
       atTop (nhds ((((x : 𝒪[L]ˣ) : 𝒪[L])) : L)) :=
-    (continuous_subtype_val.tendsto ((x : 𝒪[L]ˣ) : 𝒪[L])).comp hx
+    (continuous_subtypeVal.tendsto ((x : 𝒪[L]ˣ) : 𝒪[L])).comp hx
   have hsub : Tendsto
       (fun d : Nat =>
         (((((chosenNormalBasisPrincipalUnitCorrectionProduct (L := L) z d : 𝒪[L]ˣ) :

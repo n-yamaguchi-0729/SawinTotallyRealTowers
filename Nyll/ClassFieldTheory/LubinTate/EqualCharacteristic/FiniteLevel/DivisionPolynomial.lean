@@ -148,7 +148,8 @@ theorem equalCharacteristicLubinTatePiPolynomial_eval₂
     Polynomial.eval₂ φ x (equalCharacteristicLubinTatePiPolynomial F) =
       equalCharacteristicLubinTateAmbientPiEnd F
         (φ (equalCharacteristicLaurentUniformizer F)) x := by
-  simp [equalCharacteristicLubinTatePiPolynomial,
+  rw [equalCharacteristicLubinTatePiPolynomial, Polynomial.eval₂_add,
+    Polynomial.eval₂_X_pow, Polynomial.eval₂_mul_X, Polynomial.eval₂_C,
     equalCharacteristicLubinTateAmbientPiEnd_apply]
 
 /-- The additive-endomorphism iterate agrees with ordinary function
@@ -159,11 +160,7 @@ theorem equalCharacteristicLubinTateAmbientPiIterate_eq_function_iterate
     (t : A) (n : ℕ) (x : A) :
     equalCharacteristicLubinTateAmbientPiIterate F t n x =
       (fun y : A ↦ equalCharacteristicLubinTateAmbientPiEnd F t y)^[n] x := by
-  induction n generalizing x with
-  | zero => simp [equalCharacteristicLubinTateAmbientPiIterate_zero]
-  | succ n ih =>
-      rw [equalCharacteristicLubinTateAmbientPiIterate_succ,
-        Function.iterate_succ_apply, ih]
+  rfl
 
 /-- Evaluation of the compositional division polynomial is the actual
 ambient iterate of `e`. -/
@@ -215,8 +212,9 @@ theorem equalCharacteristicLubinTatePiPolynomial_derivative
     (F : LocalField.{u, v} K) :
     (equalCharacteristicLubinTatePiPolynomial F).derivative =
       Polynomial.C (equalCharacteristicLaurentUniformizer F) := by
-  simp [equalCharacteristicLubinTatePiPolynomial,
-    Polynomial.derivative_pow, residueField_natCard_cast_eq_zero F]
+  rw [equalCharacteristicLubinTatePiPolynomial, Polynomial.derivative_add,
+    Polynomial.derivative_X_pow, residueField_natCard_cast_eq_zero F, map_zero, zero_mul,
+    zero_add, Polynomial.derivative_C_mul_X]
 
 /-- Recursive description of the compositional iterates. -/
 theorem equalCharacteristicLubinTatePiPolynomialIterate_succ
@@ -236,7 +234,8 @@ theorem equalCharacteristicLubinTatePiPolynomialIterate_derivative
       Polynomial.C (equalCharacteristicLaurentUniformizer F ^ n) := by
   induction n with
   | zero =>
-      simp [equalCharacteristicLubinTatePiPolynomialIterate]
+      rw [pow_zero, map_one]
+      exact Polynomial.derivative_X
   | succ n ih =>
       rw [equalCharacteristicLubinTatePiPolynomialIterate_succ,
         Polynomial.derivative_comp, ih,

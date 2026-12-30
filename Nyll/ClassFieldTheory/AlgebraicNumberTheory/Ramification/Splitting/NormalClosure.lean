@@ -66,19 +66,19 @@ noncomputable def extendAbsoluteValueExtensionFromIntermediate
     (u : AbsoluteValueExtension vK L) :
     AbsoluteValueExtension vK M := by
   let : Module.IsTorsionFree L
-      (absoluteValueExtension_algebraicCompletionClosure u.1) :=
+      (absoluteValueExtension_algebraicCompletionClosure u.val) :=
     DivisionSemiring.to_moduleIsTorsionFree
-  let hu : u.1.IsNontrivial :=
+  let hu : u.val.IsNontrivial :=
     u.isNontrivial hvK
-  let wL : AbsoluteValueExtension u.1 M :=
+  let wL : AbsoluteValueExtension u.val M :=
     pullbackAbsoluteValueExtension
-      u.1 hu IsAlgClosed.lift
+      u.val hu IsAlgClosed.lift
   exact
-    { val := wL.1
+    { val := wL.val
       property := by
         intro x
         rw [IsScalarTower.algebraMap_apply K L M,
-          wL.2, u.2] }
+          wL.property, u.property] }
 
 @[simp]
 theorem extendAbsoluteValueExtensionFromIntermediate_apply
@@ -89,19 +89,19 @@ theorem extendAbsoluteValueExtensionFromIntermediate_apply
     (u : AbsoluteValueExtension vK L)
     (x : L) :
     (extendAbsoluteValueExtensionFromIntermediate
-      vK hvK L u).1 x = u.1 x := by
+      vK hvK L u).val x = u.val x := by
   let : Module.IsTorsionFree L
-      (absoluteValueExtension_algebraicCompletionClosure u.1) :=
+      (absoluteValueExtension_algebraicCompletionClosure u.val) :=
     DivisionSemiring.to_moduleIsTorsionFree
   change
     (pullbackAbsoluteValueExtension
-      u.1 (u.isNontrivial hvK)
-        IsAlgClosed.lift).1
-      (algebraMap L M x) = u.1 x
+      u.val (u.isNontrivial hvK)
+        IsAlgClosed.lift).val
+      (algebraMap L M x) = u.val x
   exact
     (pullbackAbsoluteValueExtension
-      u.1 (u.isNontrivial hvK)
-        IsAlgClosed.lift).2 x
+      u.val (u.isNontrivial hvK)
+        IsAlgClosed.lift).property x
 
 variable (vK : AbsoluteValue K ℝ)
     (hvK : vK.IsNontrivial)
@@ -135,8 +135,8 @@ noncomputable def doubleCosetExtension :
       apply Subtype.ext
       ext x
       change
-        w.1 (g⁻¹ (x : M)) =
-          w.1 (d⁻¹ (g⁻¹ (h⁻¹ (x : M))))
+        w.val (g⁻¹ (x : M)) =
+          w.val (d⁻¹ (g⁻¹ (h⁻¹ (x : M))))
       have hhInv : h⁻¹ ∈ H :=
         L.fixingSubgroup.inv_mem hh
       have hfix : h⁻¹ (x : M) = (x : M) :=
@@ -150,7 +150,7 @@ noncomputable def doubleCosetExtension :
       have hvalue :=
         congrArg
           (fun z : AbsoluteValueExtension vK M ↦
-            z.1 (g⁻¹ (x : M)))
+            z.val (g⁻¹ (x : M)))
           hdEq
       exact hvalue.symm)
 
@@ -183,13 +183,13 @@ theorem doubleCosetExtension_surjective
   rw [doubleCosetExtension_mk]
   apply Subtype.ext
   ext x
-  change w.1 (g (x : M)) = u.1 x
+  change w.val (g (x : M)) = u.val x
   have hvalue :=
     congrArg
       (fun z : AbsoluteValueExtension vK M ↦
-        z.1 (x : M))
+        z.val (x : M))
       hg
-  change w'.1 (x : M) = w.1 (g (x : M))
+  change w'.val (x : M) = w.val (g (x : M))
     at hvalue
   rw [← hvalue]
   exact
@@ -238,31 +238,31 @@ theorem doubleCosetExtension_injective
       (absoluteValueExtensionConjugate
         vK w g⁻¹)
       L
-  let wG : AbsoluteValueExtension u.1 M :=
+  let wG : AbsoluteValueExtension u.val M :=
     absoluteValueExtensionOverIntermediate
       vK
       (absoluteValueExtensionConjugate
         vK w g⁻¹)
       L
-  let wS : AbsoluteValueExtension u.1 M :=
+  let wS : AbsoluteValueExtension u.val M :=
     { val :=
         (absoluteValueExtensionConjugate
-          vK w s⁻¹).1
+          vK w s⁻¹).val
       property := by
         intro x
         have hx :=
           congrArg
             (fun z : AbsoluteValueExtension vK L ↦
-              z.1 x)
+              z.val x)
             hrestr
         change
-          w.1 (s⁻¹ (x : M)) =
-            w.1 (g⁻¹ (x : M))
+          w.val (s⁻¹ (x : M)) =
+            w.val (g⁻¹ (x : M))
         exact hx.symm }
-  let hu : u.1.IsNontrivial :=
+  let hu : u.val.IsNontrivial :=
     u.isNontrivial hvK
   obtain ⟨η : M ≃ₐ[L] M, hη⟩ :=
-    absoluteValueConjugacy u.1 hu wG wS
+    absoluteValueConjugacy u.val hu wG wS
   let h : G :=
     η.restrictScalars K
   have hh : h ∈ H := by
@@ -277,15 +277,15 @@ theorem doubleCosetExtension_injective
     ext x
     have hx :=
       congrArg
-        (fun z : AbsoluteValueExtension u.1 M ↦
-          z.1 (η⁻¹ (g x)))
+        (fun z : AbsoluteValueExtension u.val M ↦
+          z.val (η⁻¹ (g x)))
         hη
     change
-      w.1 (s⁻¹ (η⁻¹ (g x))) =
-        w.1 (g⁻¹ (η (η⁻¹ (g x))))
+      w.val (s⁻¹ (η⁻¹ (g x))) =
+        w.val (g⁻¹ (η (η⁻¹ (g x))))
       at hx
     change
-      w.1 (s⁻¹ (η⁻¹ (g x))) = w.1 x
+      w.val (s⁻¹ (η⁻¹ (g x))) = w.val x
     simpa using hx
   have hd : d ∈ D :=
     (mem_absoluteValueDecompositionGroup_iff_extensionConjugate_eq
@@ -298,7 +298,7 @@ theorem doubleCosetExtension_injective
       d⁻¹,
       (absoluteValueDecompositionGroup K w.val).inv_mem hd,
       ?_⟩
-  simp [d, g, s, mul_assoc]
+  simp only [mul_assoc, mul_inv_rev, inv_inv, mul_inv_cancel_left, inv_mul_cancel_left, d, s, g]
 
 /-- The place-counting equivalence in the orientation needed for the
 normal-closure reduction. -/
@@ -395,7 +395,7 @@ theorem absoluteValueSplitsCompletelyInExtension_iff_doubleCoset_card_eq
       Nat.card
           (DoubleCoset.Quotient
             (L.fixingSubgroup : Set G)
-            (absoluteValueDecompositionGroup K w.1)) =
+            (absoluteValueDecompositionGroup K w.val)) =
         Nat.card
           (DoubleCoset.Quotient
             (L.fixingSubgroup : Set G)
@@ -417,14 +417,14 @@ theorem absoluteValueDecompositionGroup_eq_bot_of_splitsCompletelyInIntermediate
     (hsplit :
       AbsoluteValueSplitsCompletelyInExtension
         (E := L) vK) :
-    absoluteValueDecompositionGroup K w.1 = ⊥ := by
+    absoluteValueDecompositionGroup K w.val = ⊥ := by
   have hcard :=
     (absoluteValueSplitsCompletelyInExtension_iff_doubleCoset_card_eq
       vK w L hvK).mp hsplit
   exact
     (doubleCoset_card_eq_leftCoset_iff_of_normalCore_eq_bot
       L.fixingSubgroup
-      (absoluteValueDecompositionGroup K w.1)
+      (absoluteValueDecompositionGroup K w.val)
       hcore).mp hcard
 
 /-- Fixed-field spelling of the preceding source theorem.  This is the
@@ -436,7 +436,7 @@ theorem absoluteValueDecompositionGroup_eq_bot_of_splitsCompletelyInFixedField
     (hsplit :
       AbsoluteValueSplitsCompletelyInExtension
         (E := IntermediateField.fixedField H) vK) :
-    absoluteValueDecompositionGroup K w.1 = ⊥ := by
+    absoluteValueDecompositionGroup K w.val = ⊥ := by
   apply
     absoluteValueDecompositionGroup_eq_bot_of_splitsCompletelyInIntermediate
       vK w (IntermediateField.fixedField H)
@@ -647,31 +647,31 @@ noncomputable def absoluteValueExtensionEquivOfAlgEquiv
       AbsoluteValueExtension v E' where
   toFun w :=
     { val :=
-        w.1.comp (f := e.symm.toRingHom)
+        w.val.comp (f := e.symm.toRingHom)
           e.symm.injective
       property := by
         intro x
-        change w.1 (e.symm (algebraMap K E' x)) = v x
+        change w.val (e.symm (algebraMap K E' x)) = v x
         rw [e.symm.commutes]
-        exact w.2 x }
+        exact w.property x }
   invFun w :=
     { val :=
-        w.1.comp (f := e.toRingHom)
+        w.val.comp (f := e.toRingHom)
           e.injective
       property := by
         intro x
-        change w.1 (e (algebraMap K E x)) = v x
+        change w.val (e (algebraMap K E x)) = v x
         rw [e.commutes]
-        exact w.2 x }
+        exact w.property x }
   left_inv w := by
     apply Subtype.ext
     ext x
-    change w.1 (e.symm (e x)) = w.1 x
+    change w.val (e.symm (e x)) = w.val x
     rw [e.symm_apply_apply]
   right_inv w := by
     apply Subtype.ext
     ext x
-    change w.1 (e (e.symm x)) = w.1 x
+    change w.val (e (e.symm x)) = w.val x
     rw [e.apply_symm_apply]
 
 variable [FiniteDimensional K E]
@@ -843,10 +843,10 @@ theorem
       IntermediateField.restrictNormalHom_ker]
     exact hFix
   have hwMbot :
-      absoluteValueDecompositionGroup K wM.1 = ⊥ := by
+      absoluteValueDecompositionGroup K wM.val = ⊥ := by
     change
       absoluteValueDecompositionGroup K
-        (wN.1.comp (f := algebraMap M N)
+        (wN.val.comp (f := algebraMap M N)
           (algebraMap M N).injective) = ⊥
     rw [← absoluteValueDecompositionGroup_map_restrictNormalHom
       (M := M) vK hvK wN]
@@ -856,7 +856,7 @@ theorem
         (K := K) (L := M) v := by
     change
       absoluteValueDecompositionGroup K
-          (chosenFinitePlaceExtension (L := M) v).1 =
+          (chosenFinitePlaceExtension (L := M) v).val =
         ⊥
     exact
       absoluteValueDecompositionGroup_eq_bot_independent_extension

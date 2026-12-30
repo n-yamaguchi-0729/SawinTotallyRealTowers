@@ -75,7 +75,7 @@ theorem formalLogOnePlusProductArgumentMixedLeftChoices_card
     _ = Nat.choose q (a + b - q) *
           Nat.choose (q - (a + b - q)) (q - b) := by
           rw [Finset.sum_const]
-          simp [Finset.card_powersetCard]
+          simp only [Finset.card_powersetCard, Finset.card_range, smul_eq_mul]
 
 /--
 Establishes the membership statement `(⟨formalLogOnePlusProductArgumentMixedPositions q l,
@@ -144,16 +144,16 @@ theorem formalLogOnePlusProductArgument_fromMixedLeft_mem
     · exact Finsupp.support_onFinset_subset
     · intro i hi
       by_cases hMi : i ∈ P.1
-      · simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
-          hMi, formalLogOnePlusProductArgumentBasicFactorMixed,
-          formalLogOnePlusProductArgumentBasicFactor]
+      · rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
+            ite_eq_left hMi]
+        exact Or.inr (Or.inr rfl)
       · by_cases hLi : i ∈ P.2
-        · simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
-            hMi, hLi, formalLogOnePlusProductArgumentBasicFactorLeft,
-            formalLogOnePlusProductArgumentBasicFactor]
-        · simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
-            hMi, hLi, formalLogOnePlusProductArgumentBasicFactorRight,
-            formalLogOnePlusProductArgumentBasicFactor]
+        · rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
+              ite_eq_right hMi, ite_eq_left hLi]
+          exact Or.inl rfl
+        · rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
+              ite_eq_right hMi, ite_eq_right hLi]
+          exact Or.inr (Or.inl rfl)
   · rw [← formalLogOnePlusProductArgumentLeftPositions_card,
       formalLogOnePlusProductArgumentLeftPositions_choiceFromMixedLeft hLsub,
       hLcard]
@@ -181,9 +181,13 @@ theorem formalLogOnePlusProductArgument_from_to_choice
   rcases hl with ⟨hprod, _h0, _h1, _h2⟩
   rw [mem_formalLogOnePlusProductArgumentBasicFactorProductChoices] at hprod
   rcases hprod with ⟨hsupp, hbasic⟩
-  ext i a
+  apply Finsupp.ext
+  intro i
   by_cases hi : i ∈ Finset.range q
   · have hb := hbasic i hi
+    rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi]
+    simp only [formalLogOnePlusProductArgumentMixedPositions,
+      formalLogOnePlusProductArgumentLeftPositions, Finset.mem_filter, hi, true_and]
     by_cases h2 :
         formalLogOnePlusProductArgumentBasicFactorLabel (l i) =
           (2 : Fin 3)
@@ -191,10 +195,8 @@ theorem formalLogOnePlusProductArgument_from_to_choice
           l i = formalLogOnePlusProductArgumentBasicFactorMixed :=
         (formalLogOnePlusProductArgumentBasicFactorLabel_eq_two_iff_of_basic
           hb).1 h2
-      simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
-        formalLogOnePlusProductArgumentMixedPositions,
-        formalLogOnePlusProductArgumentLeftPositions, hi, hmixed,
-        formalLogOnePlusProductArgumentBasicFactorMixed]
+      rw [ite_eq_left h2]
+      exact hmixed.symm
     · by_cases h0 :
         formalLogOnePlusProductArgumentBasicFactorLabel (l i) =
           (0 : Fin 3)
@@ -202,10 +204,8 @@ theorem formalLogOnePlusProductArgument_from_to_choice
             l i = formalLogOnePlusProductArgumentBasicFactorLeft := by
           simpa [formalLogOnePlusProductArgumentBasicFactorLeft] using
             (formalLogOnePlusProductArgumentBasicFactorLabel_eq_zero.1 h0)
-        simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
-          formalLogOnePlusProductArgumentMixedPositions,
-          formalLogOnePlusProductArgumentLeftPositions, hi, hleft,
-          formalLogOnePlusProductArgumentBasicFactorLeft]
+        rw [ite_eq_right h2, ite_eq_left h0]
+        exact hleft.symm
       · have h1 :
           formalLogOnePlusProductArgumentBasicFactorLabel (l i) =
             (1 : Fin 3) := by
@@ -219,14 +219,11 @@ theorem formalLogOnePlusProductArgument_from_to_choice
             l i = formalLogOnePlusProductArgumentBasicFactorRight := by
           simpa [formalLogOnePlusProductArgumentBasicFactorRight] using
             (formalLogOnePlusProductArgumentBasicFactorLabel_eq_one.1 h1)
-        simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_mem hi,
-          formalLogOnePlusProductArgumentMixedPositions,
-          formalLogOnePlusProductArgumentLeftPositions, hi, hright,
-          formalLogOnePlusProductArgumentBasicFactorRight]
+        rw [ite_eq_right h2, ite_eq_right h0]
+        exact hright.symm
   · have hli : l i = 0 := by
       exact Finsupp.notMem_support_iff.mp (fun hsup => hi (hsupp hsup))
-    simp [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_not_mem hi,
-      hli]
+    rw [formalLogOnePlusProductArgumentChoiceFromMixedLeft_apply_of_not_mem hi, hli]
 
 /--
 Establishes the identity `(⟨formalLogOnePlusProductArgumentMixedPositions q
@@ -251,7 +248,7 @@ theorem formalLogOnePlusProductArgument_to_from_pair
   rw [Finset.mem_powersetCard] at hMmem hLmem
   rcases hMmem with ⟨hMsub, _hMcard⟩
   rcases hLmem with ⟨hLsub, _hLcard⟩
-  simp [formalLogOnePlusProductArgumentMixedPositions_choiceFromMixedLeft hMsub,
+  simp only [formalLogOnePlusProductArgumentMixedPositions_choiceFromMixedLeft hMsub,
     formalLogOnePlusProductArgumentLeftPositions_choiceFromMixedLeft hLsub]
 
 /--
@@ -300,7 +297,7 @@ theorem formalLogOnePlusProductArgumentBasicFactorLabelCountChoices_subset_choic
   refine ⟨?_, hsupp⟩
   ext j
   fin_cases j
-  · rw [Finsupp.finsetSum_apply]
+  · rw [sum_apply]
     have hcoord :=
       formalLogOnePlusProductArgument_leftCoord_sum_eq_choiceCounts
         (q := q) (l := l) hbasic
@@ -321,7 +318,7 @@ theorem formalLogOnePlusProductArgumentBasicFactorLabelCountChoices_subset_choic
       rw [hcoord, hleftCount, hmixedCount]
       omega
     simpa using htarget
-  · rw [Finsupp.finsetSum_apply]
+  · rw [sum_apply]
     have hcoord :=
       formalLogOnePlusProductArgument_rightCoord_sum_eq_choiceCounts
         (q := q) (l := l) hbasic

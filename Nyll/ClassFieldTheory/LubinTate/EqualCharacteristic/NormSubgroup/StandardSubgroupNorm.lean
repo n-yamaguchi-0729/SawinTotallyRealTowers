@@ -68,7 +68,7 @@ theorem
   intro sharedOwner1
   rw [LocalFieldTheory.uniformizerPrincipalSubgroup]
   apply sup_le
-  · simpa using
+  · simpa only [pow_one] using
       equalCharacteristicLubinTate_normalizedUniformizer_zpowers_le_normSubgroup
         F n
   · exact

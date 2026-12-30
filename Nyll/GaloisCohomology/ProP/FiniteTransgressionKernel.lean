@@ -63,7 +63,8 @@ theorem quotientSectionResidue_mul_identity (N : Subgroup P) [N.Normal]
         quotientSectionFactor N (QuotientGroup.mk' N g) (QuotientGroup.mk' N h) =
       quotientSectionResidue N (g * h) := by
   apply Subtype.ext
-  simp [quotientSectionResidue, quotientSectionFactor]
+  simp only [quotientSectionResidue, QuotientGroup.mk'_apply, quotientSectionFactor,
+    Subgroup.coe_mul, MulAut.conjNormal_apply, QuotientGroup.mk_mul]
   group
 
 /-- Applying an invariant character to the residue multiplication identity. -/
@@ -101,14 +102,15 @@ noncomputable def transgressionKernelExtension
     have hres : quotientSectionResidue N 1 =
         (quotientSectionFactor N 1 1)⁻¹ := by
       apply Subtype.ext
-      simp [quotientSectionResidue, quotientSectionFactor]
+      simp only [quotientSectionResidue, QuotientGroup.mk'_apply, QuotientGroup.mk_one, one_mul,
+        quotientSectionFactor, mul_one, mul_inv_cancel_right, InvMemClass.coe_inv]
     have hb11 := hb 1 1
     simp only [one_mul, sub_self, zero_add] at hb11
     rw [hres, map_inv]
     change Multiplicative.ofAdd
       (-(χ (quotientSectionFactor N 1 1)).toAdd + b 1) = 1
     rw [hb11]
-    simp [transgressionFactor]
+    simp only [transgressionFactor, neg_add_cancel, ofAdd_zero]
   map_mul' g h := by
     change (χ (quotientSectionResidue N (g * h))).toAdd +
         b (QuotientGroup.mk' N (g * h)) =
@@ -163,19 +165,20 @@ theorem transgressionKernelExtension_restrict
       b (QuotientGroup.mk' N (n : P)))) = (χ n).toAdd
   have hnq : QuotientGroup.mk' N (n : P) = 1 := by
     change ((n : P) : P ⧸ N) = 1
-    exact (QuotientGroup.eq_one_iff (N := N) (n : P)).2 n.2
+    exact (QuotientGroup.eq_one_iff (N := N) (n : P)).2 n.property
   rw [hnq]
   change (χ (quotientSectionResidue N n)).toAdd + b 1 = (χ n).toAdd
   have hres : quotientSectionResidue N n =
       n * (quotientSectionFactor N 1 1)⁻¹ := by
     apply Subtype.ext
-    simp [quotientSectionResidue, quotientSectionFactor, hnq]
+    simp only [quotientSectionResidue, hnq, quotientSectionFactor, mul_one, mul_inv_cancel_right,
+      Subgroup.coe_mul, InvMemClass.coe_inv]
   have hb11 := hb 1 1
   simp only [one_mul, sub_self, zero_add] at hb11
   rw [hres, map_mul, map_inv]
   rw [toAdd_mul, toAdd_inv]
   rw [hb11]
-  simp [transgressionFactor]
+  simp only [transgressionFactor, neg_add_cancel_right]
 
 /-- The normalized inhomogeneous value of a homogeneous degree-one cochain. -/
 def homogeneousOneCochainNormalizedValue
@@ -183,7 +186,7 @@ def homogeneousOneCochainNormalizedValue
     (c : (TopRep.homogeneousCochains
       (trivialZModPLifted (p := p) (P ⧸ N))).X 1)
     (q : P ⧸ N) : ZMod p :=
-  (c.1 1 q).down
+  (c.val 1 q).down
 
 /-- Homogeneous degree-one cochains are invariant under simultaneous left translation. -/
 theorem homogeneousOneCochain_invariant
@@ -191,12 +194,12 @@ theorem homogeneousOneCochain_invariant
     (c : (TopRep.homogeneousCochains
       (trivialZModPLifted (p := p) (P ⧸ N))).X 1)
     (a q r : P ⧸ N) :
-    c.1 (a⁻¹ * q) (a⁻¹ * r) = c.1 q r := by
-  have hc := c.2 a
+    c.val (a⁻¹ * q) (a⁻¹ * r) = c.val q r := by
+  have hc := c.property a
   have hcr := congrArg (fun τ ↦ τ q r) hc
   have hcr' :
       (trivialZModPLifted p (P ⧸ N)).ρ a
-          (c.1 (a⁻¹ * q) (a⁻¹ * r)) = c.1 q r := by
+          (c.val (a⁻¹ * q) (a⁻¹ * r)) = c.val q r := by
     simpa only [ContRepresentation.coind₁_apply_apply] using hcr
   exact (trivialZModPLifted_action p (P ⧸ N) a _).symm.trans hcr'
 
@@ -217,35 +220,32 @@ theorem homogeneousOneCochainNormalizedValue_primitive
   have hd := TopRep.homogeneousCochains.d_apply
     (trivialZModPLifted (p := p) (P ⧸ N)) 1 c
   have hdpoint := congrArg (fun τ ↦ τ 1 q (q * r)) hd
-  have hcpoint := congrArg (fun τ ↦ τ.1 1 q (q * r)) hc
+  have hcpoint := congrArg (fun τ ↦ τ.val 1 q (q * r)) hc
   rw [hdpoint] at hcpoint
-  simp only [Nat.reduceAdd, TopRep.hom_d_succ, TopRep.d_zero,
-    TopRep.hom_ofHom, ContIntertwiningMap.sub_apply,
-    ContRepresentation.coind₁ι_toFun, ContRepresentation.coind₁Map_toFun,
-    ContinuousMap.sub_apply, ContinuousMap.const_apply,
-    ContinuousMap.comp_apply, ContinuousMap.coe_mk] at hcpoint
+  change c.val q (q * r) - (c.val 1 (q * r) - c.val 1 q) =
+    (transgressionHomogeneousCochain N χ).val 1 q (q * r) at hcpoint
   have hinv := homogeneousOneCochain_invariant N c q q (q * r)
-  have hinv' : c.1 q (q * r) = c.1 1 r := by
+  have hinv' : c.val q (q * r) = c.val 1 r := by
     convert hinv.symm using 1
     group
   rw [hinv'] at hcpoint
-  have htrans : (transgressionHomogeneousCochain N χ).1 1 q (q * r) =
+  have htrans : (transgressionHomogeneousCochain N χ).val 1 q (q * r) =
       ULift.up (transgressionFactor N χ q r) := by
     rw [transgressionHomogeneousCochain_apply]
     congr 1
     group
   rw [htrans] at hcpoint
   let e : ULift.{u} (ZMod p) ≃ₗ[ZMod p] ZMod p := ULift.moduleEquiv
-  change e (c.1 1 r) - e (c.1 1 (q * r)) + e (c.1 1 q) =
+  change e (c.val 1 r) - e (c.val 1 (q * r)) + e (c.val 1 q) =
     transgressionFactor N χ q r
   calc
-    e (c.1 1 r) - e (c.1 1 (q * r)) + e (c.1 1 q) =
-        e (c.1 1 r) - (e (c.1 1 (q * r)) - e (c.1 1 q)) := by abel
-    _ = e (c.1 1 r) - e (c.1 1 (q * r) - c.1 1 q) :=
-      congrArg (fun t ↦ e (c.1 1 r) - t)
-        (e.map_sub (c.1 1 (q * r)) (c.1 1 q)).symm
-    _ = e (c.1 1 r - (c.1 1 (q * r) - c.1 1 q)) :=
-      (e.map_sub (c.1 1 r) (c.1 1 (q * r) - c.1 1 q)).symm
+    e (c.val 1 r) - e (c.val 1 (q * r)) + e (c.val 1 q) =
+        e (c.val 1 r) - (e (c.val 1 (q * r)) - e (c.val 1 q)) := by abel
+    _ = e (c.val 1 r) - e (c.val 1 (q * r) - c.val 1 q) :=
+      congrArg (fun t ↦ e (c.val 1 r) - t)
+        (e.map_sub (c.val 1 (q * r)) (c.val 1 q)).symm
+    _ = e (c.val 1 r - (c.val 1 (q * r) - c.val 1 q)) :=
+      (e.map_sub (c.val 1 r) (c.val 1 (q * r) - c.val 1 q)).symm
     _ = e (ULift.up (transgressionFactor N χ q r)) := congrArg e hcpoint
     _ = transgressionFactor N χ q r := rfl
 

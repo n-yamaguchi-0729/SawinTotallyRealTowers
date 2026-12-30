@@ -557,7 +557,6 @@ U.level n) = QuotientGroup.mk' (U.level n) (x : G)`.
       U.levelClassInQuotient m n) :
       G ⧸ U.level n) =
       QuotientGroup.mk' (U.level n) (x : G) := by
-  simp [principalUnitSubquotientEquivClassInQuotientOfLe]
   rfl
 
 /-- The graded piece `U^n/U^{n+1}` as the class of `U^n` inside

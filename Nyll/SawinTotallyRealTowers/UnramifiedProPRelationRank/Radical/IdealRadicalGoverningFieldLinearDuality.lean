@@ -70,7 +70,7 @@ noncomputable def idealRadicalGoverningFieldPairingZMod :
   let hp : p.Prime := Fact.out
   let n : ℕ+ := (p.toPNat hp.pos)
   let _ : Fact ((n : ℕ).Prime) :=
-    ⟨by simpa [n, Nat.toPNat] using hp⟩
+    ⟨hp⟩
   let e := localNthRootsEquivMultiplicativeZMod
     (IdealRadicalGoverningField F p Fact.out) n
     (idealRadicalGoverningField_primitiveRoots_nonempty F p)
@@ -169,7 +169,7 @@ theorem idealRadicalGoverningFieldPairingZMod_injective :
   let hp : p.Prime := Fact.out
   let n : ℕ+ := (p.toPNat hp.pos)
   let _ : Fact ((n : ℕ).Prime) :=
-    ⟨by simpa [n, Nat.toPNat] using hp⟩
+    ⟨hp⟩
   let e := localNthRootsEquivMultiplicativeZMod
     (IdealRadicalGoverningField F p Fact.out) n
     (idealRadicalGoverningField_primitiveRoots_nonempty F p)

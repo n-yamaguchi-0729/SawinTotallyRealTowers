@@ -63,6 +63,7 @@ theorem continuousCharacter_factors_through_finiteGalois
     (AlgEquiv.restrictNormalHom E).liftOfSurjective
       (AlgEquiv.restrictNormalHom_surjective Ω) ⟨χ.toMonoidHom, hker⟩
   refine ⟨E, χE, ?_⟩
-  simp [χE]
+  simp only [MonoidHom.liftOfSurjective, ContinuousMonoidHom.coe_toMonoidHom,
+    MonoidHom.liftOfRightInverse_comp, χE]
 
 end KummerTheory

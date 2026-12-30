@@ -31,55 +31,59 @@ noncomputable section
 namespace GlobalClassFieldTheory
 namespace Reciprocity
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+/-- Primality for the rational prime indexing a local factor. -/
+theorem rationalCyclotomicPrimeFact (q : Nat.Primes) : Fact q.val.Prime :=
+  ⟨q.property⟩
+
+attribute [local instance] rationalCyclotomicPrimeFact
 
 /-- A finite set containing every prime occurring in the numerator or
 denominator of `x`, as well as the distinguished prime `p`. -/
 def rationalPrimeFactorizationSupport
     (x : ℚˣ) (p : Nat.Primes) : Finset ℕ :=
   (Finset.range
-    (max (max (x : ℚ).num.natAbs (x : ℚ).den) p.1 + 1)).filter
+    (max (max (x : ℚ).num.natAbs (x : ℚ).den) p.val + 1)).filter
       Nat.Prime
 
 theorem mem_rationalPrimeFactorizationSupport
     (x : ℚˣ) (p : Nat.Primes) :
-    p.1 ∈ rationalPrimeFactorizationSupport x p := by
+    p.val ∈ rationalPrimeFactorizationSupport x p := by
   rw [rationalPrimeFactorizationSupport, Finset.mem_filter,
     Finset.mem_range]
   exact
     ⟨Nat.lt_succ_of_le
         (le_max_right
-          (max (x : ℚ).num.natAbs (x : ℚ).den) p.1),
-      p.2⟩
+          (max (x : ℚ).num.natAbs (x : ℚ).den) p.val),
+      p.property⟩
 
 /-- The rational `p`-adic unit part of `x`: multiply `x` by the inverse of
 its `p`-power. -/
 def rationalPrimeUnit (x : ℚˣ) (p : Nat.Primes) : ℚˣ :=
-  (Units.mk0 (p.1 : ℚ) (by exact_mod_cast p.2.ne_zero)) ^
-      (-padicValRat p.1 (x : ℚ)) * x
+  (Units.mk0 (p.val : ℚ) (by exact_mod_cast p.property.ne_zero)) ^
+      (-padicValRat p.val (x : ℚ)) * x
 
 @[simp]
 theorem rationalPrimeUnit_val (x : ℚˣ) (p : Nat.Primes) :
     (rationalPrimeUnit x p : ℚ) =
-      (p.1 : ℚ) ^ (-padicValRat p.1 (x : ℚ)) * (x : ℚ) := by
-  simp [rationalPrimeUnit]
+      (p.val : ℚ) ^ (-padicValRat p.val (x : ℚ)) * (x : ℚ) := by
+  simp only [rationalPrimeUnit, zpow_neg, Units.val_mul, Units.val_inv_eq_inv_val,
+    Units.val_zpow_eq_zpow_val, Units.val_mk0]
 
 /-- Removing the `p`-power from a nonzero rational number leaves
 `p`-adic valuation zero. -/
 @[simp]
 theorem padicValRat_rationalPrimeUnit
     (x : ℚˣ) (p : Nat.Primes) :
-    padicValRat p.1 (rationalPrimeUnit x p : ℚ) = 0 := by
-  have hp0 : (p.1 : ℚ) ≠ 0 := by
-    exact_mod_cast p.2.ne_zero
+    padicValRat p.val (rationalPrimeUnit x p : ℚ) = 0 := by
+  have hp0 : (p.val : ℚ) ≠ 0 := by
+    exact_mod_cast p.property.ne_zero
   have hpow0 :
-      (p.1 : ℚ) ^ (-padicValRat p.1 (x : ℚ)) ≠ 0 :=
+      (p.val : ℚ) ^ (-padicValRat p.val (x : ℚ)) ≠ 0 :=
     zpow_ne_zero _ hp0
   rw [rationalPrimeUnit_val,
     padicValRat.mul hpow0 x.ne_zero,
     padicValRat.zpow,
-    padicValRat.self p.2.one_lt]
+    padicValRat.self p.property.one_lt]
   ring
 
 /-- The ordinary prime factorization of a nonzero rational number, over the
@@ -91,7 +95,7 @@ theorem rational_factorization_over_support
         ∏ q ∈ rationalPrimeFactorizationSupport x p,
           (q : ℚ) ^ padicValRat q (x : ℚ) := by
   let r : ℚ := x
-  let B : ℕ := max (max r.num.natAbs r.den) p.1 + 1
+  let B : ℕ := max (max r.num.natAbs r.den) p.val + 1
   let s : Finset ℕ := (Finset.range B).filter Nat.Prime
   have hsupport :
       rationalPrimeFactorizationSupport x p = s := by
@@ -106,13 +110,13 @@ theorem rational_factorization_over_support
       Nat.lt_succ_of_le
         (le_trans
           (le_max_left r.num.natAbs r.den)
-          (le_max_left (max r.num.natAbs r.den) p.1))
+          (le_max_left (max r.num.natAbs r.den) p.val))
   have hden_lt : r.den < B := by
     exact
       Nat.lt_succ_of_le
         (le_trans
           (le_max_right r.num.natAbs r.den)
-          (le_max_left (max r.num.natAbs r.den) p.1))
+          (le_max_left (max r.num.natAbs r.den) p.val))
   have hnumNat :=
     Nat.prod_pow_prime_multiplicity
       r.num.natAbs hnum0 B hnum_lt
@@ -188,15 +192,15 @@ theorem rationalPrimeUnit_factorization
     (x : ℚˣ) (p : Nat.Primes) :
     (rationalPrimeUnit x p : ℚ) =
       (((x : ℚ).num.sign : ℤ) : ℚ) *
-        ∏ q ∈ (rationalPrimeFactorizationSupport x p).erase p.1,
+        ∏ q ∈ (rationalPrimeFactorizationSupport x p).erase p.val,
           (q : ℚ) ^ padicValRat q (x : ℚ) := by
   let s := rationalPrimeFactorizationSupport x p
   let f : ℕ → ℚ :=
     fun q => (q : ℚ) ^ padicValRat q (x : ℚ)
-  have hp_mem : p.1 ∈ s :=
+  have hp_mem : p.val ∈ s :=
     mem_rationalPrimeFactorizationSupport x p
   have hsplit :
-      f p.1 * ∏ q ∈ s.erase p.1, f q =
+      f p.val * ∏ q ∈ s.erase p.val, f q =
         ∏ q ∈ s, f q :=
     Finset.mul_prod_erase s f hp_mem
   have hfactor :
@@ -205,38 +209,38 @@ theorem rationalPrimeUnit_factorization
           ∏ q ∈ s, f q := by
     simpa only [s, f] using
       rational_factorization_over_support x p
-  have hp0 : (p.1 : ℚ) ≠ 0 := by
-    exact_mod_cast p.2.ne_zero
+  have hp0 : (p.val : ℚ) ≠ 0 := by
+    exact_mod_cast p.property.ne_zero
   rw [rationalPrimeUnit_val]
   calc
-    (p.1 : ℚ) ^ (-padicValRat p.1 (x : ℚ)) * (x : ℚ) =
-        (p.1 : ℚ) ^ (-padicValRat p.1 (x : ℚ)) *
+    (p.val : ℚ) ^ (-padicValRat p.val (x : ℚ)) * (x : ℚ) =
+        (p.val : ℚ) ^ (-padicValRat p.val (x : ℚ)) *
           ((((x : ℚ).num.sign : ℤ) : ℚ) *
             ∏ q ∈ s, f q) :=
       congrArg
         (fun y : ℚ =>
-          (p.1 : ℚ) ^ (-padicValRat p.1 (x : ℚ)) * y)
+          (p.val : ℚ) ^ (-padicValRat p.val (x : ℚ)) * y)
         hfactor
     _ =
-        (p.1 : ℚ) ^ (-padicValRat p.1 (x : ℚ)) *
+        (p.val : ℚ) ^ (-padicValRat p.val (x : ℚ)) *
           ((((x : ℚ).num.sign : ℤ) : ℚ) *
-            (f p.1 * ∏ q ∈ s.erase p.1, f q)) := by
+            (f p.val * ∏ q ∈ s.erase p.val, f q)) := by
       rw [hsplit]
     _ =
         (((x : ℚ).num.sign : ℤ) : ℚ) *
-          (((p.1 : ℚ) ^ (-padicValRat p.1 (x : ℚ)) *
-              (p.1 : ℚ) ^ padicValRat p.1 (x : ℚ)) *
-            ∏ q ∈ s.erase p.1, f q) := by
+          (((p.val : ℚ) ^ (-padicValRat p.val (x : ℚ)) *
+              (p.val : ℚ) ^ padicValRat p.val (x : ℚ)) *
+            ∏ q ∈ s.erase p.val, f q) := by
       dsimp only [f]
       ring
     _ =
         (((x : ℚ).num.sign : ℤ) : ℚ) *
-          ∏ q ∈ s.erase p.1, f q := by
+          ∏ q ∈ s.erase p.val, f q := by
       rw [← zpow_add₀ hp0, neg_add_cancel, zpow_zero, one_mul]
     _ =
         (((x : ℚ).num.sign : ℤ) : ℚ) *
           ∏ q ∈
-              (rationalPrimeFactorizationSupport x p).erase p.1,
+              (rationalPrimeFactorizationSupport x p).erase p.val,
             (q : ℚ) ^ padicValRat q (x : ℚ) := by
       rfl
 
@@ -244,9 +248,9 @@ theorem rationalPrimeUnit_factorization
 unit of the `p`-adic integers. -/
 def padicIntUnitOfRat
     (p : Nat.Primes) (y : ℚ)
-    (hy : y ≠ 0) (hval : padicValRat p.1 y = 0) :
-    ℤ_[p.1]ˣ :=
-  PadicInt.mkUnits (u := (y : ℚ_[p.1])) (by
+    (hy : y ≠ 0) (hval : padicValRat p.val y = 0) :
+    ℤ_[p.val]ˣ :=
+  PadicInt.mkUnits (u := (y : ℚ_[p.val])) (by
     rw [Padic.eq_padicNorm,
       padicNorm.eq_zpow_of_ne_zero hy, hval]
     simp only [neg_zero, zpow_zero, Rat.cast_one])
@@ -256,16 +260,16 @@ rational number. -/
 @[simp]
 theorem padicIntUnitOfRat_coe
     (p : Nat.Primes) (y : ℚ)
-    (hy : y ≠ 0) (hval : padicValRat p.1 y = 0) :
-    (((padicIntUnitOfRat p y hy hval : ℤ_[p.1]) : ℚ_[p.1])) =
-      (y : ℚ_[p.1]) := by
+    (hy : y ≠ 0) (hval : padicValRat p.val y = 0) :
+    (((padicIntUnitOfRat p y hy hval : ℤ_[p.val]) : ℚ_[p.val])) =
+      (y : ℚ_[p.val]) := by
   exact PadicInt.mkUnits_eq _
 
 /-- The sign of a nonzero rational numerator is a unit at every finite
 prime. -/
 theorem padicValRat_rational_num_sign
     (x : ℚˣ) (p : Nat.Primes) :
-    padicValRat p.1 ((((x : ℚ).num.sign : ℤ) : ℚ)) = 0 := by
+    padicValRat p.val ((((x : ℚ).num.sign : ℤ) : ℚ)) = 0 := by
   have hnum : (x : ℚ).num ≠ 0 :=
     Rat.num_ne_zero.mpr x.ne_zero
   rcases lt_or_gt_of_ne hnum with hneg | hpos
@@ -282,7 +286,7 @@ theorem padicValRat_rational_num_sign
 
 /-- The actual sign of `x`, regarded as a unit of the `p`-adic integers. -/
 def rationalSignPadicUnit
-    (x : ℚˣ) (p : Nat.Primes) : ℤ_[p.1]ˣ :=
+    (x : ℚˣ) (p : Nat.Primes) : ℤ_[p.val]ˣ :=
   padicIntUnitOfRat p ((((x : ℚ).num.sign : ℤ) : ℚ))
     (by
       exact_mod_cast
@@ -295,15 +299,15 @@ the rational numerator. -/
 @[simp]
 theorem rationalSignPadicUnit_coe
     (x : ℚˣ) (p : Nat.Primes) :
-    (((rationalSignPadicUnit x p : ℤ_[p.1]) : ℚ_[p.1])) =
-      (((((x : ℚ).num.sign : ℤ) : ℚ) : ℚ_[p.1])) := by
+    (((rationalSignPadicUnit x p : ℤ_[p.val]) : ℚ_[p.val])) =
+      (((((x : ℚ).num.sign : ℤ) : ℚ) : ℚ_[p.val])) := by
   exact padicIntUnitOfRat_coe _ _ _ _
 
 /-- The value in `ℤ_[p]` of `rationalSignPadicUnit` is the integer sign. -/
 @[simp]
 theorem rationalSignPadicUnit_val
     (x : ℚˣ) (p : Nat.Primes) :
-    (rationalSignPadicUnit x p : ℤ_[p.1]) =
+    (rationalSignPadicUnit x p : ℤ_[p.val]) =
       ((x : ℚ).num.sign : ℤ) := by
   apply Subtype.ext
   simp only [rationalSignPadicUnit_coe, PadicInt.coe_intCast,
@@ -315,7 +319,7 @@ theorem rationalSignPadicUnit_sq
     (x : ℚˣ) (p : Nat.Primes) :
     rationalSignPadicUnit x p ^ 2 = 1 := by
   apply Units.ext
-  change (rationalSignPadicUnit x p : ℤ_[p.1]) ^ 2 = 1
+  change (rationalSignPadicUnit x p : ℤ_[p.val]) ^ 2 = 1
   rw [rationalSignPadicUnit_val]
   have hnum : (x : ℚ).num ≠ 0 :=
     Rat.num_ne_zero.mpr x.ne_zero
@@ -338,11 +342,11 @@ theorem rationalSignPadicUnit_toZModPow_val
     (x : ℚˣ) (p : Nat.Primes) (k : ℕ) :
     ((Units.map (PadicInt.toZModPow k).toMonoidHom
         (rationalSignPadicUnit x p) :
-          (ZMod (p.1 ^ k))ˣ) : ZMod (p.1 ^ k)) =
+          (ZMod (p.val ^ k))ˣ) : ZMod (p.val ^ k)) =
       ((x : ℚ).num.sign : ℤ) := by
   change
     PadicInt.toZModPow k
-        (rationalSignPadicUnit x p : ℤ_[p.1]) =
+        (rationalSignPadicUnit x p : ℤ_[p.val]) =
       ((x : ℚ).num.sign : ℤ)
   rw [rationalSignPadicUnit_val, map_intCast]
 
@@ -357,18 +361,18 @@ theorem rationalSignPadicUnit_toZModPow_sq
 
 /-- A natural number prime to `p`, regarded as a unit of `ℤ_[p]`. -/
 def padicNatUnit
-    (p : Nat.Primes) (q : ℕ) (h : p.1.Coprime q) :
-    ℤ_[p.1]ˣ :=
+    (p : Nat.Primes) (q : ℕ) (h : p.val.Coprime q) :
+    ℤ_[p.val]ˣ :=
   PadicInt.mkUnits
-    (u := (((q : ℤ_[p.1]) : ℚ_[p.1])))
+    (u := (((q : ℤ_[p.val]) : ℚ_[p.val])))
     (by
       simpa using
-        (PadicInt.norm_natCast_eq_one_iff (p := p.1)).2 h)
+        (PadicInt.norm_natCast_eq_one_iff (p := p.val)).2 h)
 
 @[simp]
 theorem padicNatUnit_val
-    (p : Nat.Primes) (q : ℕ) (h : p.1.Coprime q) :
-    (padicNatUnit p q h : ℤ_[p.1]) = q := by
+    (p : Nat.Primes) (q : ℕ) (h : p.val.Coprime q) :
+    (padicNatUnit p q h : ℤ_[p.val]) = q := by
   apply Subtype.ext
   rfl
 
@@ -376,24 +380,24 @@ theorem padicNatUnit_val
 gives the canonical unit represented by `q` in `ZMod (p ^ k)`. -/
 @[simp]
 theorem padicNatUnit_toZModPow
-    (p : Nat.Primes) (q k : ℕ) (h : p.1.Coprime q) :
+    (p : Nat.Primes) (q k : ℕ) (h : p.val.Coprime q) :
     Units.map (PadicInt.toZModPow k).toMonoidHom
         (padicNatUnit p q h) =
       ZMod.unitOfCoprime q (h.symm.pow_right k) := by
   apply Units.ext
-  change (PadicInt.toZModPow k) (padicNatUnit p q h : ℤ_[p.1]) = _
+  change (PadicInt.toZModPow k) (padicNatUnit p q h : ℤ_[p.val]) = _
   rw [padicNatUnit_val, ZMod.coe_unitOfCoprime]
   exact map_natCast (PadicInt.toZModPow k) q
 
 /-- The successor of `p` is a `p`-adic unit. -/
 theorem padicValRat_rationalPrime_succ
     (p : Nat.Primes) :
-    padicValRat p.1 (((p.1 + 1 : ℕ) : ℚ)) = 0 := by
+    padicValRat p.val (((p.val + 1 : ℕ) : ℚ)) = 0 := by
   have hnot :
-      ¬ p.1 ∣ p.1 + 1 :=
-    p.2.coprime_iff_not_dvd.mp
+      ¬ p.val ∣ p.val + 1 :=
+    p.property.coprime_iff_not_dvd.mp
       (Nat.coprime_self_add_right.mpr
-        (Nat.coprime_one_right p.1))
+        (Nat.coprime_one_right p.val))
   rw [padicValRat.of_nat,
     multiplicity_eq_zero_of_not_dvd hnot]
   norm_num
@@ -402,7 +406,7 @@ theorem padicValRat_rationalPrime_succ
 genuine non-torsion unit of `ℤ_[p]`. -/
 theorem padicNatUnit_not_isOfFinOrder_of_one_lt
     (p : Nat.Primes) (n : ℕ)
-    (hcoprime : p.1.Coprime n)
+    (hcoprime : p.val.Coprime n)
     (hn : 1 < n) :
     ¬ IsOfFinOrder (padicNatUnit p n hcoprime) := by
   intro hfinite
@@ -410,13 +414,13 @@ theorem padicNatUnit_not_isOfFinOrder_of_one_lt
     isOfFinOrder_iff_pow_eq_one.mp hfinite
   have hval :=
     congrArg
-      (fun z : ℤ_[p.1]ˣ => (z : ℤ_[p.1]))
+      (fun z : ℤ_[p.val]ˣ => (z : ℤ_[p.val]))
       hpow
   have hnat : n ^ k = 1 := by
     rw [Units.val_pow_eq_pow_val,
       padicNatUnit_val] at hval
     rw [Units.val_one] at hval
-    apply Nat.cast_injective (R := ℤ_[p.1])
+    apply Nat.cast_injective (R := ℤ_[p.val])
     simpa only [Nat.cast_pow, Nat.cast_one] using hval
   exact
     (Nat.ne_of_gt
@@ -435,9 +439,9 @@ def rationalPrimeFactorizationSupportEmbedding
     (x : ℚˣ) (p : Nat.Primes) :
     ↥(rationalPrimeFactorizationSupport x p) ↪ Nat.Primes where
   toFun q :=
-    ⟨q.1,
+    ⟨q.val,
       prime_of_mem_rationalPrimeFactorizationSupport
-        x p q.2⟩
+        x p q.property⟩
   inj' q r h := by
     apply Subtype.ext
     exact
@@ -455,17 +459,17 @@ underlying natural number in the original support. -/
 theorem mem_rationalPrimeFactorizationPrimeSupport_iff
     (x : ℚˣ) (p : Nat.Primes) (q : Nat.Primes) :
     q ∈ rationalPrimeFactorizationPrimeSupport x p ↔
-      q.1 ∈ rationalPrimeFactorizationSupport x p := by
+      q.val ∈ rationalPrimeFactorizationSupport x p := by
   constructor
   · intro hq
     obtain ⟨r, -, hr⟩ :=
       Finset.mem_map.mp hq
     rw [← hr]
-    exact r.2
+    exact r.property
   · intro hq
     apply Finset.mem_map.mpr
     refine
-      ⟨⟨q.1, hq⟩,
+      ⟨⟨q.val, hq⟩,
         Finset.mem_univ _,
         ?_⟩
     apply Subtype.ext
@@ -485,7 +489,7 @@ prime-valued support. -/
 theorem mem_rationalPrimeFactorizationPrimeSupport_erase_iff
     (x : ℚˣ) (p q : Nat.Primes) :
     q ∈ (rationalPrimeFactorizationPrimeSupport x p).erase p ↔
-      q.1 ∈ (rationalPrimeFactorizationSupport x p).erase p.1 := by
+      q.val ∈ (rationalPrimeFactorizationSupport x p).erase p.val := by
   rw [Finset.mem_erase, Finset.mem_erase]
   constructor
   · rintro ⟨hqp, hq⟩
@@ -503,26 +507,26 @@ theorem mem_rationalPrimeFactorizationPrimeSupport_erase_iff
 support. -/
 def rationalPrimeOfMemFactorizationSupportErase
     (x : ℚˣ) (p : Nat.Primes)
-    (q : ↥((rationalPrimeFactorizationSupport x p).erase p.1)) :
+    (q : ↥((rationalPrimeFactorizationSupport x p).erase p.val)) :
     Nat.Primes :=
-  ⟨q.1,
+  ⟨q.val,
     prime_of_mem_rationalPrimeFactorizationSupport
-      x p (Finset.mem_of_mem_erase q.2)⟩
+      x p (Finset.mem_of_mem_erase q.property)⟩
 
 /-- The erased natural support and the erased prime-valued support have
 canonically equivalent element types. -/
 def rationalPrimeFactorizationSupportEraseEquiv
     (x : ℚˣ) (p : Nat.Primes) :
-    ↥((rationalPrimeFactorizationSupport x p).erase p.1) ≃
+    ↥((rationalPrimeFactorizationSupport x p).erase p.val) ≃
       ↥((rationalPrimeFactorizationPrimeSupport x p).erase p) where
   toFun q :=
     ⟨rationalPrimeOfMemFactorizationSupportErase x p q,
       (mem_rationalPrimeFactorizationPrimeSupport_erase_iff
-        x p _).2 q.2⟩
+        x p _).2 q.property⟩
   invFun q :=
-    ⟨q.1.1,
+    ⟨q.val.val,
       (mem_rationalPrimeFactorizationPrimeSupport_erase_iff
-        x p q.1).1 q.2⟩
+        x p q.val).1 q.property⟩
   left_inv q := by
     apply Subtype.ext
     rfl
@@ -535,14 +539,14 @@ def rationalPrimeFactorizationSupportEraseEquiv
 theorem coprime_of_mem_rationalPrimeFactorizationSupport_erase
     (x : ℚˣ) (p : Nat.Primes) {q : ℕ}
     (hq :
-      q ∈ (rationalPrimeFactorizationSupport x p).erase p.1) :
-    p.1.Coprime q := by
+      q ∈ (rationalPrimeFactorizationSupport x p).erase p.val) :
+    p.val.Coprime q := by
   have hqprime :
       q.Prime :=
     prime_of_mem_rationalPrimeFactorizationSupport x p
       (Finset.mem_of_mem_erase hq)
   exact
-    (Nat.coprime_primes p.2 hqprime).2
+    (Nat.coprime_primes p.property hqprime).2
       (Finset.ne_of_mem_erase hq).symm
 
 /-- The rational prime-unit factorization, lifted from `ℚ` to an exact
@@ -554,73 +558,73 @@ theorem padicIntUnitOfRat_rationalPrimeUnit_factorization
         (padicValRat_rationalPrimeUnit x p) =
       rationalSignPadicUnit x p *
         ∏ q :
-            ↥((rationalPrimeFactorizationSupport x p).erase p.1),
-          (padicNatUnit p q.1
+            ↥((rationalPrimeFactorizationSupport x p).erase p.val),
+          (padicNatUnit p q.val
               (coprime_of_mem_rationalPrimeFactorizationSupport_erase
-                x p q.2)) ^
-            padicValRat q.1 (x : ℚ) := by
-  let : Fact p.1.Prime := ⟨p.2⟩
+                x p q.property)) ^
+            padicValRat q.val (x : ℚ) := by
+  let : Fact p.val.Prime := ⟨p.property⟩
   have hQ :=
-    congrArg (algebraMap ℚ ℚ_[p.1])
+    congrArg (algebraMap ℚ ℚ_[p.val])
       (rationalPrimeUnit_factorization x p)
-  let ι := PadicInt.Coe.ringHom (p := p.1)
-  have hι_apply (z : ℤ_[p.1]) :
-      ι z = (z : ℚ_[p.1]) := rfl
+  let ι := PadicInt.Coe.ringHom (p := p.val)
+  have hι_apply (z : ℤ_[p.val]) :
+      ι z = (z : ℚ_[p.val]) := rfl
   have hι : Function.Injective ι :=
     fun _ _ h => PadicInt.ext h
   have hprod :
       (∏ q :
-          ↥((rationalPrimeFactorizationSupport x p).erase p.1),
+          ↥((rationalPrimeFactorizationSupport x p).erase p.val),
         ι
-          (((padicNatUnit p q.1
+          (((padicNatUnit p q.val
                 (coprime_of_mem_rationalPrimeFactorizationSupport_erase
-                  x p q.2)) ^
-              padicValRat q.1 (x : ℚ) : ℤ_[p.1]ˣ) : ℤ_[p.1])) =
-        ∏ q ∈ (rationalPrimeFactorizationSupport x p).erase p.1,
-          (q : ℚ_[p.1]) ^ padicValRat q (x : ℚ) := by
+                  x p q.property)) ^
+              padicValRat q.val (x : ℚ) : ℤ_[p.val]ˣ) : ℤ_[p.val])) =
+        ∏ q ∈ (rationalPrimeFactorizationSupport x p).erase p.val,
+          (q : ℚ_[p.val]) ^ padicValRat q (x : ℚ) := by
     calc
       _ =
           ∏ q :
-              ↥((rationalPrimeFactorizationSupport x p).erase p.1),
-            (q.1 : ℚ_[p.1]) ^ padicValRat q.1 (x : ℚ) := by
+              ↥((rationalPrimeFactorizationSupport x p).erase p.val),
+            (q.val : ℚ_[p.val]) ^ padicValRat q.val (x : ℚ) := by
         apply Finset.prod_congr rfl
         intro q _
-        let u : ℤ_[p.1]ˣ :=
-          padicNatUnit p q.1
+        let u : ℤ_[p.val]ˣ :=
+          padicNatUnit p q.val
             (coprime_of_mem_rationalPrimeFactorizationSupport_erase
-              x p q.2)
-        let n : ℤ := padicValRat q.1 (x : ℚ)
-        have hu : (u : ℤ_[p.1]) = q.1 := by
+              x p q.property)
+        let n : ℤ := padicValRat q.val (x : ℚ)
+        have hu : (u : ℤ_[p.val]) = q.val := by
           dsimp only [u]
           exact
-            padicNatUnit_val p q.1
+            padicNatUnit_val p q.val
               (coprime_of_mem_rationalPrimeFactorizationSupport_erase
-                x p q.2)
-        have huQ : ((u : ℤ_[p.1]) : ℚ_[p.1]) = (q.1 : ℚ_[p.1]) := by
+                x p q.property)
+        have huQ : ((u : ℤ_[p.val]) : ℚ_[p.val]) = (q.val : ℚ_[p.val]) := by
           simpa only [PadicInt.coe_natCast] using
-            congrArg (fun z : ℤ_[p.1] => (z : ℚ_[p.1])) hu
-        let U : ℤ_[p.1]ˣ →* ℚ_[p.1]ˣ :=
+            congrArg (fun z : ℤ_[p.val] => (z : ℚ_[p.val])) hu
+        let U : ℤ_[p.val]ˣ →* ℚ_[p.val]ˣ :=
           Units.map ι.toMonoidHom
-        have hUQ : ((U u : ℚ_[p.1]ˣ) : ℚ_[p.1]) =
-            (q.1 : ℚ_[p.1]) := by
-          change ι (u : ℤ_[p.1]) = (q.1 : ℚ_[p.1])
+        have hUQ : ((U u : ℚ_[p.val]ˣ) : ℚ_[p.val]) =
+            (q.val : ℚ_[p.val]) := by
+          change ι (u : ℤ_[p.val]) = (q.val : ℚ_[p.val])
           simpa only [hι_apply] using huQ
         change
-          ((((u ^ n : ℤ_[p.1]ˣ) : ℤ_[p.1]) : ℚ_[p.1])) =
-            (q.1 : ℚ_[p.1]) ^ n
+          ((((u ^ n : ℤ_[p.val]ˣ) : ℤ_[p.val]) : ℚ_[p.val])) =
+            (q.val : ℚ_[p.val]) ^ n
         calc
-          _ = ((U (u ^ n) : ℚ_[p.1]ˣ) : ℚ_[p.1]) := rfl
-          _ = (((U u) ^ n : ℚ_[p.1]ˣ) : ℚ_[p.1]) :=
-            congrArg (fun v : ℚ_[p.1]ˣ => (v : ℚ_[p.1]))
+          _ = ((U (u ^ n) : ℚ_[p.val]ˣ) : ℚ_[p.val]) := rfl
+          _ = (((U u) ^ n : ℚ_[p.val]ˣ) : ℚ_[p.val]) :=
+            congrArg (fun v : ℚ_[p.val]ˣ => (v : ℚ_[p.val]))
               (map_zpow U u n)
-          _ = ((U u : ℚ_[p.1]ˣ) : ℚ_[p.1]) ^ n :=
+          _ = ((U u : ℚ_[p.val]ˣ) : ℚ_[p.val]) ^ n :=
             Units.val_zpow_eq_zpow_val (U u) n
-          _ = _ := congrArg (fun z : ℚ_[p.1] => z ^ n) hUQ
+          _ = _ := congrArg (fun z : ℚ_[p.val] => z ^ n) hUQ
       _ = _ :=
         Finset.prod_coe_sort
-          ((rationalPrimeFactorizationSupport x p).erase p.1)
+          ((rationalPrimeFactorizationSupport x p).erase p.val)
           (fun q : ℕ =>
-            (q : ℚ_[p.1]) ^ padicValRat q (x : ℚ))
+            (q : ℚ_[p.val]) ^ padicValRat q (x : ℚ))
   apply Units.ext
   apply hι
   rw [Units.val_mul, Units.coe_prod]
@@ -628,25 +632,25 @@ theorem padicIntUnitOfRat_rationalPrimeUnit_factorization
     ι
         (padicIntUnitOfRat p (rationalPrimeUnit x p : ℚ)
           (rationalPrimeUnit x p).ne_zero
-          (padicValRat_rationalPrimeUnit x p) : ℤ_[p.1]) =
+          (padicValRat_rationalPrimeUnit x p) : ℤ_[p.val]) =
       ι
-        ((rationalSignPadicUnit x p : ℤ_[p.1]) *
+        ((rationalSignPadicUnit x p : ℤ_[p.val]) *
           ∏ q :
-              ↥((rationalPrimeFactorizationSupport x p).erase p.1),
-            (((padicNatUnit p q.1
+              ↥((rationalPrimeFactorizationSupport x p).erase p.val),
+            (((padicNatUnit p q.val
                 (coprime_of_mem_rationalPrimeFactorizationSupport_erase
-                  x p q.2)) ^
-              padicValRat q.1 (x : ℚ) : ℤ_[p.1]ˣ) : ℤ_[p.1]))
+                  x p q.property)) ^
+              padicValRat q.val (x : ℚ) : ℤ_[p.val]ˣ) : ℤ_[p.val]))
   rw [map_mul, map_prod]
   rw [hprod]
   simp only [hι_apply, padicIntUnitOfRat_coe,
     rationalSignPadicUnit_coe]
   change
-    (algebraMap ℚ ℚ_[p.1]) (rationalPrimeUnit x p : ℚ) =
-      (algebraMap ℚ ℚ_[p.1])
+    (algebraMap ℚ ℚ_[p.val]) (rationalPrimeUnit x p : ℚ) =
+      (algebraMap ℚ ℚ_[p.val])
           (((x : ℚ).num.sign : ℤ) : ℚ) *
-        ∏ q ∈ (rationalPrimeFactorizationSupport x p).erase p.1,
-          (q : ℚ_[p.1]) ^ padicValRat q (x : ℚ)
+        ∏ q ∈ (rationalPrimeFactorizationSupport x p).erase p.val,
+          (q : ℚ_[p.val]) ^ padicValRat q (x : ℚ)
   simpa only [map_mul, map_prod, map_zpow₀,
     map_natCast] using hQ
 
@@ -660,11 +664,11 @@ theorem padicIntUnitOfRat_rationalPrimeUnit_toZModPow
       Units.map (PadicInt.toZModPow k).toMonoidHom
           (rationalSignPadicUnit x p) *
         ∏ q :
-            ↥((rationalPrimeFactorizationSupport x p).erase p.1),
-          (ZMod.unitOfCoprime q.1
+            ↥((rationalPrimeFactorizationSupport x p).erase p.val),
+          (ZMod.unitOfCoprime q.val
               ((coprime_of_mem_rationalPrimeFactorizationSupport_erase
-                x p q.2).symm.pow_right k)) ^
-            padicValRat q.1 (x : ℚ) := by
+                x p q.property).symm.pow_right k)) ^
+            padicValRat q.val (x : ℚ) := by
   have h :=
     congrArg
       (Units.map (PadicInt.toZModPow k).toMonoidHom)
@@ -681,11 +685,11 @@ theorem padicIntUnitOfRat_rationalPrimeUnit_mul_inverseFactors_toZModPow
             (rationalPrimeUnit x p).ne_zero
             (padicValRat_rationalPrimeUnit x p)) *
         ∏ q :
-            ↥((rationalPrimeFactorizationSupport x p).erase p.1),
-          (ZMod.unitOfCoprime q.1
+            ↥((rationalPrimeFactorizationSupport x p).erase p.val),
+          (ZMod.unitOfCoprime q.val
               ((coprime_of_mem_rationalPrimeFactorizationSupport_erase
-                x p q.2).symm.pow_right k)) ^
-            (-padicValRat q.1 (x : ℚ)) =
+                x p q.property).symm.pow_right k)) ^
+            (-padicValRat q.val (x : ℚ)) =
       Units.map (PadicInt.toZModPow k).toMonoidHom
         (rationalSignPadicUnit x p) := by
   rw [padicIntUnitOfRat_rationalPrimeUnit_toZModPow]
@@ -704,29 +708,29 @@ theorem
             (padicValRat_rationalPrimeUnit x p)) *
         ∏ q :
             ↥((rationalPrimeFactorizationPrimeSupport x p).erase p),
-          (ZMod.unitOfCoprime q.1.1
+          (ZMod.unitOfCoprime q.val.val
               ((coprime_of_mem_rationalPrimeFactorizationSupport_erase
                 x p
                 ((mem_rationalPrimeFactorizationPrimeSupport_erase_iff
-                  x p q.1).1 q.2)).symm.pow_right k)) ^
-            (-padicValRat q.1.1 (x : ℚ)) =
+                  x p q.val).1 q.property)).symm.pow_right k)) ^
+            (-padicValRat q.val.val (x : ℚ)) =
       Units.map (PadicInt.toZModPow k).toMonoidHom
         (rationalSignPadicUnit x p) := by
   have hprod :
       (∏ q :
           ↥((rationalPrimeFactorizationPrimeSupport x p).erase p),
-        (ZMod.unitOfCoprime q.1.1
+        (ZMod.unitOfCoprime q.val.val
             ((coprime_of_mem_rationalPrimeFactorizationSupport_erase
               x p
               ((mem_rationalPrimeFactorizationPrimeSupport_erase_iff
-                x p q.1).1 q.2)).symm.pow_right k)) ^
-          (-padicValRat q.1.1 (x : ℚ))) =
+                x p q.val).1 q.property)).symm.pow_right k)) ^
+          (-padicValRat q.val.val (x : ℚ))) =
         ∏ q :
-            ↥((rationalPrimeFactorizationSupport x p).erase p.1),
-          (ZMod.unitOfCoprime q.1
+            ↥((rationalPrimeFactorizationSupport x p).erase p.val),
+          (ZMod.unitOfCoprime q.val
               ((coprime_of_mem_rationalPrimeFactorizationSupport_erase
-                x p q.2).symm.pow_right k)) ^
-            (-padicValRat q.1 (x : ℚ)) := by
+                x p q.property).symm.pow_right k)) ^
+            (-padicValRat q.val (x : ℚ)) := by
     refine
       Fintype.prod_equiv
         (rationalPrimeFactorizationSupportEraseEquiv x p).symm
@@ -749,11 +753,11 @@ theorem rationalSignPadicUnit_mul_primeUnit_toZModPow
             (rationalPrimeUnit x p).ne_zero
             (padicValRat_rationalPrimeUnit x p)) =
       ∏ q :
-          ↥((rationalPrimeFactorizationSupport x p).erase p.1),
-        (ZMod.unitOfCoprime q.1
+          ↥((rationalPrimeFactorizationSupport x p).erase p.val),
+        (ZMod.unitOfCoprime q.val
             ((coprime_of_mem_rationalPrimeFactorizationSupport_erase
-              x p q.2).symm.pow_right k)) ^
-          padicValRat q.1 (x : ℚ) := by
+              x p q.property).symm.pow_right k)) ^
+          padicValRat q.val (x : ℚ) := by
   rw [padicIntUnitOfRat_rationalPrimeUnit_toZModPow]
   rw [← mul_assoc, ← pow_two,
     rationalSignPadicUnit_toZModPow_sq, one_mul]
@@ -768,11 +772,11 @@ theorem padicIntUnitOfRat_rationalPrimeUnit_toZModPow_inv_mul
       (Units.map (PadicInt.toZModPow k).toMonoidHom
           (rationalSignPadicUnit x p) *
         ∏ q :
-            ↥((rationalPrimeFactorizationSupport x p).erase p.1),
-          (ZMod.unitOfCoprime q.1
+            ↥((rationalPrimeFactorizationSupport x p).erase p.val),
+          (ZMod.unitOfCoprime q.val
               ((coprime_of_mem_rationalPrimeFactorizationSupport_erase
-                x p q.2).symm.pow_right k)) ^
-            padicValRat q.1 (x : ℚ)) =
+                x p q.property).symm.pow_right k)) ^
+            padicValRat q.val (x : ℚ)) =
       1 := by
   rw [← padicIntUnitOfRat_rationalPrimeUnit_toZModPow]
   exact inv_mul_cancel _

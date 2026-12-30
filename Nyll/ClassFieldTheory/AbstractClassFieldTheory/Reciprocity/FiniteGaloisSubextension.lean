@@ -57,10 +57,7 @@ theorem ext {L₁ L₂ : FiniteGaloisSubextension K}
 
 /-- Forget only finiteness from a finite Galois subextension. -/
 def toGaloisSubextension (L : FiniteGaloisSubextension K) :
-    DegreeData.GaloisSubextension K where
-  field := L.field
-  below := L.below
-  normal := L.normal
+    DegreeData.GaloisSubextension K := { L with }
 
 /-- Forget normality, retaining the underlying finite abstract extension.
 This is the canonical bridge from a finite Galois subextension to the degree
@@ -170,7 +167,7 @@ protected theorem extensionQuotient_inductionOn
     (q : L.extensionQuotient)
     (mk : ∀ k : K.toSubgroup, motive (L.extensionQuotientMk k)) :
     motive q := by
-  exact @Quotient.inductionOn' K.toSubgroup
+  exact @Quotient.inductionOn K.toSubgroup
     (QuotientGroup.leftRel (L.field.toSubgroup.subgroupOf K.toSubgroup))
     motive q mk
 
@@ -251,8 +248,7 @@ theorem finite_extension_trans
       (L.toSubgroup.subgroupOf K.toSubgroup) hLKfinite
   apply Nat.finite_of_card_ne_zero
   change (P.toSubgroup.subgroupOf K.toSubgroup).index ≠ 0
-  simpa [Subgroup.relIndex] using
-    Subgroup.relIndex_ne_zero_trans hPL0 hLK0
+  exact Subgroup.relIndex_ne_zero_trans hPL0 hLK0
 
 /-- A finite extension remains finite over every intermediate field. -/
 theorem finite_extension_over_intermediate
@@ -275,7 +271,7 @@ theorem finite_extension_over_intermediate
     exact hPK0 hmul.symm
   apply Nat.finite_of_card_ne_zero
   change (P.toSubgroup.subgroupOf M.toSubgroup).index ≠ 0
-  simpa [Subgroup.relIndex] using hPM0
+  exact hPM0
 
 /-- Every intermediate field of a finite extension is finite over the
 base.  No normality hypothesis is needed: this is the finite-index
@@ -300,7 +296,7 @@ theorem finite_intermediate_extension
     exact hPK0 hmul.symm
   apply Nat.finite_of_card_ne_zero
   change (M.toSubgroup.subgroupOf K.toSubgroup).index ≠ 0
-  simpa [Subgroup.relIndex] using hMK0
+  exact hMK0
 
 /-- Base change of a finite Galois extension `M / K` to an arbitrary
 intermediate field `L / K`.  Contravariantly, the compositum `ML` is the
@@ -349,14 +345,14 @@ def refl (K : ClosedSubgroup G) : FiniteGaloisSubextension K where
     have htop : (K.toSubgroup.subgroupOf K.toSubgroup) = ⊤ := by
       rw [eq_top_iff]
       intro x _
-      exact x.2
+      exact x.property
     rw [htop]
     infer_instance
   finite := by
     have htop : (K.toSubgroup.subgroupOf K.toSubgroup) = ⊤ := by
       rw [eq_top_iff]
       intro x _
-      exact x.2
+      exact x.property
     rw [htop]
     infer_instance
 

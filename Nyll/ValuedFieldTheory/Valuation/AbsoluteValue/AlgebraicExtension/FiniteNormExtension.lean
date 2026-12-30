@@ -189,12 +189,12 @@ private theorem finiteRealAlgEquivComplexUniqueRpowExtension
   change w x = ‖e x‖ ^ s
   calc
     w x = ‖y‖ := by
-      simp [y, WithAbs.norm_eq_apply_ofAbs]
+      simp only [WithAbs.norm_eq_apply_ofAbs, y]
     _ = ‖e'.symm (e' y)‖ := congrArg norm (e'.symm_apply_apply y).symm
     _ = ‖e' y‖ ^ s :=
       AlgEquiv.norm_symm_apply_eq_norm_rpow
         (F := WithAbs w) (s := s) hs0 hnorm e' (e' y)
-    _ = ‖e x‖ ^ s := by simp [y, e']
+    _ = ‖e x‖ ^ s := by simp only [AlgEquiv.trans_apply, WithAbs.algEquiv_apply, e', y]
 
 /-- Over `ℂ`, an absolute value extending the `s`-power of the usual complex
 absolute value is the transported `s`-power. -/
@@ -494,8 +494,7 @@ private theorem finiteSpectralNormEqMinpolyCoeffZeroRpow
     apply minpoly.map_eq_of_equiv_equiv
       (f := (WithAbs.equiv v).symm)
       (g := RingEquiv.refl L)
-    ext a
-    simp [WithAbs.algebraMap_left_apply]
+    rfl
   have hs :=
     _root_.spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow
       (K := WithAbs v) (L := L) x
@@ -960,7 +959,7 @@ private theorem finiteNormExtension_finiteDimensional_of_base_ringEquiv
   have : IsScalarTower E K L :=
     IsScalarTower.of_algebraMap_eq (fun r => by
       rfl)
-  let e : K ≃ₐ[E] E := AlgEquiv.ofRingEquiv (f := σ) (by
+  let e : K ≃ₐ[E] E := AlgEquiv.ofCommutes (e := σ) (by
     intro r
     exact σ.apply_symm_apply r)
   have : Module.Finite E K := Module.Finite.equiv e.symm.toLinearEquiv
@@ -987,7 +986,7 @@ private theorem finiteNormExtension_finite_normFormulaValue_base_ringEquiv
   have : IsScalarTower E K L :=
     IsScalarTower.of_algebraMap_eq (fun r => by
       rfl)
-  let e : K ≃ₐ[E] E := AlgEquiv.ofRingEquiv (f := σ) (by
+  let e : K ≃ₐ[E] E := AlgEquiv.ofCommutes (e := σ) (by
     intro r
     exact σ.apply_symm_apply r)
   have : Module.Finite E K := Module.Finite.equiv e.symm.toLinearEquiv

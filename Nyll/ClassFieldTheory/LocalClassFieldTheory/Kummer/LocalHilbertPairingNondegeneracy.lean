@@ -45,11 +45,11 @@ private theorem maximalLocalKummerPairing_eq_transpose
       maximalKummerRadicalExtension_finiteDimensional K n hnK hmu
     letI : IsAbelianGalois K E :=
       kummerRadicalExtension_isAbelianGalois
-        (K := K) (Omega := SeparableClosure K) n hmu Delta.1
-    let hDelta : Delta.1 ≤
+        (K := K) (Omega := SeparableClosure K) n hmu Delta.val
+    let hDelta : Delta.val ≤
         finiteKummerRadicalSubgroup (K := K) (L := E) n :=
       le_finiteKummerRadicalSubgroup_kummerRadicalExtension
-        n hnK Delta.1
+        n hnK Delta.val
     maximalLocalKummerPairingRightHom K n hnK hmu a b =
       (nthRootsSubgroupEquivOfPrimitiveRoots K E n hmu).symm
         (restrictedKummerTranspose n hmu Delta hDelta
@@ -69,15 +69,15 @@ theorem localHilbertSymbol_left_kernel
   let Delta := maximalKummerSubgroup K n
   let E := maximalLocalKummerExtension K n
   let P := (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range
-  let hDelta : Delta.1 ≤
+  let hDelta : Delta.val ≤
       finiteKummerRadicalSubgroup (K := K) (L := E) n :=
     le_finiteKummerRadicalSubgroup_kummerRadicalExtension
-      n hnK Delta.1
+      n hnK Delta.val
   let : FiniteDimensional K E :=
     maximalKummerRadicalExtension_finiteDimensional K n hnK hmu
   let : IsAbelianGalois K E :=
     kummerRadicalExtension_isAbelianGalois
-      (K := K) (Omega := SeparableClosure K) n hmu Delta.1
+      (K := K) (Omega := SeparableClosure K) n hmu Delta.val
   constructor
   · intro h
     let sigma : Gal(E / K) :=

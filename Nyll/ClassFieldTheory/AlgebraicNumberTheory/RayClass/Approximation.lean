@@ -62,7 +62,8 @@ theorem modulusOfFinset_support
     (modulusOfFinset S).finitePart.support = S := by
   classical
   ext v
-  simp [modulusOfFinset, RayClass.Modulus.ofFinite]
+  rw [Finsupp.mem_support_iff, modulusOfFinset_apply]
+  exact one_ne_zero.ite_ne_right_iff
 
 /-- The product of the prescribed finite local cosets and harmless
 nonzero cosets at the infinite places.  The latter ensure that the global
@@ -70,10 +71,10 @@ approximating element is nonzero. -/
 def openLocalCosetTarget
     (m : RayClass.Modulus K) (a : IdeleGroup K)
     (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ) :
+      Subgroup (v.val.adicCompletion K)ˣ) :
     ∀ i : RayClass.ApproximationPlace m,
       Set (RayClass.approximationCompletion m i)
-  | Sum.inl v => RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.1) (U v)
+  | Sum.inl v => RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.val) (U v)
   | Sum.inr w =>
       RayClass.unitRatioSet
         (ContinuousMulEquiv.piUnits (IdeleGroup.infinitePart a) w) ⊤
@@ -82,11 +83,11 @@ def openLocalCosetTarget
 theorem isOpen_openLocalCosetTarget
     (m : RayClass.Modulus K) (a : IdeleGroup K)
     (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ)
-    (hU : ∀ v, IsOpen (U v : Set (v.1.adicCompletion K)ˣ)) :
+      Subgroup (v.val.adicCompletion K)ˣ)
+    (hU : ∀ v, IsOpen (U v : Set (v.val.adicCompletion K)ˣ)) :
     ∀ i, IsOpen (openLocalCosetTarget m a U i)
   | Sum.inl v => by
-      change IsOpen (RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.1) (U v))
+      change IsOpen (RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.val) (U v))
       exact RayClass.isOpen_unitRatioSet _ _ (hU v)
   | Sum.inr w => by
       change IsOpen
@@ -100,7 +101,7 @@ def openLocalCosetTargetPoint
     (m : RayClass.Modulus K) (a : IdeleGroup K) :
     (i : RayClass.ApproximationPlace m) →
       RayClass.approximationCompletion m i
-  | Sum.inl v => ((IdeleGroup.finiteCoordinates a) v.1 : v.1.adicCompletion K)
+  | Sum.inl v => ((IdeleGroup.finiteCoordinates a) v.val : v.val.adicCompletion K)
   | Sum.inr w =>
       (ContinuousMulEquiv.piUnits (IdeleGroup.infinitePart a) w : w.Completion)
 
@@ -109,7 +110,7 @@ nonempty. -/
 theorem openLocalCosetTargetPoint_mem
     (m : RayClass.Modulus K) (a : IdeleGroup K)
     (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ) :
+      Subgroup (v.val.adicCompletion K)ˣ) :
     openLocalCosetTargetPoint m a ∈
       Set.univ.pi (openLocalCosetTarget m a U) := by
   intro i _hi
@@ -128,11 +129,11 @@ the cyclic prime-power norm argument, and it is also used in roots-of-unity desc
 theorem exists_principal_quotient_mem_openLocalSubgroups
     (m : RayClass.Modulus K) (a : IdeleGroup K)
     (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ)
-    (hU : ∀ v, IsOpen (U v : Set (v.1.adicCompletion K)ˣ)) :
+      Subgroup (v.val.adicCompletion K)ˣ)
+    (hU : ∀ v, IsOpen (U v : Set (v.val.adicCompletion K)ˣ)) :
     ∃ x : Kˣ, ∀ v : ↥m.finitePart.support,
-      (IdeleGroup.finiteCoordinates a) v.1 *
-          ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.1)⁻¹ ∈ U v := by
+      (IdeleGroup.finiteCoordinates a) v.val *
+          ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.val)⁻¹ ∈ U v := by
   let W : Set
       ((i : RayClass.ApproximationPlace m) →
         RayClass.approximationCompletion m i) :=
@@ -164,59 +165,59 @@ theorem exists_principal_quotient_mem_openLocalSubgroups
   have hvx :=
     hx (Sum.inl v) (Set.mem_univ (Sum.inl v))
   change
-    FinitePlace.embedding v.1 x ∈
-      RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.1) (U v) at hvx
+    FinitePlace.embedding v.val x ∈
+      RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.val) (U v) at hvx
   obtain ⟨y, hy, hyx⟩ := hvx
   have hprincipal :
-      (IdeleGroup.finiteCoordinates (principalIdele K xu)) v.1 = y := by
+      (IdeleGroup.finiteCoordinates (principalIdele K xu)) v.val = y := by
     apply Units.ext
     calc
-      (((IdeleGroup.finiteCoordinates (principalIdele K xu)) v.1 :
-          (v.1.adicCompletion K)ˣ) :
-          v.1.adicCompletion K) =
+      (((IdeleGroup.finiteCoordinates (principalIdele K xu)) v.val :
+          (v.val.adicCompletion K)ˣ) :
+          v.val.adicCompletion K) =
           (xu : K) :=
-        finiteComponent_principalIdele xu v.1
+        finiteComponent_principalIdele xu v.val
       _ = (x : K) := rfl
-      _ = (y : v.1.adicCompletion K) := hyx.symm
+      _ = (y : v.val.adicCompletion K) := hyx.symm
   rw [hprincipal]
   exact hy
 
 /-- Finset-indexed form of multiplicative weak approximation. -/
 theorem exists_principal_quotient_mem_openLocalSubgroups_finset
     (S : Finset (HeightOneSpectrum (𝓞 K))) (a : IdeleGroup K)
-    (U : ∀ v : ↥S, Subgroup (v.1.adicCompletion K)ˣ)
-    (hU : ∀ v, IsOpen (U v : Set (v.1.adicCompletion K)ˣ)) :
+    (U : ∀ v : ↥S, Subgroup (v.val.adicCompletion K)ˣ)
+    (hU : ∀ v, IsOpen (U v : Set (v.val.adicCompletion K)ˣ)) :
     ∃ x : Kˣ, ∀ v : ↥S,
-      (IdeleGroup.finiteCoordinates a) v.1 *
-          ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.1)⁻¹ ∈ U v := by
+      (IdeleGroup.finiteCoordinates a) v.val *
+          ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.val)⁻¹ ∈ U v := by
   let m : RayClass.Modulus K := modulusOfFinset S
   have hm : m.finitePart.support = S := by
-    simp [m]
+    simp only [modulusOfFinset_support, m]
   let U' : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ :=
-    fun v => U ⟨v.1, hm ▸ v.2⟩
+      Subgroup (v.val.adicCompletion K)ˣ :=
+    fun v => U ⟨v.val, hm ▸ v.property⟩
   have hU' :
-      ∀ v, IsOpen (U' v : Set (v.1.adicCompletion K)ˣ) :=
-    fun v => hU ⟨v.1, hm ▸ v.2⟩
+      ∀ v, IsOpen (U' v : Set (v.val.adicCompletion K)ˣ) :=
+    fun v => hU ⟨v.val, hm ▸ v.property⟩
   obtain ⟨x, hx⟩ :=
     exists_principal_quotient_mem_openLocalSubgroups
       m a U' hU'
   refine ⟨x, ?_⟩
   intro v
-  have hv : v.1 ∈ m.finitePart.support := hm.symm ▸ v.2
-  exact hx ⟨v.1, hv⟩
+  have hv : v.val ∈ m.finitePart.support := hm.symm ▸ v.property
+  exact hx ⟨v.val, hv⟩
 
 /-- The product of prescribed open multiplicative cosets at every
 archimedean place and at the finite places in a modulus. -/
 def openAllLocalCosetTarget
     (m : RayClass.Modulus K) (a : IdeleGroup K)
     (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ)
+      Subgroup (v.val.adicCompletion K)ˣ)
     (V : ∀ w : InfinitePlace K,
       Subgroup w.Completionˣ) :
     ∀ i : RayClass.ApproximationPlace m,
       Set (RayClass.approximationCompletion m i)
-  | Sum.inl v => RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.1) (U v)
+  | Sum.inl v => RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.val) (U v)
   | Sum.inr w =>
       RayClass.unitRatioSet
         (IdeleGroup.infiniteComponent w a) (V w)
@@ -225,18 +226,18 @@ def openAllLocalCosetTarget
 theorem isOpen_openAllLocalCosetTarget
     (m : RayClass.Modulus K) (a : IdeleGroup K)
     (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ)
+      Subgroup (v.val.adicCompletion K)ˣ)
     (V : ∀ w : InfinitePlace K,
       Subgroup w.Completionˣ)
     (hU : ∀ v, IsOpen
-      (U v : Set (v.1.adicCompletion K)ˣ))
+      (U v : Set (v.val.adicCompletion K)ˣ))
     (hV : ∀ w, IsOpen
       (V w : Set w.Completionˣ)) :
     ∀ i, IsOpen
       (openAllLocalCosetTarget m a U V i)
   | Sum.inl v => by
       change IsOpen
-        (RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.1) (U v))
+        (RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.val) (U v))
       exact RayClass.isOpen_unitRatioSet _ _ (hU v)
   | Sum.inr w => by
       change IsOpen
@@ -249,7 +250,7 @@ multiplicative target. -/
 theorem openLocalCosetTargetPoint_mem_all
     (m : RayClass.Modulus K) (a : IdeleGroup K)
     (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ)
+      Subgroup (v.val.adicCompletion K)ˣ)
     (V : ∀ w : InfinitePlace K,
       Subgroup w.Completionˣ) :
     openLocalCosetTargetPoint m a ∈
@@ -271,17 +272,17 @@ For prescribed open subgroups `U_v ≤ K_vˣ` and
 theorem exists_principal_quotient_mem_openAllLocalSubgroups
     (m : RayClass.Modulus K) (a : IdeleGroup K)
     (U : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ)
+      Subgroup (v.val.adicCompletion K)ˣ)
     (V : ∀ w : InfinitePlace K,
       Subgroup w.Completionˣ)
     (hU : ∀ v, IsOpen
-      (U v : Set (v.1.adicCompletion K)ˣ))
+      (U v : Set (v.val.adicCompletion K)ˣ))
     (hV : ∀ w, IsOpen
       (V w : Set w.Completionˣ)) :
     ∃ x : Kˣ,
       (∀ v : ↥m.finitePart.support,
-        (IdeleGroup.finiteCoordinates a) v.1 *
-            ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.1)⁻¹ ∈ U v) ∧
+        (IdeleGroup.finiteCoordinates a) v.val *
+            ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.val)⁻¹ ∈ U v) ∧
       (∀ w : InfinitePlace K,
         IdeleGroup.infiniteComponent w a *
             (IdeleGroup.infiniteComponent w
@@ -319,20 +320,20 @@ theorem exists_principal_quotient_mem_openAllLocalSubgroups
     have hvx :=
       hx (Sum.inl v) (Set.mem_univ (Sum.inl v))
     change
-      FinitePlace.embedding v.1 x ∈
-        RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.1) (U v) at hvx
+      FinitePlace.embedding v.val x ∈
+        RayClass.unitRatioSet ((IdeleGroup.finiteCoordinates a) v.val) (U v) at hvx
     obtain ⟨y, hy, hyx⟩ := hvx
     have hprincipal :
-        (IdeleGroup.finiteCoordinates (principalIdele K xu)) v.1 = y := by
+        (IdeleGroup.finiteCoordinates (principalIdele K xu)) v.val = y := by
       apply Units.ext
       calc
-        (((IdeleGroup.finiteCoordinates (principalIdele K xu)) v.1 :
-            (v.1.adicCompletion K)ˣ) :
-            v.1.adicCompletion K) =
+        (((IdeleGroup.finiteCoordinates (principalIdele K xu)) v.val :
+            (v.val.adicCompletion K)ˣ) :
+            v.val.adicCompletion K) =
             (xu : K) :=
-          finiteComponent_principalIdele xu v.1
+          finiteComponent_principalIdele xu v.val
         _ = (x : K) := rfl
-        _ = (y : v.1.adicCompletion K) := hyx.symm
+        _ = (y : v.val.adicCompletion K) := hyx.symm
     rw [hprincipal]
     exact hy
   · intro w
@@ -365,43 +366,43 @@ theorem exists_principal_quotient_mem_openAllLocalSubgroups_finset
     (S : Finset (HeightOneSpectrum (𝓞 K)))
     (a : IdeleGroup K)
     (U : ∀ v : ↥S,
-      Subgroup (v.1.adicCompletion K)ˣ)
+      Subgroup (v.val.adicCompletion K)ˣ)
     (V : ∀ w : InfinitePlace K,
       Subgroup w.Completionˣ)
     (hU : ∀ v, IsOpen
-      (U v : Set (v.1.adicCompletion K)ˣ))
+      (U v : Set (v.val.adicCompletion K)ˣ))
     (hV : ∀ w, IsOpen
       (V w : Set w.Completionˣ)) :
     ∃ x : Kˣ,
       (∀ v : ↥S,
-        (IdeleGroup.finiteCoordinates a) v.1 *
-            ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.1)⁻¹ ∈ U v) ∧
+        (IdeleGroup.finiteCoordinates a) v.val *
+            ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.val)⁻¹ ∈ U v) ∧
       (∀ w : InfinitePlace K,
         IdeleGroup.infiniteComponent w a *
             (IdeleGroup.infiniteComponent w
               (principalIdele K x))⁻¹ ∈ V w) := by
   let m : RayClass.Modulus K := modulusOfFinset S
   have hm : m.finitePart.support = S := by
-    simp [m]
+    simp only [modulusOfFinset_support, m]
   let U' : ∀ v : ↥m.finitePart.support,
-      Subgroup (v.1.adicCompletion K)ˣ :=
-    fun v => U ⟨v.1, hm ▸ v.2⟩
+      Subgroup (v.val.adicCompletion K)ˣ :=
+    fun v => U ⟨v.val, hm ▸ v.property⟩
   have hU' :
-      ∀ v, IsOpen (U' v : Set (v.1.adicCompletion K)ˣ) :=
-    fun v => hU ⟨v.1, hm ▸ v.2⟩
+      ∀ v, IsOpen (U' v : Set (v.val.adicCompletion K)ˣ) :=
+    fun v => hU ⟨v.val, hm ▸ v.property⟩
   obtain ⟨x, hfinite, hinfinite⟩ :=
     exists_principal_quotient_mem_openAllLocalSubgroups
       m a U' V hU' hV
   refine ⟨x, ?_, hinfinite⟩
   intro v
-  have hv : v.1 ∈ m.finitePart.support := hm.symm ▸ v.2
-  exact hfinite ⟨v.1, hv⟩
+  have hv : v.val ∈ m.finitePart.support := hm.symm ▸ v.property
+  exact hfinite ⟨v.val, hv⟩
 
 open scoped Classical in
 /-- A finite local family, extended by `1`, is a finite idele. -/
 def finiteIdeleOfFinset
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ) :
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ) :
     FiniteIdeleGroup K := by
   let f : ∀ v : HeightOneSpectrum (𝓞 K),
       (v.adicCompletion K)ˣ :=
@@ -414,22 +415,22 @@ def finiteIdeleOfFinset
     exact S.finite_toSet.subset (fun _ hv => not_not.mp hv)
   filter_upwards [haway] with v hv
   change f v ∈ (v.adicCompletionIntegers K).units
-  simp [f, hv]
+  simp only [hv, ↓reduceDIte, one_mem, f]
 
 @[simp]
 theorem finiteIdeleOfFinset_apply_mem
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ)
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ)
     (v : ↥S) :
-    finiteIdeleOfFinset S a v.1 = a v := by
+    finiteIdeleOfFinset S a v.val = a v := by
   classical
-  change (if hv : v.1 ∈ S then a ⟨v.1, hv⟩ else 1) = a v
-  exact dite_eq_left v.2
+  change (if hv : v.val ∈ S then a ⟨v.val, hv⟩ else 1) = a v
+  exact dite_eq_left v.property
 
 @[simp]
 theorem finiteIdeleOfFinset_apply_notMem
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ)
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ)
     (v : HeightOneSpectrum (𝓞 K)) (hv : v ∉ S) :
     finiteIdeleOfFinset S a v = 1 := by
   classical
@@ -441,17 +442,17 @@ theorem finiteIdeleOfFinset_apply_notMem
 finite and all infinite components are `1`. -/
 def ideleOfFiniteLocalFamily
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ) :
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ) :
     IdeleGroup K :=
   IdeleGroup.ofComponents 1 (finiteIdeleOfFinset S a)
 
 @[simp]
 theorem ideleOfFiniteLocalFamily_finiteComponent
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ)
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ)
     (v : ↥S) :
-    IdeleGroup.finiteCoordinates (ideleOfFiniteLocalFamily S a) v.1 = a v :=
-  (congrArg (fun b : FiniteIdeleGroup K => b v.1)
+    IdeleGroup.finiteCoordinates (ideleOfFiniteLocalFamily S a) v.val = a v :=
+  (congrArg (fun b : FiniteIdeleGroup K => b v.val)
     (IdeleGroup.finiteCoordinates_ofComponents 1 (finiteIdeleOfFinset S a))).trans
       (finiteIdeleOfFinset_apply_mem S a v)
 
@@ -459,27 +460,27 @@ theorem ideleOfFiniteLocalFamily_finiteComponent
 quotients. -/
 def principalLocalQuotientMap
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (U : ∀ v : ↥S, Subgroup (v.1.adicCompletion K)ˣ) :
-    Kˣ →* (∀ v : ↥S, (v.1.adicCompletion K)ˣ ⧸ U v) :=
+    (U : ∀ v : ↥S, Subgroup (v.val.adicCompletion K)ˣ) :
+    Kˣ →* (∀ v : ↥S, (v.val.adicCompletion K)ˣ ⧸ U v) :=
   MonoidHom.pi fun v =>
     (QuotientGroup.mk' (U v)).comp
-      ((finiteComponent v.1).comp (principalIdele K))
+      ((finiteComponent v.val).comp (principalIdele K))
 
 @[simp]
 theorem principalLocalQuotientMap_apply
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (U : ∀ v : ↥S, Subgroup (v.1.adicCompletion K)ˣ)
+    (U : ∀ v : ↥S, Subgroup (v.val.adicCompletion K)ˣ)
     (x : Kˣ) (v : ↥S) :
     principalLocalQuotientMap S U x v =
-      QuotientGroup.mk' (U v) ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.1) :=
+      QuotientGroup.mk' (U v) ((IdeleGroup.finiteCoordinates (principalIdele K x)) v.val) :=
   rfl
 
 /-- Multiplicative weak approximation is equivalently surjectivity of the
 diagonal map to every finite product of quotients by open local subgroups. -/
 theorem principalLocalQuotientMap_surjective
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (U : ∀ v : ↥S, Subgroup (v.1.adicCompletion K)ˣ)
-    (hU : ∀ v, IsOpen (U v : Set (v.1.adicCompletion K)ˣ)) :
+    (U : ∀ v : ↥S, Subgroup (v.val.adicCompletion K)ˣ)
+    (hU : ∀ v, IsOpen (U v : Set (v.val.adicCompletion K)ˣ)) :
     Function.Surjective (principalLocalQuotientMap S U) := by
   intro q
   choose a ha using fun v : ↥S =>

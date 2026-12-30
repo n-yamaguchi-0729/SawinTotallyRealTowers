@@ -59,7 +59,7 @@ private theorem
   let d : IdeleClassGroup.normOneSubgroup (K := K) :=
     ⟨IdeleGroup.toStandardClass K (b : IdeleGroup K),
       (IdeleClassGroup.mk_mem_normOneSubgroup_iff
-        (b : IdeleGroup K)).2 b.2⟩
+        (b : IdeleGroup K)).2 b.property⟩
   refine ⟨d, ?_⟩
   change
     infiniteGlobalIdeleClassArtinMonoidHom
@@ -89,7 +89,7 @@ private theorem
     exact
       (infiniteGlobalIdeleClassArtinContinuousMonoidHom
         (K := K) (Ω := Ω)).continuous_toFun.comp
-          continuous_subtype_val
+          continuous_subtypeVal
   have hclosed : IsClosed (Set.range f) :=
     (isCompact_range hf).isClosed
   have hdense : DenseRange f := by

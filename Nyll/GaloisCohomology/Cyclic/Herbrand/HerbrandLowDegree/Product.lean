@@ -157,10 +157,10 @@ attribute [local instance] piMulDistribMulAction
 def fixedPiEquiv :
     fixedSubgroup G (∀ i, A i) ≃*
       ∀ i, fixedSubgroup G (A i) where
-  toFun x i := ⟨x.1 i, fun g ↦ congrFun (x.2 g) i⟩
-  invFun x := ⟨fun i ↦ (x i).1, fun g ↦ by
+  toFun x i := ⟨x.val i, fun g ↦ congrFun (x.property g) i⟩
+  invFun x := ⟨fun i ↦ (x i).val, fun g ↦ by
     funext i
-    exact (x i).2 g⟩
+    exact (x i).property g⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -171,25 +171,25 @@ theorem fixedPiEquiv_apply_coe
     (x : fixedSubgroup G (∀ i, A i))
     (i : ι) :
     ((fixedPiEquiv (G := G) A x i : A i)) =
-      x.1 i :=
+      x.val i :=
   rfl
 
 /-- Norm kernels of a product are products of norm kernels. -/
 def normKernelPiEquiv :
     normKernelSubgroup G (∀ i, A i) ≃*
       ∀ i, normKernelSubgroup G (A i) where
-  toFun x i := ⟨x.1 i, by
-    change tateNorm G (A i) (x.1 i) = 1
-    have hi := congrFun x.2 i
+  toFun x i := ⟨x.val i, by
+    change tateNorm G (A i) (x.val i) = 1
+    have hi := congrFun x.property i
     simpa only [tateNormHom_apply, tateNorm, Finset.prod_apply,
       Pi.smul_apply, Pi.one_apply] using hi⟩
-  invFun x := ⟨fun i ↦ (x i).1, by
+  invFun x := ⟨fun i ↦ (x i).val, by
     funext i
     change
       (tateNorm G (∀ i, A i)
-        (fun i ↦ (x i).1)) i = 1
-    have hi := (x i).2
-    change tateNormHom (G := G) (A := A i) (x i).1 = 1 at hi
+        (fun i ↦ (x i).val)) i = 1
+    have hi := (x i).property
+    change tateNormHom (G := G) (A := A i) (x i).val = 1 at hi
     rw [tateNormHom_apply] at hi
     simpa only [tateNorm, Finset.prod_apply,
       Pi.smul_apply] using hi⟩
@@ -202,7 +202,7 @@ theorem normKernelPiEquiv_apply_coe
     (x : normKernelSubgroup G (∀ i, A i))
     (i : ι) :
     ((normKernelPiEquiv (G := G) A x i : A i)) =
-      x.1 i :=
+      x.val i :=
   rfl
 
 /-- Tate `H⁰` commutes with dependent products. -/
@@ -241,7 +241,7 @@ noncomputable def herbrandH0PiEquiv :
         change ∀ i, _ at hy
         have hy' :
             ∀ i, ∃ a : A i,
-              tateNorm G (A i) a = (y i).1 := by
+              tateNorm G (A i) a = (y i).val := by
           intro i
           have hyi :
               (y i : A i) ∈ tateNormSubgroup G (A i) := by
@@ -305,7 +305,7 @@ noncomputable def herbrandHMinusOnePiEquiv (σ : G) :
         have hy' :
             ∀ i, ∃ a : A i,
               sigmaMinusOne G (A i) σ a =
-                (y i).1 := by
+                (y i).val := by
           intro i
           have hyi :
               (y i : A i) ∈ augmentationSubgroup G (A i) σ := by

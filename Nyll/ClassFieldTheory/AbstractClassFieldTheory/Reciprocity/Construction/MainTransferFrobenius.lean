@@ -140,7 +140,7 @@ theorem transferNormNaturalityFrobeniusIntermediateEquiv_mk
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (k' : E.field.field.toSubgroup) :
     (D.transferNormNaturalityFrobeniusIntermediateEquiv
-      E L hL (QuotientGroup.mk k')).1 =
+      E L hL (QuotientGroup.mk k')).val =
       QuotientGroup.mk (Subgroup.inclusion E.below k') := rfl
 
 /-- A divisibility fact in `ℤ̂` used to recognize every transfer term as
@@ -183,16 +183,16 @@ noncomputable def transferNormNaturalityFrobeniusTransferTerm
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
             E L hL))) :
     D.transferNormNaturalityFrobeniusIntermediateSubgroup E L hL := by
   let H := D.transferNormNaturalityFrobeniusIntermediateSubgroup E L hL
-  exact ⟨q.out.out⁻¹ * σ.1 ^ Function.minimalPeriod (σ.1 • ·) q.out *
+  exact ⟨q.out.out⁻¹ * σ.val ^ Function.minimalPeriod (σ.val • ·) q.out *
       q.out.out,
-    QuotientGroup.out_conj_pow_minimalPeriod_mem H σ.1 q.out⟩
+    QuotientGroup.out_conj_pow_minimalPeriod_mem H σ.val q.out⟩
 
 /-- The transfer term pulled back from `H` to
 `G(\widetilde L/K')`. -/
@@ -204,7 +204,7 @@ noncomputable def transferNormNaturalityFrobeniusTransferTermPreimage
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -223,7 +223,7 @@ theorem transferNormNaturalityFrobeniusTransferTermPreimage_degree
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -237,16 +237,16 @@ theorem transferNormNaturalityFrobeniusTransferTermPreimage_degree
   let : H.FiniteIndex :=
     D.transferNormNaturalityFrobeniusIntermediateFiniteIndex E L hL
   let := H.fintypeQuotientOfFiniteIndex
-  let m := Function.minimalPeriod (σ.1 • ·) q.out
+  let m := Function.minimalPeriod (σ.val • ·) q.out
   let N := m * D.frobeniusExponent E.base L (hL.trans E.below) σ
   let u := D.transferNormNaturalityFrobeniusTransferTermPreimage
     E L hL σ q
   let f := (E.residueDegree : ℕ)
-  let : Finite (orbit (Subgroup.zpowers σ.1) q.out) :=
+  let : Finite (orbit (Subgroup.zpowers σ.val) q.out) :=
     Finite.of_injective Subtype.val Subtype.val_injective
   have hf : 0 < f := E.residueDegree.property
   have hm : 0 < m := by
-    have hm0 : Function.minimalPeriod (σ.1 • ·) q.out ≠ 0 :=
+    have hm0 : Function.minimalPeriod (σ.val • ·) q.out ≠ 0 :=
       NeZero.ne _
     simpa [m] using Nat.pos_of_ne_zero hm0
   have hN : 0 < N := Nat.mul_pos hm
@@ -256,7 +256,7 @@ theorem transferNormNaturalityFrobeniusTransferTermPreimage_degree
           E.base.field E.field.field L L
           (hL.trans E.below) hL E.below le_rfl u =
         (D.transferNormNaturalityFrobeniusTransferTerm
-          E L hL σ q).1 := by
+          E L hL σ q).val := by
     exact congrArg Subtype.val
       ((D.transferNormNaturalityFrobeniusIntermediateEquiv
         E L hL).apply_symm_apply
@@ -265,11 +265,11 @@ theorem transferNormNaturalityFrobeniusTransferTermPreimage_degree
   have hconj :
       D.extensionNormalizedDegree E.base L (hL.trans E.below)
           (D.transferNormNaturalityFrobeniusTransferTerm
-            E L hL σ q).1 =
+            E L hL σ q).val =
         D.extensionNormalizedDegree E.base L (hL.trans E.below)
-          (σ.1 ^ m) := by
+          (σ.val ^ m) := by
     change D.extensionNormalizedDegree E.base L (hL.trans E.below)
-        (q.out.out⁻¹ * σ.1 ^ m * q.out.out) = _
+        (q.out.out⁻¹ * σ.val ^ m * q.out.out) = _
     rw [map_mul, map_mul, map_inv]
     exact inv_mul_cancel_comm _ _
   have hdegree : f •
@@ -285,7 +285,7 @@ theorem transferNormNaturalityFrobeniusTransferTermPreimage_degree
         exact D.finiteReciprocityNaturalityFrobeniusTowerMap_degree
           E L L (hL.trans E.below) hL le_rfl u
       _ = (D.extensionNormalizedDegree E.base L (hL.trans E.below)
-          (σ.1 ^ m)).toAdd := by rw [hu, hconj]
+          (σ.val ^ m)).toAdd := by rw [hu, hconj]
       _ = N • (1 : ZHat) := by
         rw [map_pow,
           D.extensionNormalizedDegree_frobenius_eq_pow
@@ -311,7 +311,7 @@ noncomputable def transferNormNaturalityTransferFrobeniusLift
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -335,13 +335,13 @@ theorem transferNormNaturalityTransferFrobeniusLift_coe
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
             E L hL))) :
     (D.transferNormNaturalityTransferFrobeniusLift
-      E L hL σ q).1 =
+      E L hL σ q).val =
       D.transferNormNaturalityFrobeniusTransferTermPreimage
         E L hL σ q := rfl
 
@@ -355,7 +355,7 @@ theorem transferNormNaturalityTransferFrobeniusLift_towerMap
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -364,9 +364,9 @@ theorem transferNormNaturalityTransferFrobeniusLift_towerMap
         E.base.field E.field.field L L
         (hL.trans E.below) hL E.below le_rfl
         (D.transferNormNaturalityTransferFrobeniusLift
-          E L hL σ q).1 =
+          E L hL σ q).val =
       (D.transferNormNaturalityFrobeniusTransferTerm
-        E L hL σ q).1 := by
+        E L hL σ q).val := by
   exact congrArg Subtype.val
     ((D.transferNormNaturalityFrobeniusIntermediateEquiv
       E L hL).apply_symm_apply
@@ -383,7 +383,7 @@ theorem transferNormNaturalityTransferFrobeniusLift_closure_map
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -396,7 +396,7 @@ theorem transferNormNaturalityTransferFrobeniusLift_closure_map
     (D.frobeniusClosure E.field L hL β).toSubgroup.map f =
       (closedSubgroupGenerated
         ({(D.transferNormNaturalityFrobeniusTransferTerm
-          E L hL σ q).1} : Set
+          E L hL σ q).val} : Set
             (E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
               (hL.trans E.below))) : Subgroup
                 (E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
@@ -414,8 +414,8 @@ theorem transferNormNaturalityTransferFrobeniusLift_closure_map
   let P := E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
     (hL.trans E.below)
   let u := (D.transferNormNaturalityFrobeniusTransferTerm
-    E L hL σ q).1
-  have hβu : f β.1 = u :=
+    E L hL σ q).val
+  have hβu : f β.val = u :=
     D.transferNormNaturalityTransferFrobeniusLift_towerMap
       E L hL σ q
   apply le_antisymm
@@ -424,14 +424,14 @@ theorem transferNormNaturalityTransferFrobeniusLift_closure_map
     have hx' : x ∈
         (closedSubgroupGenerated
           ({(D.transferNormNaturalityTransferFrobeniusLift
-            E L hL σ q).1} : Set
+            E L hL σ q).val} : Set
         (E.field.field.toSubgroup ⧸
           D.extensionInertiaWithin E.field.field L hL))).toSubgroup := by
       simpa only [Γβ, DegreeData.frobeniusClosure, Set.range_unique] using hx
     have hmap := map_mem_closedSubgroupGenerated_singleton
-      fc (D.transferNormNaturalityTransferFrobeniusLift E L hL σ q).1 hx'
+      fc (D.transferNormNaturalityTransferFrobeniusLift E L hL σ q).val hx'
     change f x ∈
-      (closedSubgroupGenerated ({f β.1} : Set P) : Subgroup P) at hmap
+      (closedSubgroupGenerated ({f β.val} : Set P) : Subgroup P) at hmap
     rw [hβu] at hmap
     exact hmap
   · have hK'compact : CompactSpace E.field.field.toSubgroup :=
@@ -447,21 +447,21 @@ theorem transferNormNaturalityTransferFrobeniusLift_closure_map
     have hmapClosed : IsClosed
         ((Γβ.toSubgroup.map f : Subgroup P) : Set P) := by
       have hrange : ((Γβ.toSubgroup.map f : Subgroup P) : Set P) =
-          Set.range (fun x : Γβ => f x.1) := by
+          Set.range (fun x : Γβ => f x.val) := by
         ext y
         constructor
         · rintro ⟨x, hx, rfl⟩
           exact ⟨⟨x, hx⟩, rfl⟩
         · rintro ⟨x, rfl⟩
-          exact ⟨x.1, x.2, rfl⟩
+          exact ⟨x.val, x.property, rfl⟩
       rw [hrange]
       have hclosed :=
         ((isCompact_univ (X := Γβ)).image
-          (fc.continuous.comp continuous_subtype_val)).isClosed
+          (fc.continuous.comp continuous_subtypeVal)).isClosed
       change IsClosed
-        ((fun x : Γβ => fc.toMonoidHom x.1) '' Set.univ) at hclosed
+        ((fun x : Γβ => fc.toMonoidHom x.val) '' Set.univ) at hclosed
       have hclosed' :
-          IsClosed (Set.range (fun x : Γβ => fc.toMonoidHom x.1)) := by
+          IsClosed (Set.range (fun x : Γβ => fc.toMonoidHom x.val)) := by
         simpa only [Set.image_univ] using hclosed
       have hfc : fc.toMonoidHom = f := by
         rfl
@@ -472,13 +472,13 @@ theorem transferNormNaturalityTransferFrobeniusLift_closure_map
       intro y hy
       rw [Set.mem_singleton_iff] at hy
       subst y
-      have hβmem : β.1 ∈ Γβ.toSubgroup := by
-        have hgen : β.1 ∈
-            (closedSubgroupGenerated ({β.1} : Set _) : Subgroup _) :=
+      have hβmem : β.val ∈ Γβ.toSubgroup := by
+        have hgen : β.val ∈
+            (closedSubgroupGenerated ({β.val} : Set _) : Subgroup _) :=
           Subgroup.le_topologicalClosure _
-            (Subgroup.subset_closure (Set.mem_singleton β.1))
+            (Subgroup.subset_closure (Set.mem_singleton β.val))
         simpa [Γβ, β, DegreeData.frobeniusClosure] using hgen
-      exact ⟨β.1, hβmem, hβu⟩
+      exact ⟨β.val, hβmem, hβu⟩
     · exact hmapClosed
 
 /-- For a transfer orbit represented by `t`, the absolute subgroup fixed
@@ -493,7 +493,7 @@ theorem transferNormNaturalityTransferFrobeniusLift_mem_fixedSubgroup_iff_stabil
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -504,7 +504,7 @@ theorem transferNormNaturalityTransferFrobeniusLift_mem_fixedSubgroup_iff_stabil
     let S := D.frobeniusFixedField E.base L (hL.trans E.below) σ
     let tK : E.base.field.toSubgroup := Quotient.out q.out.out
     let kM : extensionSubgroup E.base.field E.field.field E.below :=
-      ⟨Subgroup.inclusion E.below k', k'.2⟩
+      ⟨Subgroup.inclusion E.below k', k'.property⟩
     k' ∈ extensionSubgroup E.field.field
         (D.frobeniusFixedField E.field L hL β)
           (D.frobeniusFixedField_le E.field L hL β) ↔
@@ -531,15 +531,15 @@ theorem transferNormNaturalityTransferFrobeniusLift_mem_fixedSubgroup_iff_stabil
     E L hL σ q
   let Γβ := D.frobeniusClosure E.field L hL β
   let Γ := D.frobeniusClosure E.base L (hL.trans E.below) σ
-  let m := Function.minimalPeriod (σ.1 • ·) q.out
+  let m := Function.minimalPeriod (σ.val • ·) q.out
   let t : P := q.out.out
   let tK : E.base.field.toSubgroup := Quotient.out t
   let u : P :=
-    (D.transferNormNaturalityFrobeniusTransferTerm E L hL σ q).1
+    (D.transferNormNaturalityFrobeniusTransferTerm E L hL σ q).val
   let Cu : Subgroup P :=
     (closedSubgroupGenerated ({u} : Set P) : Subgroup P)
   let Cpow : Subgroup P :=
-    (closedSubgroupGenerated ({σ.1 ^ m} : Set P) : Subgroup P)
+    (closedSubgroupGenerated ({σ.val ^ m} : Set P) : Subgroup P)
   let c : P →ₜ* P :=
     { toMonoidHom := (MulAut.conj t).toMonoidHom
       continuous_toFun := IsTopologicalGroup.continuous_conj t }
@@ -557,11 +557,11 @@ theorem transferNormNaturalityTransferFrobeniusLift_mem_fixedSubgroup_iff_stabil
   have hpow : Cpow = Γ.toSubgroup ⊓ MulAction.stabilizer P q.out := by
     simpa [Cpow, Γ, DegreeData.frobeniusClosure, m] using
       closedSubgroupGenerated_pow_eq_inf_stabilizer
-        H hHclosed σ.1 q.out
-  have hcu : c u = σ.1 ^ m := by
-    change t * (t⁻¹ * σ.1 ^ m * t) * t⁻¹ = σ.1 ^ m
-    rw [mul_assoc t⁻¹ (σ.1 ^ m) t, mul_inv_cancel_left, mul_inv_cancel_right]
-  have hcig : ci (σ.1 ^ m) = u := by
+        H hHclosed σ.val q.out
+  have hcu : c u = σ.val ^ m := by
+    change t * (t⁻¹ * σ.val ^ m * t) * t⁻¹ = σ.val ^ m
+    rw [mul_assoc t⁻¹ (σ.val ^ m) t, mul_inv_cancel_left, mul_inv_cancel_right]
+  have hcig : ci (σ.val ^ m) = u := by
     rw [hci_apply]
     rfl
   have hVeq : MulAction.stabilizer P q.out =
@@ -594,7 +594,7 @@ theorem transferNormNaturalityTransferFrobeniusLift_mem_fixedSubgroup_iff_stabil
         rw [hpow]
         exact ⟨hx, hcfxV⟩
       have hcix := map_mem_closedSubgroupGenerated_singleton
-        ci (σ.1 ^ m) hcfx
+        ci (σ.val ^ m) hcfx
       rw [hcig] at hcix
       have hif : ci (c (f x)) = f x := by
         rw [hci_apply, hc_apply]
@@ -609,7 +609,7 @@ theorem transferNormNaturalityTransferFrobeniusLift_mem_fixedSubgroup_iff_stabil
   let S := D.frobeniusFixedField E.base L (hL.trans E.below) σ
   let hSK := D.frobeniusFixedField_le E.base L (hL.trans E.below) σ
   let kM : extensionSubgroup E.base.field E.field.field E.below :=
-    ⟨Subgroup.inclusion E.below k', k'.2⟩
+    ⟨Subgroup.inclusion E.below k', k'.property⟩
   have hmemβ :
       k' ∈ ((D.frobeniusFixedField E.field L hL β).toSubgroup.subgroupOf
         E.field.field.toSubgroup) ↔ QuotientGroup.mk k' ∈ Γβ.toSubgroup :=
@@ -624,16 +624,17 @@ theorem transferNormNaturalityTransferFrobeniusLift_mem_fixedSubgroup_iff_stabil
     have htK : (QuotientGroup.mk tK : P) = t := Quotient.out_eq' t
     rw [← htK]
     rfl
-  have hmemS : zK.1 ∈ S.toSubgroup ↔ QuotientGroup.mk zK ∈ Γ.toSubgroup :=
+  have hmemS : zK.val ∈ S.toSubgroup ↔ QuotientGroup.mk zK ∈ Γ.toSubgroup :=
     (Iff.of_eq (congrArg (fun J : Subgroup E.base.field.toSubgroup => zK ∈ J)
       (D.extensionSubgroup_frobeniusFixedField E.base L (hL.trans E.below) σ))).trans
         (D.mem_frobeniusFixedSubgroupWithin_iff E.base L (hL.trans E.below) σ zK)
   refine hmemβ.trans ((hclosure_iff _).trans ?_)
   refine (Iff.of_eq (congrArg (fun z : P => z ∈ Γ.toSubgroup) htz)).trans ?_
-  refine hmemS.symm.trans (?_ : zK.1 ∈ S.toSubgroup ↔ _)
+  refine hmemS.symm.trans (?_ : zK.val ∈ S.toSubgroup ↔ _)
   refine Iff.trans ?_ (mem_relativeNormDoubleCoset_stabilizer_iff
     E.base.field E.field.field S hSK E.below tK⁻¹ kM).symm
-  simp [zK, kM, tK, mul_assoc]
+  simp only [mul_assoc, Subgroup.coe_mul, Subgroup.coe_inclusion, InvMemClass.coe_inv, inv_inv,
+    zK, tK, kM]
 
 /-- The pointwise fixed-subgroup calculation above, upgraded to the
 literal subgroup equality used to identify the stabilizer-coset fiber in
@@ -646,7 +647,7 @@ theorem transferNormNaturalityTransferFrobeniusLift_fixedSubgroup_map
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -704,7 +705,7 @@ private noncomputable def chosenTransferNormNaturalityTransferNormFiberEquiv
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -745,7 +746,7 @@ private theorem chosenTransferNormNaturalityTransferNormFiberEquiv_mk
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -780,7 +781,7 @@ private theorem transferNormNaturalityTransferNormFiber_term
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -792,7 +793,7 @@ private theorem transferNormNaturalityTransferNormFiber_term
     let S := D.frobeniusFixedField E.base L (hL.trans E.below) σ
     let hSK := D.frobeniusFixedField_le E.base L (hL.trans E.below) σ
     let tK : E.base.field.toSubgroup := Quotient.out q.out.out
-    let C := conjugateClosedSubgroup S tK.1
+    let C := conjugateClosedSubgroup S tK.val
     let Sβ := D.frobeniusFixedField E.field L hL β
     let hSβK' := D.frobeniusFixedField_le E.field L hL β
     ∀ (hSβC : Sβ.toSubgroup ≤ C.toSubgroup)
@@ -806,7 +807,7 @@ private theorem transferNormNaturalityTransferNormFiber_term
                   extensionSubgroup E.base.field S hSK)) =
         relativeCosetAction A E.field.field Sβ hSβK'
           (fixedFieldInclusion A C Sβ hSβC
-            (conjugateFixedElement A S tK.1 π)) kq := by
+            (conjugateFixedElement A S tK.val π)) kq := by
   intro β S hSK tK C Sβ hSβK' hSβC kq
   refine QuotientGroup.induction_on kq ?_
   intro k'
@@ -834,10 +835,10 @@ private theorem transferNormNaturalityTransferNormFiber_term
   change relativeCosetAction A E.base.field S hSK π (r.out • φ) = _
   rw [hact]
   change relativeCosetAction A E.base.field S hSK π
-      (QuotientGroup.mk (kM.1 * tK⁻¹)) = _
+      (QuotientGroup.mk (kM.val * tK⁻¹)) = _
   rw [relativeCosetAction_mk, relativeCosetAction_mk]
   simp only [fixedFieldInclusion_coe, conjugateFixedElement_coe]
-  change A.ρ (k'.1 * tK.1⁻¹) π.1 = A.ρ k'.1 (A.ρ tK.1⁻¹ π.1)
+  change A.ρ (k'.val * tK.val⁻¹) π.val = A.ρ k'.val (A.ρ tK.val⁻¹ π.val)
   rw [map_mul]
   rfl
 
@@ -862,7 +863,7 @@ theorem transferNormNaturalityTransferFrobenius_fixedField_le_conjugate
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -871,14 +872,14 @@ theorem transferNormNaturalityTransferFrobenius_fixedField_le_conjugate
       E L hL σ q
     let S := D.frobeniusFixedField E.base L (hL.trans E.below) σ
     let tK : E.base.field.toSubgroup := Quotient.out q.out.out
-    let C := conjugateClosedSubgroup S tK.1
+    let C := conjugateClosedSubgroup S tK.val
     let Sβ := D.frobeniusFixedField E.field L hL β
     Sβ.toSubgroup ≤ C.toSubgroup := by
   dsimp only
   intro x hx
   apply (conjugateClosedSubgroup_mem
     (D.frobeniusFixedField E.base L (hL.trans E.below) σ)
-    (Quotient.out q.out.out).1 x).2
+    (Quotient.out q.out.out).val x).2
   let k' : E.field.field.toSubgroup :=
     ⟨x, (D.frobeniusFixedField_le E.field L hL
       (D.transferNormNaturalityTransferFrobeniusLift E L hL σ q)) hx⟩
@@ -898,20 +899,20 @@ theorem transferNormNaturalityTransferFrobenius_fixedField_le_conjugate
       (D.frobeniusFixedField E.base L (hL.trans E.below) σ)
       (D.frobeniusFixedField_le E.base L (hL.trans E.below) σ)
       E.below (Quotient.out q.out.out)⁻¹
-      (⟨Subgroup.inclusion E.below k', k'.2⟩ :
+      (⟨Subgroup.inclusion E.below k', k'.property⟩ :
         extensionSubgroup E.base.field E.field.field E.below)).1 hstab
   change
-    ((Quotient.out q.out.out)⁻¹).1⁻¹ *
-        (Subgroup.inclusion E.below k').1 *
-        ((Quotient.out q.out.out)⁻¹).1 ∈
+    ((Quotient.out q.out.out)⁻¹).val⁻¹ *
+        (Subgroup.inclusion E.below k').val *
+        ((Quotient.out q.out.out)⁻¹).val ∈
       (D.frobeniusFixedField E.base L (hL.trans E.below) σ).toSubgroup at hmem
   have heq :
-      ((Quotient.out q.out.out)⁻¹).1⁻¹ *
-          (Subgroup.inclusion E.below k').1 *
-          ((Quotient.out q.out.out)⁻¹).1 =
-        (Quotient.out q.out.out).1 * x *
-          (Quotient.out q.out.out).1⁻¹ := by
-    simp [k']
+      ((Quotient.out q.out.out)⁻¹).val⁻¹ *
+          (Subgroup.inclusion E.below k').val *
+          ((Quotient.out q.out.out)⁻¹).val =
+        (Quotient.out q.out.out).val * x *
+          (Quotient.out q.out.out).val⁻¹ := by
+    simp only [InvMemClass.coe_inv, inv_inv, Subgroup.coe_inclusion, k']
   rw [heq] at hmem
   exact hmem
 
@@ -926,7 +927,7 @@ theorem transferNormNaturalityTransferFrobenius_fixedField_isUnramified_conjugat
       (extensionSubgroup E.base.field L (hL.trans E.below)).Normal]
     [hL'normal : (extensionSubgroup E.field.field L hL).Normal]
     (σ : D.FrobeniusElements E.base L (hL.trans E.below))
-    (q : Quotient (orbitRel (Subgroup.zpowers σ.1)
+    (q : Quotient (orbitRel (Subgroup.zpowers σ.val)
       ((E.base.field.toSubgroup ⧸ D.extensionInertiaWithin E.base.field L
         (hL.trans E.below)) ⧸
           D.transferNormNaturalityFrobeniusIntermediateSubgroup
@@ -935,7 +936,7 @@ theorem transferNormNaturalityTransferFrobenius_fixedField_isUnramified_conjugat
       E L hL σ q
     let S := D.frobeniusFixedField E.base L (hL.trans E.below) σ
     let tK : E.base.field.toSubgroup := Quotient.out q.out.out
-    let C := conjugateClosedSubgroup S tK.1
+    let C := conjugateClosedSubgroup S tK.val
     let Sβ := D.frobeniusFixedField E.field L hL β
     let hSβC := D.transferNormNaturalityTransferFrobenius_fixedField_le_conjugate
       E L hL σ q
@@ -944,7 +945,7 @@ theorem transferNormNaturalityTransferFrobenius_fixedField_isUnramified_conjugat
   let β := D.transferNormNaturalityTransferFrobeniusLift E L hL σ q
   let S := D.frobeniusFixedField E.base L (hL.trans E.below) σ
   let tK : E.base.field.toSubgroup := Quotient.out q.out.out
-  let C := conjugateClosedSubgroup S tK.1
+  let C := conjugateClosedSubgroup S tK.val
   let Sβ := D.frobeniusFixedField E.field L hL β
   have hSβC : Sβ.toSubgroup ≤ C.toSubgroup := by
     exact D.transferNormNaturalityTransferFrobenius_fixedField_le_conjugate
@@ -953,31 +954,31 @@ theorem transferNormNaturalityTransferFrobenius_fixedField_isUnramified_conjugat
   intro x hx
   have hxC : x ∈ C.toSubgroup := hx.1
   have hxd : D.degree x = 1 := hx.2
-  have hconjS : tK.1 * x * tK.1⁻¹ ∈ S.toSubgroup := by
-    exact (conjugateClosedSubgroup_mem S tK.1 x).1 hxC
-  have hconjd : D.degree (tK.1 * x * tK.1⁻¹) = 1 := by
+  have hconjS : tK.val * x * tK.val⁻¹ ∈ S.toSubgroup := by
+    exact (conjugateClosedSubgroup_mem S tK.val x).1 hxC
+  have hconjd : D.degree (tK.val * x * tK.val⁻¹) = 1 := by
     rw [map_mul, map_mul, map_inv, hxd, mul_one, mul_inv_cancel]
-  have hconjI : tK.1 * x * tK.1⁻¹ ∈
+  have hconjI : tK.val * x * tK.val⁻¹ ∈
       (D.fieldInertia S).toSubgroup := by
     exact ⟨hconjS, hconjd⟩
-  have hconjIL : tK.1 * x * tK.1⁻¹ ∈
+  have hconjIL : tK.val * x * tK.val⁻¹ ∈
       (D.fieldInertia L).toSubgroup := by
     rw [← D.frobeniusFixedField_fieldInertia
       E.base L (hL.trans E.below) σ]
     exact hconjI
   have hxK : x ∈ E.base.field.toSubgroup := by
-    have hconjK : tK.1 * x * tK.1⁻¹ ∈ E.base.field.toSubgroup :=
+    have hconjK : tK.val * x * tK.val⁻¹ ∈ E.base.field.toSubgroup :=
       (D.frobeniusFixedField_le E.base L (hL.trans E.below) σ) hconjS
     have hback := E.base.field.toSubgroup.mul_mem
       (E.base.field.toSubgroup.mul_mem
-        (E.base.field.toSubgroup.inv_mem tK.2) hconjK) tK.2
+        (E.base.field.toSubgroup.inv_mem tK.property) hconjK) tK.property
     simpa [mul_assoc] using hback
   let xK : E.base.field.toSubgroup := ⟨x, hxK⟩
   let yK : E.base.field.toSubgroup :=
-    ⟨tK.1 * x * tK.1⁻¹,
+    ⟨tK.val * x * tK.val⁻¹,
       E.base.field.toSubgroup.mul_mem
-        (E.base.field.toSubgroup.mul_mem tK.2 hxK)
-        (E.base.field.toSubgroup.inv_mem tK.2)⟩
+        (E.base.field.toSubgroup.mul_mem tK.property hxK)
+        (E.base.field.toSubgroup.inv_mem tK.property)⟩
   have hyL : yK ∈
       extensionSubgroup E.base.field L (hL.trans E.below) := by
     rw [mem_extensionSubgroup_iff]
@@ -1035,7 +1036,7 @@ theorem transferNormNaturalityTransferFrobenius_conjugatePrime_isPrime
           (F.toFiniteResidueAbstractExtension D).field.field L hL).Normal := by
         change (extensionSubgroup F.field.field L hL).Normal
         exact hL'normal
-      Quotient (orbitRel (Subgroup.zpowers σ.1)
+      Quotient (orbitRel (Subgroup.zpowers σ.val)
       (((F.toFiniteResidueAbstractExtension D).base.field.toSubgroup ⧸
         D.extensionInertiaWithin
           (F.toFiniteResidueAbstractExtension D).base.field L
@@ -1108,19 +1109,19 @@ theorem transferNormNaturalityTransferFrobenius_conjugatePrime_isPrime
       field := S
       finite := D.frobeniusFixedField_absoluteFinite F.base L (hL.trans F.below) σ }
     let tK : E.base.field.toSubgroup := Quotient.out q.out.out
-    let Cfinite := Sfinite.conjugate tK.1
+    let Cfinite := Sfinite.conjugate tK.val
     let Sβ := D.frobeniusFixedField E.field L hL β
     let Sβfinite : FiniteAbstractField G := {
       field := Sβ
       finite := D.frobeniusFixedField_absoluteFinite F.field L hL β }
     let hSβC : Sβfinite.field.toSubgroup ≤ Cfinite.field.toSubgroup := by
       change Sβ.toSubgroup ≤
-        (conjugateClosedSubgroup S tK.1).toSubgroup
+        (conjugateClosedSubgroup S tK.val).toSubgroup
       exact D.transferNormNaturalityTransferFrobenius_fixedField_le_conjugate
         E L hL σ q
     v.IsPrimeElement Sβfinite
       (fixedFieldInclusion A Cfinite.field Sβfinite.field hSβC
-        (conjugateFixedElement A S tK.1 π)) := by
+        (conjugateFixedElement A S tK.val π)) := by
   intro E hLnormalE hL'normalE T hLbaseFinite β S Sfinite tK Cfinite Sβ Sβfinite hSβC
   let hSβabsolute : Finite ((baseField G).toSubgroup ⧸
       extensionSubgroup (baseField G) Sβfinite.field
@@ -1137,12 +1138,12 @@ theorem transferNormNaturalityTransferFrobenius_conjugatePrime_isPrime
     below := hSβC
     finiteQuotient := hSβCfinite }
   let πC : ambientFixedAddSubgroup A Cfinite.field :=
-    conjugateFixedElement A S tK.1 π
+    conjugateFixedElement A S tK.val π
   have hπC : v.IsPrimeElement Cfinite πC := by
     rw [ValuationData.IsPrimeElement]
     rw [show v.valuationAt Cfinite πC = v.valuationAt Sfinite π by
       simpa [Cfinite, Sfinite, πC] using
-        v.normalizedValuation_conjugate Sfinite tK.1 π]
+        v.normalizedValuation_conjugate Sfinite tK.val π]
     exact hπ
   have hUn : EβC.IsUnramified D := by
     exact D.transferNormNaturalityTransferFrobenius_fixedField_isUnramified_conjugate
@@ -1219,7 +1220,7 @@ theorem transferNormNaturalityNorm_eq_sum_transferNorms
         let β := D.transferNormNaturalityTransferFrobeniusLift
           E L hL σ qT
         let tK : E.base.field.toSubgroup := Quotient.out qT.out.out
-        let C := conjugateClosedSubgroup S tK.1
+        let C := conjugateClosedSubgroup S tK.val
         let Sβ := D.frobeniusFixedField E.field L hL β
         let hSβK' := D.frobeniusFixedField_le E.field L hL β
         let hSβC : Sβ.toSubgroup ≤ C.toSubgroup :=
@@ -1230,7 +1231,7 @@ theorem transferNormNaturalityNorm_eq_sum_transferNorms
           D.frobeniusFixedField_finite E.field L hL β
         ((relativeNorm A E.field.field Sβ hSβK'
           (fixedFieldInclusion A C Sβ hSβC
-            (conjugateFixedElement A S tK.1 π)) :
+            (conjugateFixedElement A S tK.val π)) :
               ambientFixedAddSubgroup A E.field.field) : A.V) := by
   intro E hLnormalE T hLbaseFinite hLfieldFinite hL'normal S hSK M ΩN sharedOwner1 sharedOwner2
   let φ : ΩN →
@@ -1255,7 +1256,7 @@ theorem transferNormNaturalityNorm_eq_sum_transferNorms
   let β := D.transferNormNaturalityTransferFrobeniusLift
     E L hL σ qT
   let tK : E.base.field.toSubgroup := Quotient.out qT.out.out
-  let C := conjugateClosedSubgroup S tK.1
+  let C := conjugateClosedSubgroup S tK.val
   let Sβ := D.frobeniusFixedField E.field L hL β
   let hSβK' := D.frobeniusFixedField_le E.field L hL β
   let hSβC : Sβ.toSubgroup ≤ C.toSubgroup :=
@@ -1295,7 +1296,7 @@ theorem transferNormNaturalityNorm_eq_sum_transferNorms
         extensionSubgroup E.field.field Sβ hSβK',
         relativeCosetAction A E.field.field Sβ hSβK'
           (fixedFieldInclusion A C Sβ hSβC
-            (conjugateFixedElement A S tK.1 π)) kq := by
+            (conjugateFixedElement A S tK.val π)) kq := by
       apply Fintype.sum_congr
       intro kq
       exact Internal.transferNormNaturalityTransferNormFiber_term

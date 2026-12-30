@@ -207,8 +207,8 @@ theorem fieldUnitLogHomWithUniformizerValue_eq_of_completeDVF_principal
       fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
         F hπ)
     (φ := φ) (c := c) (u := u)
-  simp
-    [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply]
+  simp only [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply,
+    OneMemClass.coe_one, map_one, one_mul, toAdd_one, zpow_ofNat, pow_zero, mul_one]
 
 /-- Continuity of the corrected logarithm on the three decomposition factors.
 The uniformizer coordinate is discrete, while continuity on the principal-unit
@@ -278,8 +278,8 @@ theorem fieldUnitLogHomWithUniformizerValue_uniformizerLogValueKilling
     Multiplicative.toAdd (φ (d.symm a).1.2) +
         Multiplicative.toAdd (d.symm a).2 •
           uniformizerLogValueKilling F d φ a = 0
-  rw [uniformizerLogValueKilling]
-  simp [zsmul_eq_mul, ha]
+  rw [uniformizerLogValueKilling, smul_neg, zsmul_eq_mul,
+    mul_inv_cancel_left₀ (Int.cast_ne_zero.mpr ha), add_neg_cancel]
 
 end MultiplicativeIntegerValuation
 end LocalFieldTheory.DiscreteValuationField

@@ -112,7 +112,7 @@ theorem primitive_irreducible_reduction_natDegree_zero_of_leadingCoeff_nonunit_o
     calc
       B.valuation (algebraMap K L (Q.coeff 0 : K)) =
           B.valuation (F.coeff 0) := by
-        simp [F, p, Polynomial.coeff_map]
+        simp only [coeff_map, ValuationSubring.subtype_apply, F, p]
       _ = B.valuation
           (((-1) ^ F.natDegree) * F.leadingCoeff * roots.prod) := by
         rw [hsplit.coeff_zero_eq_leadingCoeff_mul_prod_roots]

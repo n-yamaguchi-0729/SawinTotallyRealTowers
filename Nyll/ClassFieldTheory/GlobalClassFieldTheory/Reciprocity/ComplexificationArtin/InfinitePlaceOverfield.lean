@@ -419,7 +419,7 @@ private theorem infinitePlaceRatEmbeddedExtensionField_le_factors
       (K := K) (L := L) v
   intro x hx
   have hx' :
-      (x : C).1 ∈ φ.fieldRange :=
+      (x : C).val ∈ φ.fieldRange :=
     (IntermediateField.mem_restrict
       (show φ.fieldRange ≤ C from le_sup_left) x).mp hx
   obtain ⟨y, hy⟩ := hx'
@@ -440,7 +440,7 @@ private theorem infinitePlaceRatEmbeddedExtensionField_le_factors
       exact
         infinitePlaceComplexificationOverfieldEmbedding_coe
           (K := K) (L := L) v y
-    _ = (x : C).1 := hy
+    _ = (x : C).val := hy
 
 omit [FiniteDimensional K L] in
 private theorem infinitePlaceRatFourthRootField_le_factors
@@ -460,10 +460,10 @@ private theorem infinitePlaceRatFourthRootField_le_factors
       (K := K) (L := L) v
   intro x hx
   have hx' :
-      (x : C).1 ∈ complexFourthRootField :=
+      (x : C).val ∈ complexFourthRootField :=
     (IntermediateField.mem_restrict
       (show complexFourthRootField ≤ C from le_sup_right) x).mp hx
-  let y : complexFourthRootField := ⟨(x : C).1, hx'⟩
+  let y : complexFourthRootField := ⟨(x : C).val, hx'⟩
   let i : complexFourthRootField →ₐ[ℚ] C :=
     IntermediateField.inclusion
       (show complexFourthRootField ≤ C from le_sup_right)

@@ -53,9 +53,9 @@ noncomputable def fixedTowerCorrection
         (le_baseField (D.frobeniusFixedField K L hLK σn)))]
     {ι : Type v} (s : Finset ι)
     (φ : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hφσn : φ * σn.1 = σn.1 * φ)
+    (hφσn : φ * σn.val = σn.val * φ)
     (τ : ι → K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hτσn : ∀ i, τ i * σn.1 = σn.1 * τ i)
+    (hτσn : ∀ i, τ i * σn.val = σn.val * τ i)
     (uBar :
       v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σn))
     (uBarᵢ : ι →
@@ -85,21 +85,21 @@ theorem fixedTowerCorrection_coe
         (le_baseField (D.frobeniusFixedField K L hLK σn)))]
     {ι : Type v} (s : Finset ι)
     (φ : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hφσn : φ * σn.1 = σn.1 * φ)
+    (hφσn : φ * σn.val = σn.val * φ)
     (τ : ι → K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hτσn : ∀ i, τ i * σn.1 = σn.1 * τ i)
+    (hτσn : ∀ i, τ i * σn.val = σn.val * τ i)
     (uBar :
       v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σn))
     (uBarᵢ : ι →
       v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σn)) :
     (v.fixedTowerCorrection K L hLK σn s φ hφσn
-      τ hτσn uBar uBarᵢ).1 =
+      τ hτσn uBar uBarᵢ).val =
         (v.frobeniusFixedFieldUnitAction K L hLK σn
-            φ hφσn uBar).1 -
-          uBar.1 -
+            φ hφσn uBar).val -
+          uBar.val -
           ∑ i ∈ s,
             ((v.frobeniusFixedFieldUnitAction K L hLK σn
-                (τ i) (hτσn i) (uBarᵢ i)).1 - (uBarᵢ i).1) := by
+                (τ i) (hτσn i) (uBarᵢ i)).val - (uBarᵢ i).val) := by
   let inclusion :=
     (v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σn)).subtype
   change inclusion (v.fixedTowerCorrection K L hLK σn s φ hφσn
@@ -135,11 +135,11 @@ theorem fixedTowerCorrection_relativeNorm_eq_zero
         (le_baseField (D.frobeniusFixedField K L hLK σn)))]
     {ι : Type v} (s : Finset ι)
     (φ : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hφσ : φ * σ.1 = σ.1 * φ)
-    (hφσn : φ * σn.1 = σn.1 * φ)
+    (hφσ : φ * σ.val = σ.val * φ)
+    (hφσn : φ * σn.val = σn.val * φ)
     (τ : ι → K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hτσ : ∀ i, τ i * σ.1 = σ.1 * τ i)
-    (hτσn : ∀ i, τ i * σn.1 = σn.1 * τ i)
+    (hτσ : ∀ i, τ i * σ.val = σ.val * τ i)
+    (hτσn : ∀ i, τ i * σn.val = σn.val * τ i)
     (u :
       v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σ))
     (uᵢ : ι →
@@ -149,37 +149,37 @@ theorem fixedTowerCorrection_relativeNorm_eq_zero
     (uBarᵢ : ι →
       v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σn))
     (huBar : relativeNorm A (D.frobeniusFixedField K L hLK σ)
-      (D.frobeniusFixedField K L hLK σn) hTS uBar.1 = u.1)
+      (D.frobeniusFixedField K L hLK σn) hTS uBar.val = u.val)
     (huBarᵢ : ∀ i,
       relativeNorm A (D.frobeniusFixedField K L hLK σ)
         (D.frobeniusFixedField K L hLK σn) hTS
-          (uBarᵢ i).1 = (uᵢ i).1)
+          (uBarᵢ i).val = (uᵢ i).val)
     (hstar :
-      A.ρ (Quotient.out φ).1 u.1.1 - u.1.1 =
+      A.ρ (Quotient.out φ).val u.val.val - u.val.val =
         ∑ i ∈ s,
-          (A.ρ (Quotient.out (τ i)).1 (uᵢ i).1.1 - (uᵢ i).1.1)) :
+          (A.ρ (Quotient.out (τ i)).val (uᵢ i).val.val - (uᵢ i).val.val)) :
     relativeNorm A (D.frobeniusFixedField K L hLK σ)
       (D.frobeniusFixedField K L hLK σn) hTS
         (v.fixedTowerCorrection K L hLK σn s φ hφσn
-          τ hτσn uBar uBarᵢ).1 = 0 := by
+          τ hτσn uBar uBarᵢ).val = 0 := by
   dsimp only [DegreeData.frobeniusFixedAbstractField] at *
   let u' : ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σ) :=
-    ⟨u.1.1, u.1.2⟩
+    ⟨u.val.val, u.val.property⟩
   let uᵢ' (i : ι) : ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σ) :=
-    ⟨(uᵢ i).1.1, (uᵢ i).1.2⟩
+    ⟨(uᵢ i).val.val, (uᵢ i).val.property⟩
   let uBar' : ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σn) :=
-    ⟨uBar.1.1, uBar.1.2⟩
+    ⟨uBar.val.val, uBar.val.property⟩
   let uBarᵢ' (i : ι) : ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σn) :=
-    ⟨(uBarᵢ i).1.1, (uBarᵢ i).1.2⟩
+    ⟨(uBarᵢ i).val.val, (uBarᵢ i).val.property⟩
   have hsumBar (f : ι →
       v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σn)) :
-      ((∑ i ∈ s, f i).1.1 : A.V) = ∑ i ∈ s, (f i).1.1 := by
+      ((∑ i ∈ s, f i).val.val : A.V) = ∑ i ∈ s, (f i).val.val := by
     calc
-      ((∑ i ∈ s, f i).1.1 : A.V) =
+      ((∑ i ∈ s, f i).val.val : A.V) =
           (ambientFixedAddSubgroup A
             (D.frobeniusFixedField K L hLK σn)).subtype
               (∑ i ∈ s, (v.unitAddSubgroup
@@ -195,45 +195,45 @@ theorem fixedTowerCorrection_relativeNorm_eq_zero
           (D.frobeniusFixedAbstractField K L hLK σn)).subtype (f i)) s
   have hsumBar' (f : ι → ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σn)) :
-      ((∑ i ∈ s, f i).1 : A.V) = ∑ i ∈ s, (f i).1 :=
+      ((∑ i ∈ s, f i).val : A.V) = ∑ i ∈ s, (f i).val :=
     map_sum (ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σn)).subtype f s
   have hφVal :
-      ((D.frobeniusFixedFieldAction A K L hLK σn φ hφσn uBar').1 : A.V) =
-        A.ρ (Quotient.out φ).1 uBar.1.1 := by
-    simp [uBar']
+      ((D.frobeniusFixedFieldAction A K L hLK σn φ hφσn uBar').val : A.V) =
+        A.ρ (Quotient.out φ).val uBar.val.val := by
+    simp only [DegreeData.frobeniusFixedFieldAction_coe, uBar']
   have hτVal (i : ι) :
       ((D.frobeniusFixedFieldAction A K L hLK σn
-        (τ i) (hτσn i) (uBarᵢ' i)).1 : A.V) =
-        A.ρ (Quotient.out (τ i)).1 (uBarᵢ i).1.1 := by
-    simp [uBarᵢ']
+        (τ i) (hτσn i) (uBarᵢ' i)).val : A.V) =
+        A.ρ (Quotient.out (τ i)).val (uBarᵢ i).val.val := by
+    simp only [DegreeData.frobeniusFixedFieldAction_coe, uBarᵢ']
   have hunitφVal :
       ((v.frobeniusFixedFieldUnitAction K L hLK σn
-        φ hφσn uBar).1.1 : A.V) =
-        A.ρ (Quotient.out φ).1 uBar.1.1 := by
+        φ hφσn uBar).val.val : A.V) =
+        A.ρ (Quotient.out φ).val uBar.val.val := by
     change ((D.frobeniusFixedFieldAction A K L hLK σn
-      φ hφσn uBar.1).1 : A.V) = _
+      φ hφσn uBar.val).val : A.V) = _
     exact hφVal
   have hunitτVal (i : ι) :
       ((v.frobeniusFixedFieldUnitAction K L hLK σn
-        (τ i) (hτσn i) (uBarᵢ i)).1.1 : A.V) =
-        A.ρ (Quotient.out (τ i)).1 (uBarᵢ i).1.1 := by
+        (τ i) (hτσn i) (uBarᵢ i)).val.val : A.V) =
+        A.ρ (Quotient.out (τ i)).val (uBarᵢ i).val.val := by
     change ((D.frobeniusFixedFieldAction A K L hLK σn
-      (τ i) (hτσn i) (uBarᵢ i).1).1 : A.V) = _
+      (τ i) (hτσn i) (uBarᵢ i).val).val : A.V) = _
     exact hτVal i
   have hsubAmbient (x y : ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σn)) :
-      ((x - y).1 : A.V) = x.1 - y.1 :=
+      ((x - y).val : A.V) = x.val - y.val :=
     map_sub (ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σn)).subtype x y
   have hsumAmbient (f : ι → ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σn)) :
-      ((∑ i ∈ s, f i).1 : A.V) = ∑ i ∈ s, (f i).1 :=
+      ((∑ i ∈ s, f i).val : A.V) = ∑ i ∈ s, (f i).val :=
     map_sum (ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σn)).subtype f s
   have hcorrection :
       (v.fixedTowerCorrection K L hLK σn s φ hφσn
-          τ hτσn uBar uBarᵢ).1 =
+          τ hτσn uBar uBarᵢ).val =
         D.frobeniusFixedFieldAction A K L hLK σn
             φ hφσn uBar' -
           uBar' -
@@ -280,10 +280,10 @@ theorem fixedTowerCorrection_relativeNorm_eq_zero
   rw [huBar']
   simp_rw [huBarᵢ']
   apply Subtype.ext
-  have hsum : ((∑ i ∈ s, uᵢ i).1.1 : A.V) =
-      ∑ i ∈ s, (uᵢ i).1.1 := by
+  have hsum : ((∑ i ∈ s, uᵢ i).val.val : A.V) =
+      ∑ i ∈ s, (uᵢ i).val.val := by
     calc
-      ((∑ i ∈ s, uᵢ i).1.1 : A.V) =
+      ((∑ i ∈ s, uᵢ i).val.val : A.V) =
           (ambientFixedAddSubgroup A
             (D.frobeniusFixedField K L hLK σ)).subtype
               (∑ i ∈ s, (v.unitAddSubgroup
@@ -299,7 +299,7 @@ theorem fixedTowerCorrection_relativeNorm_eq_zero
           (D.frobeniusFixedAbstractField K L hLK σ)).subtype (uᵢ i)) s
   have hsum' (f : ι → ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σ)) :
-      ((∑ i ∈ s, f i).1 : A.V) = ∑ i ∈ s, (f i).1 :=
+      ((∑ i ∈ s, f i).val : A.V) = ∑ i ∈ s, (f i).val :=
     map_sum (ambientFixedAddSubgroup A
       (D.frobeniusFixedField K L hLK σ)).subtype f s
   simpa [u', uᵢ', D.frobeniusFixedFieldAction_coe,

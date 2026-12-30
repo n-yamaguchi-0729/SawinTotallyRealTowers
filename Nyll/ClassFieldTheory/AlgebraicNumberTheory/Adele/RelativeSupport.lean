@@ -118,7 +118,7 @@ theorem finite_adeleNonIntegralPlaces
     (a : NumberField.AdeleRing (𝓞 K) K) :
     {w : HeightOneSpectrum (𝓞 K) |
       a.2 w ∉ w.adicCompletionIntegers K}.Finite :=
-  Filter.eventually_cofinite.mp a.2.2
+  Filter.eventually_cofinite.mp a.2.property
 
 /-- The exceptional finite places at which a base adele is not in the
 local valuation ring. -/

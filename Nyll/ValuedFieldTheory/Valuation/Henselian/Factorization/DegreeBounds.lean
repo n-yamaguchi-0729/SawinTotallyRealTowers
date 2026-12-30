@@ -67,7 +67,7 @@ theorem henselFactorization_residual_right_natDegree_le
     (hglead : gbar.leadingCoeff ≠ 0) :
     hbar.natDegree ≤ d - m := by
   by_cases hh : hbar = 0
-  · simp [hh]
+  · simp only [hh, Polynomial.natDegree_zero, zero_le]
   · have hg : gbar ≠ 0 := Polynomial.leadingCoeff_ne_zero.mp hglead
     have hprod : (gbar * hbar).natDegree ≤ d := by
       simpa [hfbar] using hf

@@ -68,16 +68,8 @@ theorem sawinQuadraticCompositum_finrank :
     (by decide : (2 : ℚ) ≠ 0) Finset.univ
     (fun i _hi ↦ quadraticClosureRoot_sq (sawinQuadraticRadicand i : ℚ))
     (fun s _hs hNonempty ↦ sawinQuadraticRadicand_product_nonsquare s hNonempty)).1
-  have hSet :
-      (fun i : Fin 5 ↦ quadraticClosureRoot (sawinQuadraticRadicand i : ℚ)) ''
-          ((Finset.univ : Finset (Fin 5)) : Set (Fin 5)) =
-        Set.range (fun i : Fin 5 ↦ quadraticClosureRoot (sawinQuadraticRadicand i : ℚ)) := by
-    rw [Finset.coe_univ, Set.image_univ]
-  have hField := congrArg (IntermediateField.adjoin ℚ) hSet
-  have hRank := congrArg (fun E : IntermediateField ℚ (AlgebraicClosure ℚ) ↦
-    Module.finrank ℚ E) hField
-  exact hRank.symm.trans (by
-    simpa only [Finset.card_univ, Fintype.card_fin,
-      show (2 : ℕ) ^ 5 = 32 by decide] using h)
+  rw [Finset.coe_univ, Set.image_univ] at h
+  simpa only [Finset.card_univ, Fintype.card_fin,
+    show (2 : ℕ) ^ 5 = 32 by decide] using h
 
 end ClassFieldTower.Sawin

@@ -54,7 +54,7 @@ noncomputable def finitePlaceAbsoluteValueExtension
 abbrev finitePlaceAbsoluteDecompositionGroup
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F)) :=
   HilbertRamification.absoluteValueDecompositionGroup F
-    (finitePlaceAbsoluteValueExtension F v).1
+    (finitePlaceAbsoluteValueExtension F v).val
 
 /-- The continuous inclusion of the selected decomposition subgroup in the absolute Galois group. -/
 def finitePlaceAbsoluteDecompositionInclusion
@@ -62,13 +62,13 @@ def finitePlaceAbsoluteDecompositionInclusion
     finitePlaceAbsoluteDecompositionGroup F v →ₜ* Field.absoluteGaloisGroup F :=
   ProCGroups.ContinuousMonoidHom.subtype
     (HilbertRamification.absoluteValueDecompositionGroup F
-      (finitePlaceAbsoluteValueExtension F v).1)
+      (finitePlaceAbsoluteValueExtension F v).val)
 
 @[simp]
 theorem finitePlaceAbsoluteDecompositionInclusion_apply
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F))
     (sigma : finitePlaceAbsoluteDecompositionGroup F v) :
-    finitePlaceAbsoluteDecompositionInclusion F v sigma = sigma.1 :=
+    finitePlaceAbsoluteDecompositionInclusion F v sigma = sigma.val :=
   rfl
 
 /-- Restriction of degree-two continuous cohomology from the absolute Galois group to the

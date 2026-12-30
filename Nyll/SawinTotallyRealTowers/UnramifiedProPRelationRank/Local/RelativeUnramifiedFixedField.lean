@@ -132,13 +132,13 @@ private def relativeUnramifiedFixedField_equivRelative
         (relativeUnramifiedFiniteExtension K H m hm).below := by
   intro sharedOwner1
   exact {
-    toFun := fun x => ⟨x.1, x.2⟩
-    invFun := fun x => ⟨x.1, x.2⟩
+    toFun := fun x => ⟨x.val, x.property⟩
+    invFun := fun x => ⟨x.val, x.property⟩
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl
     map_mul' := fun _ _ => rfl
     map_add' := fun _ _ => rfl
-    commutes' := fun _ => rfl }
+    map_smul' := fun _ _ => rfl }
 
 attribute [local instance] relativeUnramifiedFixedField_algebra
 
@@ -322,19 +322,7 @@ theorem relativeUnramifiedFixedField_isUnramifiedValuedExtension
   let N := relativeUnramifiedFixedField K H m hm
   have hfund :=
     maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank F N
-  have hp : (𝓂[F] : Ideal 𝒪[F]) ≠ ⊥ :=
-    Ring.ne_bot_of_isMaximal_of_not_isField
-      (IsLocalRing.maximalIdeal.isMaximal 𝒪[F])
-      (IsDiscreteValuationRing.not_isField 𝒪[F])
-  have : Module.IsTorsionFree F N :=
-    Module.IsTorsionFree.of_smul_eq_zero fun r x h => by
-      rw [Algebra.smul_def] at h
-      rcases mul_eq_zero.mp h with hr | hx
-      · exact Or.inl ((algebraMap F N).injective (by simpa using hr))
-      · exact Or.inr hx
-  have : Module.IsTorsionFree 𝒪[F] 𝒪[N] := inferInstance
-  rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ hp,
-    relativeUnramifiedFixedField_residue_finrank K H m hm,
+  rw [relativeUnramifiedFixedField_residue_finrank K H m hm,
     relativeUnramifiedFixedField_finrank K H m hm] at hfund
   refine ⟨?_⟩
   apply Nat.eq_of_mul_eq_mul_right hm

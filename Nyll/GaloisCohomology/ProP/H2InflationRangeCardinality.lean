@@ -50,7 +50,7 @@ theorem finiteDimensional_and_finrank_degree_two_le_of_inflationRange_natCard
   have h := finiteDimensional_and_finrank_degree_two_le_of_inflationRange_embeddings
     (p := p) (G := G) (W := Fin d → ZMod p) hG (by
       intro U
-      let Q := G ⧸ (U.1 : Subgroup G)
+      let Q := G ⧸ (U.val : Subgroup G)
       let : FiniteDimensional (ZMod p) (continuousCohomologyZModPLifted p Q 2) :=
         finiteDimensional_degree_two_of_finite (p := p) (Q := Q) inferInstance
       let : FiniteDimensional (ZMod p) (degreeTwoInflationRange (p := p) U) :=

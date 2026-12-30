@@ -152,10 +152,10 @@ theorem finitePlaceLocalTensorNorm_range_eq_chosenLocalNormSubgroup
     RayClass.adicAbv_isNontrivial v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E := LocalizedCompletion vK w
   let : Module.Finite vK.Completion E :=
     localizedCompletionModuleFinite vK hvK w

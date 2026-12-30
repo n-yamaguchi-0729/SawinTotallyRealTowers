@@ -81,28 +81,25 @@ the localization/completion equivalence identifies the corresponding
 completion with the chosen algebraic localization. -/
 noncomputable def rightCosetCompletionAlgEquiv
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1)) :
+      (absoluteValueDecompositionGroup K w.val)) :
     let hK :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let :
         Algebra vK.Completion
-          (rightCosetExtensionEquiv vK hvK w q).1.Completion :=
+          (rightCosetExtensionEquiv vK hvK w q).val.Completion :=
       AbsoluteValue.completionAlgebra vK
-        (rightCosetExtensionEquiv vK hvK w q).1
-        (rightCosetExtensionEquiv vK hvK w q).2
-    (rightCosetExtensionEquiv vK hvK w q).1.Completion ≃ₐ[
+        (rightCosetExtensionEquiv vK hvK w q).val
+        (rightCosetExtensionEquiv vK hvK w q).property
+    (rightCosetExtensionEquiv vK hvK w q).val.Completion ≃ₐ[
       vK.Completion] LocalizedCompletion vK w := by
   intro hK sharedOwner2 sharedOwner3 sharedOwner4
   let eConj :
-      (rightCosetExtensionEquiv vK hvK w q).1.Completion ≃ₐ[
-        vK.Completion] w.1.Completion :=
-    { conjugateExtensionCompletionRingEquiv
-        vK w (Quotient.out q) with
-      commutes' :=
-        conjugateExtensionCompletionRingEquiv_algebraMap
-          vK w (Quotient.out q) }
+      (rightCosetExtensionEquiv vK hvK w q).val.Completion ≃ₐ[
+        vK.Completion] w.val.Completion :=
+    AlgEquiv.ofCommutes (conjugateExtensionCompletionRingEquiv vK w (Quotient.out q))
+      (conjugateExtensionCompletionRingEquiv_algebraMap vK w (Quotient.out q))
   exact eConj.trans
     (localizedCompletionEquivCompletion vK hvK w).symm
 
@@ -110,21 +107,21 @@ noncomputable def rightCosetCompletionAlgEquiv
 its determinant norm over the completed base field. -/
 theorem normUnits_rightCosetCompletionAlgEquiv
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1))
+      (absoluteValueDecompositionGroup K w.val))
     (z :
-      ((rightCosetExtensionEquiv vK hvK w q).1.Completion)ˣ) :
+      ((rightCosetExtensionEquiv vK hvK w q).val.Completion)ˣ) :
     let hK :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let :
         Algebra vK.Completion
-          (rightCosetExtensionEquiv vK hvK w q).1.Completion :=
+          (rightCosetExtensionEquiv vK hvK w q).val.Completion :=
       AbsoluteValue.completionAlgebra vK
-        (rightCosetExtensionEquiv vK hvK w q).1
-        (rightCosetExtensionEquiv vK hvK w q).2
+        (rightCosetExtensionEquiv vK hvK w q).val
+        (rightCosetExtensionEquiv vK hvK w q).property
     let : Module.Finite vK.Completion
-        (rightCosetExtensionEquiv vK hvK w q).1.Completion :=
+        (rightCosetExtensionEquiv vK hvK w q).val.Completion :=
       completionModuleFinite vK hvK
         (rightCosetExtensionEquiv vK hvK w q)
     let : Module.Finite vK.Completion
@@ -142,11 +139,11 @@ theorem normUnits_rightCosetCompletionAlgEquiv
         (rightCosetCompletionAlgEquiv vK hvK w q
           (z :
             (rightCosetExtensionEquiv
-              vK hvK w q).1.Completion)) =
+              vK hvK w q).val.Completion)) =
       Algebra.norm vK.Completion
         (z :
           (rightCosetExtensionEquiv
-            vK hvK w q).1.Completion)
+            vK hvK w q).val.Completion)
   exact Algebra.norm_eq_of_algEquiv
     (rightCosetCompletionAlgEquiv vK hvK w q) _
 
@@ -154,15 +151,15 @@ theorem normUnits_rightCosetCompletionAlgEquiv
 chosen algebraic localization. -/
 noncomputable def localTensorUnitsEquivChosenCoordinates :
     let hK :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     (LocalTensorAlgebra (L := L) vK)ˣ ≃*
       (InducedRightCosets
-          (absoluteValueDecompositionGroup K w.1) →
+          (absoluteValueDecompositionGroup K w.val) →
         (LocalizedCompletion vK w)ˣ) := by
   intro hK sharedOwner2 sharedOwner3 sharedOwner4
   exact
@@ -177,34 +174,34 @@ packaged explicitly so statements about products do not depend on a chosen
 noncomputable def decompositionRightCosetsFinset :
     Finset
       (InducedRightCosets
-        (absoluteValueDecompositionGroup K w.1)) :=
+        (absoluteValueDecompositionGroup K w.val)) :=
   @Finset.univ _ (Fintype.ofFinite _)
 
 omit [IsGalois K L] in
 @[simp]
 theorem mem_decompositionRightCosetsFinset
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1)) :
+      (absoluteValueDecompositionGroup K w.val)) :
     q ∈ decompositionRightCosetsFinset
       (K := K) (vK := vK) (w := w) := by
-  simp [decompositionRightCosetsFinset]
+  simp only [decompositionRightCosetsFinset, Finset.mem_univ]
 
 /-- The field norm of a transported coordinate is the determinant norm
 of the original completion coordinate. -/
 theorem normUnits_completionProductUnitsEquivRightCosets
     (p : ∀ w' : AbsoluteValueExtension vK L,
-      w'.1.Completionˣ)
+      w'.val.Completionˣ)
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1)) :
+      (absoluteValueDecompositionGroup K w.val)) :
     let hK :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Module.Finite vK.Completion w'.1.Completion :=
+        Module.Finite vK.Completion w'.val.Completion :=
       fun w' ↦ completionModuleFinite vK hvK w'
     let : Module.Finite vK.Completion
         (LocalizedCompletion vK w) :=
@@ -226,14 +223,14 @@ chosen localization. -/
 theorem localTensorDetNorm_eq_prod_chosenCoordinates
     (z : (LocalTensorAlgebra (L := L) vK)ˣ) :
     let hK :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Module.Finite vK.Completion w'.1.Completion :=
+        Module.Finite vK.Completion w'.val.Completion :=
       fun w' ↦ completionModuleFinite vK hvK w'
     let : Module.Finite vK.Completion
         (LocalizedCompletion vK w) :=
@@ -311,9 +308,9 @@ above `v`. -/
 theorem localTensorNormSubgroup_eq_localNormSubgroup
     (hvK : vK.IsNontrivial) :
     let hK :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : Module.Finite vK.Completion
         (LocalizedCompletion vK w) :=
       localizedCompletionModuleFinite vK hvK w
@@ -326,10 +323,10 @@ theorem localTensorNormSubgroup_eq_localNormSubgroup
     completionTensorDecomposition_extensionFintype
       (K := K) (L := L) vK hvK
   let _ : ∀ w' : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w'.1.Completion :=
-    fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+      Algebra vK.Completion w'.val.Completion :=
+    fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
   let _ : ∀ w' : AbsoluteValueExtension vK L,
-      Module.Finite vK.Completion w'.1.Completion :=
+      Module.Finite vK.Completion w'.val.Completion :=
     fun w' ↦ completionModuleFinite vK hvK w'
   ext x
   change
@@ -350,11 +347,11 @@ theorem localTensorNormSubgroup_eq_localNormSubgroup
         vK hvK w z]
   · rintro ⟨y, rfl⟩
     let q₀ : InducedRightCosets
-        (absoluteValueDecompositionGroup K w.1) :=
+        (absoluteValueDecompositionGroup K w.val) :=
       Quotient.mk'' (1 : L ≃ₐ[K] L)
     let f :
         InducedRightCosets
-            (absoluteValueDecompositionGroup K w.1) →
+            (absoluteValueDecompositionGroup K w.val) →
           (LocalizedCompletion vK w)ˣ :=
       fun q ↦ if q₀ = q then y else 1
     let z : (LocalTensorAlgebra (L := L) vK)ˣ :=

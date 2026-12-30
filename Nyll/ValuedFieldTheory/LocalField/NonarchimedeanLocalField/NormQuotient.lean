@@ -232,7 +232,7 @@ theorem normQuotientMapOfLE_normClass
 theorem normUnits_self_apply (K : Type u) [Field K] (x : Kˣ) :
     normUnits K K x = x := by
   ext
-  simp [normUnits]
+  simp only [normUnits, Algebra.norm_self, Units.map_id, MonoidHom.id_apply]
 
 /-- For the identity extension, every base-field unit is a norm. -/
 theorem localNormSubgroup_self (K : Type u) [Field K] :

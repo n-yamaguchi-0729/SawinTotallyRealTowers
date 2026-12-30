@@ -129,7 +129,7 @@ theorem exists_five_generator_squareClass_of_int_support
   have hAbs : (d.natAbs : ℤ) = d := Int.natAbs_of_nonneg hdNonneg
   have hNatMod : d.natAbs % 4 = 1 := by
     apply Int.natCast_inj.mp
-    norm_num only [Int.natCast_mod, hAbs]
+    norm_num only [Int.natCast_emod, hAbs]
     exact hMod
   obtain ⟨s, hs, q, hq, hClass⟩ :=
     exists_five_generator_squareClass_of_support d.natAbs hd

@@ -42,7 +42,7 @@ attribute [local instance] ZMod.addCommGroup
 
 variable (S : Finset (HeightOneSpectrum (𝓞 F)))
 variable (chi : ∀ v : ↥S, ContinuousH1ZMod (p := p)
-  (G := Field.absoluteGaloisGroup (v.1.adicCompletion F)))
+  (G := Field.absoluteGaloisGroup (v.val.adicCompletion F)))
 
 /-- The local reciprocity product corrected by an algebraic valuation functional. -/
 def finiteSupportValuationCorrectedIdeleCharacter

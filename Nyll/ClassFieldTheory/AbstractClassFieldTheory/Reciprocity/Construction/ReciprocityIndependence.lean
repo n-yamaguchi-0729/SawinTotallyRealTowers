@@ -58,7 +58,7 @@ theorem normalCoreField_le [IsTopologicalGroup G]
     {E K : ClosedSubgroup G} (M : FiniteIntermediateField E K) :
     (M.normalCoreField).toSubgroup ≤ K.toSubgroup := by
   rintro g ⟨k, _, rfl⟩
-  exact k.2
+  exact k.property
 
 /-- The normal core is contained in the specified refinement field. -/
 theorem normalCoreField_le_field [IsTopologicalGroup G]
@@ -185,9 +185,9 @@ theorem compositumWith_finite
       M.field.toSubgroup.subgroupOf S.toSubgroup := by
     ext x
     rw [mem_extensionSubgroup_iff, Subgroup.mem_subgroupOf]
-    change (x.1 ∈ M.field.toSubgroup ∧ x.1 ∈ S.toSubgroup) ↔
-      x.1 ∈ M.field.toSubgroup
-    exact and_iff_left x.2
+    change (x.val ∈ M.field.toSubgroup ∧ x.val ∈ S.toSubgroup) ↔
+      x.val ∈ M.field.toSubgroup
+    exact and_iff_left x.property
   rw [hsub]
   simpa [Subgroup.relIndex] using hinter
 
@@ -200,25 +200,25 @@ theorem compositumWith_normal
       (M.compositumWith_le_right S)).Normal := by
   constructor
   intro p hp s
-  have hpP : p.1 ∈ (M.compositumWith S).toSubgroup :=
+  have hpP : p.val ∈ (M.compositumWith S).toSubgroup :=
     (mem_extensionSubgroup_iff S (M.compositumWith S)
       (M.compositumWith_le_right S) p).1 hp
-  let pK : K.toSubgroup := ⟨p.1, hSK p.2⟩
-  let sK : K.toSubgroup := ⟨s.1, hSK s.2⟩
+  let pK : K.toSubgroup := ⟨p.val, hSK p.property⟩
+  let sK : K.toSubgroup := ⟨s.val, hSK s.property⟩
   have hpM : pK ∈ extensionSubgroup K M.field M.below :=
     (mem_extensionSubgroup_iff K M.field M.below pK).2 hpP.1
   have hconjM : sK * pK * sK⁻¹ ∈
       extensionSubgroup K M.field M.below :=
     hMnormal.conj_mem pK hpM sK
-  have hconjM' : s.1 * p.1 * s.1⁻¹ ∈ M.field.toSubgroup := by
+  have hconjM' : s.val * p.val * s.val⁻¹ ∈ M.field.toSubgroup := by
     have := (mem_extensionSubgroup_iff K M.field M.below _).1 hconjM
-    change (sK * pK * sK⁻¹).1 ∈ M.field.toSubgroup
+    change (sK * pK * sK⁻¹).val ∈ M.field.toSubgroup
     exact this
   apply (mem_extensionSubgroup_iff S (M.compositumWith S)
     (M.compositumWith_le_right S) _).2
   refine ⟨hconjM', ?_⟩
   exact S.toSubgroup.mul_mem
-      (S.toSubgroup.mul_mem s.2 p.2) (S.toSubgroup.inv_mem s.2)
+      (S.toSubgroup.mul_mem s.property p.property) (S.toSubgroup.inv_mem s.property)
 
 /-- The compositum of two finite extensions of `K` is finite over `K`.
 Contravariantly this is the finite-index theorem for an intersection. -/
@@ -295,19 +295,19 @@ theorem quotient_generator_of_unramified_degree_one (D : DegreeData G)
       x ∈ Subgroup.zpowers (QuotientGroup.mk φ) := by
   intro x
   obtain ⟨q, hqx⟩ := D.frobeniusRestriction_surjective K L hLK x
-  obtain ⟨n, _hn, hdegree⟩ := q.2
-  let t : K.field.toSubgroup := Quotient.out q.1
+  obtain ⟨n, _hn, hdegree⟩ := q.property
+  let t : K.field.toSubgroup := Quotient.out q.val
   have htq :
       (QuotientGroup.mk t :
-        K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = q.1 :=
-    Quotient.out_eq' q.1
+        K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) = q.val :=
+    Quotient.out_eq' q.val
   have hdt : D.normalizedDegree K t =
       (Multiplicative.ofAdd (1 : ZHat)) ^ n := by
     calc
       D.normalizedDegree K t =
           D.extensionNormalizedDegree K L hLK
             (QuotientGroup.mk t) := rfl
-      _ = D.extensionNormalizedDegree K L hLK q.1 :=
+      _ = D.extensionNormalizedDegree K L hLK q.val :=
         congrArg (D.extensionNormalizedDegree K L hLK) htq
       _ = _ := hdegree
   let z : K.field.toSubgroup := t⁻¹ * φ ^ n
@@ -318,14 +318,14 @@ theorem quotient_generator_of_unramified_degree_one (D : DegreeData G)
       D.normalizedDegree K z =
           (D.normalizedDegree K t)⁻¹ *
             (D.normalizedDegree K φ) ^ n := by
-        simp [z, map_mul, map_inv, map_pow]
+        simp only [map_mul, map_inv, map_pow, z]
       _ = ((Multiplicative.ofAdd (1 : ZHat)) ^ n)⁻¹ *
             (Multiplicative.ofAdd (1 : ZHat)) ^ n := by
         rw [hdt, hφ]
       _ = 1 := inv_mul_cancel _
-  have hzL : z.1 ∈ L.toSubgroup :=
+  have hzL : z.val ∈ L.toSubgroup :=
     ((DegreeData.AbstractExtension.mk L K.field hLK).isUnramified_iff_inertia_le D).1
-      hUnramified ⟨z.2, hzI⟩
+      hUnramified ⟨z.property, hzI⟩
   have hzE : z ∈ extensionSubgroup K.field L hLK :=
     (mem_extensionSubgroup_iff K.field L hLK z).2 hzL
   have htgen :
@@ -339,7 +339,7 @@ theorem quotient_generator_of_unramified_degree_one (D : DegreeData G)
     calc
       QuotientGroup.mk t = D.extensionRestriction K.field L hLK
           (QuotientGroup.mk t) := rfl
-      _ = D.extensionRestriction K.field L hLK q.1 :=
+      _ = D.extensionRestriction K.field L hLK q.val :=
         congrArg (D.extensionRestriction K.field L hLK) htq
       _ = x := hqx
   have hxpow : x = (QuotientGroup.mk φ) ^ n := htx.symm.trans htgen
@@ -438,7 +438,7 @@ theorem reciprocityValueOfPrime_eq_reciprocityMap
   change relativeNorm A K.field S hSK π -
       relativeNorm A K.field S hSK π₀ ∈ infiniteNormSubgroup A E K.field
   rw [← map_sub]
-  change relativeNorm A K.field S hSK u.1 ∈
+  change relativeNorm A K.field S hSK u.val ∈
     infiniteNormSubgroup A E K.field
   rw [mem_infiniteNormSubgroup_iff]
   intro M
@@ -525,9 +525,9 @@ theorem reciprocityValueOfPrime_eq_reciprocityMap
   let hPMfinite : Finite
       (M.field.toSubgroup ⧸ extensionSubgroup M.field P hPM) :=
     FiniteIntermediateField.finite_extension_of_le hPK M.below hPM
-  change relativeNorm A K.field S hSK u.1 ∈
+  change relativeNorm A K.field S hSK u.val ∈
     (relativeNorm A K.field M.field M.below).range
-  refine ⟨relativeNorm A M.field P hPM ε.1, ?_⟩
+  refine ⟨relativeNorm A M.field P hPM ε.val, ?_⟩
   let TMP : DegreeData.FiniteTower G :=
     { top := P
       middle := M.field
@@ -546,13 +546,13 @@ theorem reciprocityValueOfPrime_eq_reciprocityMap
       finiteBaseQuotient := hSfinite }
   calc
     relativeNorm A K.field M.field M.below
-        (relativeNorm A M.field P hPM ε.1) =
-        relativeNorm A K.field P hPK ε.1 :=
-      TMP.norm_trans_apply A ε.1
+        (relativeNorm A M.field P hPM ε.val) =
+        relativeNorm A K.field P hPK ε.val :=
+      TMP.norm_trans_apply A ε.val
     _ = relativeNorm A K.field S hSK
-        (relativeNorm A S P hPS ε.1) :=
-      (TSP.norm_trans_apply A ε.1).symm
-    _ = relativeNorm A K.field S hSK u.1 := congrArg _ hε
+        (relativeNorm A S P hPS ε.val) :=
+      (TSP.norm_trans_apply A ε.val).symm
+    _ = relativeNorm A K.field S hSK u.val := congrArg _ hε
 
 end DegreeData
 

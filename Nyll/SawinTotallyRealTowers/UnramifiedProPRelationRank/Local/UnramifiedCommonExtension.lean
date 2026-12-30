@@ -199,11 +199,6 @@ theorem relativeUnramifiedFixedField_ramification_eq_sup_sameDegree :
   have : Module.Finite 𝒪[K] 𝒪[F] := localCompleteDVF_integerRing_moduleFinite K F
   have hfund :=
     maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank_of_isIntegralClosure K F
-  have hp : (𝓂[K] : Ideal 𝒪[K]) ≠ ⊥ :=
-    Ring.ne_bot_of_isMaximal_of_not_isField
-      (IsLocalRing.maximalIdeal.isMaximal 𝒪[K])
-      (IsDiscreteValuationRing.not_isField 𝒪[K])
-  rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ hp] at hfund
   have he : 0 < (𝓂[F] : Ideal 𝒪[F]).ramificationIdx 𝒪[K] := by
     have hprod : 0 < (𝓂[F] : Ideal 𝒪[F]).ramificationIdx 𝒪[K] *
         @Module.finrank 𝓀[K] 𝓀[F] _ _

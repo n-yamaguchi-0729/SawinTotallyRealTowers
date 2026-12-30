@@ -69,11 +69,11 @@ over the rational finite completion. -/
 noncomputable instance rationalCyclotomicCompletionAlgebra
     (m : ℕ+) (v : HeightOneSpectrum (𝓞 ℚ)) :
     Algebra (rationalCyclotomicAdicAbsoluteValue v).Completion
-      (rationalCyclotomicChosenFinitePlaceExtension m v).1.Completion :=
+      (rationalCyclotomicChosenFinitePlaceExtension m v).val.Completion :=
   AbsoluteValue.completionAlgebra
     (rationalCyclotomicAdicAbsoluteValue v)
-    (rationalCyclotomicChosenFinitePlaceExtension m v).1
-    (rationalCyclotomicChosenFinitePlaceExtension m v).2
+    (rationalCyclotomicChosenFinitePlaceExtension m v).val
+    (rationalCyclotomicChosenFinitePlaceExtension m v).property
 
 /-- The actual algebraic localization of the rational cyclotomic level at `v`. -/
 abbrev rationalCyclotomicLocalizedCompletion
@@ -99,8 +99,8 @@ noncomputable instance rationalCyclotomicLocalizedCompletionIsAlgebraic
       (rationalCyclotomicLocalizedCompletion m v) :=
   AbsoluteValue.algebraicLocalization_isAlgebraic
     (rationalCyclotomicAdicAbsoluteValue v)
-    (rationalCyclotomicChosenFinitePlaceExtension m v).1
-    (rationalCyclotomicChosenFinitePlaceExtension m v).2
+    (rationalCyclotomicChosenFinitePlaceExtension m v).val
+    (rationalCyclotomicChosenFinitePlaceExtension m v).property
 
 /-- The selected root in the actual rational cyclotomic level is
 primitive of order `m`. -/
@@ -123,8 +123,8 @@ private theorem rationalCyclotomicLocalizedCompletion_charZero
   charZero_of_injective_ringHom
     ((AbsoluteValue.toAlgebraicLocalization
       (rationalCyclotomicAdicAbsoluteValue v)
-      (rationalCyclotomicChosenFinitePlaceExtension m v).1
-      (rationalCyclotomicChosenFinitePlaceExtension m v).2).comp
+      (rationalCyclotomicChosenFinitePlaceExtension m v).val
+      (rationalCyclotomicChosenFinitePlaceExtension m v).property).comp
       (algebraMap ℚ (KummerTheory.rationalCyclotomicLevel m))).injective
 
 attribute [local instance] rationalCyclotomicLocalizedCompletion_charZero
@@ -137,8 +137,8 @@ noncomputable def rationalCyclotomicGlobalToLocalizedAlgHom
       rationalCyclotomicLocalizedCompletion m v :=
   (AbsoluteValue.toAlgebraicLocalization
     (rationalCyclotomicAdicAbsoluteValue v)
-    (rationalCyclotomicChosenFinitePlaceExtension m v).1
-    (rationalCyclotomicChosenFinitePlaceExtension m v).2).toRatAlgHom
+    (rationalCyclotomicChosenFinitePlaceExtension m v).val
+    (rationalCyclotomicChosenFinitePlaceExtension m v).property).toRatAlgHom
 
 /-- The named rational algebra homomorphism has the canonical
 global-to-local ring homomorphism as its underlying map. -/
@@ -149,8 +149,8 @@ theorem rationalCyclotomicGlobalToLocalizedAlgHom_apply
     rationalCyclotomicGlobalToLocalizedAlgHom m v x =
       AbsoluteValue.toAlgebraicLocalization
         (rationalCyclotomicAdicAbsoluteValue v)
-        (rationalCyclotomicChosenFinitePlaceExtension m v).1
-        (rationalCyclotomicChosenFinitePlaceExtension m v).2 x :=
+        (rationalCyclotomicChosenFinitePlaceExtension m v).val
+        (rationalCyclotomicChosenFinitePlaceExtension m v).property x :=
   rfl
 
 /-- The image of the selected global primitive root in the algebraic
@@ -160,8 +160,8 @@ noncomputable def rationalCyclotomicLocalizedPrimitiveRoot
     rationalCyclotomicLocalizedCompletion m v :=
   AbsoluteValue.toAlgebraicLocalization
     (rationalCyclotomicAdicAbsoluteValue v)
-    (rationalCyclotomicChosenFinitePlaceExtension m v).1
-    (rationalCyclotomicChosenFinitePlaceExtension m v).2
+    (rationalCyclotomicChosenFinitePlaceExtension m v).val
+    (rationalCyclotomicChosenFinitePlaceExtension m v).property
     (rationalCyclotomicLevelPrimitiveRoot m)
 
 /-- The selected localized root is the actual global-to-local image of
@@ -216,10 +216,10 @@ theorem
   let w := rationalCyclotomicChosenFinitePlaceExtension m v
   let hℚ :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := ℚ) w.1
-  let : SMul ℚ w.1.Completion := hℚ.toSMul
-  let : Algebra vQ.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vQ w.1 w.2
+      (K := ℚ) w.val
+  let : SMul ℚ w.val.Completion := hℚ.toSMul
+  let : Algebra vQ.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vQ w.val w.property
   let : Algebra ℚ (LocalizedCompletion vQ w) :=
     localizedCompletionGlobalAlgebra vQ w
   let : SMul ℚ (LocalizedCompletion vQ w) :=

@@ -100,7 +100,12 @@ theorem abs_coeff_prod_X_sub_C_le_pow_card
     w (((s.map (fun α => X - C α)).prod).coeff i) ≤ B ^ s.card := by
   induction s using Multiset.induction_on generalizing i with
   | empty =>
-      cases i <;> simp [Polynomial.coeff_one]
+      rw [Multiset.map_zero, Multiset.prod_zero, Multiset.card_zero, pow_zero,
+        Polynomial.coeff_one]
+      split
+      · rw [map_one]
+      · rw [map_zero]
+        exact zero_le_one
   | @cons α s ih =>
       have hα : w α ≤ B := hs α (Multiset.mem_cons_self α s)
       have hs' : ∀ β ∈ s, w β ≤ B := by
@@ -117,7 +122,8 @@ theorem abs_coeff_prod_X_sub_C_le_pow_card
           calc
             w (((X - C α) * (s.map (fun β => X - C β)).prod).coeff 0) =
                 w α * w (((s.map (fun β => X - C β)).prod).coeff 0) := by
-              simp [Polynomial.coeff_zero_eq_eval_zero]
+              simp only [coeff_zero_eq_eval_zero, eval_mul, eval_sub, eval_X, eval_C, zero_sub,
+                neg_mul, map_neg_eq_map, AbsoluteValue.map_mul]
             _ ≤ B * B ^ s.card :=
               mul_le_mul hα hq (w.nonneg _) hB0
             _ = B ^ (s.card + 1) := by

@@ -139,7 +139,7 @@ theorem isIntegral_trace_tensor_of_components
     (hx : ∀ w : AbsoluteValueExtension vK L,
       completionTensorDecomposition_left
           (K := K) (L := L) vK hvK0 x w ∈
-        absoluteValueCompletionIntegers w.1
+        absoluteValueCompletionIntegers w.val
           (absoluteValueExtension_isNonarchimedean vK hvK w)) :
     IsIntegral (absoluteValueCompletionIntegers vK hvK)
       (Algebra.trace vK.Completion
@@ -149,17 +149,17 @@ theorem isIntegral_trace_tensor_of_components
     completionTensorDecomposition_extensionFintype
       (K := K) (L := L) vK hvK0
   let : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w => AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w => AbsoluteValue.completionAlgebra vK w.val w.property
   let : ∀ w : AbsoluteValueExtension vK L,
-      Module.Finite vK.Completion w.1.Completion :=
+      Module.Finite vK.Completion w.val.Completion :=
     fun w => completionModuleFinite vK hvK0 w
   let : ∀ w : AbsoluteValueExtension vK L,
-      Module.Free vK.Completion w.1.Completion :=
+      Module.Free vK.Completion w.val.Completion :=
     fun w => Module.Free.of_divisionRing
-      vK.Completion w.1.Completion
+      vK.Completion w.val.Completion
   let y :
-      ∀ w : AbsoluteValueExtension vK L, w.1.Completion :=
+      ∀ w : AbsoluteValueExtension vK L, w.val.Completion :=
     completionTensorDecomposition_left
       (K := K) (L := L) vK hvK0 x
   have hy :
@@ -171,12 +171,12 @@ theorem isIntegral_trace_tensor_of_components
   have hsum :
       IsIntegral (absoluteValueCompletionIntegers vK hvK)
         (∑ w : AbsoluteValueExtension vK L,
-          Algebra.trace vK.Completion w.1.Completion (y w)) := by
+          Algebra.trace vK.Completion w.val.Completion (y w)) := by
     apply IsIntegral.sum
     intro w _
     exact Algebra.isIntegral_trace (hy w)
   rw [← ValuationTheory.Completion.algebra_trace_pi_apply
-    (fun w : AbsoluteValueExtension vK L => w.1.Completion) y] at hsum
+    (fun w : AbsoluteValueExtension vK L => w.val.Completion) y] at hsum
   rw [Algebra.trace_eq_of_algEquiv
     (completionTensorDecomposition_left
       (K := K) (L := L) vK hvK0) x] at hsum

@@ -97,7 +97,7 @@ theorem mem_frobeniusFixedField_iff (D : DegreeData G)
     (σ : D.FrobeniusElements K L hLK) (g : G) :
     g ∈ D.frobeniusFixedField K L hLK σ ↔
       ∃ k : K.field.toSubgroup,
-        k ∈ D.frobeniusFixedSubgroupWithin K L hLK σ ∧ k.1 = g := by
+        k ∈ D.frobeniusFixedSubgroupWithin K L hLK σ ∧ k.val = g := by
   rfl
 
 /-- The field `Σ` extends `K`, i.e. `G_Σ ≤ G_K`. -/
@@ -108,7 +108,7 @@ theorem frobeniusFixedField_le (D : DegreeData G) [IsTopologicalGroup G]
     (σ : D.FrobeniusElements K L hLK) :
     (D.frobeniusFixedField K L hLK σ).toSubgroup ≤ K.field.toSubgroup := by
   rintro g ⟨k, _, rfl⟩
-  exact k.2
+  exact k.property
 
 /-- Inside `G_K`, the subgroup attached to the actual field `Σ` is
 literally the quotient-projection inverse image used in its definition. -/
@@ -122,7 +122,7 @@ theorem extensionSubgroup_frobeniusFixedField (D : DegreeData G)
       D.frobeniusFixedSubgroupWithin K L hLK σ := by
   ext k
   change
-    (k.1 ∈ D.frobeniusFixedField K L hLK σ) ↔
+    (k.val ∈ D.frobeniusFixedField K L hLK σ) ↔
       k ∈ D.frobeniusFixedSubgroupWithin K L hLK σ
   rw [D.mem_frobeniusFixedField_iff K L hLK σ]
   constructor
@@ -303,7 +303,7 @@ theorem frobeniusFixedField_fieldInertia (D : DegreeData G)
     obtain ⟨k, hkS, hkg⟩ := hg.1
     have hgdeg : D.degree g = 1 := hg.2
     have hkI : k ∈ D.fieldInertiaWithin K.field := by
-      change D.degree k.1 = 1
+      change D.degree k.val = 1
       exact (congrArg D.degree hkg).trans hgdeg
     have hkN : k ∈ D.extensionInertiaWithin K.field L hLK := by
       rw [← D.frobeniusFixedSubgroupWithin_inf_fieldInertiaWithin
@@ -337,18 +337,18 @@ theorem frobeniusFixedSubgroupWithin_normalizedDegree_image
     exact ⟨⟨QuotientGroup.mk k, hk⟩, rfl⟩
   · rintro ⟨a, rfl⟩
     obtain ⟨k, hk⟩ := QuotientGroup.mk'_surjective
-      (D.extensionInertiaWithin K.field L hLK) a.1
+      (D.extensionInertiaWithin K.field L hLK) a.val
     have hkS : k ∈ D.frobeniusFixedSubgroupWithin K L hLK σ := by
       change (QuotientGroup.mk' (D.extensionInertiaWithin K.field L hLK)) k ∈
         (D.frobeniusClosure K L hLK σ).toSubgroup
-      exact hk.symm ▸ a.2
+      exact hk.symm ▸ a.property
     refine ⟨k, hkS, ?_⟩
     calc
       D.normalizedDegree K k =
           D.extensionNormalizedDegree K L hLK
             ((QuotientGroup.mk' (D.extensionInertiaWithin K.field L hLK)) k) :=
         (D.extensionNormalizedDegree_mk K L hLK k).symm
-      _ = D.extensionNormalizedDegree K L hLK a.1 :=
+      _ = D.extensionNormalizedDegree K L hLK a.val :=
         congrArg (D.extensionNormalizedDegree K L hLK) hk
 
 private theorem frobeniusFixedField_mappedRelIndex (D : DegreeData G)
@@ -383,7 +383,7 @@ private theorem frobeniusFixedField_mappedRelIndex (D : DegreeData G)
       refine ⟨k, hk, ?_⟩
       exact congrArg D.degree hkg
     · rintro ⟨k, hk, rfl⟩
-      exact ⟨k.1, ⟨k, hk, rfl⟩, rfl⟩
+      exact ⟨k.val, ⟨k, hk, rfl⟩, rfl⟩
   have hKimage :
       K.field.toSubgroup.map D.degree.toMonoidHom =
         (⊤ : Subgroup K.field.toSubgroup).map
@@ -393,7 +393,7 @@ private theorem frobeniusFixedField_mappedRelIndex (D : DegreeData G)
     · rintro ⟨g, hg, rfl⟩
       exact ⟨⟨g, hg⟩, trivial, rfl⟩
     · rintro ⟨k, _, rfl⟩
-      exact ⟨k.1, k.2, rfl⟩
+      exact ⟨k.val, k.property, rfl⟩
   have hscale : Function.Injective scale := by
     intro x y hxy
     apply Multiplicative.ext
@@ -520,7 +520,7 @@ def frobeniusFixedFieldToClosure (D : DegreeData G) [IsTopologicalGroup G]
       Subgroup.inclusion (D.frobeniusFixedField_le K L hLK σ) s
     refine ⟨QuotientGroup.mk k, ?_⟩
     have hk : k ∈
-        ((D.frobeniusFixedField K L hLK σ).toSubgroup.subgroupOf K.field.toSubgroup) := s.2
+        ((D.frobeniusFixedField K L hLK σ).toSubgroup.subgroupOf K.field.toSubgroup) := s.property
     rw [D.extensionSubgroup_frobeniusFixedField K L hLK σ] at hk
     exact hk
   map_one' := by
@@ -540,7 +540,7 @@ theorem frobeniusFixedFieldToClosure_apply (D : DegreeData G)
     [hLnormal : (L.toSubgroup.subgroupOf K.field.toSubgroup).Normal]
     (σ : D.FrobeniusElements K L hLK)
     (s : (D.frobeniusFixedField K L hLK σ).toSubgroup) :
-    (D.frobeniusFixedFieldToClosure K L hLK σ s).1 =
+    (D.frobeniusFixedFieldToClosure K L hLK σ s).val =
       QuotientGroup.mk
         (Subgroup.inclusion
           (D.frobeniusFixedField_le K L hLK σ) s) :=
@@ -556,13 +556,13 @@ theorem frobeniusFixedFieldToClosure_surjective (D : DegreeData G)
     Function.Surjective (D.frobeniusFixedFieldToClosure K L hLK σ) := by
   intro a
   obtain ⟨k, hk⟩ := QuotientGroup.mk'_surjective
-    (D.extensionInertiaWithin K.field L hLK) a.1
+    (D.extensionInertiaWithin K.field L hLK) a.val
   have hkS : k ∈ D.frobeniusFixedSubgroupWithin K L hLK σ := by
     change (QuotientGroup.mk' (D.extensionInertiaWithin K.field L hLK)) k ∈
       (D.frobeniusClosure K L hLK σ).toSubgroup
-    exact hk.symm ▸ a.2
+    exact hk.symm ▸ a.property
   let s : (D.frobeniusFixedField K L hLK σ).toSubgroup :=
-    ⟨k.1, ⟨k, hkS, rfl⟩⟩
+    ⟨k.val, ⟨k, hkS, rfl⟩⟩
   refine ⟨s, ?_⟩
   apply Subtype.ext
   exact hk
@@ -583,7 +583,7 @@ theorem frobeniusFixedFieldToClosure_ker (D : DegreeData G)
     Subgroup.inclusion (D.frobeniusFixedField_le K L hLK σ) s
   have hkS : k ∈ D.frobeniusFixedSubgroupWithin K L hLK σ := by
     have hk : k ∈
-        ((D.frobeniusFixedField K L hLK σ).toSubgroup.subgroupOf K.field.toSubgroup) := s.2
+        ((D.frobeniusFixedField K L hLK σ).toSubgroup.subgroupOf K.field.toSubgroup) := s.property
     rw [D.extensionSubgroup_frobeniusFixedField K L hLK σ] at hk
     exact hk
   constructor
@@ -673,7 +673,7 @@ theorem frobeniusFixedField_normalizedDegree_compatibility (D : DegreeData G)
           rw [D.frobeniusExponent_nsmul_fixedFieldNormalizedDegree]
     _ = (K.residueDegree : ℕ) • (D.normalizedDegree K k).toAdd := by
           rfl
-    _ = (D.degree s.1).toAdd := by
+    _ = (D.degree s.val).toAdd := by
           exact D.residueDegree_nsmul_normalizedDegree K k
     _ = (Sigma.residueDegree : ℕ) •
         (D.normalizedDegree Sigma s).toAdd := by
@@ -693,7 +693,7 @@ theorem frobeniusFixedFieldQuotientEquiv_degree (D : DegreeData G)
         (D.frobeniusFixedFieldQuotientEquiv K L hLK σ q) =
       D.maximalUnramifiedDegreeEquiv
         (D.frobeniusFixedResidueField K L hLK σ) q := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro s
   exact D.frobeniusFixedField_normalizedDegree_compatibility
     K L hLK σ s

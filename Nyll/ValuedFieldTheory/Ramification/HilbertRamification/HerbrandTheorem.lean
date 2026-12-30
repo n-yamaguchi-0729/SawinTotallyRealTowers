@@ -130,7 +130,8 @@ theorem fixedFieldLowerRamificationGroup_normal
         eqv
           (fixedFieldValuationSubringAutDVF
             (base := base) (target := target) huniq H q b - b) := by
-    simp [eqv, b, map_sub, fixedFieldValuationSubringAutDVF]
+    rw [map_sub]
+    exact congrArg₂ (· - ·) rfl (eqv.apply_symm_apply a).symm
   rwa [hrewrite]
 
 /-- The integral fixed-field lower groups, packaged as a lower filtration. -/
@@ -560,7 +561,8 @@ private theorem fixedFieldRamificationNumber_untop_eq_quotientFiberAverage
     have hpos : D.depthRamificationIndex H ≠ 0 :=
       (show 0 < Nat.card ((D.depthLowerFiltration H).lower 0) from
         Finite.card_pos).ne'
-    simp [hpos] at hcontra
+    simp only [nsmul_eq_mul, ne_eq, Nat.cast_eq_zero, hpos, not_false_eq_true, ENat.mul_top,
+      ENat.top_ne_natCast] at hcontra
   refine ⟨hfinite, ?_⟩
   let m := iM.untop hfinite
   have hiM : (m : ℕ∞) = iM := WithTop.coe_untop iM hfinite

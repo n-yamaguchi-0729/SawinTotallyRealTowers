@@ -76,9 +76,8 @@ theorem not_dvd_differentIdeal_of_coprime_norm_exponent
     exact hm ((ZMod.natCast_eq_zero_iff m q).mp hz)
   let e : (𝓞 L ⧸ p.map (algebraMap ℤ (𝓞 L))) ≃ₐ[ℤ ⧸ p]
       ((𝓞 L ⧸ R) × (𝓞 L ⧸ Q)) :=
-    { __ := (Ideal.quotEquivOfEq hMul.symm).trans
-        (Ideal.quotientMulEquivQuotientProd R Q hRQ)
-      commutes' := Quotient.ind fun _ ↦ rfl }
+    AlgEquiv.ofCommutes (e := (Ideal.quotEquivOfEq hMul.symm).trans
+      (Ideal.quotientMulEquivQuotientProd R Q hRQ)) (Quotient.ind fun _ ↦ rfl)
   obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (e.symm (1, 0))
   refine not_dvd_differentIdeal_of_intTrace_notMem ℤ R Q hMul x ?_ ?_
   · have h := congr((e $hx).2)

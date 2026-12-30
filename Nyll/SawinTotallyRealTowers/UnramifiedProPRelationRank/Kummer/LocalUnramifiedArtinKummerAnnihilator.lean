@@ -47,7 +47,7 @@ theorem localArtinKummerUnramifiedDualRestriction_apply
     (chi : ContinuousH1ZMod (p := (n : ℕ)) (G := Field.absoluteGaloisGroup K))
     (u : localStandardUnramifiedH1 K n) :
     localArtinKummerUnramifiedDualRestriction K n hmu chi u =
-      localArtinKummerH1DualEmbedding K n hmu u.1 chi := rfl
+      localArtinKummerH1DualEmbedding K n hmu u.val chi := rfl
 
 /-- Annihilating every unramified local class is equivalent to having
 zero Kummer valuation. -/
@@ -66,18 +66,18 @@ theorem localArtinKummerUnramifiedDualRestriction_eq_zero_iff
     obtain ⟨u, hu⟩ := hm
     have heq := LinearMap.congr_fun hu chi
     have hz := LinearMap.congr_fun hzero u
-    change localArtinKummerH1DualEmbedding K n hmu u.1 chi =
+    change localArtinKummerH1DualEmbedding K n hmu u.val chi =
       localStandardH1ValuationDualEmbedding K n hmu 1 chi at heq
-    change localArtinKummerH1DualEmbedding K n hmu u.1 chi = 0 at hz
+    change localArtinKummerH1DualEmbedding K n hmu u.val chi = 0 at hz
     rw [heq, localStandardH1ValuationDualEmbedding_apply, one_mul] at hz
     exact hz
   · intro hzero
     apply LinearMap.ext
     intro u
     obtain ⟨c, hc⟩ := localArtinKummerH1DualEmbedding_mem_valuation_range
-      K n hmu u.1 u.property
+      K n hmu u.val u.property
     have heq := LinearMap.congr_fun hc chi
-    change localArtinKummerH1DualEmbedding K n hmu u.1 chi = 0
+    change localArtinKummerH1DualEmbedding K n hmu u.val chi = 0
     rw [← heq, localStandardH1ValuationDualEmbedding_apply, hzero, mul_zero]
 
 /-- The unramified Artin--Kummer annihilator is the valuation-zero subspace. -/
@@ -98,6 +98,6 @@ theorem localArtinKummerUnramifiedDualRestriction_kummer_eq_zero_iff
       localPowerClassValuation K (n : ℕ) x = 0 := by
   rw [localArtinKummerUnramifiedDualRestriction_eq_zero_iff]
   simp only [localStandardH1Valuation, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
 
 end ClassFieldTower.Martinet.Shafarevich

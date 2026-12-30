@@ -49,9 +49,7 @@ theorem topologicalClosure_torsion_zHatMul_prod
   rw [Subgroup.topologicalClosure_coe, Subgroup.coe_prod,
     closure_prod_eq]
   simp only [Subgroup.coe_bot, hT.closure_eq]
-  rw [closure_singleton]
-  ext x
-  simp [Subgroup.mem_prod]
+  rw [closure_singleton, Subgroup.coe_prod, Subgroup.coe_bot, Subgroup.coe_top]
 
 /-- Algebraic quotient form of the cyclotomic torsion decomposition: after a cyclotomic
 decomposition
@@ -70,7 +68,8 @@ noncomputable def torsionQuotientZHatMulProdEquiv
       fstHom.ker =
         (⊥ : Subgroup (Multiplicative ZHat)).prod (⊤ : Subgroup T) := by
     ext x
-    simp [fstHom, Subgroup.mem_prod]
+    simp only [MonoidHom.ker_fst, Subgroup.mem_prod, Subgroup.mem_bot, Subgroup.mem_top, and_true,
+      fstHom]
   rw [← hker]
   exact QuotientGroup.quotientKerEquivOfSurjective
     fstHom Prod.fst_surjective

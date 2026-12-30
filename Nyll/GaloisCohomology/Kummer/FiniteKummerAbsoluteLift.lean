@@ -89,16 +89,16 @@ theorem exists_absoluteZModP_primitive_of_finiteKummerUnit_boundary
   simp only [map_sub, map_add, ContinuousLinearEquiv.symm_apply_apply]
   apply Additive.toMul.injective
   apply Subtype.ext
-  change (a t).toMul.1 * (a s).toMul.1 / (a (s * t)).toMul.1 =
+  change (a t).toMul.val * (a s).toMul.val / (a (s * t)).toMul.val =
     ((absoluteMuPLinearEquivZMod K (p : ℕ) hmu).symm
       (c (absoluteFiniteGaloisRestriction K E s)
-        (absoluteFiniteGaloisRestriction K E t)).down).toMul.1
+        (absoluteFiniteGaloisRestriction K E t)).down).toMul.val
   rw [absoluteMuPLinearEquivZMod_symm_coe K p hmu]
   rw [← finiteKummerCoefficientAddHom_map K p E.val hmu]
-  have hfixed := congrArg (fun x : AbsoluteMuP K (p : ℕ) => x.toMul.1)
+  have hfixed := congrArg (fun x : AbsoluteMuP K (p : ℕ) => x.toMul.val)
     (absoluteMuPAction_eq_self_of_primitiveRoots K (p : ℕ) hmu s (a t))
-  change (absoluteGaloisGroupContinuousMulEquiv K s) • (a t).toMul.1 =
-    (a t).toMul.1 at hfixed
+  change (absoluteGaloisGroupContinuousMulEquiv K s) • (a t).toMul.val =
+    (a t).toMul.val at hfixed
   have h := ha s t
   rw [hfixed] at h
   exact h
@@ -173,7 +173,7 @@ theorem exists_absoluteLift_of_finiteKummerTwoCocycle_boundary
     (hb : (groupCohomology.d₁₂ (Rep.ofAlgebraAutOnUnits K E)).hom b =
       (groupCohomology.mapCocycles₂ (MonoidHom.id Gal(E/K))
         (finiteKummerCoefficientRepHom K E p hmu)
-        (normalizedFiniteKummerTwoCocycle K p E z)).1) :
+        (normalizedFiniteKummerTwoCocycle K p E z)).val) :
     ∃ s : Field.absoluteGaloisGroup K →ₜ* H2CocycleExtension z,
       (H2CocycleExtension.projection z).comp s =
         absoluteFiniteGaloisRestriction K E := by

@@ -128,7 +128,7 @@ theorem equalCharacteristicLubinTateAmbientPiIterate_zero
     {A : Type w} [Field A] [CharP A F.residueCharacteristic]
     (t x : A) :
     equalCharacteristicLubinTateAmbientPiIterate F t 0 x = x := by
-  simp [equalCharacteristicLubinTateAmbientPiIterate]
+  simp only [equalCharacteristicLubinTateAmbientPiIterate, pow_zero, AddMonoid.End.coe_one, id_eq]
 
 /-- A successor ambient `π`-iterate applies one more `π`-endomorphism. -/
 @[simp]
@@ -255,10 +255,10 @@ theorem equalCharacteristicLubinTateAmbientBracket_C
     equalCharacteristicLubinTateAmbientCoefficientEnd_apply]
   classical
   rw [Finset.sum_eq_single 0]
-  · simp [PowerSeries.coeff_C,
-      equalCharacteristicLubinTateAmbientPiIterate]
+  · simp only [PowerSeries.coeff_C, ↓reduceIte, equalCharacteristicLubinTateAmbientPiIterate,
+      pow_zero, AddMonoid.End.coe_one, id_eq]
   · intro i hi hi0
-    simp [PowerSeries.coeff_C, hi0]
+    simp only [PowerSeries.coeff_C, hi0, ↓reduceIte, map_zero, zero_mul]
   · intro hzero
     exact False.elim (hzero (Finset.mem_range.mpr (Nat.succ_pos n)))
 
@@ -333,7 +333,8 @@ theorem equalCharacteristicLubinTateAmbientPiIterate_one
     (t x : A) :
     equalCharacteristicLubinTateAmbientPiIterate F t 1 x =
       equalCharacteristicLubinTateAmbientPiEnd F t x := by
-  simp [equalCharacteristicLubinTateAmbientPiIterate]
+  simp only [equalCharacteristicLubinTateAmbientPiIterate, pow_one,
+    equalCharacteristicLubinTateAmbientPiEnd_apply]
 
 /-- The distinguished ambient endomorphism commutes with its iterates. -/
 theorem equalCharacteristicLubinTateAmbientPiEnd_iterate
@@ -458,7 +459,8 @@ theorem equalCharacteristicLubinTateAmbientBracket_mul_apply_of_torsion
         (equalCharacteristicLubinTateAmbientBracket F ι t n b x) := by
   induction n generalizing a b x with
   | zero =>
-      simp [equalCharacteristicLubinTateAmbientBracket_apply]
+      simp only [equalCharacteristicLubinTateAmbientBracket_apply, Finset.range_zero,
+        Finset.sum_empty, map_zero]
   | succ n ih =>
       have hxpred :
           IsEqualCharacteristicLubinTateAmbientTorsion F t n

@@ -111,7 +111,7 @@ theorem rationalIntermediateIdeleClassToDirectLimit_mem_fixed
   intro σ
   change
     Additive.ofMul
-        (σ.1 •
+        (σ.val •
           rationalIntermediateIdeleClassToDirectLimit K
             (Additive.toMul c)) =
       Additive.ofMul
@@ -119,7 +119,7 @@ theorem rationalIntermediateIdeleClassToDirectLimit_mem_fixed
           (Additive.toMul c))
   exact congrArg Additive.ofMul
     (rationalIntermediateIdeleClassToDirectLimit_fixed
-      K (Additive.toMul c) σ.1 σ.2)
+      K (Additive.toMul c) σ.val σ.property)
 
 /-- The canonical additive homomorphism from the idele class group of a
 finite rational intermediate field to the corresponding fixed subgroup. -/

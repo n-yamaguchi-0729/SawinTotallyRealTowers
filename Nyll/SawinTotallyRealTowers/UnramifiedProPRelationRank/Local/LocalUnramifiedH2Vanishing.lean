@@ -88,7 +88,7 @@ noncomputable def localUnramifiedQuotientContinuousMulEquiv :
     simpa using isCompact_range q.continuous_toFun
   let er : q.range ≃ₜ* ZHatMul :=
     ContinuousMulEquiv.ofBijectiveCompactToT2 (Subgroup.subtype q.range)
-      continuous_subtype_val
+      continuous_subtypeVal
       ⟨Subtype.coe_injective, by
         intro z
         obtain ⟨sigma, hsigma⟩ := localResidueDegree_surjective K z

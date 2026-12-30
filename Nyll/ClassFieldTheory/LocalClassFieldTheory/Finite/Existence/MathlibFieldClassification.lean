@@ -33,7 +33,7 @@ variable (K : Type) [Field K]
 def abstractExtensionOfFiniteAbelianField
     (E : ClassFieldTheory.FiniteAbelianLocalExtension K) :
     FiniteAbelianSubextension (intrinsicAbstractBase K) :=
-  finiteAbelianAbstractExtensionOfEmbedding K E.1 E.1.val
+  finiteAbelianAbstractExtensionOfEmbedding K E.val E.val.val
 
 /-- Recover the intermediate field represented by an abstract finite abelian subextension. -/
 def finiteAbelianFieldOfAbstractExtension
@@ -53,9 +53,9 @@ theorem finiteAbelianFieldOfAbstractExtension_ofField
   apply Subtype.ext
   change IntermediateField.fixedField
       (closedFixingSubgroup K (SeparableClosure K)
-        (AlgHom.fieldRange E.1.val)).toSubgroup = E.1
+        (AlgHom.fieldRange E.val.val)).toSubgroup = E.val
   rw [IntermediateField.fieldRange_val]
-  exact InfiniteGalois.fixedField_fixingSubgroup E.1
+  exact InfiniteGalois.fixedField_fixingSubgroup E.val
 
 /-- Abstracting the fixed field of an abstract extension recovers the same
 closed subgroup, hence the same finite abelian extension. -/
@@ -85,17 +85,17 @@ def finiteAbelianFieldAbstractOrderIso :
     intro E F
     change
       (closedFixingSubgroup K (SeparableClosure K)
-        (AlgHom.fieldRange F.1.val)).toSubgroup ≤
+        (AlgHom.fieldRange F.val.val)).toSubgroup ≤
       (closedFixingSubgroup K (SeparableClosure K)
-        (AlgHom.fieldRange E.1.val)).toSubgroup ↔ E.1 ≤ F.1
+        (AlgHom.fieldRange E.val.val)).toSubgroup ↔ E.val ≤ F.val
     simp only [IntermediateField.fieldRange_val]
-    change F.1.fixingSubgroup ≤ E.1.fixingSubgroup ↔ E.1 ≤ F.1
+    change F.val.fixingSubgroup ≤ E.val.fixingSubgroup ↔ E.val ≤ F.val
     constructor
     · intro h
       have hf := IntermediateField.fixedField_le h
       simpa only [InfiniteGalois.fixedField_fixingSubgroup] using hf
     · intro h
-      exact E.1.fixingSubgroup_le h
+      exact E.val.fixingSubgroup_le h
 
 /-- The internal and public classifications use the identical subgroup carrier. -/
 def openFiniteIndexSubgroupMathlibOrderIso
@@ -129,7 +129,7 @@ theorem finiteAbelianFieldNormSubgroupOrderIso_apply
     [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K]
     (E : ClassFieldTheory.FiniteAbelianLocalExtension K) :
-    (OrderDual.ofDual (finiteAbelianFieldNormSubgroupOrderIso K E)).1.toSubgroup =
+    (OrderDual.ofDual (finiteAbelianFieldNormSubgroupOrderIso K E)).val.toSubgroup =
       E.normSubgroup := by
   change finiteAbelianNormSubgroup K
       (abstractExtensionOfFiniteAbelianField K E) = E.normSubgroup

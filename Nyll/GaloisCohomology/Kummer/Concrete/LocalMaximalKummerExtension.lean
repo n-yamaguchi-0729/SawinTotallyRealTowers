@@ -50,7 +50,7 @@ theorem maximalKummerRadicalExtension_finiteDimensional
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
     FiniteDimensional K
       (kummerRadicalExtension (K := K) (Omega := Omega) n
-        (maximalKummerSubgroup K n).1) := by
+        (maximalKummerSubgroup K n).val) := by
   have hfinite : Finite (RestrictedRadicalQuotient n (maximalKummerSubgroup K n)) :=
     finite_maximalRestrictedRadicalQuotient K n hnK
   exact kummerRadicalExtension_finiteDimensional_of_finite_quotient

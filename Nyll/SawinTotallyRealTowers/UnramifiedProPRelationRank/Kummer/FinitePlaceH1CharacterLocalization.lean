@@ -42,7 +42,8 @@ theorem finitePlaceDecompositionContinuousZModCharacter_pow_eq_one
     chi ^ p = 1 := by
   apply ContinuousMonoidHom.ext
   intro sigma
-  rw [ContinuousMonoidHom.pow_apply, ContinuousMonoidHom.one_toFun]
+  rw [pow_apply]
+  change (chi sigma) ^ p = 1
   apply Multiplicative.ofAdd.injective
   change p • (chi sigma).toAdd = 0
   rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]

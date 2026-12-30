@@ -51,12 +51,12 @@ identified with degree-zero Tate cohomology of the localized field units. -/
 noncomputable def localHerbrandH0EquivUnitsTateH0
     (vK : AbsoluteValue k ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK ell) :
-    let hK : Algebra k w.1.Completion :=
+    let hK : Algebra k w.val.Completion :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := k) w.1
-    let _ : SMul k w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := k) w.val
+    let _ : SMul k w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra k (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower k vK.Completion (LocalizedCompletion vK w) :=
@@ -67,12 +67,12 @@ noncomputable def localHerbrandH0EquivUnitsTateH0
     let _ : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    let _ : Fintype (absoluteValueDecompositionGroup k w.1) :=
+    let _ : Fintype (absoluteValueDecompositionGroup k w.val) :=
       Fintype.ofFinite _
-    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.1)
+    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
-    HerbrandH0 (absoluteValueDecompositionGroup k w.1)
+    HerbrandH0 (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ ≃*
       Multiplicative
         (tateCohomology
@@ -96,12 +96,12 @@ noncomputable def localHerbrandHMinusOneEquivUnitsTateHminusOne
     (σ : ell ≃ₐ[k] ell)
     (hgen : ∀ τ : ell ≃ₐ[k] ell,
       τ ∈ Subgroup.zpowers σ) :
-    let hK : Algebra k w.1.Completion :=
+    let hK : Algebra k w.val.Completion :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := k) w.1
-    let _ : SMul k w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := k) w.val
+    let _ : SMul k w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra k (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower k vK.Completion (LocalizedCompletion vK w) :=
@@ -112,16 +112,16 @@ noncomputable def localHerbrandHMinusOneEquivUnitsTateHminusOne
     let _ : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    let _ : Fintype (absoluteValueDecompositionGroup k w.1) :=
+    let _ : Fintype (absoluteValueDecompositionGroup k w.val) :=
       Fintype.ofFinite _
-    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.1)
+    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
     HerbrandHMinusOne
-        (absoluteValueDecompositionGroup k w.1)
+        (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ
         (subgroupGeneratorOfGenerator
-          (absoluteValueDecompositionGroup k w.1) σ hgen) ≃
+          (absoluteValueDecompositionGroup k w.val) σ hgen) ≃
       tateCohomology
         (Rep.ofAlgebraAutOnUnits vK.Completion
           (LocalizedCompletion vK w)) (-1) := by
@@ -131,7 +131,7 @@ noncomputable def localHerbrandHMinusOneEquivUnitsTateHminusOne
       vK hvK w
   let δ :=
     subgroupGeneratorOfGenerator
-      (absoluteValueDecompositionGroup k w.1) σ hgen
+      (absoluteValueDecompositionGroup k w.val) σ hgen
   let g :=
     localizedCompletionGaloisGenerator
       vK hvK w σ hgen
@@ -151,12 +151,12 @@ the norm quotient of the localized field extension. -/
 noncomputable def localHerbrandH0EquivNormQuotient
     (vK : AbsoluteValue k ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK ell) :
-    let hK : Algebra k w.1.Completion :=
+    let hK : Algebra k w.val.Completion :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := k) w.1
-    let _ : SMul k w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := k) w.val
+    let _ : SMul k w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let _ : Algebra k (LocalizedCompletion vK w) :=
       localizedCompletionGlobalAlgebra vK w
     let _ : IsScalarTower k vK.Completion (LocalizedCompletion vK w) :=
@@ -167,12 +167,12 @@ noncomputable def localHerbrandH0EquivNormQuotient
     let _ : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    let _ : Fintype (absoluteValueDecompositionGroup k w.1) :=
+    let _ : Fintype (absoluteValueDecompositionGroup k w.val) :=
       Fintype.ofFinite _
-    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.1)
+    let _ : MulDistribMulAction (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ :=
       decompositionGroupLocalUnitsAction vK hvK w
-    HerbrandH0 (absoluteValueDecompositionGroup k w.1)
+    HerbrandH0 (absoluteValueDecompositionGroup k w.val)
         (LocalizedCompletion vK w)ˣ ≃*
       NormQuotient vK.Completion
         (LocalizedCompletion vK w) := by

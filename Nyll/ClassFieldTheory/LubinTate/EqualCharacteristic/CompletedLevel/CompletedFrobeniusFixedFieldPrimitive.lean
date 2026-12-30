@@ -53,8 +53,8 @@ private theorem equalCharacteristicDirectTargetCompletedPrimitivePolynomial_eq
       (equalCharacteristicChangedPrimitivePolynomial F a n).map
         (algebraMap F.residueField⸨X⸩
           (equalCharacteristicCompletedUnramifiedField F.residueField)) := by
-  simp [equalCharacteristicChangedCompletedPrimitivePolynomial,
-    equalCharacteristicThetaSourceUnit]
+  simp only [equalCharacteristicChangedCompletedPrimitivePolynomial,
+    equalCharacteristicThetaSourceUnit, inv_inv]
 
 private theorem
     equalCharacteristicDirectThetaAtCompletedPrimitiveRoot_isRoot_targetCompleted

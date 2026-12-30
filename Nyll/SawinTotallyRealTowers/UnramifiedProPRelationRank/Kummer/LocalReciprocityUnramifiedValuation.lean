@@ -132,7 +132,7 @@ theorem localReciprocityH1PowerClassPairing_unramified_range :
       LinearMap.range (localPowerClassValuationDualEmbedding K (n : ℕ)) := by
   apply le_antisymm
   · rintro phi ⟨chi, rfl⟩
-    exact localReciprocityH1PowerClassPairing_mem_valuation_range K n chi.1 chi.property
+    exact localReciprocityH1PowerClassPairing_mem_valuation_range K n chi.val chi.property
   · obtain ⟨chi, hchi, hchi0⟩ := localStandardUnramifiedH1_exists_ne_zero K n
     obtain ⟨c, hc⟩ := localReciprocityH1PowerClassPairing_mem_valuation_range K n chi hchi
     have hc0 : c ≠ 0 := by

@@ -40,14 +40,14 @@ theorem finitePlaceLocalArtin_toAlgebraicLocalization
     (a : (v.adicCompletion F)ˣ) (z : L) :
     finitePlaceLocalArtinMonoidHom (K := F) (L := L) v w a
         (AbsoluteValue.toAlgebraicLocalization
-          (NumberField.HeightOneSpectrum.adicAbv F v) w.1 w.2 z) =
+          (NumberField.HeightOneSpectrum.adicAbv F v) w.val w.property z) =
       AbsoluteValue.toAlgebraicLocalization
-        (NumberField.HeightOneSpectrum.adicAbv F v) w.1 w.2
+        (NumberField.HeightOneSpectrum.adicAbv F v) w.val w.property
         (finitePlaceArtinMonoidHomOfExtension (K := F) (L := L) v w a z) := by
   let C := (NumberField.HeightOneSpectrum.adicAbv F v).Completion
   let E := LocalizedCompletion (NumberField.HeightOneSpectrum.adicAbv F v) w
   let _ : Algebra C E := finitePlaceLocalArtinLocalizedAlgebra v w
-  let eD : absoluteValueDecompositionGroup F w.1 ≃* Gal(E/C) :=
+  let eD : absoluteValueDecompositionGroup F w.val ≃* Gal(E/C) :=
     decompositionGroupEquivAlgebraicLocalizationAut
       (NumberField.HeightOneSpectrum.adicAbv F v) (RayClass.adicAbv_isNontrivial v) w
   let sigma := finitePlaceLocalArtinMonoidHom (K := F) (L := L) v w a
@@ -97,7 +97,7 @@ theorem finitePlaceAbsoluteArtin_lift_action
     finitePlaceLocalArtinIsAbelianGalois v w (inferInstance : FiniteDimensional F L)
   let j : E →ₐ[C] AlgebraicClosure C :=
     absoluteValueExtension_localizationEmbeddingOfPullback vF hv w i rfl
-  let localize := AbsoluteValue.toAlgebraicLocalization vF w.1 w.2
+  let localize := AbsoluteValue.toAlgebraicLocalization vF w.val w.property
   have hj (x : L) : j (localize x) = i x :=
     absoluteValueExtension_localizationEmbeddingOfPullback_toLocalization
       vF hv w i rfl x

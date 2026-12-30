@@ -67,19 +67,20 @@ def conjugateFixedElement [ContinuousMul G]
     (A : Rep.{v} ℤ G) (K : ClosedSubgroup G) (σ : G)
     (a : ambientFixedAddSubgroup A K) :
     ambientFixedAddSubgroup A (conjugateClosedSubgroup K σ) := by
-  refine ⟨A.ρ σ⁻¹ a.1, ?_⟩
+  refine ⟨A.ρ σ⁻¹ a.val, ?_⟩
   intro x
-  let k : K.toSubgroup := ⟨σ * x.1 * σ⁻¹,
-    (conjugateClosedSubgroup_mem K σ x.1).mp x.2⟩
+  let k : K.toSubgroup := ⟨σ * x.val * σ⁻¹,
+    (conjugateClosedSubgroup_mem K σ x.val).mp x.property⟩
   calc
-    A.ρ x.1 (A.ρ σ⁻¹ a.1) = A.ρ (x.1 * σ⁻¹) a.1 := by
+    A.ρ x.val (A.ρ σ⁻¹ a.val) = A.ρ (x.val * σ⁻¹) a.val := by
       rw [map_mul]
       rfl
-    _ = A.ρ (σ⁻¹ * k.1) a.1 := by simp [k, mul_assoc]
-    _ = A.ρ σ⁻¹ (A.ρ k.1 a.1) := by
+    _ = A.ρ (σ⁻¹ * k.val) a.val := by simp only [map_mul, mul_apply_eq_comp, mul_assoc,
+        inv_mul_cancel_left, k]
+    _ = A.ρ σ⁻¹ (A.ρ k.val a.val) := by
       rw [map_mul]
       rfl
-    _ = A.ρ σ⁻¹ a.1 := by rw [a.2 k]
+    _ = A.ρ σ⁻¹ a.val := by rw [a.property k]
 
 /--
 Establishes the identity `((conjugateFixedElement A K σ a : ambientFixedAddSubgroup A
@@ -91,7 +92,7 @@ theorem conjugateFixedElement_coe [ContinuousMul G]
     (a : ambientFixedAddSubgroup A K) :
     ((conjugateFixedElement A K σ a :
       ambientFixedAddSubgroup A (conjugateClosedSubgroup K σ)) : A.V) =
-      A.ρ σ⁻¹ a.1 :=
+      A.ρ σ⁻¹ a.val :=
   rfl
 
 /-- Conjugation as an equivalence of the absolute Galois subgroup carrier. -/
@@ -99,23 +100,23 @@ def absoluteConjugationEquiv {G : Type*} [Group G] [TopologicalSpace G]
     (σ : G) :
     (baseField G).toSubgroup ≃
       (baseField G).toSubgroup where
-  toFun x := ⟨σ * x.1 * σ⁻¹, trivial⟩
-  invFun x := ⟨σ⁻¹ * x.1 * σ, trivial⟩
+  toFun x := ⟨σ * x.val * σ⁻¹, trivial⟩
+  invFun x := ⟨σ⁻¹ * x.val * σ, trivial⟩
   left_inv x := by
     apply Subtype.ext
-    change σ⁻¹ * (σ * x.1 * σ⁻¹) * σ = x.1
-    rw [mul_assoc σ x.1 σ⁻¹, inv_mul_cancel_left, inv_mul_cancel_right]
+    change σ⁻¹ * (σ * x.val * σ⁻¹) * σ = x.val
+    rw [mul_assoc σ x.val σ⁻¹, inv_mul_cancel_left, inv_mul_cancel_right]
   right_inv x := by
     apply Subtype.ext
-    change σ * (σ⁻¹ * x.1 * σ) * σ⁻¹ = x.1
-    rw [mul_assoc σ⁻¹ x.1 σ, mul_inv_cancel_left, mul_inv_cancel_right]
+    change σ * (σ⁻¹ * x.val * σ) * σ⁻¹ = x.val
+    rw [mul_assoc σ⁻¹ x.val σ, mul_inv_cancel_left, mul_inv_cancel_right]
 
 /-- Membership in an extension of the absolute base field is membership in its subgroup. -/
 theorem mem_absoluteExtension {G : Type*} [Group G] [TopologicalSpace G]
     (K : ClosedSubgroup G)
     (x : (baseField G).toSubgroup) :
     x ∈ extensionSubgroup (baseField G) K
-        (le_baseField K) ↔ x.1 ∈ K :=
+        (le_baseField K) ↔ x.val ∈ K :=
   Iff.rfl
 
 /-- Conjugation identifies the absolute coset spaces for `K^σ` and `K`. -/
@@ -134,8 +135,8 @@ noncomputable def absoluteConjugateCosetEquiv
     rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply,
       mem_absoluteExtension, mem_absoluteExtension,
       conjugateClosedSubgroup_mem]
-    change σ * (x.1⁻¹ * y.1) * σ⁻¹ ∈ K.toSubgroup ↔
-      (σ * x.1 * σ⁻¹)⁻¹ * (σ * y.1 * σ⁻¹) ∈ K.toSubgroup
+    change σ * (x.val⁻¹ * y.val) * σ⁻¹ ∈ K.toSubgroup ↔
+      (σ * x.val * σ⁻¹)⁻¹ * (σ * y.val * σ⁻¹) ∈ K.toSubgroup
     simp only [mul_inv_rev, inv_inv, mul_assoc, inv_mul_cancel_left])
 
 /--
@@ -166,16 +167,16 @@ private theorem relativeCosetAction_absoluteConjugate [ContinuousMul G]
         (relativeCosetAction A (baseField G) K
           (le_baseField K) a
           (absoluteConjugateCosetEquiv K σ q)) := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro x
   rw [relativeCosetAction_mk, absoluteConjugateCosetEquiv_mk,
     relativeCosetAction_mk, conjugateFixedElement_coe]
   calc
-    A.ρ x.1 (A.ρ σ⁻¹ a.1) = A.ρ (x.1 * σ⁻¹) a.1 := by
+    A.ρ x.val (A.ρ σ⁻¹ a.val) = A.ρ (x.val * σ⁻¹) a.val := by
       rw [map_mul]
       rfl
-    _ = A.ρ (σ⁻¹ * (σ * x.1 * σ⁻¹)) a.1 := by simp only [mul_assoc, inv_mul_cancel_left]
-    _ = A.ρ σ⁻¹ (A.ρ (σ * x.1 * σ⁻¹) a.1) := by
+    _ = A.ρ (σ⁻¹ * (σ * x.val * σ⁻¹)) a.val := by simp only [mul_assoc, inv_mul_cancel_left]
+    _ = A.ρ σ⁻¹ (A.ρ (σ * x.val * σ⁻¹) a.val) := by
       rw [map_mul]
       rfl
 
@@ -262,19 +263,21 @@ def normalExtensionAction
     (hnormal : (extensionSubgroup K L hLK).Normal)
     (k : K.toSubgroup) (a : ambientFixedAddSubgroup A L) :
     ambientFixedAddSubgroup A L := by
-  refine ⟨A.ρ k.1 a.1, ?_⟩
+  refine ⟨A.ρ k.val a.val, ?_⟩
   intro l
   let lK : K.toSubgroup := Subgroup.inclusion hLK l
   have hc : k⁻¹ * lK * k ∈ extensionSubgroup K L hLK :=
-    by simpa using hnormal.conj_mem lK l.2 k⁻¹
-  let l' : L.toSubgroup := ⟨(k⁻¹ * lK * k).1, hc⟩
+    by simpa using hnormal.conj_mem lK l.property k⁻¹
+  let l' : L.toSubgroup := ⟨(k⁻¹ * lK * k).val, hc⟩
   have hl'val : (l' : G) = (k⁻¹ * lK * k : K.toSubgroup) :=
     rfl
   calc
-    A.ρ l.1 (A.ρ k.1 a.1) = A.ρ (l.1 * k.1) a.1 := by rw [map_mul]; rfl
-    _ = A.ρ (k.1 * l'.1) a.1 := by rw [hl'val]; simp [lK, mul_assoc]
-    _ = A.ρ k.1 (A.ρ l'.1 a.1) := by rw [map_mul]; rfl
-    _ = A.ρ k.1 a.1 := by rw [a.2 l']
+    A.ρ l.val (A.ρ k.val a.val) = A.ρ (l.val * k.val) a.val := by rw [map_mul]; rfl
+    _ = A.ρ (k.val * l'.val) a.val := by rw [hl'val]; simp only [map_mul, mul_apply_eq_comp,
+        mul_assoc, Subgroup.coe_mul, InvMemClass.coe_inv, Subgroup.coe_inclusion,
+        mul_inv_cancel_left, lK]
+    _ = A.ρ k.val (A.ρ l'.val a.val) := by rw [map_mul]; rfl
+    _ = A.ρ k.val a.val := by rw [a.property l']
 
 /--
 Establishes the identity `((normalExtensionAction A K L hLK hnormal k a : ambientFixedAddSubgroup
@@ -287,7 +290,7 @@ theorem normalExtensionAction_coe
     (hnormal : (extensionSubgroup K L hLK).Normal)
     (k : K.toSubgroup) (a : ambientFixedAddSubgroup A L) :
     ((normalExtensionAction A K L hLK hnormal k a : ambientFixedAddSubgroup A L) : A.V) =
-      A.ρ k.1 a.1 :=
+      A.ρ k.val a.val :=
   rfl
 
 /-- For a finite Galois abstract extension, the relative norm is invariant under
@@ -309,12 +312,12 @@ theorem relativeNorm_normalExtensionAction
       relativeCosetAction A K L hLK (normalExtensionAction A K L hLK hnormal k a) q =
         relativeCosetAction A K L hLK a (e q) := by
     intro q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro x
     simp only [relativeCosetAction_mk, normalExtensionAction_coe]
     have he : e (QuotientGroup.mk x) = QuotientGroup.mk (x * k) := rfl
     rw [he, relativeCosetAction_mk]
-    change A.ρ x.1 (A.ρ k.1 a.1) = A.ρ (x.1 * k.1) a.1
+    change A.ρ x.val (A.ρ k.val a.val) = A.ρ (x.val * k.val) a.val
     rw [map_mul]
     rfl
   simp only [relativeNorm_apply_coe, relativeNormValue]
@@ -364,15 +367,15 @@ private theorem relativeCosetAction_towerProductEquiv
     (r : L.toSubgroup ⧸ extensionSubgroup L M hML) :
     relativeCosetAction A K M (hML.trans hLK) a
         ((Subgroup.quotientTowerEquiv hML hLK).symm (q, r)) =
-      A.ρ (Quotient.out q).1 (relativeCosetAction A L M hML a r) := by
-  refine Quotient.inductionOn' r ?_
+      A.ρ (Quotient.out q).val (relativeCosetAction A L M hML a r) := by
+  refine Quotient.inductionOn r ?_
   intro x
   have he : (Subgroup.quotientTowerEquiv hML hLK).symm
       (q, QuotientGroup.mk x) =
       QuotientGroup.mk (Quotient.out q * Subgroup.inclusion hLK x) := rfl
   rw [he, relativeCosetAction_mk, relativeCosetAction_mk]
-  change A.ρ ((Quotient.out q).1 * x.1) a.1 =
-    A.ρ (Quotient.out q).1 (A.ρ x.1 a.1)
+  change A.ρ ((Quotient.out q).val * x.val) a.val =
+    A.ρ (Quotient.out q).val (A.ρ x.val a.val)
   rw [map_mul]
   rfl
 
@@ -401,7 +404,7 @@ private theorem finiteTowerNormTransApplyAux
     Subsingleton.elim _ _
   have houter : ∀ q : K.toSubgroup ⧸ extensionSubgroup K L hLK,
       relativeCosetAction A K L hLK (relativeNorm A L M hML a) q =
-        A.ρ (Quotient.out q).1 (relativeNormValue A L M hML a) := by
+        A.ρ (Quotient.out q).val (relativeNormValue A L M hML a) := by
     intro q
     calc
       relativeCosetAction A K L hLK (relativeNorm A L M hML a) q =
@@ -410,11 +413,11 @@ private theorem finiteTowerNormTransApplyAux
               exact congrArg
                 (relativeCosetAction A K L hLK (relativeNorm A L M hML a))
                 (Quotient.out_eq' q).symm
-      _ = A.ρ (Quotient.out q).1
+      _ = A.ρ (Quotient.out q).val
           ((relativeNorm A L M hML a : ambientFixedAddSubgroup A L) : A.V) :=
         relativeCosetAction_mk A K L hLK (relativeNorm A L M hML a)
           (Quotient.out q)
-      _ = A.ρ (Quotient.out q).1 (relativeNormValue A L M hML a) := by
+      _ = A.ρ (Quotient.out q).val (relativeNormValue A L M hML a) := by
         rw [relativeNorm_apply_coe]
   simp only [relativeNorm_apply_coe, relativeNormValue]
   rw [htotalFintype]
@@ -424,12 +427,12 @@ private theorem finiteTowerNormTransApplyAux
   rw [← Fintype.sum_prod_type (f := fun p :
     (K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
       (L.toSubgroup ⧸ extensionSubgroup L M hML) ↦
-        A.ρ (Quotient.out p.1).1
+        A.ρ (Quotient.out p.1).val
           (relativeCosetAction A L M hML a p.2))]
   calc
     ∑ p : (K.toSubgroup ⧸ extensionSubgroup K L hLK) ×
         (L.toSubgroup ⧸ extensionSubgroup L M hML),
-        A.ρ (Quotient.out p.1).1 (relativeCosetAction A L M hML a p.2) =
+        A.ρ (Quotient.out p.1).val (relativeCosetAction A L M hML a p.2) =
       ∑ p, relativeCosetAction A K M (hML.trans hLK) a
         ((Subgroup.quotientTowerEquiv hML hLK).symm p) := by
           apply Fintype.sum_congr

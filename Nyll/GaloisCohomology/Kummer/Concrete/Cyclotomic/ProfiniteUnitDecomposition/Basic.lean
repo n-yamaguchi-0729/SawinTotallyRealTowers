@@ -36,8 +36,8 @@ namespace ProfiniteUnitDecomposition.Internal
 
 /-- The prime certificate shared by every compiled stage of the profinite
 unit decomposition. -/
-instance primeFact (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+instance primeFact (p : Nat.Primes) : Fact p.val.Prime :=
+  ⟨p.property⟩
 
 end ProfiniteUnitDecomposition.Internal
 
@@ -95,6 +95,6 @@ noncomputable def continuousPiMultiplicative
 
 /-- The product of all finite factors in the local unit decompositions. -/
 noncomputable abbrev CyclotomicFinitePart :=
-  (p : Nat.Primes) → padicUnitFiniteFactor p.1
+  (p : Nat.Primes) → padicUnitFiniteFactor p.val
 
 end KummerTheory

@@ -105,7 +105,7 @@ theorem standardLubinTateCanonicalUniformizerPrincipalSubgroup_index
   have hinv :
       LocalFieldTheory.uniformizerPrincipalSubgroup K pi 1 (n + 1) =
         LocalFieldTheory.uniformizerPrincipalSubgroup K pi⁻¹ 1 (n + 1) := by
-    simp [LocalFieldTheory.uniformizerPrincipalSubgroup, Subgroup.zpowers_inv]
+    simp only [uniformizerPrincipalSubgroup, pow_one, Subgroup.zpowers_inv]
   rw [hinv, Subgroup.index_eq_card]
   calc
     Nat.card

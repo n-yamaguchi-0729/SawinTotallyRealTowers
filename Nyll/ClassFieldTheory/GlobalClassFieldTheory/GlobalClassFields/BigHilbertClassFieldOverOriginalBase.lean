@@ -44,8 +44,8 @@ noncomputable instance bigHilbertClassFieldBaseAlgebraOverOriginal :
 algebras over the original number field. -/
 noncomputable def bigHilbertClassFieldBaseEquivOverOriginal :
     K ≃ₐ[K] bigHilbertClassFieldBase K :=
-  AlgEquiv.ofRingEquiv
-    (f :=
+  AlgEquiv.ofCommutes
+    (e :=
       (bigHilbertClassFieldBaseEquiv (K := K)).toRingEquiv)
     (fun _ => rfl)
 

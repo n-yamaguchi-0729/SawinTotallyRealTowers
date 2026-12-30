@@ -51,9 +51,11 @@ coefficient. -/
 theorem standardLubinTatePolynomial_derivative_eval_zero
     (F : LocalField.{u, v} K) (π : F.valuationSubring) :
     (standardLubinTatePolynomial F π).derivative.eval 0 = π := by
-  simp [standardLubinTatePolynomial, Polynomial.derivative_pow,
-    Nat.sub_ne_zero_of_lt
-      (Finite.one_lt_card : 1 < Nat.card F.residueField)]
+  have hq : 1 ≠ Nat.card F.residueField := ne_of_lt Finite.one_lt_card
+  simp only [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative,
+    Nat.cast_zero, zero_add, mul_one]
+  rw [standardLubinTatePolynomial, Polynomial.coeff_add, Polynomial.coeff_X_pow,
+    ite_eq_right hq, zero_add, Polynomial.coeff_C_mul_X, ite_eq_left rfl]
 
 /-- The derivative at zero of the `n`-fold standard iterate is `π ^ n`. -/
 @[simp]
@@ -63,7 +65,8 @@ theorem standardLubinTatePolynomialIterate_derivative_eval_zero
       π ^ n := by
   induction n with
   | zero =>
-      simp [standardLubinTatePolynomialIterate]
+      simp only [standardLubinTatePolynomialIterate, Function.iterate_zero, id_eq,
+        Polynomial.derivative_X, Polynomial.eval_one, pow_zero]
   | succ n ih =>
       rw [standardLubinTatePolynomialIterate_succ,
         Polynomial.derivative_comp, Polynomial.eval_mul, ih,
@@ -88,8 +91,8 @@ theorem standardLubinTatePrimitivePolynomialOverField_formula
           (algebraMap F.valuationSubring K) ^
         (Nat.card F.residueField - 1) +
       Polynomial.C (π : K) := by
-  simp [standardLubinTatePrimitivePolynomialOverField,
-    standardLubinTatePrimitivePolynomial]
+  simp only [standardLubinTatePrimitivePolynomialOverField, standardLubinTatePrimitivePolynomial,
+    Polynomial.map_add, Polynomial.map_pow, Polynomial.map_C, ValuationSubring.algebraMap_apply]
 
 /-- The field-valued primitive polynomial is monic. -/
 theorem standardLubinTatePrimitivePolynomialOverField_monic

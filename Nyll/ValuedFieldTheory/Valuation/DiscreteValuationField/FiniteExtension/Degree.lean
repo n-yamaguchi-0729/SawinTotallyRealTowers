@@ -94,7 +94,7 @@ def integralClosureValuationSubringIntegerMapOfMemOrInv
   toFun a :=
     ⟨algebraMap K L (a : K),
       (integralClosureValuationSubringOfMemOrInv_pullback
-        (L := L) base.valuation hval (a : K)).2 a.2⟩
+        (L := L) base.valuation hval (a : K)).2 a.property⟩
   map_zero' := Subtype.ext (map_zero (algebraMap K L))
   map_one' := Subtype.ext (map_one (algebraMap K L))
   map_add' := fun a b => Subtype.ext (map_add (algebraMap K L) (a : K) (b : K))
@@ -290,7 +290,7 @@ theorem ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_hasExtension
     [base.valuation.HasExtension target.valuation]
     [Module.Finite base.valuationSubring target.valuationSubring]
     [IsScalarTower base.valuationSubring target.valuationSubring L] :
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring = Module.finrank K L := by
   exact (isDefectless_of_moduleFinite base.toDVF target.toDVF).symm
 
@@ -303,7 +303,7 @@ theorem ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_isIntegralClosure
     [Algebra.IsSeparable K L]
     [IsScalarTower base.valuationSubring target.valuationSubring L]
     [IsIntegralClosure target.valuationSubring base.valuationSubring L] :
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring = Module.finrank K L := by
   let : Module.Finite base.valuationSubring target.valuationSubring :=
     moduleFinite_target_valuationSubring_of_isIntegralClosure
@@ -598,7 +598,7 @@ ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_integralClosure_mem_or_inv_of
           target.valuation.valuationSubring
           (integralClosureValuationSubringOfMemOrInv_le_valuationSubring_of_hasExtension
             (L := L) base.valuation target.valuation hval))) :
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring = Module.finrank K L := by
   let : IsIntegralClosure target.valuationSubring base.valuationSubring L :=
     target_valuationSubring_isIntegralClosure_of_integralClosure_mem_or_inv_of_local_inclusion
@@ -626,7 +626,7 @@ theorem IntegralClosureMemOrInv.ideal_degree_eq_finrank_of_center_eq_maximalIdea
           IsLocalRing.maximalIdeal
             (integralClosureValuationSubringOfMemOrInv
               (L := L) base.valuation hval)) :
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring = Module.finrank K L := by
   let : IsIntegralClosure target.valuationSubring base.valuationSubring L := (
 target_valuationSubring_isIntegralClosure_of_integralClosure_mem_or_inv_of_center_eq_maximalIdeal
@@ -653,7 +653,7 @@ ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_integralClosure_mem_or_inv_of
         integralClosureValuationSubringOfMemOrInv_le_valuationSubring_of_hasExtension
           (L := L) base.valuation target.valuation hval
       (B.inclusion target.valuation.valuationSubring htarget_le).IsIntegral) :
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring = Module.finrank K L := by
   let : IsIntegralClosure target.valuationSubring base.valuationSubring L :=
     target_valuationSubring_isIntegralClosure_of_integralClosure_mem_or_inv_of_integral_inclusion
@@ -683,7 +683,7 @@ ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_integralClosure_mem_or_inv_of
         B.inclusion target.valuation.valuationSubring htarget_le x ∈
             IsLocalRing.maximalIdeal target.valuation.valuationSubring ↔
           x ∈ IsLocalRing.maximalIdeal B) :
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring = Module.finrank K L := by
   let : IsIntegralClosure target.valuationSubring base.valuationSubring L :=
     target_valuationSubring_isIntegralClosure_of_integralClosure_mem_or_inv_of_center_mem_iff
@@ -700,7 +700,7 @@ theorem isDefectless_of_isIntegralClosure
     [IsIntegralClosure target.valuationSubring base.valuationSubring L] :
     ValuedExtension.IsDefectless base.toDVF target.toDVF := by
   change Module.finrank K L =
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring
   exact (ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_isIntegralClosure
     (K := K) (L := L) base target).symm
@@ -761,9 +761,8 @@ theorem ramificationIndex_ne_zero
     (ValuedExtension.ramificationIndex base.toDVF target.toDVF) ≠ 0 := by
   let : target.maximalIdeal.LiesOver base.maximalIdeal :=
     (maximalIdeal_liesOver base target)
-  simpa [ramificationIndex] using
-    (Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver
-      target.maximalIdeal base.maximalIdeal_ne_bot)
+  exact (Ideal.ramificationIdx_pos_of_isDedekindDomain' target.maximalIdeal
+    base.maximalIdeal_ne_bot).ne'
 
 omit [FiniteDimensional K L] in
 /-- The actual local-Dedekind fundamental identity for the chosen valuation
@@ -905,7 +904,7 @@ omit [FiniteDimensional K L] in
 theorem ideal_ramificationIdx_mul_inertiaDeg_eq_finrank
     [Module.Finite base.valuationSubring target.valuationSubring]
     [IsScalarTower base.valuationSubring target.valuationSubring L] :
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring = Module.finrank K L :=
   ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_hasExtension
     (K := K) (L := L) base target

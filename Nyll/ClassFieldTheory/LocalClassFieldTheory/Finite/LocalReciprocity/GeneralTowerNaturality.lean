@@ -117,11 +117,11 @@ private theorem towerRestrict_abstractQuotient_mk
         (AlgEquiv.restrictNormal_commutes
           (finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding
             K L iL (QuotientGroup.mk sigma)) E x)
-    _ = sigma.1 (iL (algebraMap E L x)) := by
+    _ = sigma.val (iL (algebraMap E L x)) := by
       exact
         finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding_mk_apply
           K L iL sigma (algebraMap E L x)
-    _ = sigma.1 (iE x) := rfl
+    _ = sigma.val (iE x) := rfl
     _ = iE
         ((finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding
           K E iE
@@ -229,7 +229,7 @@ theorem concreteNormResidueSymbol_restrict_tower
       · intro _
         trivial
       · intro _
-        exact sigma.2
+        exact sigma.property
     rw [htop]
     infer_instance
   let T : FiniteAbstractFieldExtension (intrinsicAbsoluteGalois K) := {
@@ -411,7 +411,7 @@ theorem restrictNormalHom_eq_autCongr
         sigma (e.symm x) := by
       exact AlgEquiv.restrictNormal_commutes sigma M x
     _ = e.symm ((AlgEquiv.autCongr e sigma) x) := by
-      simp [AlgEquiv.autCongr_apply]
+      simp only [AlgEquiv.autCongr_apply, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply]
 
 /-- The finite Artin map is transported by the actual conjugation of
 automorphisms for any (K)-algebra equivalence of finite Galois extensions. -/

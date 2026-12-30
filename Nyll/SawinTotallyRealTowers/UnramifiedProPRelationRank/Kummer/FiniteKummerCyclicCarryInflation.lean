@@ -78,7 +78,7 @@ theorem mapCocycles₂_finiteCyclicCarryTwoCocycle
     (g : G) (hg : ∀ x : G, x ∈ Subgroup.zpowers g)
     (a : FiniteCyclicCarryCoefficient A g)
     (b : B) (hb : ∀ x : Q, B.ρ x b = b)
-    (hab : f.hom a.1 = b) :
+    (hab : f.hom a.val = b) :
     groupCohomology.mapCocycles₂ q f
         (finiteCyclicCarryTwoCocycle A g hg a) =
       inflatedFiniteCyclicCarryTwoCocycleOfRep B q g hg b hb := by
@@ -86,7 +86,7 @@ theorem mapCocycles₂_finiteCyclicCarryTwoCocycle
   funext xy
   rcases xy with ⟨x, y⟩
   change
-    f.hom (finiteCyclicCarry g hg (q x) (q y) • a.1) =
+    f.hom (finiteCyclicCarry g hg (q x) (q y) • a.val) =
       finiteCyclicCarry g hg (q x) (q y) • b
   rw [map_nsmul, hab]
 
@@ -99,13 +99,13 @@ theorem finiteCyclicCarryCoefficient_map_fixed
     (g : G) (hg : ∀ x : G, x ∈ Subgroup.zpowers g)
     (a : FiniteCyclicCarryCoefficient A g)
     (x : Q) :
-    B.ρ x (f.hom a.1) = f.hom a.1 := by
-  have hagzero := a.2
-  change A.ρ g a.1 - a.1 = 0 at hagzero
-  have hag : A.ρ g a.1 = a.1 := sub_eq_zero.mp hagzero
-  have ha : a.1 ∈ A.ρ.invariants :=
+    B.ρ x (f.hom a.val) = f.hom a.val := by
+  have hagzero := a.property
+  change A.ρ g a.val - a.val = 0 at hagzero
+  have hag : A.ρ g a.val = a.val := sub_eq_zero.mp hagzero
+  have ha : a.val ∈ A.ρ.invariants :=
     (Representation.mem_invariants_iff_of_forall_mem_zpowers
-      A.ρ g hg a.1).2 hag
+      A.ρ g hg a.val).2 hag
   rw [← Rep.hom_comm_apply f x]
   exact congrArg f.hom (ha (q x))
 
@@ -117,7 +117,7 @@ theorem map_H2pi_finiteCyclicCarryTwoCocycle
     (g : G) (hg : ∀ x : G, x ∈ Subgroup.zpowers g)
     (a : FiniteCyclicCarryCoefficient A g)
     (b : B) (hb : ∀ x : Q, B.ρ x b = b)
-    (hab : f.hom a.1 = b) :
+    (hab : f.hom a.val = b) :
     groupCohomology.map q f 2
         (groupCohomology.H2π A (finiteCyclicCarryTwoCocycle A g hg a)) =
       groupCohomology.H2π B
@@ -166,7 +166,7 @@ theorem map_H2pi_finiteCyclicCarryTwoCocycle_units
     (b : Rep.ofAlgebraAutOnUnits K M)
     (hb : ∀ x : Gal(M / K),
       (Rep.ofAlgebraAutOnUnits K M).ρ x b = b)
-    (hab : f.hom a.1 = b) :
+    (hab : f.hom a.val = b) :
     groupCohomology.map q f 2
         (groupCohomology.H2π A (finiteCyclicCarryTwoCocycle A g hg a)) =
       groupCohomology.H2π (Rep.ofAlgebraAutOnUnits K M)

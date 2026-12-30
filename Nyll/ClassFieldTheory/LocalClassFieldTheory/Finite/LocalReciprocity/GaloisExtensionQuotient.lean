@@ -100,9 +100,9 @@ theorem baseFixingToAmbientQuotient_ker
   rw [extensionSubgroup_base_eq_subgroupOf]
   ext x
   change
-    (QuotientGroup.mk' (closedFixingSubgroup K Ω E).toSubgroup x.1 = 1) ↔
-      x.1 ∈ (closedFixingSubgroup K Ω E).toSubgroup
-  exact QuotientGroup.eq_one_iff x.1
+    (QuotientGroup.mk' (closedFixingSubgroup K Ω E).toSubgroup x.val = 1) ↔
+      x.val ∈ (closedFixingSubgroup K Ω E).toSubgroup
+  exact QuotientGroup.eq_one_iff x.val
 
 /-- The base fixing group is the whole ambient Galois group, hence its map to
 the ambient quotient is onto. -/
@@ -110,7 +110,7 @@ theorem baseFixingToAmbientQuotient_surjective
     (E : IntermediateField K Ω) [IsGalois K E] :
     Function.Surjective (baseFixingToAmbientQuotient K Ω E) := by
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   have hσ :
       σ ∈ (closedFixingSubgroup K Ω
@@ -142,7 +142,7 @@ theorem baseFixingExtensionQuotientEquivAmbient_mk
     (σ : (closedFixingSubgroup K Ω
       (⊥ : IntermediateField K Ω)).toSubgroup) :
     baseFixingExtensionQuotientEquivAmbient K Ω E (QuotientGroup.mk σ) =
-      QuotientGroup.mk σ.1 :=
+      QuotientGroup.mk σ.val :=
   rfl
 
 /-- The exact quotient group appearing in the abstract class-formation framework for the normal

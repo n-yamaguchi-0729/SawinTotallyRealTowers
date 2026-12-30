@@ -430,7 +430,7 @@ noncomputable def zmodAddEquivOfGenerator {A : Type*} [AddGroup A]
   · rw [ZMod.lift_injective]
     intro m hm
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-    rw [show f.1 m = (m : ℤ) • g by rfl] at hm
+    rw [show f.val m = (m : ℤ) • g by rfl] at hm
     rw [← horder]
     exact (addOrderOf_dvd_iff_zsmul_eq_zero (x := g)).mpr hm
   · intro x

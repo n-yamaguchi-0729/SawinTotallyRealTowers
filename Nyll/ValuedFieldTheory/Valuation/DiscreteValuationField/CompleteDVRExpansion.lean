@@ -102,7 +102,7 @@ theorem exists_remainder_step
       r = R.repr (F.residueMap r) + π * b := by
   have hres :
       F.residueMap (r - R.repr (F.residueMap r)) = 0 := by
-    simp [map_sub, R.residue_repr]
+    simp only [map_sub, R.residue_repr, sub_self]
   have hmem :
       r - R.repr (F.residueMap r) ∈ F.maximalIdeal :=
     (F.residue_eq_zero_iff _).1 hres
@@ -190,7 +190,7 @@ theorem coeff_remainder_unique
       _ = R.repr (F.residueMap (c n)) := by rw [ha, R.residue_repr]
       _ = R.repr (F.residueMap (b n)) := by rw [hres_eq]
       _ = coeff F R π hπ u n := by
-          simp [coeff, hb]
+          simp only [hb, coeff]
   have next_remainder_eq_of :
       ∀ n : ℕ,
         b n = remainder F R π hπ u n →
@@ -213,7 +213,7 @@ theorem coeff_remainder_unique
   induction n with
   | zero =>
       have hb : b 0 = remainder F R π hπ u 0 := by
-        simp [remainder, hb0]
+        simp only [hb0, remainder]
       exact ⟨hb, coeff_eq_of_remainder_eq 0 hb⟩
   | succ n ih =>
       have hb_succ : b (n + 1) = remainder F R π hπ u (n + 1) :=
@@ -237,7 +237,7 @@ theorem exists_laurent_unit
         (Valuation.Uniformizer.mk π hπ) with ⟨n, u, hu⟩
     let u0 : F.valuationSubring := u.val
     have hu0 : IsUnit u0 := by
-      simp [u0]
+      simp only [Units.isUnit, u0]
     have hcoe_pow :
         ((π ^ n : F.valuationSubring) : K) = (π : K) ^ n := by
       exact map_pow F.valuation.integer.subtype π n
@@ -258,7 +258,7 @@ theorem exists_laurent_unit
         (Valuation.Uniformizer.mk π hπ) with ⟨n, u, hu⟩
     let u0 : F.valuationSubring := (u⁻¹).val
     have hu0 : IsUnit u0 := by
-      simp [u0]
+      simp only [Units.isUnit, u0]
     have hcoe_pow :
         ((π ^ n : F.valuationSubring) : K) = (π : K) ^ n := by
       exact map_pow F.valuation.integer.subtype π n
@@ -355,7 +355,7 @@ theorem partialSum_add_remainder
         π ^ n * remainder F R π hπ u n := by
   induction n with
   | zero =>
-      simp [partialSum, remainder]
+      simp only [partialSum, pow_zero, remainder, one_mul, zero_add]
   | succ n ih =>
       calc
         u =
@@ -447,7 +447,7 @@ theorem partialSum_tendsto_adic
       simpa [ps, sub_eq_add_neg] using
         (F.maximalIdeal ^ n).neg_mem hcongr
     exact Ideal.pow_le_pow_right hn hneg
-  · simp [ps, sub_eq_add_neg]
+  · simp only [sub_eq_add_neg, add_neg_cancel_comm_assoc, ps]
 
 /-- The residue of each coefficient is the residue of the corresponding
 remainder. -/
@@ -457,7 +457,7 @@ theorem residue_coeff
     (u : F.valuationSubring) (n : ℕ) :
       F.residueMap (coeff F R π hπ u n) =
       F.residueMap (remainder F R π hπ u n) := by
-  simp [coeff, R.residue_repr]
+  simp only [coeff, R.residue_repr]
 
 /-- The first digit of a unit is nonzero. -/
 theorem coeff_zero_ne_zero_of_isUnit

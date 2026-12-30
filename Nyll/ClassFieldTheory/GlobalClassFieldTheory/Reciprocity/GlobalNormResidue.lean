@@ -407,8 +407,7 @@ theorem globalNormResidueMonoidHom_eq_one_iff
         QuotientGroup.mk'
             (_root_.ideleClassNorm K L).range c =
           1 := by
-      apply e.injective
-      exact h.trans (map_one e).symm
+      exact (_root_.map_eq_one_iff e e.injective).mp h
     exact (QuotientGroup.eq_one_iff c).1 hq
   · intro hc
     have hq :

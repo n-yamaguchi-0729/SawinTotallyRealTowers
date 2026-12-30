@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -113,8 +113,8 @@ def coefficientRingInvariantsNatIso :
         ((invariantsFunctor S G).obj A)).isModule)
       (m₂ := ((invariantsFunctor R G).obj
         ((coefficientRingEquivalence e G).functor.obj A)).isModule)
-      { toFun := fun x => ⟨x.1, x.2⟩
-        invFun := fun x => ⟨x.1, x.2⟩
+      { toFun := fun x => ⟨x.val, x.property⟩
+        invFun := fun x => ⟨x.val, x.property⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl
         map_add' := fun _ _ => rfl

@@ -34,7 +34,7 @@ variable {Q : Type*} [Group Q] [TopologicalSpace Q] [DiscreteTopology Q]
 def absoluteDiscreteKernelOpenNormal (s : Field.absoluteGaloisGroup F →ₜ* Q) :
     OpenNormalSubgroup Gal(AlgebraicClosure F/F) := by
   let a : Gal(AlgebraicClosure F/F) →ₜ* Q :=
-    s.comp (absoluteGaloisGroupContinuousMulEquiv F).symm
+    s.comp (absoluteGaloisGroupContinuousMulEquiv F).symm.toContinuousMonoidHom
   exact
     { toOpenSubgroup := ⟨a.toMonoidHom.ker,
         (isOpen_discrete ({1} : Set Q)).preimage a.continuous⟩
@@ -55,8 +55,8 @@ variable (s : Field.absoluteGaloisGroup F →ₜ* Q)
 /-- The fixing subgroup is exactly the kernel of the original representation. -/
 theorem absoluteDiscreteKernelField_fixingSubgroup :
     (absoluteDiscreteKernelField F s).fixingSubgroup =
-      (s.comp (↑(absoluteGaloisGroupContinuousMulEquiv F).symm :
-        Gal(AlgebraicClosure F/F) →ₜ* Field.absoluteGaloisGroup F)).toMonoidHom.ker :=
+      (s.comp
+        (absoluteGaloisGroupContinuousMulEquiv F).symm.toContinuousMonoidHom).toMonoidHom.ker :=
   fixingSubgroup_fixedFieldOfOpenSubgroup F
     (absoluteDiscreteKernelOpenNormal F s).toOpenSubgroup
 
@@ -64,8 +64,7 @@ theorem absoluteDiscreteKernelField_fixingSubgroup :
 def absoluteDiscreteKernelGaloisHom : Gal(absoluteDiscreteKernelField F s/F) →* Q :=
   (QuotientGroup.lift
     ((absoluteDiscreteKernelOpenNormal F s).toSubgroup)
-    (s.comp (↑(absoluteGaloisGroupContinuousMulEquiv F).symm :
-      Gal(AlgebraicClosure F/F) →ₜ* Field.absoluteGaloisGroup F)).toMonoidHom
+    (s.comp (absoluteGaloisGroupContinuousMulEquiv F).symm.toContinuousMonoidHom).toMonoidHom
     le_rfl).comp
       (quotientOpenNormalSubgroupEquivGalFixedField F
         (absoluteDiscreteKernelOpenNormal F s)).symm.toMonoidHom

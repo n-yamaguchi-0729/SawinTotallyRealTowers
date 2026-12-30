@@ -41,7 +41,7 @@ localized low-degree cohomology calculations. -/
 noncomputable def localizedCompletionDecompositionGroupFintype
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L) :
-    Fintype (absoluteValueDecompositionGroup K w.1) :=
+    Fintype (absoluteValueDecompositionGroup K w.val) :=
   Fintype.ofFinite _
 
 /-- A generator of the localized Galois group induced by a chosen generator
@@ -52,16 +52,16 @@ noncomputable def localizedCompletionGaloisGenerator
     (σ : L ≃ₐ[K] L)
     (hgen : ∀ τ : L ≃ₐ[K] L,
       τ ∈ Subgroup.zpowers σ) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     LocalizedCompletion vK w ≃ₐ[vK.Completion]
       LocalizedCompletion vK w := by
   intro hK hSMulK hCompletion
   exact (decompositionGroupEquivAlgebraicLocalizationAut vK hvK w)
-    (subgroupGeneratorOfGenerator (absoluteValueDecompositionGroup K w.1) σ hgen)
+    (subgroupGeneratorOfGenerator (absoluteValueDecompositionGroup K w.val) σ hgen)
 
 theorem localizedCompletionGaloisGenerator_generates
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
@@ -69,18 +69,18 @@ theorem localizedCompletionGaloisGenerator_generates
     (σ : L ≃ₐ[K] L)
     (hgen : ∀ τ : L ≃ₐ[K] L,
       τ ∈ Subgroup.zpowers σ) :
-    let hK : Algebra K w.1.Completion :=
-      AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let _ : SMul K w.1.Completion := hK.toSMul
-    let _ : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK : Algebra K w.val.Completion :=
+      AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let _ : SMul K w.val.Completion := hK.toSMul
+    let _ : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     ∀ τ : LocalizedCompletion vK w ≃ₐ[vK.Completion]
         LocalizedCompletion vK w,
       τ ∈ Subgroup.zpowers
         (localizedCompletionGaloisGenerator
           vK hvK w σ hgen) := by
   intro hK hSMulK hCompletion
-  let H := absoluteValueDecompositionGroup K w.1
+  let H := absoluteValueDecompositionGroup K w.val
   let e :=
     decompositionGroupEquivAlgebraicLocalizationAut
       vK hvK w

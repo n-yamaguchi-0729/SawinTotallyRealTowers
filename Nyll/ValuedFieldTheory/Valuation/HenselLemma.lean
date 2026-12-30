@@ -50,42 +50,9 @@ theorem eq_of_simple_roots_of_residue_eq
     (hres : IsLocalRing.residue R b = IsLocalRing.residue R a)
     (hderiv : IsUnit (f.derivative.eval a)) :
     b = a := by
-  let q : Polynomial R := f /ₘ (Polynomial.X - Polynomial.C a)
-  have hfactor : (Polynomial.X - Polynomial.C a) * q = f := by
-    dsimp [q]
-    rw [Polynomial.mul_divByMonic_eq_iff_isRoot]
-    exact ha
-  have hqEval : q.eval a = f.derivative.eval a := by
-    simpa [q] using
-      divByMonic_X_sub_C_eval_eq_derivative_eval f a
-  have hqUnit : IsUnit (q.eval a) := by
-    simpa [hqEval] using hderiv
-  have hqResidue :
-      IsLocalRing.residue R (q.eval b) =
-        IsLocalRing.residue R (q.eval a) := by
-    calc
-      IsLocalRing.residue R (q.eval b) =
-          (q.map (IsLocalRing.residue R)).eval
-            (IsLocalRing.residue R b) := by
-        exact (Polynomial.eval_map_apply
-          (f := IsLocalRing.residue R) (p := q) b).symm
-      _ = (q.map (IsLocalRing.residue R)).eval
-            (IsLocalRing.residue R a) := by rw [hres]
-      _ = IsLocalRing.residue R (q.eval a) := by
-        exact Polynomial.eval_map_apply
-          (f := IsLocalRing.residue R) (p := q) a
-  have hqResidueNe : IsLocalRing.residue R (q.eval b) ≠ 0 := by
-    rw [hqResidue]
-    exact (IsLocalRing.residue_ne_zero_iff_isUnit (q.eval a)).2 hqUnit
-  have hqUnitB : IsUnit (q.eval b) :=
-    (IsLocalRing.residue_ne_zero_iff_isUnit (q.eval b)).1 hqResidueNe
-  have hmul : (b - a) * q.eval b = 0 := by
-    have hbEval : ((Polynomial.X - Polynomial.C a) * q).eval b = 0 := by
-      rw [hfactor]
-      exact Polynomial.IsRoot.def.mp hb
-    simpa [Polynomial.eval_mul, Polynomial.eval_sub] using hbEval
-  exact sub_eq_zero.mp
-    (hqUnitB.mul_right_cancel (hmul.trans (zero_mul (q.eval b)).symm))
+  have hnonunit : ¬ IsUnit (a - b) := (IsLocalRing.mem_maximalIdeal (a - b)).mp
+    ((IsLocalRing.residue_eq_zero_iff (a - b)).mp (by rw [map_sub, hres, sub_self]))
+  exact (IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub ha hb hnonunit hderiv).symm
 
 namespace HenselianDVF
 
@@ -282,7 +249,7 @@ theorem exists_monic_linear_factor_lift_of_reduced_simple_root_with_reduction
       rw [hfactor]
     _ = (Polynomial.X - Polynomial.C (F.residueMap a)) *
         q.map F.residueMap := by
-      simp [Polynomial.map_mul, Polynomial.map_sub]
+      simp only [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
     _ = (Polynomial.X - Polynomial.C aBar) * q.map F.residueMap := by
       rw [ha_residue]
 

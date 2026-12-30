@@ -12,7 +12,7 @@ public import Mathlib.LinearAlgebra.Basis.Basic
 public import Mathlib.LinearAlgebra.Dimension.Free
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.RingTheory.Finiteness.Basic
-public import Mathlib.RingTheory.LaurentSeries
+public import Nyll.ValuedFieldTheory.Valuation.Completion.LaurentBaseChange
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.RingHom.Finite
 
@@ -68,8 +68,8 @@ theorem powerSeries_moduleFinite_of_finiteDimensional
             coord i • PowerSeries.C (b i)) =
           ∑ i : Fin (Module.finrank R A),
             algebraMap R A (b.repr (PowerSeries.coeff n f) i) * b i := by
-        simp [coord, Algebra.smul_def, PowerSeries.algebraMap_apply'',
-          PowerSeries.coeff_map]
+        simp only [Algebra.smul_def, PowerSeries.algebraMap_apply'', map_sum,
+          PowerSeries.coeff_mul_C, PowerSeries.coeff_map, PowerSeries.coeff_mk, coord]
       _ = PowerSeries.coeff n f := by
         simpa [Algebra.smul_def] using
           (b.sum_repr (PowerSeries.coeff n f))
@@ -78,7 +78,8 @@ theorem powerSeries_moduleFinite_of_finiteDimensional
     Submodule.sum_mem _ fun i _ =>
       Submodule.smul_mem _ (coord i) <|
         Submodule.subset_span (by
-          simp [gens])
+          simp only [Finset.coe_image, Finset.coe_univ, Set.image_univ, Set.mem_range,
+            exists_apply_eq_apply, gens])
 
 end PowerSeriesFinite
 
@@ -132,7 +133,7 @@ theorem zmodPowerSeriesCoeffMap_C (a : ZMod p) :
 theorem zmodPowerSeriesCoeffMap_X :
     zmodPowerSeriesCoeffMap p k PowerSeries.X = PowerSeries.X := by
   let : Algebra (ZMod p) k := ZMod.algebra k p
-  simp [zmodPowerSeriesCoeffMap]
+  simp only [zmodPowerSeriesCoeffMap, PowerSeries.map_X]
 
 /-- The coefficientwise power-series map is finite when the coefficient field
 extension `k / F_p` is finite. -/
@@ -149,41 +150,13 @@ theorem zmodPowerSeriesCoeffMap_X_isUnit :
       ((algebraMap k⟦X⟧ k⸨X⸩).comp (zmodPowerSeriesCoeffMap p k)
         (PowerSeries.X : (ZMod p)⟦X⟧)) := by
   let : Algebra (ZMod p) k := ZMod.algebra k p
-  simp [zmodPowerSeriesCoeffMap]
+  rw [RingHom.comp_apply, zmodPowerSeriesCoeffMap_X, isUnit_iff_ne_zero]
+  exact (map_ne_zero_iff _ (IsFractionRing.injective k⟦X⟧ k⸨X⸩)).mpr PowerSeries.X_ne_zero
 
 /-- Coefficientwise Laurent-series map induced from `ZMod p -> k`. -/
 noncomputable def zmodLaurentCoeffMap :
-    (ZMod p)⸨X⸩ →+* k⸨X⸩ := by
-  letI : Algebra (ZMod p) k := ZMod.algebra k p
-  let φ : ZMod p →+* k := algebraMap (ZMod p) k
-  exact
-  { toFun := fun f => f.map φ
-    map_zero' := by
-      change HahnSeries.map (0 : (ZMod p)⸨X⸩) φ.toZeroHom = 0
-      exact HahnSeries.map_zero (Γ := ℤ) (R := ZMod p) (S := k) φ.toZeroHom
-    map_one' := by
-      change HahnSeries.map (1 : (ZMod p)⸨X⸩) φ.toMonoidWithZeroHom = 1
-      exact
-        HahnSeries.map_one (Γ := ℤ) (R := ZMod p) (S := k)
-          φ.toMonoidWithZeroHom
-    map_add' := by
-      intro x y
-      change
-        HahnSeries.map (x + y) φ.toAddMonoidHom =
-          HahnSeries.map x φ.toAddMonoidHom +
-            HahnSeries.map y φ.toAddMonoidHom
-      exact
-        HahnSeries.map_add (Γ := ℤ) (R := ZMod p) (S := k)
-          φ.toAddMonoidHom
-    map_mul' := by
-      intro x y
-      change
-        HahnSeries.map (x * y) φ.toNonUnitalRingHom =
-          HahnSeries.map x φ.toNonUnitalRingHom *
-            HahnSeries.map y φ.toNonUnitalRingHom
-      exact
-        HahnSeries.map_mul (Γ := ℤ) (R := ZMod p) (S := k)
-          φ.toNonUnitalRingHom }
+    (ZMod p)⸨X⸩ →+* k⸨X⸩ :=
+  ModularCurve.coeffMap (ZMod.castHom (m := p) dvd_rfl k)
 
 /--
 Establishes the identity `(zmodLaurentCoeffMap p k f).coeff n = (ZMod.castHom (m := p) dvd_rfl k)
@@ -192,14 +165,8 @@ Establishes the identity `(zmodLaurentCoeffMap p k f).coeff n = (ZMod.castHom (m
 @[simp]
 theorem zmodLaurentCoeffMap_coeff (f : (ZMod p)⸨X⸩) (n : ℤ) :
     (zmodLaurentCoeffMap p k f).coeff n =
-      (ZMod.castHom (m := p) dvd_rfl k) (f.coeff n) := by
-  let : Algebra (ZMod p) k := ZMod.algebra k p
-  change (HahnSeries.map f (algebraMap (ZMod p) k)).coeff n =
-    (ZMod.castHom (m := p) dvd_rfl k) (f.coeff n)
-  have hφ :
-      algebraMap (ZMod p) k = ZMod.castHom (m := p) dvd_rfl k := rfl
-  rw [hφ]
-  rfl
+      (ZMod.castHom (m := p) dvd_rfl k) (f.coeff n) :=
+  ModularCurve.coeffMap_coeff (ZMod.castHom (m := p) dvd_rfl k) f n
 
 /--
 Establishes the identity `zmodLaurentCoeffMap p k (HahnSeries.C (Γ := ℤ) a : (ZMod p)⸨X⸩) =
@@ -209,18 +176,8 @@ Establishes the identity `zmodLaurentCoeffMap p k (HahnSeries.C (Γ := ℤ) a : 
 theorem zmodLaurentCoeffMap_C (a : ZMod p) :
     zmodLaurentCoeffMap p k (HahnSeries.C (Γ := ℤ) a : (ZMod p)⸨X⸩) =
       (HahnSeries.C (Γ := ℤ) ((ZMod.castHom (m := p) dvd_rfl k) a) :
-        k⸨X⸩) := by
-  let : Algebra (ZMod p) k := ZMod.algebra k p
-  change
-    HahnSeries.map (HahnSeries.C (Γ := ℤ) a : (ZMod p)⸨X⸩)
-        (algebraMap (ZMod p) k) =
-      (HahnSeries.C (Γ := ℤ) ((ZMod.castHom (m := p) dvd_rfl k) a) :
-        k⸨X⸩)
-  rw [HahnSeries.map_C]
-  change
-    HahnSeries.C ((algebraMap (ZMod p) k) a) =
-      (HahnSeries.C ((ZMod.castHom (m := p) dvd_rfl k) a) : k⸨X⸩)
-  rfl
+        k⸨X⸩) :=
+  HahnSeries.map_C (Γ := ℤ) a (ZMod.castHom (m := p) dvd_rfl k)
 
 /--
 Establishes the identity `(zmodLaurentCoeffMap p k).comp (algebraMap (ZMod p)⟦X⟧ (ZMod p)⸨X⸩) =
@@ -234,12 +191,14 @@ theorem zmodLaurentCoeffMap_comp_powerSeries :
   ext f n
   cases n with
   | ofNat n =>
-      simp [zmodLaurentCoeffMap, zmodPowerSeriesCoeffMap,
-        LaurentSeries.coe_algebraMap, LaurentSeries.coeff_coe_powerSeries,
-        PowerSeries.coeff_map]
+      simp only [RingHom.coe_comp, LaurentSeries.coe_algebraMap, Function.comp_apply,
+        Int.ofNat_eq_natCast, zmodLaurentCoeffMap_coeff, LaurentSeries.coeff_coe_powerSeries,
+        ZMod.castHom_apply, zmodPowerSeriesCoeffMap, PowerSeries.coeff_map]
+      let : Algebra (ZMod p) k := ZMod.algebra k p
+      rw [ZMod.cast_eq_val, ← map_natCast (algebraMap (ZMod p) k), ZMod.natCast_zmod_val]
   | negSucc n =>
-      simp [zmodLaurentCoeffMap, zmodPowerSeriesCoeffMap,
-        LaurentSeries.coe_algebraMap, PowerSeries.coeff_coe]
+      simp only [RingHom.comp_apply, LaurentSeries.coe_algebraMap, zmodLaurentCoeffMap_coeff,
+        PowerSeries.coeff_coe, Int.negSucc_lt_zero, ↓reduceIte, map_zero]
 
 /--
 Establishes the identity `zmodLaurentCoeffMap p k ((algebraMap (ZMod p)⟦X⟧ (ZMod p)⸨X⸩)
@@ -288,7 +247,7 @@ noncomputable def zmodLaurentCoeffCoord {ι : Type*} [Algebra (ZMod p) k]
         HahnSeries.coeff_eq_zero_of_lt_order (not_le.mp hlt)
       exact hn (by
         change b.repr (f.coeff n) i = 0
-        rw [hzero, map_zero, Finsupp.zero_apply]))
+        rw [hzero, map_zero, zero_apply]))
 
 omit [CharP k p] in
 /--
@@ -355,7 +314,7 @@ theorem zmodLaurent_moduleFinite [Finite k] :
         Submodule.subset_span (by
           change (HahnSeries.C (Γ := ℤ) (b i) : k⸨X⸩) ∈
             (gens : Set k⸨X⸩)
-          simp [gens])
+          exact Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)
 
 /-- The Laurent-series coefficient map `F_p((X)) -> k((X))` is finite when
 `k` is finite. -/

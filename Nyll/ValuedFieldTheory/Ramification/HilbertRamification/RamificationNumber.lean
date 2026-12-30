@@ -181,7 +181,8 @@ def ramificationNumberOfUniqueExtension
     (a : target.valuationSubring) :
     ramificationNumberOfUniqueExtension
       (base := base) (target := target) huniq a 1 = ⊤ := by
-  simp [ramificationNumberOfUniqueExtension]
+  simp only [ramificationNumberOfUniqueExtension, valuationSubringAutOfUniqueExtension_one_apply,
+    sub_self, AddValuation.map_zero]
 
 /-- States the theorem `natCast_le_ramificationNumberOfUniqueExtension_iff`. -/
 theorem natCast_le_ramificationNumberOfUniqueExtension_iff
@@ -270,7 +271,8 @@ def intrinsicRamificationNumberOfUniqueExtension
         base target) :
     intrinsicRamificationNumberOfUniqueExtension
       (base := base) (target := target) huniq 1 = ⊤ := by
-  simp [intrinsicRamificationNumberOfUniqueExtension]
+  simp only [intrinsicRamificationNumberOfUniqueExtension,
+    ramificationNumberOfUniqueExtension_one]
 
 /-- The canonical ramification number recovers the integral lower groups. -/
 theorem mem_lowerRamificationGroup_nat_iff_intrinsicRamificationNumberOfUniqueExtension_ge

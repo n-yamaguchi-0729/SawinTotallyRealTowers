@@ -86,11 +86,11 @@ theorem rationalIdeleClassEquivFixed_extension_coe
           (_root_.relativeIdeleClassBaseChangeMulEquiv
             (K := ℚ) (L := E)
             (RelativeIdeleGroup.classEmbedding (K := ℚ) (L := F) (M := E)
-              (IntermediateField.inclusion hFE) c)))).1 =
+              (IntermediateField.inclusion hFE) c)))).val =
       (rationalIdeleClassEquivFixed F
         (Additive.ofMul
           (_root_.relativeIdeleClassBaseChangeMulEquiv
-            (K := ℚ) (L := F) c))).1 := by
+            (K := ℚ) (L := F) c))).val := by
   change
     Additive.ofMul
         (rationalIntermediateIdeleClassToDirectLimit E
@@ -112,7 +112,7 @@ theorem rationalIdeleClassEquivBaseFixed_coe
     (E : FiniteGaloisIntermediateField ℚ (SeparableClosure ℚ))
     (c : IdeleClassGroup ℚ) :
     (rationalIdeleClassEquivBaseFixed
-        (Additive.ofMul c)).1 =
+        (Additive.ofMul c)).val =
       Additive.ofMul
         (rationalRelativeIdeleClassToDirectLimit E
           (RelativeIdeleGroup.classInclusion ℚ E c)) := by
@@ -152,32 +152,32 @@ theorem rationalIdeleClassEquivBaseFixed_coe
     simpa only [cB] using
       (rationalRelativeIdeleClassEmbedding_classInclusion hBE c)
   have h0 :
-      (rationalIdeleClassEquivBaseFixed (Additive.ofMul c)).1 =
+      (rationalIdeleClassEquivBaseFixed (Additive.ofMul c)).val =
         (rationalIdeleClassEquivFixed B
-          (Additive.ofMul (ideleClassCongr e c))).1 := by
+          (Additive.ofMul (ideleClassCongr e c))).val := by
     rfl
   have h1 :
       (rationalIdeleClassEquivFixed B
-          (Additive.ofMul (ideleClassCongr e c))).1 =
+          (Additive.ofMul (ideleClassCongr e c))).val =
         (rationalIdeleClassEquivFixed B
           (Additive.ofMul
             (_root_.relativeIdeleClassBaseChangeMulEquiv
-              (K := ℚ) (L := B) cB))).1 :=
+              (K := ℚ) (L := B) cB))).val :=
     congrArg
       (fun x : IdeleClassGroup B =>
-        (rationalIdeleClassEquivFixed B (Additive.ofMul x)).1)
+        (rationalIdeleClassEquivFixed B (Additive.ofMul x)).val)
       hbaseChange.symm
   have h2 :
       (rationalIdeleClassEquivFixed B
           (Additive.ofMul
             (_root_.relativeIdeleClassBaseChangeMulEquiv
-              (K := ℚ) (L := B) cB))).1 =
+              (K := ℚ) (L := B) cB))).val =
         (rationalIdeleClassEquivFixed E
           (Additive.ofMul
             (_root_.relativeIdeleClassBaseChangeMulEquiv
               (K := ℚ) (L := E)
               (RelativeIdeleGroup.classEmbedding (K := ℚ) (L := B) (M := E)
-                (IntermediateField.inclusion hBE) cB)))).1 :=
+                (IntermediateField.inclusion hBE) cB)))).val :=
     (rationalIdeleClassEquivFixed_extension_coe hBE cB).symm
   have h3 :
       (rationalIdeleClassEquivFixed E
@@ -185,7 +185,7 @@ theorem rationalIdeleClassEquivBaseFixed_coe
             (_root_.relativeIdeleClassBaseChangeMulEquiv
               (K := ℚ) (L := E)
               (RelativeIdeleGroup.classEmbedding (K := ℚ) (L := B) (M := E)
-                (IntermediateField.inclusion hBE) cB)))).1 =
+                (IntermediateField.inclusion hBE) cB)))).val =
         Additive.ofMul
           (rationalIntermediateIdeleClassToDirectLimit E
             (_root_.relativeIdeleClassBaseChangeMulEquiv
@@ -272,10 +272,10 @@ theorem rationalAbstractFixedFieldIdeleClassEquivFixed_coe
       (IdeleClassGroup
         (LocalClassFieldTheory.abstractFixedField
           ℚ (SeparableClosure ℚ) K))) :
-    (rationalAbstractFixedFieldIdeleClassEquivFixed K c).1 =
+    (rationalAbstractFixedFieldIdeleClassEquivFixed K c).val =
       (rationalIdeleClassEquivFixed
         (LocalClassFieldTheory.abstractFixedField
-          ℚ (SeparableClosure ℚ) K) c).1 := by
+          ℚ (SeparableClosure ℚ) K) c).val := by
   let : FiniteDimensional ℚ
       (LocalClassFieldTheory.abstractFixedField
         ℚ (SeparableClosure ℚ) K) :=

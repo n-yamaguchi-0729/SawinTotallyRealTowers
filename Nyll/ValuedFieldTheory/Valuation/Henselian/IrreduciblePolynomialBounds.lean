@@ -171,7 +171,7 @@ theorem irreduciblePolynomial_first_abs_eq_one_index_pos_of_const_abs_lt_one
   have hcoeff0 : v (F.coeff 0 : K) = 1 := by
     simpa [hr0] using hr
   have hlt : (1 : ℝ) < 1 := by
-    simp [hcoeff0] at hconst ⊢
+    simp only [hcoeff0, lt_self_iff_false] at hconst ⊢
   exact (lt_irrefl (1 : ℝ)) hlt
 
 /-- A coefficient whose absolute value is `1` is nonzero.  This small
@@ -205,7 +205,7 @@ theorem irreduciblePolynomial_abs_eq_one_index_lt_natDegree_of_leading_abs_lt_on
     have hlead_eq : v (F.leadingCoeff : K) = 1 := by
       simpa [Polynomial.leadingCoeff, hrdeg.symm] using hr
     have hlt : (1 : ℝ) < 1 := by
-      simp [hlead_eq] at hlead ⊢
+      simp only [hlead_eq, lt_self_iff_false] at hlead ⊢
     exact (lt_irrefl (1 : ℝ)) hlt
   exact lt_of_le_of_ne hle hne
 
@@ -236,8 +236,8 @@ theorem irreduciblePolynomial_exists_last_abs_eq_one_coeff
       (fun i => v (F.coeff i : K) = 1)
   have hnle : n ≤ F.natDegree :=
     irreduciblePolynomial_abs_eq_one_index_le_natDegree v hnonarch F hn
-  have hnmem : n ∈ S := by
-    simp [S, Finset.mem_range, Nat.lt_succ_of_le hnle, hn]
+  have hnmem : n ∈ S :=
+    Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hnle), hn⟩
   have hS : S.Nonempty := ⟨n, hnmem⟩
   refine ⟨S.max' hS, ?_, ?_⟩
   · have hmaxmem : S.max' hS ∈ S := S.max'_mem hS
@@ -249,8 +249,8 @@ theorem irreduciblePolynomial_exists_last_abs_eq_one_coeff
   · intro i hi
     have hile : i ≤ F.natDegree :=
       irreduciblePolynomial_abs_eq_one_index_le_natDegree v hnonarch F hi
-    have himem : i ∈ S := by
-      simp [S, Finset.mem_range, Nat.lt_succ_of_le hile, hi]
+    have himem : i ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hile), hi⟩
     exact S.le_max' i himem
 
 /-- reduction input: if the leading coefficient has absolute
@@ -579,7 +579,7 @@ theorem irreduciblePolynomial_exists_coeff_abs_max_of_ne_zero
   let S : Finset ℕ := Finset.range (f.natDegree + 1)
   let T : Finset ℝ := S.image fun i => v (f.coeff i)
   have hdegmem : f.natDegree ∈ S := by
-    simp [S]
+    simp only [Finset.mem_range, lt_add_iff_pos_right, Order.lt_one_iff, S]
   have hT : T.Nonempty := by
     exact ⟨v (f.coeff f.natDegree),
       Finset.mem_image.mpr ⟨f.natDegree, hdegmem, rfl⟩⟩
@@ -605,7 +605,7 @@ theorem irreduciblePolynomial_exists_coeff_abs_max_of_ne_zero
   intro i
   by_cases hi : i ≤ f.natDegree
   · have hiS : i ∈ S := by
-      simp [S, Nat.lt_succ_of_le hi]
+      simp only [Finset.mem_range, Nat.lt_succ_of_le hi, S]
     have himem : v (f.coeff i) ∈ T :=
       Finset.mem_image.mpr ⟨i, hiS, rfl⟩
     exact T.le_max' _ himem

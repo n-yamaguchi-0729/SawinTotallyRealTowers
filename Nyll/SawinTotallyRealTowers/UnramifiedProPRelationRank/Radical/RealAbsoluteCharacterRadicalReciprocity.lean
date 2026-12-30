@@ -56,6 +56,8 @@ variable (F : Type) [Field F] [NumberField F]
 
 attribute [local instance] ZMod.addCommGroup
 
+local instance : Fact ((2 : ℕ+) : ℕ).Prime := ⟨Nat.prime_two⟩
+
 private theorem two_finite_restriction_principal_radical
     (S : Finset (HeightOneSpectrum (𝓞 F)))
     (psi : IdeleGroup F →ₜ* Multiplicative (ZMod 2))
@@ -65,9 +67,9 @@ private theorem two_finite_restriction_principal_radical
     (houtside : ∀ (v : HeightOneSpectrum (𝓞 F)), v ∉ S →
       ∀ a : (v.adicCompletion F)ˣ, a ∈ (v.adicCompletionIntegers F).units →
         psi (IdeleGroup.finitePlaceIdele v a) = 1)
-    (a : (idealNthPowerRadicalKummerSubgroup F (2 : ℕ+)).1) :
-    (∏ v : ↥S, psi (IdeleGroup.finitePlaceIdele v.1
-      (Units.map (algebraMap F (v.1.adicCompletion F)).toMonoidHom a.1))) = 1 := by
+    (a : (idealNthPowerRadicalKummerSubgroup F (2 : ℕ+)).val) :
+    (∏ v : ↥S, psi (IdeleGroup.finitePlaceIdele v.val
+      (Units.map (algebraMap F (v.val.adicCompletion F)).toMonoidHom a.val))) = 1 := by
   classical
   let r : IdeleGroup F →ₜ* Multiplicative (ZMod 2) :=
     finiteSupportIdeleRestrictionCharacter F (2 : ℕ+) S psi
@@ -88,8 +90,8 @@ private theorem two_finite_restriction_principal_radical
       d (IdeleGroup.infinitePlaceIdele v (-1)) = 1 := by
     intro v hv
     have hr : r (IdeleGroup.infinitePlaceIdele v (-1)) = 1 := by
-      change (∏ w : ↥S, psi (IdeleGroup.finitePlaceIdele w.1
-        (IdeleGroup.finiteComponent w.1 (IdeleGroup.infinitePlaceIdele v (-1))))) = 1
+      change (∏ w : ↥S, psi (IdeleGroup.finitePlaceIdele w.val
+        (IdeleGroup.finiteComponent w.val (IdeleGroup.infinitePlaceIdele v (-1))))) = 1
       apply Finset.prod_eq_one
       intro w hw
       rw [IdeleGroup.infinitePlaceIdele_finiteComponent, map_one, map_one]
@@ -98,10 +100,10 @@ private theorem two_finite_restriction_principal_radical
     rw [hsign v hv, hr, div_one]
   have h := ideleCharacter_two_principal_radical_eq_one_of_integral_local
     F d hdSign hd a
-  change psi (IdeleGroup.principalIdele F a.1) /
-    r (IdeleGroup.principalIdele F a.1) = 1 at h
-  have hr : r (IdeleGroup.principalIdele F a.1) = 1 :=
-    (div_eq_one.mp h).symm.trans (hprincipal a.1)
+  change psi (IdeleGroup.principalIdele F a.val) /
+    r (IdeleGroup.principalIdele F a.val) = 1 at h
+  have hr : r (IdeleGroup.principalIdele F a.val) = 1 :=
+    (div_eq_one.mp h).symm.trans (hprincipal a.val)
   exact hr
 
 private theorem finiteSupport_absolute_eq_restriction
@@ -109,17 +111,17 @@ private theorem finiteSupport_absolute_eq_restriction
     (chi : Field.absoluteGaloisGroup F →ₜ* Multiplicative (ZMod (n : ℕ)))
     (S : Finset (HeightOneSpectrum (𝓞 F))) :
     finiteSupportLocalReciprocityIdeleCharacter F (n : ℕ) S
-      (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.1 (Additive.ofMul chi)) =
+      (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.val (Additive.ofMul chi)) =
       finiteSupportIdeleRestrictionCharacter F n S
         (globalReciprocityIdeleCharacter F (n : ℕ) chi) := by
   ext z
   rw [finiteSupportLocalReciprocityIdeleCharacter_apply]
   change _ = ∏ v : ↥S, globalReciprocityIdeleCharacter F (n : ℕ) chi
-    (IdeleGroup.finitePlaceIdele v.1 (IdeleGroup.finiteComponent v.1 z))
+    (IdeleGroup.finitePlaceIdele v.val (IdeleGroup.finiteComponent v.val z))
   apply Finset.prod_congr rfl
   intro v hv
-  exact localReciprocityUnitCharacter_absoluteCharacter F n chi v.1
-    (IdeleGroup.finiteComponent v.1 z)
+  exact localReciprocityUnitCharacter_absoluteCharacter F n chi v.val
+    (IdeleGroup.finiteComponent v.val z)
 
 /-- A real-split absolute quadratic character unramified outside S has a
 finite-support reciprocity functional annihilating the actual ideal-square radical. -/
@@ -131,29 +133,29 @@ theorem absoluteCharacter_two_finiteSupport_radical_annihilator
       chi (ClassFieldTower.Sawin.absoluteInfinitePlaceArtinNegOne F v) = 1)
     (houtside : ∀ v : HeightOneSpectrum (𝓞 F), v ∉ S →
       ∀ sigma : finitePlaceAbsoluteInertiaSubgroup F v,
-        chi (finitePlaceAbsoluteDecompositionInclusion F v sigma.1) = 1) :
+        chi (finitePlaceAbsoluteDecompositionInclusion F v sigma.val) = 1) :
     absolutePowerClassDualRestriction F 2
       (finiteSupportLocalReciprocityPowerClassFunctional F 2 S
-        (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.1 (Additive.ofMul chi))) = 0 := by
+        (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.val (Additive.ofMul chi))) = 0 := by
   ext x
   change finiteSupportLocalReciprocityPowerClassFunctional F 2 S
-    (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.1 (Additive.ofMul chi))
+    (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.val (Additive.ofMul chi))
     (idealPowerRadicalToAbsolutePowerClassLinearMap F 2 x) = 0
   obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (Additive.toMul x)
   have hx : Additive.ofMul (QuotientGroup.mk a) = x := congrArg Additive.ofMul ha
   rw [← hx]
   let qa : absolutePowerClassModP F 2 :=
-    Additive.ofMul (QuotientGroup.mk' (powMonoidHom 2 : Fˣ →* Fˣ).range a.1)
+    Additive.ofMul (QuotientGroup.mk' (powMonoidHom 2 : Fˣ →* Fˣ).range a.val)
   change finiteSupportLocalReciprocityPowerClassFunctional F 2 S
-    (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.1 (Additive.ofMul chi)) qa = 0
+    (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.val (Additive.ofMul chi)) qa = 0
   have hprincipal :
       (finiteSupportLocalReciprocityIdeleCharacter F 2 S
-        (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.1 (Additive.ofMul chi))
-        (IdeleGroup.principalIdele F a.1)).toAdd =
+        (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.val (Additive.ofMul chi))
+        (IdeleGroup.principalIdele F a.val)).toAdd =
         finiteSupportLocalReciprocityPowerClassFunctional F 2 S
-          (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.1 (Additive.ofMul chi)) qa :=
+          (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.val (Additive.ofMul chi)) qa :=
     finiteSupportLocalReciprocityIdeleCharacter_principal_functional F 2 S
-      (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.1 (Additive.ofMul chi)) a.1
+      (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.val (Additive.ofMul chi)) a.val
   rw [← hprincipal]
   have hsign : ∀ v : InfinitePlace F, v.IsReal →
       globalReciprocityIdeleCharacter F 2 chi (IdeleGroup.infinitePlaceIdele v (-1)) = 1 := by
@@ -166,12 +168,12 @@ theorem absoluteCharacter_two_finiteSupport_radical_annihilator
     (fun v hv u hu ↦ globalReciprocityIdeleCharacter_integral_eq_one_of_inertia
       F (2 : ℕ+) chi v (houtside v hv) u hu) a
   have heq : finiteSupportLocalReciprocityIdeleCharacter F 2 S
-      (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.1 (Additive.ofMul chi))
-      (IdeleGroup.principalIdele F a.1) = 1 := by
+      (fun v ↦ finitePlaceAbsoluteH1AdicRestriction F 2 v.val (Additive.ofMul chi))
+      (IdeleGroup.principalIdele F a.val) = 1 := by
     have hchar := finiteSupport_absolute_eq_restriction F (2 : ℕ+) chi S
     simp only [PNat.val_ofNat] at hchar
     have heval := congrArg (fun f : IdeleGroup F →ₜ* Multiplicative (ZMod 2) ↦
-      f (IdeleGroup.principalIdele F a.1)) hchar
+      f (IdeleGroup.principalIdele F a.val)) hchar
     exact heval.trans hprod
   exact congrArg Multiplicative.toAdd heq
 

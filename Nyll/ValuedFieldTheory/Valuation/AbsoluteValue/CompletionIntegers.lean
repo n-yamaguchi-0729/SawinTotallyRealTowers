@@ -90,14 +90,14 @@ theorem absoluteValueExtension_isNonarchimedean
     (vF : AbsoluteValue F ℝ)
     (hvF : IsNonarchimedean (vF : F → ℝ))
     (w : AbsoluteValueExtension vF E) :
-    IsNonarchimedean (w.1 : E → ℝ) := by
+    IsNonarchimedean (w.val : E → ℝ) := by
   rw [AbsoluteValue.isNonarchimedean_iff_bounded_nat]
   refine ⟨1, ?_⟩
   intro n
   calc
-    w.1 (n : E) =
-        w.1 (algebraMap F E (n : F)) := by rw [map_natCast (algebraMap F E)]
-    _ = vF (n : F) := w.2 (n : F)
+    w.val (n : E) =
+        w.val (algebraMap F E (n : F)) := by rw [map_natCast (algebraMap F E)]
+    _ = vF (n : F) := w.property (n : F)
     _ ≤ 1 :=
       hvF.apply_natCast_le_one (map_zero_le vF 1) (map_one vF)
 
@@ -160,31 +160,31 @@ theorem isIntegral_over_baseCompletionIntegers_of_mem
     (hvK : IsNonarchimedean (vK : K → ℝ))
     (hvK0 : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
-    {x : w.1.Completion}
-    (hx : x ∈ absoluteValueCompletionIntegers w.1
+    {x : w.val.Completion}
+    (hx : x ∈ absoluteValueCompletionIntegers w.val
       (absoluteValueExtension_isNonarchimedean vK hvK w)) :
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     IsIntegral (absoluteValueCompletionIntegers vK hvK) x := by
-  let hw : IsNonarchimedean (w.1 : L → ℝ) :=
+  let hw : IsNonarchimedean (w.val : L → ℝ) :=
     absoluteValueExtension_isNonarchimedean vK hvK w
   let aC := AbsoluteValue.completionAbsoluteValue vK
-  let bC := AbsoluteValue.completionAbsoluteValue w.1
+  let bC := AbsoluteValue.completionAbsoluteValue w.val
   let haC : LubinTate.Valuations.NonarchimedeanAbsoluteValue aC :=
     (AbsoluteValue.isNonarchimedean_iff_bounded_nat aC).1
       (AbsoluteValue.completionAbsoluteValue_isNonarchimedean vK hvK)
   let hbC : LubinTate.Valuations.NonarchimedeanAbsoluteValue bC :=
     (AbsoluteValue.isNonarchimedean_iff_bounded_nat bC).1
-      (AbsoluteValue.completionAbsoluteValue_isNonarchimedean w.1 hw)
+      (AbsoluteValue.completionAbsoluteValue_isNonarchimedean w.val hw)
   let va :=
     absoluteValueExponentialValuation aC haC
   let vb :=
     absoluteValueExponentialValuation bC hbC
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
-  let : Module.Finite vK.Completion w.1.Completion :=
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
+  let : Module.Finite vK.Completion w.val.Completion :=
     completionModuleFinite vK hvK0 w
-  let : Algebra.IsAlgebraic vK.Completion w.1.Completion :=
-    Algebra.IsAlgebraic.of_finite vK.Completion w.1.Completion
+  let : Algebra.IsAlgebraic vK.Completion w.val.Completion :=
+    Algebra.IsAlgebraic.of_finite vK.Completion w.val.Completion
   have hVaAbs :
       LubinTate.Valuations.exponentialValuationSubringAsValuationSubring va =
         absoluteValueValuationSubring aC haC :=
@@ -207,7 +207,7 @@ theorem isIntegral_over_baseCompletionIntegers_of_mem
     rfl
   have hVb :
       LubinTate.Valuations.exponentialValuationSubringAsValuationSubring vb =
-        absoluteValueCompletionIntegers w.1 hw := by
+        absoluteValueCompletionIntegers w.val hw := by
     rw [hVbAbs]
     ext y
     rw [mem_absoluteValueValuationSubring_iff,
@@ -228,8 +228,8 @@ theorem isIntegral_over_baseCompletionIntegers_of_mem
     exact hhensAbs
   have hExt :
       ∀ y : vK.Completion,
-        bC (algebraMap vK.Completion w.1.Completion y) = aC y :=
-    AbsoluteValue.completionAbsoluteValue_extends vK w.1 w.2
+        bC (algebraMap vK.Completion w.val.Completion y) = aC y :=
+    AbsoluteValue.completionAbsoluteValue_extends vK w.val w.property
   have hclosure :=
     exponentialValuationSubring_eq_integralClosure_of_henselian
       va vb
@@ -240,6 +240,6 @@ theorem isIntegral_over_baseCompletionIntegers_of_mem
   rw [← mem_integralClosure_iff]
   change x ∈
     (integralClosure
-      (absoluteValueCompletionIntegers vK hvK) w.1.Completion).toSubring
+      (absoluteValueCompletionIntegers vK hvK) w.val.Completion).toSubring
   rw [← hclosure]
   exact hx

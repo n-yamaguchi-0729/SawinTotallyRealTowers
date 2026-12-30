@@ -36,11 +36,11 @@ variable (S : Finset (HeightOneSpectrum (𝓞 F)))
 The input consists of actual characters on the absolute decomposition groups. -/
 def finiteSupportDecompositionRadicalPairing :
     (∀ v : ↥S, ContinuousH1ZMod (p := p)
-      (G := finitePlaceAbsoluteDecompositionGroup F v.1)) →ₗ[ZMod p]
+      (G := finitePlaceAbsoluteDecompositionGroup F v.val)) →ₗ[ZMod p]
       Module.Dual (ZMod p) (idealPowerRadicalModP F p) where
   toFun chi := absolutePowerClassDualRestriction F p
     (finiteSupportLocalReciprocityPowerClassFunctional F p S
-      (fun v => finitePlaceDecompositionH1ToAdic F p v.1 (chi v)))
+      (fun v => finitePlaceDecompositionH1ToAdic F p v.val (chi v)))
   map_add' chi psi := by
     rw [← map_add (absolutePowerClassDualRestriction F p)]
     apply congrArg (absolutePowerClassDualRestriction F p)
@@ -58,14 +58,14 @@ def finiteSupportDecompositionRadicalPairing :
 /-- Evaluation is the finite sum of the transported local characters' values. -/
 theorem finiteSupportDecompositionRadicalPairing_apply
     (chi : ∀ v : ↥S, ContinuousH1ZMod (p := p)
-      (G := finitePlaceAbsoluteDecompositionGroup F v.1))
+      (G := finitePlaceAbsoluteDecompositionGroup F v.val))
     (a : idealPowerRadicalModP F p) :
     finiteSupportDecompositionRadicalPairing F p S chi a =
-      ∑ v : ↥S, localReciprocityH1PowerClassPairing (v.1.adicCompletion F) p
-        (finitePlaceDecompositionH1ToAdic F p v.1 (chi v))
-        (finitePlacePowerClassLocalization F p v.1
+      ∑ v : ↥S, localReciprocityH1PowerClassPairing (v.val.adicCompletion F) p
+        (finitePlaceDecompositionH1ToAdic F p v.val (chi v))
+        (finitePlacePowerClassLocalization F p v.val
           (idealPowerRadicalToAbsolutePowerClassLinearMap F p a)) := by
   exact finiteSupportLocalReciprocityPowerClassFunctional_apply F p S
-    (fun v => finitePlaceDecompositionH1ToAdic F p v.1 (chi v)) _
+    (fun v => finitePlaceDecompositionH1ToAdic F p v.val (chi v)) _
 
 end ClassFieldTower.Martinet.Shafarevich

@@ -52,21 +52,19 @@ private theorem finitePlaceSplitsCompletely_of_absoluteDecomposition_trivial
     (E : FiniteGaloisIntermediateField F (AlgebraicClosure F))
     (w : HeightOneSpectrum (𝓞 F))
     (h : ∀ σ : finitePlaceAbsoluteDecompositionGroup F w,
-      AlgEquiv.restrictNormalHom E σ.1 = 1) :
+      AlgEquiv.restrictNormalHom E σ.val = 1) :
     FinitePlaceSplitsCompletely (K := F) (L := E) w := by
   let a := finitePlaceAbsoluteValueExtension F w
   let aE := restrictAbsoluteValueExtensionToIntermediate
     (HeightOneSpectrum.adicAbv F w) a E.toIntermediateField
   have hmap : (finitePlaceAbsoluteDecompositionGroup F w).map
       (AlgEquiv.restrictNormalHom E) =
-        HilbertRamification.absoluteValueDecompositionGroup F aE.1 :=
+        HilbertRamification.absoluteValueDecompositionGroup F aE.val :=
     absoluteValueDecompositionGroup_map_restrictNormalHom
       (M := E) (HeightOneSpectrum.adicAbv F w) (RayClass.adicAbv_isNontrivial w) a
-  have hbot : HilbertRamification.absoluteValueDecompositionGroup F aE.1 = ⊥ := by
+  have hbot : HilbertRamification.absoluteValueDecompositionGroup F aE.val = ⊥ := by
     rw [← hmap]
-    apply le_antisymm _ bot_le
-    rintro _ ⟨σ, hσ, rfl⟩
-    exact Subgroup.mem_bot.mpr (h ⟨σ, hσ⟩)
+    exact (Subgroup.map_eq_bot_iff _).mpr (fun σ hσ => MonoidHom.mem_ker.mpr (h ⟨σ, hσ⟩))
   exact absoluteValueDecompositionGroup_eq_bot_independent_extension
     (HeightOneSpectrum.adicAbv F w) (RayClass.adicAbv_isNontrivial w)
     aE (chosenFinitePlaceExtension (L := E) w) hbot
@@ -78,7 +76,7 @@ theorem realProPFrobeniusFixedField_absoluteDecomposition_fixes
     (v : ℕ → HeightOneSpectrum (𝓞 ℚ)) (n : ℕ) (hv : v n ∉ T)
     (σ : finitePlaceAbsoluteDecompositionGroup ℚ (v n))
     (x : AlgebraicClosure ℚ) (hx : x ∈ realProPFrobeniusFixedField p T v) :
-    σ.1 x = x := by
+    σ.val x = x := by
   let M : IntermediateField ℚ (AlgebraicClosure ℚ) := maximalRealProPOutside p T
   let g : M ≃ₐ[ℚ] M := maximalRealProPDecompositionMap p T (v n) σ
   have hg : g ∈ realProPFrobeniusCutKernel p T v :=
@@ -88,7 +86,7 @@ theorem realProPFrobeniusFixedField_absoluteDecomposition_fixes
   have hfix : g y = y :=
     (IntermediateField.mem_fixedField_iff (realProPFrobeniusCutKernel p T v) y).mp hy g hg
   have hvalue := congrArg (fun z : M ↦ (z : AlgebraicClosure ℚ)) hfix
-  exact (absoluteToMaximalRealProPOutside_apply p T σ.1 y).symm.trans hvalue
+  exact (absoluteToMaximalRealProPOutside_apply p T σ.val y).symm.trans hvalue
 
 /-- Every finite Galois layer in the actual cut field splits at every
 selected place outside the original ramification support. -/
@@ -104,7 +102,7 @@ theorem realProPFrobeniusFixedField_finiteLayer_splits
   apply AlgEquiv.ext
   intro x
   apply (algebraMap E (AlgebraicClosure ℚ)).injective
-  exact (AlgEquiv.restrictNormal_commutes σ.1 E x).trans
+  exact (AlgEquiv.restrictNormal_commutes σ.val E x).trans
     (realProPFrobeniusFixedField_absoluteDecomposition_fixes p T v n hv σ
       (x : AlgebraicClosure ℚ) (hE x.property))
 

@@ -222,7 +222,7 @@ theorem henselFactorization_chosenNextPrefixState_pCorr_of_ne_of_mem_span
         hf hg0map hg0nat hgbar_nat hglead hh0deg hbezFactor hmd s).pCorr r =
       s.pCorr r := by
   unfold henselFactorization_chosenNextPrefixState_of_mem_span
-  simp [Function.update_of_ne hr]
+  simp only [Function.update_of_ne hr]
 
 /-- in the displayed-factor prefix extension the `q`
 correction changes only at the newly constructed index. -/
@@ -249,7 +249,7 @@ theorem henselFactorization_chosenNextPrefixState_qCorr_of_ne_of_mem_span
         hf hg0map hg0nat hgbar_nat hglead hh0deg hbezFactor hmd s).qCorr r =
       s.qCorr r := by
   unfold henselFactorization_chosenNextPrefixState_of_mem_span
-  simp [Function.update_of_ne hr]
+  simp only [Function.update_of_ne hr]
 
 /-- recursively chosen compatible finite Hensel prefixes in
 the displayed-factor displayed-factor form. -/
@@ -815,7 +815,7 @@ theorem henselFactorization_infiniteGIter_natDegree_le_of_mem_span
       hf hg0map hg0nat hgbar_nat hglead hh0deg
       hfactor0 hbezFactor hmd)
     (M := m)
-    (by simp [hg0nat])
+    (by simp only [hg0nat, Std.le_refl])
     (henselFactorization_infinitePCorr_natDegree_le_of_mem_span
       (π := π) hπne hπmem
       (f := f) (g0 := g0) (h0 := h0)

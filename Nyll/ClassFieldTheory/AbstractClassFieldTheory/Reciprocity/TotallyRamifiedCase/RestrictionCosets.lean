@@ -63,7 +63,7 @@ noncomputable def abstractReciprocityRestrictionCosetMap
     M.intermediateField_le_base S
   exact Quotient.map'
     (fun x : M₀.toSubgroup =>
-      (⟨x.1, hM₀K x.2⟩ : E.base.toSubgroup))
+      (⟨x.val, hM₀K x.property⟩ : E.base.toSubgroup))
     (by
       intro x y hxy
       rw [QuotientGroup.leftRel_apply] at hxy ⊢
@@ -79,7 +79,7 @@ theorem abstractReciprocityRestrictionCosetMap_bijective
     (hTot : E.IsTotallyRamified D)
     (hInertia : ∀ i : E.base.toSubgroup,
       i ∈ D.fieldInertiaWithin E.base →
-      i.1 ∈ E.field.toSubgroup → i.1 ∈ M.field.toSubgroup) :
+      i.val ∈ E.field.toSubgroup → i.val ∈ M.field.toSubgroup) :
     Function.Bijective (M.abstractReciprocityRestrictionCosetMap D E hME) := by
   let S := M.inertiaImage D
   let M₀ := M.maximalUnramifiedSubextension D
@@ -89,23 +89,23 @@ theorem abstractReciprocityRestrictionCosetMap_bijective
     M.intermediateField_le_base S
   constructor
   · intro x y hxy
-    refine Quotient.inductionOn₂' x y ?_ hxy
+    refine Quotient.inductionOn₂ x y ?_ hxy
     intro a b hab
     apply Quotient.sound'
     rw [QuotientGroup.leftRel_apply]
-    let aK : E.base.toSubgroup := ⟨a.1, hM₀K a.2⟩
-    let bK : E.base.toSubgroup := ⟨b.1, hM₀K b.2⟩
+    let aK : E.base.toSubgroup := ⟨a.val, hM₀K a.property⟩
+    let bK : E.base.toSubgroup := ⟨b.val, hM₀K b.property⟩
     let z : E.base.toSubgroup := aK⁻¹ * bK
     have habE : aK⁻¹ * bK ∈ E.subgroup := by
       exact QuotientGroup.leftRel_apply.mp (Quotient.exact' hab)
-    have hzE : z.1 ∈ E.field.toSubgroup :=
+    have hzE : z.val ∈ E.field.toSubgroup :=
       (mem_extensionSubgroup_iff E.base E.field E.below z).1 habE
     have haP : aK ∈ M.intermediateSubgroup S := by
       rw [← M.extensionSubgroup_intermediateField_eq S]
-      exact (mem_extensionSubgroup_iff E.base M₀ hM₀K aK).2 a.2
+      exact (mem_extensionSubgroup_iff E.base M₀ hM₀K aK).2 a.property
     have hbP : bK ∈ M.intermediateSubgroup S := by
       rw [← M.extensionSubgroup_intermediateField_eq S]
-      exact (mem_extensionSubgroup_iff E.base M₀ hM₀K bK).2 b.2
+      exact (mem_extensionSubgroup_iff E.base M₀ hM₀K bK).2 b.property
     have hzP : z ∈ M.intermediateSubgroup S :=
       (M.intermediateSubgroup S).mul_mem
         ((M.intermediateSubgroup S).inv_mem haP) hbP
@@ -117,44 +117,44 @@ theorem abstractReciprocityRestrictionCosetMap_bijective
     obtain ⟨i, hiI, hi⟩ := hzP
     have hizM : i⁻¹ * z ∈ extensionSubgroup E.base M.field M.below :=
       QuotientGroup.eq.mp hi
-    have hizM' : i.1⁻¹ * z.1 ∈ M.field.toSubgroup :=
+    have hizM' : i.val⁻¹ * z.val ∈ M.field.toSubgroup :=
       (mem_extensionSubgroup_iff E.base M.field M.below (i⁻¹ * z)).1 hizM
-    have hiE : i.1 ∈ E.field.toSubgroup := by
+    have hiE : i.val ∈ E.field.toSubgroup := by
       have hmul := E.field.toSubgroup.mul_mem hzE
         (E.field.toSubgroup.inv_mem (hME hizM'))
       simpa [mul_inv_rev, mul_assoc] using hmul
-    have hiM : i.1 ∈ M.field.toSubgroup := hInertia i hiI hiE
-    have hzM : z.1 ∈ M.field.toSubgroup := by
+    have hiM : i.val ∈ M.field.toSubgroup := hInertia i hiI hiE
+    have hzM : z.val ∈ M.field.toSubgroup := by
       have hmul := M.field.toSubgroup.mul_mem hiM hizM'
       simpa [mul_assoc] using hmul
     exact hzM
   · intro x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro k
-    have hkDegree : D.degree k.1 ∈
-        E.base.toSubgroup.map D.degree.toMonoidHom := ⟨k.1, k.2, rfl⟩
+    have hkDegree : D.degree k.val ∈
+        E.base.toSubgroup.map D.degree.toMonoidHom := ⟨k.val, k.property, rfl⟩
     obtain ⟨e, heE, heDegree⟩ :=
       (E.isTotallyRamified_iff_image_le D).1 hTot hkDegree
     let eE : E.field.toSubgroup := ⟨e, heE⟩
     let eK : E.base.toSubgroup := Subgroup.inclusion E.below eE
     let i : E.base.toSubgroup := k * eK⁻¹
     have hiI : i ∈ D.fieldInertiaWithin E.base := by
-      change D.degree i.1 = 1
+      change D.degree i.val = 1
       dsimp [i, eK, eE]
       rw [map_mul, map_inv]
-      change D.degree k.1 * (D.degree e)⁻¹ = 1
-      change D.degree e = D.degree k.1 at heDegree
+      change D.degree k.val * (D.degree e)⁻¹ = 1
+      change D.degree e = D.degree k.val at heDegree
       rw [heDegree, mul_inv_cancel]
     have hiS : (QuotientGroup.mk'
         (extensionSubgroup E.base M.field M.below)) i ∈ S :=
       ⟨i, hiI, rfl⟩
     have hiP : i ∈ M.intermediateSubgroup S := hiS
-    let iM₀ : M₀.toSubgroup := ⟨i.1, ⟨i, hiP, rfl⟩⟩
+    let iM₀ : M₀.toSubgroup := ⟨i.val, ⟨i, hiP, rfl⟩⟩
     refine ⟨QuotientGroup.mk iM₀, ?_⟩
     apply Quotient.sound'
     rw [QuotientGroup.leftRel_apply]
-    change (i⁻¹ * k).1 ∈ E.field.toSubgroup
-    simpa [i, eK, eE, mul_inv_rev, mul_assoc] using eE.2
+    change (i⁻¹ * k).val ∈ E.field.toSubgroup
+    simpa [i, eK, eE, mul_inv_rev, mul_assoc] using eE.property
 
 /-- The equivalence induced by the totally ramified restriction coset map. -/
 noncomputable def abstractReciprocityRestrictionCosetEquiv
@@ -165,7 +165,7 @@ noncomputable def abstractReciprocityRestrictionCosetEquiv
     (hTot : E.IsTotallyRamified D)
     (hInertia : ∀ i : E.base.toSubgroup,
       i ∈ D.fieldInertiaWithin E.base →
-      i.1 ∈ E.field.toSubgroup → i.1 ∈ M.field.toSubgroup) :
+      i.val ∈ E.field.toSubgroup → i.val ∈ M.field.toSubgroup) :
     let M₀ := M.maximalUnramifiedSubextension D
     let hMM₀ : M.field.toSubgroup ≤ M₀.toSubgroup :=
       M.field_le_intermediateField (M.inertiaImage D)
@@ -187,7 +187,7 @@ noncomputable def abstractReciprocityRestrictionMulEquiv
     (hTot : E.IsTotallyRamified D)
     (hInertia : ∀ i : E.base.toSubgroup,
       i ∈ D.fieldInertiaWithin E.base →
-      i.1 ∈ E.field.toSubgroup → i.1 ∈ M.field.toSubgroup) :
+      i.val ∈ E.field.toSubgroup → i.val ∈ M.field.toSubgroup) :
     let S := M.inertiaImage D
     let N := M.lowerFiniteGalois S
     letI : (extensionSubgroup
@@ -223,7 +223,7 @@ noncomputable def abstractReciprocityRestrictionMulEquiv
       E.quotient) =
       M.abstractReciprocityRestrictionCosetMap D E hME := by
     funext x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro m
     rfl
   rw [hr]
@@ -240,7 +240,7 @@ theorem relativeCosetAction_abstractReciprocityRestrictionCosetEquiv
     (hTot : E.IsTotallyRamified D)
     (hInertia : ∀ i : E.base.toSubgroup,
       i ∈ D.fieldInertiaWithin E.base →
-      i.1 ∈ E.field.toSubgroup → i.1 ∈ M.field.toSubgroup)
+      i.val ∈ E.field.toSubgroup → i.val ∈ M.field.toSubgroup)
     (a : ambientFixedAddSubgroup A E.field)
     (r : let M₀ := M.maximalUnramifiedSubextension D
       let hMM₀ : M.field.toSubgroup ≤ M₀.toSubgroup :=
@@ -260,7 +260,7 @@ theorem relativeCosetAction_abstractReciprocityRestrictionCosetEquiv
     M.field_le_intermediateField S
   let hM₀K : M₀.toSubgroup ≤ E.base.toSubgroup :=
     M.intermediateField_le_base S
-  refine Quotient.inductionOn' r ?_
+  refine Quotient.inductionOn r ?_
   intro x
   rfl
 
@@ -274,7 +274,7 @@ theorem abstractReciprocity_relativeNorm_fixedFieldInclusion
     (hTot : E.IsTotallyRamified D)
     (hInertia : ∀ i : E.base.toSubgroup,
       i ∈ D.fieldInertiaWithin E.base →
-      i.1 ∈ E.field.toSubgroup → i.1 ∈ M.field.toSubgroup)
+      i.val ∈ E.field.toSubgroup → i.val ∈ M.field.toSubgroup)
     (a : ambientFixedAddSubgroup A E.field) :
     let M₀ := M.maximalUnramifiedSubextension D
     let hMM₀ : M.field.toSubgroup ≤ M₀.toSubgroup :=
@@ -389,16 +389,16 @@ theorem commute_of_same_restriction_of_inertia_le
   let z : E.base.toSubgroup := (a * b)⁻¹ * (b * a)
   have hzE : z ∈ extensionSubgroup E.base E.field E.below :=
     QuotientGroup.eq.mp hcosetE
-  have hzE' : z.1 ∈ E.field.toSubgroup :=
+  have hzE' : z.val ∈ E.field.toSubgroup :=
     (mem_extensionSubgroup_iff E.base E.field E.below z).1 hzE
-  have hzDegree : D.degree z.1 = 1 := by
+  have hzDegree : D.degree z.val = 1 := by
     dsimp [z]
     rw [map_mul, map_inv, map_mul, map_mul]
     apply Multiplicative.ext
-    change -((D.degree a.1).toAdd + (D.degree b.1).toAdd) +
-        ((D.degree b.1).toAdd + (D.degree a.1).toAdd) = 0
+    change -((D.degree a.val).toAdd + (D.degree b.val).toAdd) +
+        ((D.degree b.val).toAdd + (D.degree a.val).toAdd) = 0
     abel
-  have hzM : z.1 ∈ M.field.toSubgroup :=
+  have hzM : z.val ∈ M.field.toSubgroup :=
     hIE ⟨hzE', hzDegree⟩
   have hzH : z ∈ extensionSubgroup E.base M.field M.below :=
     (mem_extensionSubgroup_iff E.base M.field M.below z).2 hzM
@@ -430,20 +430,20 @@ theorem relativeCosetAction_eq_of_restriction_eq
         (fixedFieldInclusion A E.field M.field hME a) g =
       relativeCosetAction A E.base M.field M.below
         (fixedFieldInclusion A E.field M.field hME a) t := by
-  refine Quotient.inductionOn₂' g t ?_ hres
+  refine Quotient.inductionOn₂ g t ?_ hres
   intro x y hxy
   simp only [relativeCosetAction_mk, fixedFieldInclusion_coe]
   have hxyE : x⁻¹ * y ∈ extensionSubgroup E.base E.field E.below :=
     QuotientGroup.eq.mp hxy
-  let e : E.field.toSubgroup := ⟨(x⁻¹ * y).1, hxyE⟩
+  let e : E.field.toSubgroup := ⟨(x⁻¹ * y).val, hxyE⟩
   have hy : y = x * Subgroup.inclusion E.below e := by
     apply Subtype.ext
-    exact (mul_inv_cancel_left x.1 y.1).symm
+    exact (mul_inv_cancel_left x.val y.val).symm
   rw [hy]
-  change A.ρ x.1 a.1 = A.ρ (x.1 * e.1) a.1
+  change A.ρ x.val a.val = A.ρ (x.val * e.val) a.val
   rw [map_mul]
-  change A.ρ x.1 a.1 = A.ρ x.1 (A.ρ e.1 a.1)
-  rw [a.2 e]
+  change A.ρ x.val a.val = A.ρ x.val (A.ρ e.val a.val)
+  rw [a.property e]
 
 end FiniteGaloisSubextension
 

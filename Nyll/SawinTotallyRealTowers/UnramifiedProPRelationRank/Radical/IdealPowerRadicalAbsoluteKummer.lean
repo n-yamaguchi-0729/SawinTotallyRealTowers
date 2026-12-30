@@ -38,7 +38,7 @@ power classes. -/
 def emptySupportSelmerToAbsolutePowerClass (n : ℕ+) :
     EmptySupportSelmerGroup K n →*
       Kˣ ⧸ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range where
-  toFun x := x.1
+  toFun x := x.val
   map_one' := rfl
   map_mul' _ _ := rfl
 
@@ -60,7 +60,7 @@ theorem emptySupportSelmerToAbsoluteKummerCharacter_apply
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
     (x : EmptySupportSelmerGroup K n) :
     emptySupportSelmerToAbsoluteKummerCharacter K n hmu x =
-      absoluteKummerContinuousZModCharacterEquiv K n hmu x.1 :=
+      absoluteKummerContinuousZModCharacterEquiv K n hmu x.val :=
   rfl
 
 theorem emptySupportSelmerToAbsoluteKummerCharacter_injective
@@ -93,21 +93,21 @@ theorem idealNthPowerRadicalQuotientToAbsoluteKummerCharacter_apply
 @[simp]
 theorem idealNthPowerRadicalQuotientToAbsoluteKummerCharacter_mk
     (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
-    (a : (idealNthPowerRadicalKummerSubgroup K n).1) :
+    (a : (idealNthPowerRadicalKummerSubgroup K n).val) :
     idealNthPowerRadicalQuotientToAbsoluteKummerCharacter K n hmu
         (restrictedRadicalQuotientMk n
           (idealNthPowerRadicalKummerSubgroup K n) a) =
       absoluteKummerContinuousZModCharacterEquiv K n hmu
         (QuotientGroup.mk'
-          (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a.1) := by
+          (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a.val) := by
   change
     absoluteKummerContinuousZModCharacterEquiv K n hmu
         ((idealNthPowerRadicalQuotientEquivEmptySelmer K n
           (restrictedRadicalQuotientMk n
-            (idealNthPowerRadicalKummerSubgroup K n) a)).1) =
+            (idealNthPowerRadicalKummerSubgroup K n) a)).val) =
       absoluteKummerContinuousZModCharacterEquiv K n hmu
         (QuotientGroup.mk'
-          (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a.1)
+          (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a.val)
   congr 1
 
 theorem idealNthPowerRadicalQuotientToAbsoluteKummerCharacter_injective

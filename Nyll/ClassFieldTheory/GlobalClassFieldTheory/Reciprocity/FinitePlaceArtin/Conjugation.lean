@@ -70,32 +70,24 @@ noncomputable def finitePlaceConjugateLocalizedCompletionAlgEquiv
     RayClass.adicAbv_isNontrivial v
   letI hwK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  letI : SMul K w.1.Completion := hwK.toSMul
-  letI : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  letI : SMul K w.val.Completion := hwK.toSMul
+  letI : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   letI hwcK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) wc.1
-  letI : SMul K wc.1.Completion := hwcK.toSMul
-  letI : Algebra vK.Completion wc.1.Completion :=
-    AbsoluteValue.completionAlgebra vK wc.1 wc.2
-  let Ew := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK w
-  let Ewc := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK wc
-  let eCompletion : wc.1.Completion ≃ₐ[vK.Completion]
-      w.1.Completion :=
-    { LocalClassFieldTheory.conjugateExtensionCompletionRingEquiv
-        vK w g with
-      commutes' :=
-        LocalClassFieldTheory.conjugateExtensionCompletionRingEquiv_algebraMap
-          vK w g }
-  let e : Ewc ≃ₐ[vK.Completion] Ew :=
-    (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
-        vK hvK wc).trans
-      (eCompletion.trans
-        (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
-          vK hvK w).symm)
-  exact e
+      (K := K) wc.val
+  letI : SMul K wc.val.Completion := hwcK.toSMul
+  letI : Algebra vK.Completion wc.val.Completion :=
+    AbsoluteValue.completionAlgebra vK wc.val wc.property
+  let eCompletion : wc.val.Completion ≃ₐ[vK.Completion]
+      w.val.Completion :=
+    AlgEquiv.ofCommutes
+      (LocalClassFieldTheory.conjugateExtensionCompletionRingEquiv vK w g)
+      (LocalClassFieldTheory.conjugateExtensionCompletionRingEquiv_algebraMap vK w g)
+  exact (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion vK hvK wc).trans
+    (eCompletion.trans
+      (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion vK hvK w).symm)
 
 omit [IsAbelianGalois K L] in
 /-- The conjugate-localization equivalence carries the canonical
@@ -116,32 +108,32 @@ theorem finitePlaceConjugateLocalizedCompletionAlgEquiv_toAlgebraicLocalization
     finitePlaceConjugateLocalizedCompletionAlgEquiv
         (K := K) (L := L) v w g
         (AbsoluteValue.toAlgebraicLocalization
-          vK wc.1 wc.2 x) =
+          vK wc.val wc.property x) =
       AbsoluteValue.toAlgebraicLocalization
-        vK w.1 w.2 (g x) := by
+        vK w.val w.property (g x) := by
   intro vK wc
   let hvK : vK.IsNontrivial :=
     RayClass.adicAbv_isNontrivial v
   let hwK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hwK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hwK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let hwcK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) wc.1
-  let : SMul K wc.1.Completion := hwcK.toSMul
-  let : Algebra vK.Completion wc.1.Completion :=
-    AbsoluteValue.completionAlgebra vK wc.1 wc.2
+      (K := K) wc.val
+  let : SMul K wc.val.Completion := hwcK.toSMul
+  let : Algebra vK.Completion wc.val.Completion :=
+    AbsoluteValue.completionAlgebra vK wc.val wc.property
   apply
     (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
       vK hvK w).injective
   change
     LocalClassFieldTheory.conjugateExtensionCompletionRingEquiv
         vK w g
-        (AbsoluteValue.toCompletion wc.1 x) =
-      AbsoluteValue.toCompletion w.1 (g x)
+        (AbsoluteValue.toCompletion wc.val x) =
+      AbsoluteValue.toCompletion w.val (g x)
   exact
     LocalClassFieldTheory.conjugateExtensionCompletionRingEquiv_toCompletion
       vK w g x
@@ -166,22 +158,22 @@ theorem
     (finitePlaceConjugateLocalizedCompletionAlgEquiv
         (K := K) (L := L) v w g).symm
         (AbsoluteValue.toAlgebraicLocalization
-          vK w.1 w.2 x) =
+          vK w.val w.property x) =
       AbsoluteValue.toAlgebraicLocalization
-        vK wc.1 wc.2 (g.symm x) := by
+        vK wc.val wc.property (g.symm x) := by
   intro vK wc
   let hwK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hwK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hwK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let hwcK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) wc.1
-  let : SMul K wc.1.Completion := hwcK.toSMul
-  let : Algebra vK.Completion wc.1.Completion :=
-    AbsoluteValue.completionAlgebra vK wc.1 wc.2
+      (K := K) wc.val
+  let : SMul K wc.val.Completion := hwcK.toSMul
+  let : Algebra vK.Completion wc.val.Completion :=
+    AbsoluteValue.completionAlgebra vK wc.val wc.property
   let e :=
     finitePlaceConjugateLocalizedCompletionAlgEquiv
       (K := K) (L := L) v w g
@@ -237,60 +229,60 @@ theorem finitePlaceDecompositionTransport_conjugate_apply
       finitePlaceConjugateLocalizedCompletionAlgEquiv
         (K := K) (L := L) v w g
     let eDw :
-        absoluteValueDecompositionGroup K w.1 ≃*
+        absoluteValueDecompositionGroup K w.val ≃*
           (Ew ≃ₐ[vK.Completion] Ew) :=
       decompositionGroupEquivAlgebraicLocalizationAut
         vK hvK w
     let eDwc :
-        absoluteValueDecompositionGroup K wc.1 ≃*
+        absoluteValueDecompositionGroup K wc.val ≃*
           (Ewc ≃ₐ[vK.Completion] Ewc) :=
       decompositionGroupEquivAlgebraicLocalizationAut
         vK hvK wc
     ∀ tauC : Ewc ≃ₐ[vK.Completion] Ewc,
-      (absoluteValueDecompositionGroup K wc.1).subtype
+      (absoluteValueDecompositionGroup K wc.val).subtype
           (eDwc.symm tauC) =
-        (absoluteValueDecompositionGroup K w.1).subtype
+        (absoluteValueDecompositionGroup K w.val).subtype
           (eDw.symm (AlgEquiv.autCongr e tauC)) := by
   intro vK wc hvK Ew Ewc e eDw eDwc tauC
   let hwK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hwK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hwK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let hwcK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) wc.1
-  let : SMul K wc.1.Completion := hwcK.toSMul
-  let : Algebra vK.Completion wc.1.Completion :=
-    AbsoluteValue.completionAlgebra vK wc.1 wc.2
+      (K := K) wc.val
+  let : SMul K wc.val.Completion := hwcK.toSMul
+  let : Algebra vK.Completion wc.val.Completion :=
+    AbsoluteValue.completionAlgebra vK wc.val wc.property
   let : Algebra vK.Completion Ew := finitePlaceLocalArtinLocalizedAlgebra v w
   let : Algebra vK.Completion Ewc := finitePlaceLocalArtinLocalizedAlgebra v wc
   let tau := AlgEquiv.autCongr e tauC
-  let rhoC : absoluteValueDecompositionGroup K wc.1 :=
+  let rhoC : absoluteValueDecompositionGroup K wc.val :=
     eDwc.symm tauC
-  let rho : absoluteValueDecompositionGroup K w.1 :=
+  let rho : absoluteValueDecompositionGroup K w.val :=
     eDw.symm tau
-  let i := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
-  let j := AbsoluteValue.toAlgebraicLocalization vK wc.1 wc.2
-  have hcomm : Function.Commute g (rhoC.1 : L ≃ₐ[K] L) := by
+  let i := AbsoluteValue.toAlgebraicLocalization vK w.val w.property
+  let j := AbsoluteValue.toAlgebraicLocalization vK wc.val wc.property
+  have hcomm : Function.Commute g (rhoC.val : L ≃ₐ[K] L) := by
     intro z
-    have h := (inferInstance : IsMulCommutative (L ≃ₐ[K] L)).is_comm.comm g rhoC.1
+    have h := (inferInstance : IsMulCommutative (L ≃ₐ[K] L)).is_comm.comm g rhoC.val
     exact DFunLike.congr_fun h z
   have he := finitePlaceConjugateLocalizedCompletionAlgEquiv_toAlgebraicLocalization v w g
   have ht (z : Ewc) : e (tauC z) = tau (e z) :=
     autCongr_apply_image e tauC z
-  have hρ (z : L) : tau (i z) = i (rho.1 z) := by
+  have hρ (z : L) : tau (i z) = i (rho.val z) := by
     have hEval := DFunLike.congr_fun (eDw.apply_symm_apply tau) (i z)
     exact hEval.symm.trans
       (localizationRamificationGroups_decompositionGroupEquiv_toLocalization vK hvK w rho z)
-  have hρC (z : L) : tauC (j z) = j (rhoC.1 z) := by
+  have hρC (z : L) : tauC (j z) = j (rhoC.val z) := by
     have hEval := DFunLike.congr_fun (eDwc.apply_symm_apply tauC) (j z)
     exact hEval.symm.trans
       (localizationRamificationGroups_decompositionGroupEquiv_toLocalization
         vK hvK wc rhoC z)
   apply AlgEquiv.ext
-  exact eq_of_conjugate_actions i j e g rho.1 rhoC.1 tau tauC
+  exact eq_of_conjugate_actions i j e g rho.val rhoC.val tau tauC
     i.injective g.surjective hcomm he ht hρ hρC
 
 /-- Conjugation of a place intertwines the two localization
@@ -315,18 +307,18 @@ theorem finitePlaceDecompositionTransport_conjugate
       finitePlaceConjugateLocalizedCompletionAlgEquiv
         (K := K) (L := L) v w g
     let eDw :
-        absoluteValueDecompositionGroup K w.1 ≃*
+        absoluteValueDecompositionGroup K w.val ≃*
           (Ew ≃ₐ[vK.Completion] Ew) :=
       decompositionGroupEquivAlgebraicLocalizationAut
         vK hvK w
     let eDwc :
-        absoluteValueDecompositionGroup K wc.1 ≃*
+        absoluteValueDecompositionGroup K wc.val ≃*
           (Ewc ≃ₐ[vK.Completion] Ewc) :=
       decompositionGroupEquivAlgebraicLocalizationAut
         vK hvK wc
-    (absoluteValueDecompositionGroup K wc.1).subtype.comp
+    (absoluteValueDecompositionGroup K wc.val).subtype.comp
         eDwc.symm.toMonoidHom =
-      ((absoluteValueDecompositionGroup K w.1).subtype.comp
+      ((absoluteValueDecompositionGroup K w.val).subtype.comp
           eDw.symm.toMonoidHom).comp
         (AlgEquiv.autCongr e).toMonoidHom := by
   apply MonoidHom.ext

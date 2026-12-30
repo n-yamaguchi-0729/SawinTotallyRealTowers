@@ -46,7 +46,7 @@ def fullSUnitKummerExtension
     IntermediateField K Omega :=
   KummerTheory.kummerRadicalExtension
     (K := K) (Omega := Omega) n
-    (fullSUnitKummerSubgroup (K := K) n S).1
+    (fullSUnitKummerSubgroup (K := K) n S).val
 
 /-- Every root used to generate the full `S`-unit Kummer extension can be
 rescaled by an element of `Kˣ` to become the root of an actual `S`-unit.
@@ -62,15 +62,15 @@ theorem exists_sUnitRoot_adjoin_eq_of_mem_fullSUnitKummerRootSet
       beta ∈
         KummerTheory.kummerRootSet
           (K := K) (Omega := Omega) n
-          (fullSUnitKummerSubgroup (K := K) n S).1) :
+          (fullSUnitKummerSubgroup (K := K) n S).val) :
     ∃ (u : SUnitGroup (K := K) S) (alpha : Omegaˣ),
       alpha ^ (n : ℕ) =
-          Units.map (algebraMap K Omega).toMonoidHom u.1 ∧
+          Units.map (algebraMap K Omega).toMonoidHom u.val ∧
         IntermediateField.adjoin K {(alpha : Omega)} =
           IntermediateField.adjoin K {beta} := by
   have hbetaNe : beta ≠ 0 :=
     KummerTheory.kummerRootSet_ne_zero
-      n (fullSUnitKummerSubgroup (K := K) n S).1 hbeta
+      n (fullSUnitKummerSubgroup (K := K) n S).val hbeta
   obtain ⟨a, hbetaPow⟩ := hbeta
   obtain ⟨u, hu, z, hz, huz⟩ :=
     Subgroup.mem_sup.mp a.property
@@ -84,7 +84,7 @@ theorem exists_sUnitRoot_adjoin_eq_of_mem_fullSUnitKummerRootSet
   let alpha : Omegaˣ := betaUnit / cOmega
   have hbetaUnitPow :
       betaUnit ^ (n : ℕ) =
-        Units.map (algebraMap K Omega).toMonoidHom a.1 := by
+        Units.map (algebraMap K Omega).toMonoidHom a.val := by
     apply Units.ext
     exact hbetaPow
   have hcOmegaPow :
@@ -92,7 +92,7 @@ theorem exists_sUnitRoot_adjoin_eq_of_mem_fullSUnitKummerRootSet
         Units.map (algebraMap K Omega).toMonoidHom z := by
     dsimp only [cOmega]
     rw [← map_pow, hc]
-  have hau : a.1 / z = u := by
+  have hau : a.val / z = u := by
     rw [← huz, mul_div_cancel_right]
   have halphaPow :
       alpha ^ (n : ℕ) =
@@ -105,8 +105,8 @@ theorem exists_sUnitRoot_adjoin_eq_of_mem_fullSUnitKummerRootSet
   have halphaMem : (alpha : Omega) ∈ Rbeta := by
     have halphaVal :
         (alpha : Omega) =
-          beta / algebraMap K Omega (c : K) := by
-      simp [alpha, betaUnit, cOmega]
+          beta / algebraMap K Omega (c : K) :=
+      Units.val_div_eq_div_val betaUnit cOmega
     rw [halphaVal]
     exact Rbeta.div_mem
       (IntermediateField.subset_adjoin K {beta}
@@ -146,7 +146,7 @@ theorem fullSUnitKummerExtension_isGalois
     IsGalois K
       (fullSUnitKummerExtension (K := K) (Omega := Omega) n S) :=
   KummerTheory.kummerRadicalExtension_isGalois n
-    (fullSUnitKummerSubgroup (K := K) n S).1
+    (fullSUnitKummerSubgroup (K := K) n S).val
 
 /-- The Galois group of `N/K` is finite. -/
 theorem finite_fullSUnitKummerExtension_galois
@@ -214,7 +214,7 @@ theorem exists_finset_fullSUnitKummerRootSet_adjoin_eq
       (T : Set Omega) ⊆
           KummerTheory.kummerRootSet
             (K := K) (Omega := Omega) n
-            (fullSUnitKummerSubgroup (K := K) n S).1 ∧
+            (fullSUnitKummerSubgroup (K := K) n S).val ∧
         IntermediateField.adjoin K (T : Set Omega) =
           fullSUnitKummerExtension
             (K := K) (Omega := Omega) n S := by
@@ -231,7 +231,7 @@ theorem exists_finset_fullSUnitKummerRootSet_adjoin_eq
     Field.exists_primitive_element K E
   obtain ⟨T, hT, hthetaT⟩ :=
     KummerTheory.exists_finset_kummerRootSet_of_mem_kummerRadicalExtension
-      n (fullSUnitKummerSubgroup (K := K) n S).1 theta.property
+      n (fullSUnitKummerSubgroup (K := K) n S).val theta.property
   refine ⟨T, hT, ?_⟩
   let R := IntermediateField.adjoin K (T : Set Omega)
   have hRE : R ≤ E := by
@@ -240,7 +240,7 @@ theorem exists_finset_fullSUnitKummerRootSet_adjoin_eq
     apply IntermediateField.subset_adjoin K
       (KummerTheory.kummerRootSet
         (K := K) (Omega := Omega) n
-        (fullSUnitKummerSubgroup (K := K) n S).1)
+        (fullSUnitKummerSubgroup (K := K) n S).val)
     exact hT hx
   have hall : ∀ x : E, (x : Omega) ∈ R := by
     intro x
@@ -283,7 +283,7 @@ theorem exists_finset_fullSUnitKummerExtensionRoots_adjoin_eq_top
         (x : Omega) ∈
           KummerTheory.kummerRootSet
             (K := K) (Omega := Omega) n
-            (fullSUnitKummerSubgroup (K := K) n S).1) ∧
+            (fullSUnitKummerSubgroup (K := K) n S).val) ∧
         IntermediateField.adjoin K (T : Set E) = ⊤ := by
   intro E
   classical
@@ -297,7 +297,7 @@ theorem exists_finset_fullSUnitKummerExtensionRoots_adjoin_eq_top
     Field.exists_primitive_element K E
   obtain ⟨T₀, hT₀, hthetaT₀⟩ :=
     KummerTheory.exists_finset_kummerRootSet_of_mem_kummerRadicalExtension
-      n (fullSUnitKummerSubgroup (K := K) n S).1 theta.property
+      n (fullSUnitKummerSubgroup (K := K) n S).val theta.property
   have hT₀E :
       IntermediateField.adjoin K (T₀ : Set Omega) ≤ E := by
     apply IntermediateField.adjoin_le_iff.mpr
@@ -305,14 +305,14 @@ theorem exists_finset_fullSUnitKummerExtensionRoots_adjoin_eq_top
     apply IntermediateField.subset_adjoin K
       (KummerTheory.kummerRootSet
         (K := K) (Omega := Omega) n
-        (fullSUnitKummerSubgroup (K := K) n S).1)
+        (fullSUnitKummerSubgroup (K := K) n S).val)
     exact hT₀ hx
   let toE : ↥T₀ → E :=
-    fun x => ⟨x.1,
+    fun x => ⟨x.val,
       IntermediateField.subset_adjoin K
         (KummerTheory.kummerRootSet
           (K := K) (Omega := Omega) n
-          (fullSUnitKummerSubgroup (K := K) n S).1)
+          (fullSUnitKummerSubgroup (K := K) n S).val)
         (hT₀ x.property)⟩
   let T : Finset E :=
     Finset.univ.image toE
@@ -321,7 +321,7 @@ theorem exists_finset_fullSUnitKummerExtensionRoots_adjoin_eq_top
         (x : Omega) ∈
           KummerTheory.kummerRootSet
             (K := K) (Omega := Omega) n
-            (fullSUnitKummerSubgroup (K := K) n S).1 := by
+            (fullSUnitKummerSubgroup (K := K) n S).val := by
     intro x hx
     obtain ⟨y, _, hy⟩ :=
       Finset.mem_image.mp hx
@@ -356,7 +356,7 @@ theorem exists_finset_fullSUnitKummerExtensionRoots_adjoin_eq_top
         simpa using R.mul_mem ihx ihy)
       hx
   have hthetaR : theta ∈ R := by
-    simpa using hlift theta.1 hthetaT₀
+    simpa using hlift theta.val hthetaT₀
   apply top_unique
   rw [← htheta]
   apply IntermediateField.adjoin_le_iff.mpr
@@ -413,7 +413,7 @@ theorem fullSUnitKummerExtension_galois_pow_eq_one
         (K := K) (Omega := Omega) n S/K)) :
     sigma ^ (n : ℕ) = 1 :=
   KummerTheory.kummerRadicalExtension_galois_pow_eq_one
-    n hmu (fullSUnitKummerSubgroup (K := K) n S).1 sigma
+    n hmu (fullSUnitKummerSubgroup (K := K) n S).val sigma
 
 /-- A chosen Kummer-duality equivalence identifies the Galois group of the full
 `S`-unit extension with the actual `S`-unit quotient. -/
@@ -526,7 +526,7 @@ theorem fullSUnitKummerExtension_galois_moduleFree
         Gal(fullSUnitKummerExtension
           (K := K) (Omega := Omega) n S/K) :=
       KummerTheory.kummerRadicalExtension_isMulCommutative
-        n hmu (fullSUnitKummerSubgroup (K := K) n S).1
+        n hmu (fullSUnitKummerSubgroup (K := K) n S).val
     letI : Module (ZMod (n : ℕ))
         (Additive
           Gal(fullSUnitKummerExtension
@@ -543,7 +543,7 @@ theorem fullSUnitKummerExtension_galois_moduleFree
       (K := K) (Omega := Omega) n S/K)
   let _ : IsMulCommutative G :=
     KummerTheory.kummerRadicalExtension_isMulCommutative
-      n hmu (fullSUnitKummerSubgroup (K := K) n S).1
+      n hmu (fullSUnitKummerSubgroup (K := K) n S).val
   let _ : Module (ZMod (n : ℕ)) (Additive G) :=
     additiveZModModuleOfPowEqOne (n : ℕ)
       (fullSUnitKummerExtension_galois_pow_eq_one

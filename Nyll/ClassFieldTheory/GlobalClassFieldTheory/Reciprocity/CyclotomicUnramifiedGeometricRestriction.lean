@@ -512,14 +512,14 @@ private theorem cyclotomicUnramifiedGeometricRestriction_mk
       hI (cyclotomicUnramifiedGeometricMaxExtensionNormal H) τ
       (algebraMap E U x)
   change
-    τ.1 ((algebraMap E U x : U).1) =
-      (qMax (QuotientGroup.mk τ) (algebraMap E U x)).1 at hU
+    τ.val ((algebraMap E U x : U).val) =
+      (qMax (QuotientGroup.mk τ) (algebraMap E U x)).val at hU
   have hInclusion :
       ((algebraMap E U x : U) : SeparableClosure ℚ) =
         (x : SeparableClosure ℚ) :=
     rfl
   have hτ := congrArg
-    (fun y : SeparableClosure ℚ => τ.1 y) hInclusion.symm
+    (fun y : SeparableClosure ℚ => τ.val y) hInclusion.symm
   have hRestrict :=
     AlgEquiv.restrictNormal_commutes
       (qMax (QuotientGroup.mk τ)) E x

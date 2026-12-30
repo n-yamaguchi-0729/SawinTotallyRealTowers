@@ -54,7 +54,7 @@ theorem absoluteMuPAction_eq_self_of_primitiveRoots
       (K := K) (L := AlgebraicClosure K)
       (p.toPNat (Fact.out : p.Prime).pos) hmu)
     (absoluteGaloisGroupContinuousMulEquiv K sigma)
-    x.toMul.1 x.toMul.2
+    x.toMul.val x.toMul.property
 
 /-- The coefficient equivalence from roots of unity in the algebraic closure
 to the multiplicative copy of `ZMod p`, using the supplied primitive root. -/

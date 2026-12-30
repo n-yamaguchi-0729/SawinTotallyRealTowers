@@ -102,7 +102,7 @@ def finiteKummerSPlaceH2Localization
     groupCohomology (Rep.trivial ℤ Gal(L / K) (ULift (ZMod (n : ℕ)))) 2 →+
       ∀ v : {v : HeightOneSpectrum (𝓞 K) // v ∈ S},
         groupCohomology
-          (Rep.ofMulDistribMulAction Gal(L / K) (v.1.adicCompletion K ⊗[K] L)ˣ) 2 :=
+          (Rep.ofMulDistribMulAction Gal(L / K) (v.val.adicCompletion K ⊗[K] L)ˣ) 2 :=
   (supportedSPlaceH2Localization K L S).comp
     (((groupCohomology.functor ℤ Gal(L / K) 2).map
       (finiteKummerSSupportedIdeleRepHom K L S n hmu)).hom.toAddMonoidHom)

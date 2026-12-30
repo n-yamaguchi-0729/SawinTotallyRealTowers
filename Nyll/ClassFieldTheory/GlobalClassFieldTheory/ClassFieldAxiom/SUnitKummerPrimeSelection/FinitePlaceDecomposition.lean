@@ -105,25 +105,25 @@ theorem
           {W : HeightOneSpectrum (𝓞 L) //
             _root_.finitePlaceBelow (K := F) W = p} =>
           (T : HeightOneSpectrum (𝓞 L))) hh
-  have hequiv : wM.1.IsEquiv wF.1 := by
+  have hequiv : wM.val.IsEquiv wF.val := by
     apply
       _root_.finitePlaceExtensions_isEquiv_of_centres_eq
         (F := M) (M := F) q p wM wF
     simpa [W] using hwFcentre.symm
   have hDvalue :
       HilbertRamification.absoluteValueDecompositionGroup
-          F wM.1 =
+          F wM.val =
         HilbertRamification.absoluteValueDecompositionGroup
-          F wF.1 :=
+          F wF.val :=
     absoluteValueDecompositionGroup_eq_of_absoluteValue_isEquiv
-      wM.1 wF.1 hequiv
+      wM.val wF.val hequiv
   have hDchosen :
       HilbertRamification.absoluteValueDecompositionGroup
-          F wF.1 =
+          F wF.val =
         HilbertRamification.absoluteValueDecompositionGroup
           F
           (_root_.chosenFinitePlaceExtension
-            (L := L) p).1 :=
+            (L := L) p).val :=
     absoluteValueDecompositionGroup_eq_of_exactExtensions_of_isMulCommutative
       (HeightOneSpectrum.adicAbv F p)
       (RayClass.adicAbv_isNontrivial p)
@@ -133,7 +133,7 @@ theorem
   have htauM :
       tau ∈
         HilbertRamification.absoluteValueDecompositionGroup
-          M wM.1 := by
+          M wM.val := by
     change
       tau ∈
         _root_.finitePlaceDecompositionGroup
@@ -146,16 +146,16 @@ theorem
   have hrho :
       rho ∈
         HilbertRamification.absoluteValueDecompositionGroup
-          F wM.1 := by
+          F wM.val := by
     exact
       (decompositionGroupRestriction_mem_absoluteValueDecompositionGroup_restrictScalars_iff
-          (K := F) (M := M) wM.1 tau).mpr htauM
+          (K := F) (M := M) wM.val tau).mpr htauM
   change
     rho ∈
       HilbertRamification.absoluteValueDecompositionGroup
         F
         (_root_.chosenFinitePlaceExtension
-          (L := L) p).1
+          (L := L) p).val
   rw [← hDchosen, ← hDvalue]
   exact hrho
 

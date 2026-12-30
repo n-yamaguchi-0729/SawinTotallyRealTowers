@@ -76,7 +76,7 @@ noncomputable def emptySupportCohomologicalH1KernelInclusion :
 @[simp]
 theorem emptySupportCohomologicalH1KernelInclusion_apply
     (x : EmptySupportCohomologicalH1Kernel F p) :
-    emptySupportCohomologicalH1KernelInclusion F p x = x.1 :=
+    emptySupportCohomologicalH1KernelInclusion F p x = x.val :=
   rfl
 
 /-- Restriction of global-character functionals to the empty-support cohomological kernel. -/

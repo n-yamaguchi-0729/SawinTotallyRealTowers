@@ -8,6 +8,7 @@ module
 
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Basic
 public import Mathlib.RingTheory.Henselian
+import StacksFrontier.RingTheory.Henselian.Pair.Criteria.Characterizations
 
 /-!
 # Henselian discretely valued fields
@@ -86,58 +87,19 @@ theorem idempotentPolynomial_derivative_eval_isUnit_of_quotient_idempotent
           rw [ha0.eq]
           ring
 
-/-- Idempotents lift along a surjective ring map whose kernel is a Henselian
-ideal.
-
-This is the `X^2 - X` simple-root form of Hensel's lemma.  At an idempotent,
-the derivative `2X - 1` is a unit because its square is `1`. -/
-theorem exists_idempotent_lift_of_surjective_henselianRing_ker
-    {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
-    (hf : Function.Surjective f)
-    [HenselianRing R (RingHom.ker f)]
-    (e : S) (he : IsIdempotentElem e) :
-    ∃ e' : R, IsIdempotentElem e' ∧ f e' = e := by
-  cases subsingleton_or_nontrivial R with
-  | inl hR =>
-      have hS : Subsingleton S := by
-        constructor
-        intro x y
-        rcases hf x with ⟨a, rfl⟩
-        rcases hf y with ⟨b, rfl⟩
-        exact congrArg f (Subsingleton.elim a b)
-      exact ⟨0, Subsingleton.elim _ _, Subsingleton.elim _ _⟩
-  | inr hR =>
-      let : Nontrivial R := hR
-      rcases hf e with ⟨a0, ha0⟩
-      let p : Polynomial R := Polynomial.X ^ 2 - Polynomial.X
-      have hpmonic : p.Monic := by
-        dsimp [p]
-        exact idempotentPolynomial_monic
-      have ha0_quotient :
-          IsIdempotentElem
-            (Ideal.Quotient.mk (RingHom.ker f) a0) := by
-        rw [IsIdempotentElem]
-        rw [← map_mul, Ideal.Quotient.eq]
-        rw [RingHom.mem_ker]
-        simp [ha0, he.eq]
-      have hroot : p.eval a0 ∈ RingHom.ker f := by
-        simpa [p] using
-          idempotentPolynomial_eval_mem_of_quotient_idempotent
-            (I := RingHom.ker f) a0 ha0_quotient
-      have hsimple :
-          IsUnit
-            (Ideal.Quotient.mk (RingHom.ker f) (p.derivative.eval a0)) := by
-        simpa [p] using
-          idempotentPolynomial_derivative_eval_isUnit_of_quotient_idempotent
-            (I := RingHom.ker f) a0 ha0_quotient
-      rcases HenselianRing.is_henselian p hpmonic a0 hroot hsimple with
-        ⟨a, haroot, hacongr⟩
-      refine ⟨a, ?_, ?_⟩
-      · change a * a = a
-        exact sub_eq_zero.mp (by simpa [p, pow_two] using haroot)
-      · have hsub : f (a - a0) = 0 := RingHom.mem_ker.mp hacongr
-        rw [map_sub, ha0, sub_eq_zero] at hsub
-        exact hsub
+/-- Quotient form of idempotent lifting for Henselian pairs: every idempotent
+modulo the Henselian ideal has an idempotent representative. -/
+theorem exists_idempotent_lift_of_henselianRing
+    {R : Type u} [CommRing R] {I : Ideal R} [HenselianRing R I]
+    (e : R ⧸ I) (he : IsIdempotentElem e) :
+    ∃ e' : R, IsIdempotentElem e' ∧ Ideal.Quotient.mk I e' = e := by
+  have h : InducesBijectionOnIdempotents I := by
+    have hfin : ∀ (B : Type u) [CommRing B] [Algebra R B] [Module.Finite R B],
+        InducesBijectionOnIdempotents (I.map (algebraMap R B)) :=
+      ((henselianPair_tfae_exists.{u, u} R I).out 1 3).mp (henselianPair_of_henselianRing R I)
+    simpa only [Algebra.algebraMap_self, Ideal.map_id] using hfin R
+  obtain ⟨a, ha⟩ := h.2 ⟨e, he⟩
+  exact ⟨a.val, a.property, congrArg Subtype.val ha⟩
 
 /-- Chosen-representative form of idempotent lifting for Henselian pairs. -/
 theorem exists_idempotent_lift_of_henselianRing_mk
@@ -147,49 +109,23 @@ theorem exists_idempotent_lift_of_henselianRing_mk
       IsIdempotentElem e ∧
         Ideal.Quotient.mk I e = Ideal.Quotient.mk I a0 ∧
         e - a0 ∈ I := by
-  cases subsingleton_or_nontrivial R with
-  | inl hR =>
-      have ha0zero : a0 = 0 := Subsingleton.elim _ _
-      refine ⟨0, ?_, ?_, ?_⟩
-      · exact mul_zero 0
-      · rw [ha0zero]
-      · rw [ha0zero, sub_self]
-        exact I.zero_mem
-  | inr hR =>
-      let : Nontrivial R := hR
-      let p : Polynomial R := Polynomial.X ^ 2 - Polynomial.X
-      have hpmonic : p.Monic := by
-        dsimp [p]
-        exact idempotentPolynomial_monic
-      have hroot : p.eval a0 ∈ I := by
-        simpa [p] using
-          idempotentPolynomial_eval_mem_of_quotient_idempotent
-            (I := I) a0 ha0
-      have hsimple :
-          IsUnit
-            (Ideal.Quotient.mk I (p.derivative.eval a0)) := by
-        simpa [p] using
-          idempotentPolynomial_derivative_eval_isUnit_of_quotient_idempotent
-            (I := I) a0 ha0
-      rcases HenselianRing.is_henselian p hpmonic a0 hroot hsimple with
-        ⟨e, heroot, hecongr⟩
-      refine ⟨e, ?_, ?_, hecongr⟩
-      · change e * e = e
-        exact sub_eq_zero.mp (by simpa [p, pow_two] using heroot)
-      · rw [Ideal.Quotient.eq]
-        exact hecongr
+  obtain ⟨e, he, hmap⟩ := exists_idempotent_lift_of_henselianRing _ ha0
+  exact ⟨e, he, hmap, Ideal.Quotient.eq.mp hmap⟩
 
-/-- Quotient form of idempotent lifting for Henselian pairs: every idempotent
-modulo the Henselian ideal has an idempotent representative. -/
-theorem exists_idempotent_lift_of_henselianRing
-    {R : Type*} [CommRing R] {I : Ideal R} [HenselianRing R I]
-    (e : R ⧸ I) (he : IsIdempotentElem e) :
-    ∃ e' : R, IsIdempotentElem e' ∧ Ideal.Quotient.mk I e' = e := by
-  rcases Ideal.Quotient.mk_surjective e with ⟨a0, rfl⟩
-  rcases exists_idempotent_lift_of_henselianRing_mk
-      (I := I) a0 he with
-    ⟨e', he', hqe', _⟩
-  exact ⟨e', he', hqe'⟩
+/-- Idempotents lift along a surjective ring map whose kernel is a Henselian ideal. -/
+theorem exists_idempotent_lift_of_surjective_henselianRing_ker
+    {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+    (hf : Function.Surjective f)
+    [HenselianRing R (RingHom.ker f)]
+    (e : S) (he : IsIdempotentElem e) :
+    ∃ e' : R, IsIdempotentElem e' ∧ f e' = e := by
+  obtain ⟨a, rfl⟩ := hf e
+  have ha : IsIdempotentElem (Ideal.Quotient.mk (RingHom.ker f) a) := by
+    rw [IsIdempotentElem, ← map_mul, Ideal.Quotient.eq, RingHom.mem_ker, map_sub, map_mul,
+      he.eq, sub_self]
+  obtain ⟨b, hb, _, hba⟩ := exists_idempotent_lift_of_henselianRing_mk a ha
+  rw [RingHom.mem_ker, map_sub, sub_eq_zero] at hba
+  exact ⟨b, hb, hba⟩
 
 /-- A Henselian discretely valued field. -/
 structure HenselianDVF (K : Type u) [Field K] extends DVF.{u, v} K where

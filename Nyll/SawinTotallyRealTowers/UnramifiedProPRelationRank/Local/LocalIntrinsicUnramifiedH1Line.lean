@@ -70,10 +70,10 @@ def localIntrinsicH1InertiaRestrictionAddHom :
     ContinuousH1ZMod (p := p) (G := Gal(SeparableClosure K / K)) →+
       ContinuousH1ZMod (p := p) (G := localIntrinsicInertiaSubgroup K) where
   toFun chi :=
-    { toFun := fun sigma ↦ chi (Additive.ofMul sigma.1)
+    { toFun := fun sigma ↦ chi (Additive.ofMul sigma.val)
       map_zero' := chi.map_zero
       map_add' := fun _ _ ↦ chi.map_add _ _
-      continuous_toFun := chi.continuous_toFun.comp continuous_subtype_val }
+      continuous_toFun := chi.continuous_toFun.comp continuous_subtypeVal }
   map_zero' := by ext sigma; rfl
   map_add' := by intro chi psi; ext sigma; rfl
 
@@ -110,8 +110,8 @@ theorem localResidueDegreeModPH1_mem_unramified :
   apply ContinuousAddMonoidHom.ext
   intro sigma
   change zHatReduction p (Fact.out : p.Prime).pos
-      (localResidueDegree K sigma.1).toAdd = 0
-  rw [show localResidueDegree K sigma.1 = 1 from sigma.property]
+      (localResidueDegree K sigma.val).toAdd = 0
+  rw [show localResidueDegree K sigma.val = 1 from sigma.property]
   rfl
 
 /-- The reduced residue-degree character spans the intrinsic unramified line. -/

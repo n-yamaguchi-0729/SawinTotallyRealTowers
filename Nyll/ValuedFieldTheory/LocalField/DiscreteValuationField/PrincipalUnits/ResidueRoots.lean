@@ -107,7 +107,9 @@ theorem exists_residueRootsOfUnity_lift
         (y : F.residueField) ^ (Fintype.card F.residueField - 1) = 1 :=
       FiniteField.pow_card_sub_one_eq_one
         (K := F.residueField) (y : F.residueField) y.ne_zero
-    simp [f, n, Nat.card_eq_fintype_card, Polynomial.eval_sub, hpow]
+    unfold f n
+    rw [Polynomial.eval_map, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow,
+      Polynomial.eval₂_one, Nat.card_eq_fintype_card, hpow, sub_self]
   have hsimple :
       ((f.map F.residueMap).derivative).eval
         (y : F.residueField) ≠ 0 := by
@@ -178,7 +180,8 @@ theorem residueRootPolynomial_isRoot_of_mem
       congrArg (fun z : F.valuationSubringˣ => (z : F.valuationSubring)) hu
     simpa using hunit
   exact Polynomial.IsRoot.def.mpr (by
-    simp [Polynomial.eval_sub, hpow])
+    simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, hpow,
+      Polynomial.eval_one, sub_self])
 
 /-- The derivative of `X^(q - 1) - 1` at a valuation-ring unit is a unit.
 This is the simple-root input for uniqueness of Teichmuller representatives. -/

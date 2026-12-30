@@ -121,19 +121,8 @@ theorem hasExtension_valuation_of_valuationSubring_pullback
       x ∈ vK.valuationSubring) :
     vK.HasExtension B.valuation := by
   apply _root_.Valuation.HasExtension.ofComapInteger
-  apply le_antisymm
-  · intro x hx
-    have hxB : algebraMap K L x ∈ B.toSubring := by
-      exact B.mem_of_valuation_le_one _ hx
-    have hxA : x ∈ vK.valuationSubring := (hpullback x).1 hxB
-    exact (vK.mem_integer_iff x).2
-      ((vK.mem_valuationSubring_iff x).2 hxA)
-  · intro x hx
-    have hxA : x ∈ vK.valuationSubring := by
-      exact (vK.mem_valuationSubring_iff x).1
-        ((vK.mem_integer_iff x).1 hx)
-    have hxB : algebraMap K L x ∈ B.toSubring := (hpullback x).2 hxA
-    exact (B.valuation_le_one_iff (algebraMap K L x)).2 hxB
+  rw [B.integer_valuation]
+  exact SetLike.ext hpullback
 
 /-- A `HasExtension` proof for the canonical valuation attached to a valuation
 subring gives exact pullback of valuation subrings. -/
@@ -141,19 +130,8 @@ theorem valuationSubring_pullback_of_hasExtension_valuation
     (vK : _root_.Valuation K ΓK) (B : ValuationSubring L)
     [vK.HasExtension B.valuation] (x : K) :
     algebraMap K L x ∈ B.toSubring ↔ x ∈ vK.valuationSubring := by
-  constructor
-  · intro hxB
-    have hx_le : B.valuation (algebraMap K L x) ≤ 1 :=
-      (B.valuation_le_one_iff (algebraMap K L x)).2 hxB
-    have hxK_le : vK x ≤ 1 :=
-      (_root_.Valuation.HasExtension.val_map_le_one_iff vK B.valuation x).1 hx_le
-    exact (vK.mem_valuationSubring_iff x).1 hxK_le
-  · intro hxK
-    have hxK_le : vK x ≤ 1 :=
-      (vK.mem_valuationSubring_iff x).2 hxK
-    have hx_le : B.valuation (algebraMap K L x) ≤ 1 :=
-      (_root_.Valuation.HasExtension.val_map_le_one_iff vK B.valuation x).2 hxK_le
-    exact (B.valuation_le_one_iff (algebraMap K L x)).1 hx_le
+  rw [← B.integer_valuation, B.valuation.mem_integer_iff, vK.mem_valuationSubring_iff]
+  exact _root_.Valuation.HasExtension.val_map_le_one_iff vK B.valuation x
 
 /-- For the canonical valuation attached to a valuation subring of the target
 field, `HasExtension` is equivalent to exact pullback of valuation subrings. -/
@@ -178,7 +156,7 @@ theorem integralClosure_mem_valuationSubring_of_hasExtension
     [vK.HasExtension vL] (z : integralClosure vK.valuationSubring L) :
     (z : L) ∈ vL.valuationSubring := by
   have hz_base : IsIntegral vK.valuationSubring (z : L) :=
-    z.2
+    z.property
   have hz_target : IsIntegral vL.valuationSubring (z : L) :=
     IsIntegral.tower_top (A := vL.valuationSubring) hz_base
   exact _root_.Valuation.Integers.mem_of_integral
@@ -203,15 +181,8 @@ theorem algebraMap_mem_integralClosure_valuationSubring_iff
     have ha_integral_K : IsIntegral A a := by
       let f : K →ₐ[A] L := IsScalarTower.toAlgHom A K L
       exact (isIntegral_algHom_iff f (RingHom.injective _)).mp ha_integral_L
-    have hclosed : IsIntegrallyClosedIn A K :=
-      (isIntegrallyClosed_iff_isIntegrallyClosedIn (R := A) (K := K)).mp
-        inferInstance
-    let : IsIntegrallyClosedIn A K := hclosed
-    rcases IsIntegrallyClosedIn.algebraMap_eq_of_integral
-        (R := A) (A := K) ha_integral_K with
-      ⟨b, hb⟩
-    rw [← hb]
-    exact b.2
+    exact _root_.Valuation.Integers.mem_of_integral
+      (_root_.Valuation.valuationSubring.integers (v := vK)) ha_integral_K
   · intro ha
     change algebraMap A L (⟨a, ha⟩ : A) ∈
       (integralClosure A L).toSubring
@@ -309,7 +280,7 @@ theorem integralClosureValuationSubringOfMemOrInv_isIntegralClosure
   · rintro ⟨y, rfl⟩
     exact
       (mem_integralClosureValuationSubringOfMemOrInv
-        (L := L) vK hval (y : L)).1 y.2
+        (L := L) vK hval (y : L)).1 y.property
 
 /-- The integral-closure valuation subring is contained in every valuation
 subring whose canonical valuation extends the base valuation. -/
@@ -380,34 +351,12 @@ theorem valuationSubring_eq_of_le_of_idealOfLE_eq_maximalIdeal
     (hcenter :
       ValuationSubring.idealOfLE R S hRS = IsLocalRing.maximalIdeal R) :
     S = R := by
-  have hcenter_self :
-      ValuationSubring.idealOfLE R R le_rfl = IsLocalRing.maximalIdeal R := by
-    change (IsLocalRing.maximalIdeal R).comap (R.inclusion R le_rfl) =
-      IsLocalRing.maximalIdeal R
-    ext x
-    rfl
-  have hle :
-      ValuationSubring.idealOfLE R R le_rfl ≤
-        ValuationSubring.idealOfLE R S hRS := by
-    intro x hx
-    rw [hcenter_self] at hx
-    rw [hcenter]
-    exact hx
-  have hOfPrime :
-      ValuationSubring.ofPrime R (ValuationSubring.idealOfLE R S hRS) ≤
-        ValuationSubring.ofPrime R (ValuationSubring.idealOfLE R R le_rfl) :=
-    ValuationSubring.ofPrime_le_of_le (A := R)
-      (ValuationSubring.idealOfLE R R le_rfl)
-      (ValuationSubring.idealOfLE R S hRS) hle
-  have hSR : S ≤ R := by
-    intro x hx
-    have hx' :
-        x ∈ ValuationSubring.ofPrime R
-          (ValuationSubring.idealOfLE R S hRS) := by
-      rwa [ValuationSubring.ofPrime_idealOfLE R S hRS]
-    have hx'' := hOfPrime hx'
-    rwa [ValuationSubring.ofPrime_idealOfLE R R le_rfl] at hx''
-  exact le_antisymm hSR hRS
+  have h : (⟨S, hRS⟩ : {T : ValuationSubring L // R ≤ T}) = ⟨R, le_rfl⟩ := by
+    apply R.primeSpectrumEquiv.symm.injective
+    apply PrimeSpectrum.ext
+    change R.idealOfLE S hRS = R.idealOfLE R le_rfl
+    exact hcenter.trans (ValuationSubring.idealOfLE_self R).symm
+  exact congrArg Subtype.val h
 
 /-- Elementwise form of the center condition for a valuation overring.
 The center `idealOfLE R S hRS` is the maximal ideal of `R` exactly when
@@ -474,7 +423,7 @@ theorem mem_integralClosure_baseRange_iff_forall_valuationSubring
       rintro _ ⟨x, rfl⟩
       exact hV x⟩
   · intro hz V
-    exact hz V.1 (fun x => V.2 (Set.mem_range_self x))
+    exact hz V.val (fun x => V.property (Set.mem_range_self x))
 
 /-- The actual integral closure over the base valuation ring has the same
 underlying subring as the integral closure over the bottom `vK`-subalgebra of
@@ -487,7 +436,7 @@ theorem integralClosure_toSubring_eq_integralClosure_botSubalgebra_toSubring
   let B : Subalgebra A L := ⊥
   have hsurj : Function.Surjective (algebraMap A B) := by
     intro y
-    rcases Algebra.mem_bot.mp y.2 with ⟨x, hx⟩
+    rcases Algebra.mem_bot.mp y.property with ⟨x, hx⟩
     exact ⟨x, Subtype.ext hx⟩
   let : Algebra.IsIntegral A B :=
     Algebra.isIntegral_of_surjective hsurj
@@ -1133,16 +1082,8 @@ theorem valuationSubring_isScalarTower_of_hasExtension
     {ΓL : Type x} [LinearOrderedCommGroupWithZero ΓL]
     (vK : _root_.Valuation K ΓK) (vL : _root_.Valuation L ΓL)
     [vK.HasExtension vL] :
-    IsScalarTower vK.valuationSubring vL.valuationSubring L := by
-  refine ⟨?_⟩
-  intro a b z
-  simp only [Algebra.smul_def]
-  have hmap :
-      (algebraMap vL.valuationSubring L)
-          ((algebraMap vK.valuationSubring vL.valuationSubring) a) =
-        (algebraMap vK.valuationSubring L) a := by
-    rfl
-  rw [map_mul, hmap, mul_assoc]
+    IsScalarTower vK.valuationSubring vL.valuationSubring L :=
+  _root_.Valuation.HasExtension.instIsScalarTower_valuationSubring' vK vL
 
 /-- The residue-field map attached to any valuation extension is injective. -/
 theorem residueMap_injective_of_hasExtension
@@ -1260,17 +1201,8 @@ theorem hasExtension_trans
     (vL : _root_.Valuation L ΓL)
     (vM : _root_.Valuation M ΓM)
     [vK.HasExtension vL] [vL.HasExtension vM] :
-    vK.HasExtension vM := by
-  apply _root_.Valuation.HasExtension.ofComapInteger
-  ext a
-  simp only [Subring.mem_comap]
-  rw [vM.mem_integer_iff, vK.mem_integer_iff]
-  rw [IsScalarTower.algebraMap_apply K L M a]
-  exact
-    (_root_.Valuation.HasExtension.val_map_le_one_iff
-      (vR := vL) (vA := vM) (algebraMap K L a)).trans
-      (_root_.Valuation.HasExtension.val_map_le_one_iff
-        (vR := vK) (vA := vL) a)
+    vK.HasExtension vM :=
+  _root_.Valuation.HasExtension.comp vK vL vM
 
 /-- In a tower of valuation extensions, the top valuation ring lies over the
 bottom valuation ring. -/

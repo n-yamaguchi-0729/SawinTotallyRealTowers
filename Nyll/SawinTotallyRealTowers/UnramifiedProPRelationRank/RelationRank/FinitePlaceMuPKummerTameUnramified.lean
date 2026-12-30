@@ -48,8 +48,8 @@ theorem finitePlaceAbsoluteInertia_fixes_absoluteKummerChosenRoot_of_sUnit
     (hv : v ∉ S)
     (hp : v.valuation K (p : K) = 1)
     (sigma : finitePlaceAbsoluteInertiaSubgroup K v) :
-    sigma.1.1 • absoluteKummerChosenRoot K p a.1 =
-      absoluteKummerChosenRoot K p a.1 := by
+    sigma.val.val • absoluteKummerChosenRoot K p a.val =
+      absoluteKummerChosenRoot K p a.val := by
   let n : ℕ+ := (p.toPNat (Fact.out : p.Prime).pos)
   have hpn : ((n : ℕ) : K) ≠ 0 :=
     Nat.cast_ne_zero.mpr n.ne_zero
@@ -70,16 +70,16 @@ theorem finitePlaceAbsoluteInertia_fixes_absoluteKummerChosenRoot_of_sUnit
         (K := K) (Omega := AlgebraicClosure K)
         n hpn hmu S v hv hp
   let beta : (AlgebraicClosure K)ˣ :=
-    absoluteKummerChosenRoot K p a.1
+    absoluteKummerChosenRoot K p a.val
   have hbetaRoot : (beta : AlgebraicClosure K) ∈
       kummerRootSet (K := K) (Omega := AlgebraicClosure K) n
-        (fullSUnitKummerSubgroup (K := K) n S).1 := by
+        (fullSUnitKummerSubgroup (K := K) n S).val := by
     refine ⟨sUnitToFullSUnitKummerSubgroup (K := K) n S a, ?_⟩
     change
-      ((absoluteKummerChosenRoot K p a.1 : (AlgebraicClosure K)ˣ) :
+      ((absoluteKummerChosenRoot K p a.val : (AlgebraicClosure K)ˣ) :
           AlgebraicClosure K) ^ p =
-        algebraMap K (AlgebraicClosure K) (a.1 : K)
-    exact congrArg Units.val (absoluteKummerChosenRoot_pow K p a.1)
+        algebraMap K (AlgebraicClosure K) (a.val : K)
+    exact congrArg Units.val (absoluteKummerChosenRoot_pow K p a.val)
   have hbetaE : (beta : AlgebraicClosure K) ∈ E := by
     exact IntermediateField.subset_adjoin K _ hbetaRoot
   let betaE : E := ⟨(beta : AlgebraicClosure K), hbetaE⟩
@@ -93,7 +93,7 @@ theorem finitePlaceAbsoluteInertia_fixes_absoluteKummerChosenRoot_of_sUnit
       (K := K) (L := E) v P
         (finitePlaceBelow_finitePlaceExtensionCentre v wE) hunramified
   have hmem :
-      ((sigma.1.1 : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K).restrictNormal E) ∈
+      ((sigma.val.val : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K).restrictNormal E) ∈
         HilbertRamification.Dedekind.inertiaGroup
           P.asIdeal (E ≃ₐ[K] E) := by
     simpa only [P, wE] using
@@ -104,12 +104,12 @@ theorem finitePlaceAbsoluteInertia_fixes_absoluteKummerChosenRoot_of_sUnit
     HilbertRamification.Dedekind.inertiaGroup_eq_bot_of_isUnramifiedAt
       P.asIdeal hPunramified
   have hrestrict :
-      (sigma.1.1 : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K).restrictNormal E = 1 := by
+      (sigma.val.val : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K).restrictNormal E = 1 := by
     simpa only [hbot, Subgroup.mem_bot] using hmem
   have hcomm := AlgEquiv.restrictNormal_commutes
-    (sigma.1.1 : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K) E betaE
+    (sigma.val.val : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K) E betaE
   have hfixVal :
-      sigma.1.1 (beta : AlgebraicClosure K) = beta := by
+      sigma.val.val (beta : AlgebraicClosure K) = beta := by
     rw [hrestrict] at hcomm
     simpa only [betaE, AlgEquiv.one_apply, IntermediateField.algebraMap_apply]
       using hcomm.symm
@@ -126,7 +126,7 @@ theorem absoluteKummerMuPRootCocycle_eq_zero_on_inertia_of_sUnit
     (hv : v ∉ S)
     (hp : v.valuation K (p : K) = 1)
     (sigma : finitePlaceAbsoluteInertiaSubgroup K v) :
-    absoluteKummerMuPRootCocycle K p a.1
+    absoluteKummerMuPRootCocycle K p a.val
         (finitePlaceAbsoluteDecompositionInclusion K v
           (finitePlaceAbsoluteInertiaInclusion K v sigma)) = 0 := by
   apply Additive.toMul.injective
@@ -145,7 +145,7 @@ theorem finitePlaceAbsoluteKummerMuPInertiaHomogeneousOneCocycle_eq_zero_of_sUni
     (v : HeightOneSpectrum (𝓞 K))
     (hv : v ∉ S)
     (hp : v.valuation K (p : K) = 1) :
-    finitePlaceAbsoluteKummerMuPInertiaHomogeneousOneCocycle K p v a.1 = 0 := by
+    finitePlaceAbsoluteKummerMuPInertiaHomogeneousOneCocycle K p v a.val = 0 := by
   apply topModule_mono_injective
     ((TopRep.homogeneousCochains
       (finitePlaceAbsoluteInertiaMuPTopRep K p v)).iCycles 1)
@@ -159,23 +159,23 @@ theorem finitePlaceAbsoluteKummerMuPInertiaHomogeneousOneCocycle_eq_zero_of_sUni
         (((TopRep.homogeneousCochains
           (finitePlaceAbsoluteMuPTopRep K p v)).iCycles 1)
             (finitePlaceAbsoluteMuPCocyclesMap K p v
-              (absoluteKummerMuPHomogeneousOneCocycle K p a.1))) = 0
+              (absoluteKummerMuPHomogeneousOneCocycle K p a.val))) = 0
   have hdecomposition := ConcreteCategory.congr_hom
     (HomologicalComplex.cyclesMap_i
       (ContinuousCohomology.cochainsMap
         (finitePlaceAbsoluteDecompositionInclusion K v)
         (finitePlaceAbsoluteMuPRestrictionHom K p v)) 1)
-      (absoluteKummerMuPHomogeneousOneCocycle K p a.1)
+      (absoluteKummerMuPHomogeneousOneCocycle K p a.val)
   simp only [ConcreteCategory.comp_apply] at hdecomposition
   rw [hdecomposition]
   rw [iCycles_absoluteKummerMuPHomogeneousOneCocycle]
   apply Subtype.ext
   ext g h
   change
-    absoluteKummerMuPRootCocycle K p a.1
+    absoluteKummerMuPRootCocycle K p a.val
           (finitePlaceAbsoluteDecompositionInclusion K v
             (finitePlaceAbsoluteInertiaInclusion K v h)) -
-        absoluteKummerMuPRootCocycle K p a.1
+        absoluteKummerMuPRootCocycle K p a.val
           (finitePlaceAbsoluteDecompositionInclusion K v
             (finitePlaceAbsoluteInertiaInclusion K v g)) = 0
   rw [absoluteKummerMuPRootCocycle_eq_zero_on_inertia_of_sUnit
@@ -193,7 +193,7 @@ theorem finitePlaceAbsoluteKummerMuPInertiaH1Class_eq_zero_of_sUnit
     (v : HeightOneSpectrum (𝓞 K))
     (hv : v ∉ S)
     (hp : v.valuation K (p : K) = 1) :
-    finitePlaceAbsoluteKummerMuPInertiaH1Class K p v a.1 = 0 := by
+    finitePlaceAbsoluteKummerMuPInertiaH1Class K p v a.val = 0 := by
   rw [finitePlaceAbsoluteKummerMuPInertiaH1Class,
     finitePlaceAbsoluteKummerMuPInertiaHomogeneousOneCocycle_eq_zero_of_sUnit
       K p hmu S a v hv hp]

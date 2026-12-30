@@ -57,8 +57,8 @@ attribute [local instance] ClassFieldTower.ProP.continuousH1ZModModule
 @[simp]
 theorem trivialZModPCochainsLiftedSmallIso_hom_f_one_apply
     (c : (trivialZModPCochainsLifted p G).X 1) (g h : G) :
-    (((trivialZModPCochainsLiftedSmallIso p G).hom.f 1).hom c).1 g h =
-      (c.1 g h).down :=
+    (((trivialZModPCochainsLiftedSmallIso p G).hom.f 1).hom c).val g h =
+      (c.val g h).down :=
   rfl
 
 /-- Forgetting the coefficient lift preserves the cocycle attached to the same character. -/

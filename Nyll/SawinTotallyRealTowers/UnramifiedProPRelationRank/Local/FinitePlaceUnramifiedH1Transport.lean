@@ -144,28 +144,28 @@ theorem finitePlaceDecompositionH1LinearEquivLocalSeparable_mem_unramified_iff
     apply ContinuousAddMonoidHom.ext
     intro sigma
     let sigmaI : I := sigma.toMul
-    have hmem : e sigmaI.1 ∈ J := by
+    have hmem : e sigmaI.val ∈ J := by
       rw [← hmap]
-      exact ⟨sigmaI.1, sigmaI.property, rfl⟩
+      exact ⟨sigmaI.val, sigmaI.property, rfl⟩
     have hv := DFunLike.congr_fun hlocal
-      (Additive.ofMul (⟨e sigmaI.1, hmem⟩ : J))
-    change chi (Additive.ofMul (e.symm (e sigmaI.1))) = 0 at hv
-    change chi (Additive.ofMul sigmaI.1) = 0
+      (Additive.ofMul (⟨e sigmaI.val, hmem⟩ : J))
+    change chi (Additive.ofMul (e.symm (e sigmaI.val))) = 0 at hv
+    change chi (Additive.ofMul sigmaI.val) = 0
     simpa only [e.symm_apply_apply] using hv
   · intro hglobal
     apply ContinuousAddMonoidHom.ext
     intro tau
-    have hmemMap : tau.toMul.1 ∈ Subgroup.map e.toMonoidHom I := by
+    have hmemMap : tau.toMul.val ∈ Subgroup.map e.toMonoidHom I := by
       rw [hmap]
       exact tau.toMul.property
     obtain ⟨sigma, hsigma, heq⟩ := hmemMap
     let sigmaI : I := ⟨sigma, hsigma⟩
     have hv := DFunLike.congr_fun hglobal (Additive.ofMul sigmaI)
-    have heq' : e.symm tau.toMul.1 = sigma := by
+    have heq' : e.symm tau.toMul.val = sigma := by
       rw [← heq]
       exact e.symm_apply_apply sigma
-    change chi (Additive.ofMul sigmaI.1) = 0 at hv
-    change chi (Additive.ofMul (e.symm tau.toMul.1)) = 0
+    change chi (Additive.ofMul sigmaI.val) = 0 at hv
+    change chi (Additive.ofMul (e.symm tau.toMul.val)) = 0
     rw [heq']
     exact hv
 

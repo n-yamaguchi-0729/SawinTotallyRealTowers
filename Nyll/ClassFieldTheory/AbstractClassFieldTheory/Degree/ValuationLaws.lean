@@ -44,8 +44,9 @@ theorem DegreeData.fieldImage_conjugate
   · rintro ⟨x, hx, rfl⟩
     let k : K.toSubgroup :=
       ⟨σ * x * σ⁻¹, (conjugateClosedSubgroup_mem K σ x).mp hx⟩
-    refine ⟨k.1, k.2, ?_⟩
-    simp [k, map_mul, mul_assoc]
+    refine ⟨k.val, k.property, ?_⟩
+    simp only [ContinuousMonoidHom.coe_toMonoidHom, mul_assoc, map_mul, MonoidHom.coe_ofClass,
+      map_inv, mul_inv_cancel_comm_assoc, k]
   · rintro ⟨k, hk, rfl⟩
     let x : G := σ⁻¹ * k * σ
     have hx : x ∈ conjugateClosedSubgroup K σ := by
@@ -54,7 +55,8 @@ theorem DegreeData.fieldImage_conjugate
       change k ∈ K.toSubgroup at hk
       simpa only [x, mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one] using hk
     refine ⟨x, hx, ?_⟩
-    simp [x, map_mul, mul_assoc, mul_comm]
+    simp only [ContinuousMonoidHom.coe_toMonoidHom, mul_assoc, map_mul, MonoidHom.coe_ofClass,
+      map_inv, mul_comm, mul_inv_cancel_comm_assoc, x]
 
 /-- Conjugate a field whose actual absolute residue quotient is finite.
 The transported field remains in the same residue-finite boundary because
@@ -163,7 +165,7 @@ theorem normalizedValuation_conjugate [ContinuousMul G]
                   (relativeNorm_absoluteConjugate_apply A K.field σ a)
         _ = ((normToBase A K.field a :
               ambientFixedAddSubgroup A (baseField G)) : A.V) := by
-                exact (normToBase A K.field a).2 ⟨σ⁻¹, trivial⟩
+                exact (normToBase A K.field a).property ⟨σ⁻¹, trivial⟩
     _ = (K.residueDegree D : ℕ) • v.dividedAt K a :=
       (v.residueDegree_nsmul_dividedAt K a).symm
 

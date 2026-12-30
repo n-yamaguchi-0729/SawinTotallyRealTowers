@@ -207,21 +207,21 @@ theorem continuous_archimedeanNorm :
 distinguished place omitted as in Dirichlet's unit theorem. -/
 def logNorm (a : InfiniteIdeleGroup K) :
     logSpace K :=
-  fun w ↦ w.1.mult *
-    Real.log ‖((component w.1 a : w.1.Completionˣ) : w.1.Completion)‖
+  fun w ↦ w.val.mult *
+    Real.log ‖((component w.val a : w.val.Completionˣ) : w.val.Completion)‖
 
 @[simp]
 theorem logNorm_mul (a b : InfiniteIdeleGroup K) :
     logNorm (a * b) = logNorm a + logNorm b := by
   ext w
   have ha :
-      ‖((component w.1 a : w.1.Completionˣ) :
-        w.1.Completion)‖ ≠ 0 :=
-    norm_ne_zero_iff.mpr (component w.1 a).ne_zero
+      ‖((component w.val a : w.val.Completionˣ) :
+        w.val.Completion)‖ ≠ 0 :=
+    norm_ne_zero_iff.mpr (component w.val a).ne_zero
   have hb :
-      ‖((component w.1 b : w.1.Completionˣ) :
-        w.1.Completion)‖ ≠ 0 :=
-    norm_ne_zero_iff.mpr (component w.1 b).ne_zero
+      ‖((component w.val b : w.val.Completionˣ) :
+        w.val.Completion)‖ ≠ 0 :=
+    norm_ne_zero_iff.mpr (component w.val b).ne_zero
   simp only [logNorm, Pi.add_apply, map_mul, Units.val_mul, norm_mul,
     Real.log_mul ha hb, mul_add]
 
@@ -233,9 +233,9 @@ theorem norm_infiniteComponent_principalIdele (x : Kˣ)
   change ‖((NumberField.IdeleGroup.infiniteComponent w (IdeleGroup.principalIdele K x) :
     w.Completionˣ) : w.Completion)‖ = w (x : K)
   rw [IdeleGroup.infiniteComponent_principalIdele]
-  change ‖(((WithAbs.equiv w.1).symm (x : K) : WithAbs w.1) : w.Completion)‖ = w (x : K)
-  exact (AbsoluteValue.Completion.norm_coe ((WithAbs.equiv w.1).symm (x : K))).trans
-    (congrArg (fun a : K => w.1 a) ((WithAbs.equiv w.1).apply_symm_apply (x : K)))
+  change ‖(((WithAbs.equiv w.val).symm (x : K) : WithAbs w.val) : w.Completion)‖ = w (x : K)
+  exact (AbsoluteValue.Completion.norm_coe ((WithAbs.equiv w.val).symm (x : K))).trans
+    (congrArg (fun a : K => w.val a) ((WithAbs.equiv w.val).apply_symm_apply (x : K)))
 
 /-- On an algebraic integer unit, the archimedean idele log is exactly
 Dirichlet's logarithmic embedding. -/
@@ -308,10 +308,10 @@ theorem sum_logNorm_eq_neg_distinguished
   rw [Fintype.sum_eq_add_sum_subtype_ne _ (w₀ (K := K))] at hsum
   have hsum' :
       (∑ w : {w : InfinitePlace K // w ≠ w₀ (K := K)},
-          w.1.mult *
+          w.val.mult *
             Real.log
-              ‖((component w.1 a : w.1.Completionˣ) :
-                w.1.Completion)‖) =
+              ‖((component w.val a : w.val.Completionˣ) :
+                w.val.Completion)‖) =
         -(w₀ (K := K)).mult *
           Real.log
             ‖((component (w₀ (K := K)) a :
@@ -332,14 +332,8 @@ theorem abs_log_norm_component_le
     |Real.log
         ‖((component w a : w.Completionˣ) : w.Completion)‖| ≤
       (Fintype.card (InfinitePlace K) : ℝ) * r := by
-  have hmult :
-      ∀ x : ℝ, 0 ≤ x → x ≤ w.mult * x := by
-    intro x hx
-    nth_rw 1 [← one_mul x]
-    refine mul_le_mul ?_ le_rfl hx ?_
-    all_goals
-      rw [NumberField.InfinitePlace.mult]
-      split_ifs <;> norm_num
+  have hmult (x : ℝ) (hx : 0 ≤ x) : x ≤ w.mult * x :=
+    le_mul_of_one_le_left hx (NumberField.InfinitePlace.one_le_mult (w := w))
   by_cases hw : w = w₀ (K := K)
   · have h := congrArg (‖·‖)
       (sum_logNorm_eq_neg_distinguished a hnorm).symm

@@ -221,11 +221,10 @@ theorem mem_zeroSubgroup_iff_exists_valuationSubringUnitFieldUnitHom_eq
   · intro hy
     let a : F.valuation.valuationSubring.unitGroup := ⟨y, hy⟩
     refine ⟨F.valuation.valuationSubring.unitGroupMulEquiv a, ?_⟩
-    apply Units.ext
-    simp [higherPrincipalUnitGroup.valuationSubringUnitFieldUnitHom, a]
+    exact Units.ext rfl
   · rintro ⟨u, hu⟩
-    rw [← hu]
-    simp [higherPrincipalUnitGroup.valuationSubringUnitFieldUnitHom]
+    rw [← hu, ValuationSubring.mem_unitGroup_iff]
+    exact F.valuation.valuationSubring.valuation_unit u
 
 /-- Field-unit representative form of the multiplicative unit decomposition.
 
@@ -423,8 +422,8 @@ noncomputable def rootsPrincipalUnitUniformizerMulHom
     rw [map_one, zpow_zero, one_mul, one_mul]
   map_mul' := by
     intro x y
-    simp [higherPrincipalUnitGroup.fieldUnitDecompositionFactors,
-      mul_assoc, mul_left_comm, mul_comm, zpow_add]
+    simp only [fieldUnitDecompositionFactors, Prod.fst_mul, Subgroup.coe_mul, map_mul,
+      Prod.snd_mul, mul_left_comm, mul_comm, toAdd_mul, zpow_add, mul_assoc]
 
 /--
 The defining evaluation formula for `rootsPrincipalUnitUniformizerMulHom` is
@@ -500,7 +499,7 @@ theorem rootsPrincipalUnitUniformizerMulHom_injective
   rcases hdecomp with ⟨hζη, hpq, hmn⟩
   have hmn' : m = n :=
     Multiplicative.toAdd.injective hmn
-  simp [hζη, hpq, hmn']
+  simp only [hζη, hpq, hmn']
 
 /--
 The specified map is bijective: `Function.Bijective

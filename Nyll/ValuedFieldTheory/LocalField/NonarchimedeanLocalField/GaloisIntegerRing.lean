@@ -49,7 +49,7 @@ theorem galoisGroup_mem_integerRing_of_isIntegralClosure
     IsIntegral.map σ.toAlgHom hx
   rcases (IsIntegralClosure.isIntegral_iff (A := 𝒪[L]) (R := 𝒪[K]) (B := L)).1 hσ
     with ⟨y, hy⟩
-  exact hy ▸ y.2
+  exact hy ▸ y.property
 
 /-- Restrict a real Galois automorphism to the valuation integer ring using the
 actual integral-closure property of valuation integer rings. -/
@@ -310,7 +310,7 @@ theorem galoisGroupPrincipalUnitsMapEquivOfIsIntegralClosure_apply
     ((galoisGroupPrincipalUnitsMapEquivOfIsIntegralClosure K L n σ u :
         principalUnits L n) : 𝒪[L]ˣ) =
       Units.mapEquiv
-        (galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ).toMulEquiv u.1 :=
+        (galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ).toMulEquiv u.val :=
   rfl
 
 /-- Integral-closure Galois action on principal units as a group
@@ -769,7 +769,7 @@ theorem galoisGroup_prod_one_add_sub_one_sub_sum_mem_maximalIdeal_pow_succ_of_is
     (fun σ => galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ (a : 𝒪[L])) ?_
   intro σ _
   exact (integerRingEquiv_mem_maximalIdeal_pow L
-    (galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ) n (a : 𝒪[L])).2 a.2
+    (galoisGroupIntegerRingEquivOfIsIntegralClosure K L σ) n (a : 𝒪[L])).2 a.property
 
 end
 end LocalFieldTheory

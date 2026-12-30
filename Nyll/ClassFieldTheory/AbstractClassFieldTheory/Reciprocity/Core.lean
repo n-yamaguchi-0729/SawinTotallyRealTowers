@@ -96,29 +96,26 @@ private theorem classFieldAxiom_unramifiedUnits_hMinusOne
       finite := inferInstance
       cyclic := CyclicCohomology.isCyclic_of_generator g hg }
   have hMzero : Limits.IsZero (IntegralGroupCohomology.Universe.tate M (-1)) :=
-    by
-      simpa [Kcf, Ecf,
-        FiniteCyclicSubextension.fixedRepresentation] using
-          hcf.integralTateHMinusOne_isZero Kcf Ecf
+    hcf.integralTateHMinusOne_isZero Kcf Ecf
   have hExact : S.Exact := by
     rw [S.moduleCat_exact_iff]
     intro u hu
     have huNorm : U.norm.asHom.hom u = 0 :=
       (IntegralGroupCohomology.Universe.subCompNormHom_g_apply U g u).symm.trans hu
     let uM : M.V :=
-      (extensionFixedRepresentationEquiv A K L hLK hnormal).symm u.1
+      (extensionFixedRepresentationEquiv A K L hLK hnormal).symm u.val
     have huMNorm : M.norm.asHom.hom uM = 0 := by
       apply Subtype.ext
       calc
-        (M.norm.asHom.hom uM).1 =
+        (M.norm.asHom.hom uM).val =
             ((relativeNorm A K L hLK
               (extensionFixedRepresentationEquiv A K L hLK hnormal uM) :
                 ambientFixedAddSubgroup A K) : A.V) :=
           extensionFixedRepresentation_norm_coe A K L hLK hnormal uM
-        _ = ((relativeNorm A K L hLK u.1 :
+        _ = ((relativeNorm A K L hLK u.val :
                 ambientFixedAddSubgroup A K) : A.V) := by
           rfl
-        _ = ((((U.norm.asHom.hom u).1 : ambientFixedAddSubgroup A L)) : A.V) :=
+        _ = ((((U.norm.asHom.hom u).val : ambientFixedAddSubgroup A L)) : A.V) :=
           (v.unitRepresentation_norm_coe E hnormal u).symm
         _ = 0 := by rw [huNorm]; rfl
     obtain ⟨a, ha⟩ :=
@@ -142,45 +139,97 @@ private theorem classFieldAxiom_unramifiedUnits_hMinusOne
         relativeCosetAction A K L hLK eL g =
           relativeCosetAction A K L hLK aL g -
             relativeCosetAction A K L hLK bL g := by
-      refine Quotient.inductionOn' g ?_
+      refine Quotient.inductionOn g ?_
       intro k
       rw [relativeCosetAction_mk, relativeCosetAction_mk,
         relativeCosetAction_mk]
-      exact map_sub (A.ρ k.1) aL.1 bL.1
+      exact map_sub (A.ρ k.val) aL.val bL.val
     have hactionB :
-        relativeCosetAction A K L hLK bL g = bL.1 := by
-      refine Quotient.inductionOn' g ?_
+        relativeCosetAction A K L hLK bL g = bL.val := by
+      refine Quotient.inductionOn g ?_
       intro k
       rw [relativeCosetAction_mk]
-      exact b.2 k
+      exact b.property k
     have hUaction :
-        (((U.ρ g e).1 : ambientFixedAddSubgroup A L) : A.V) =
-          relativeCosetAction A K L hLK eL g := by
-      simpa [U] using
-        v.unitRepresentation_action_coe E hnormal g e
+        (((U.ρ g e).val : ambientFixedAddSubgroup A L) : A.V) =
+          relativeCosetAction A K L hLK eL g :=
+      v.unitRepresentation_action_coe E hnormal g e
     have hMaction :
-        (M.ρ g a).1 = relativeCosetAction A K L hLK aL g := by
-      simpa [M, aL] using
+        (M.ρ g a).val = relativeCosetAction A K L hLK aL g := by
+      simpa only [M, aL, Rep.res_obj_ρ] using
         extensionFixedRepresentation_action_coe A K L hLK hnormal g a
     apply Subtype.ext
     apply Subtype.ext
     calc
-      ((((U.ρ g e - e).1 : ambientFixedAddSubgroup A L)) : A.V) =
-          relativeCosetAction A K L hLK eL g - eL.1 := by
-        change (((U.ρ g e).1 : ambientFixedAddSubgroup A L) : A.V) -
-            ((e.1 : ambientFixedAddSubgroup A L) : A.V) = _
+      ((((U.ρ g e - e).val : ambientFixedAddSubgroup A L)) : A.V) =
+          relativeCosetAction A K L hLK eL g - eL.val := by
+        change (((U.ρ g e).val : ambientFixedAddSubgroup A L) : A.V) -
+            ((e.val : ambientFixedAddSubgroup A L) : A.V) = _
         rw [hUaction]
-      _ = relativeCosetAction A K L hLK aL g - aL.1 := by
+      _ = relativeCosetAction A K L hLK aL g - aL.val := by
         rw [hactionSub, hactionB]
-        change (_ - bL.1) - (aL.1 - bL.1) = _ - aL.1
+        change (_ - bL.val) - (aL.val - bL.val) = _ - aL.val
         abel
-      _ = (M.ρ g a - a).1 := by
-        change _ = (M.ρ g a).1 - a.1
+      _ = (M.ρ g a - a).val := by
+        change _ = (M.ρ g a).val - a.val
         rw [hMaction]
         rfl
-      _ = uM.1 := congrArg Subtype.val ha
-      _ = u.1.1 := rfl
+      _ = uM.val := congrArg Subtype.val ha
+      _ = u.val.val := rfl
   exact (IntegralGroupCohomology.Universe.isZero_tateMinusOne_iff_exact U g hg).mpr hExact
+
+private theorem injective_of_tate_card
+    (hcf : SatisfiesClassFieldAxiom A)
+    (E : FiniteAbstractFieldExtension G)
+    (hnormal : (extensionSubgroup E.base.field E.field.field E.below).Normal)
+    (g : E.base.field.toSubgroup ⧸
+      extensionSubgroup E.base.field E.field.field E.below)
+    (hg : ∀ x, x ∈ Subgroup.zpowers g) :
+    let K := E.base.field
+    let L := E.field.field
+    let hLK := E.below
+    let := hnormal
+    let := Fintype.ofFinite
+      (K.toSubgroup ⧸ extensionSubgroup K L hLK)
+    let : IsCyclic (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+      isCyclic_of_generator g hg
+    let : CommGroup (K.toSubgroup ⧸ extensionSubgroup K L hLK) :=
+      IsCyclic.commGroup
+    let n := (E.degree : ℕ)
+    let M := extensionFixedRepresentation A K L hLK hnormal
+    let T := IntegralGroupCohomology.Universe.normHomCompSub M g
+    let H := T.moduleCatLeftHomologyData.H
+    ∀ f : H →ₗ[ℤ] ZMod n, Function.Surjective f → Function.Injective f := by
+  intro K L hLK hnormal' fintypeQ cyclicQ commQ n M T H fieldVal hfieldValSurjective
+  let homologyEquiv : H ≃ T.homology :=
+    T.moduleCatLeftHomologyData.homologyIso.symm.toLinearEquiv.toEquiv
+  let eHTate : H ≃ IntegralGroupCohomology.Universe.tate M 0 :=
+    homologyEquiv.trans
+      (IntegralGroupCohomology.Universe.normHomologyEquivTateZero M g hg).toEquiv
+  let Kcf : FiniteAbstractField G := E.base
+  let Ecf : FiniteCyclicSubextension Kcf :=
+    { field := E.field.field
+      below := E.below
+      normal := hnormal
+      finite := E.finiteQuotient
+      cyclic := CyclicCohomology.isCyclic_of_generator g hg }
+  let hMTateFinite : Finite (IntegralGroupCohomology.Universe.tate M 0) :=
+    (hcf Kcf Ecf).finiteTateHZero
+  let hHFinite : Finite H :=
+    Finite.of_equiv (IntegralGroupCohomology.Universe.tate M 0) eHTate.symm
+  have hcardT : Nat.card H = n := by
+    calc
+      Nat.card H = Nat.card (IntegralGroupCohomology.Universe.tate M 0) :=
+        Nat.card_congr eHTate
+      _ = n := by
+        convert hcf.integralTateHZero_card Kcf Ecf using 1
+        · rfl
+        · simp only [FiniteAbstractFieldExtension.degree,
+            FiniteAbstractFieldExtension.toFiniteAbstractExtension,
+            DegreeData.FiniteAbstractExtension.degree_coe,
+            FiniteCyclicSubextension.toFiniteAbstractExtension, n, Kcf, Ecf]
+  exact ((Nat.bijective_iff_surjective_and_card fieldVal).2
+    ⟨hfieldValSurjective, hcardT.trans (Nat.card_zmod n).symm⟩).1
 
 private theorem classFieldAxiom_unramifiedUnits_hZero
     (v : ValuationData D A) (hcf : SatisfiesClassFieldAxiom A)
@@ -272,11 +321,11 @@ private theorem classFieldAxiom_unramifiedUnits_hZero
     let aM : M.V :=
       (extensionFixedRepresentationEquiv A K L hLK hnormal).symm aL
     have haMfixed : M.ρ g aM = aM := by
-      refine Quotient.inductionOn' g ?_
+      refine Quotient.inductionOn g ?_
       intro k
       apply Subtype.ext
-      change A.ρ k.1 aK.1 = aK.1
-      exact aK.2 k
+      change A.ρ k.val aK.val = aK.val
+      exact aK.property k
     have haMcycle : T.g aM = 0 := by
       change M.ρ g aM - aM = 0
       exact sub_eq_zero.mpr haMfixed
@@ -286,40 +335,7 @@ private theorem classFieldAxiom_unramifiedUnits_hZero
     rw [v.valuationAt_fixedFieldInclusion_of_unramified E hUnramified aK,
       haK]
     exact hc
-  let homologyEquiv : H ≃ T.homology :=
-    T.moduleCatLeftHomologyData.homologyIso.symm.toLinearEquiv.toEquiv
-  let eHTate : H ≃ IntegralGroupCohomology.Universe.tate M 0 :=
-    homologyEquiv.trans
-      (IntegralGroupCohomology.Universe.normHomologyEquivTateZero M g hg).toEquiv
-  let Kcf : FiniteAbstractField G := E.base
-  let Ecf : FiniteCyclicSubextension Kcf :=
-    { field := E.field.field
-      below := E.below
-      normal := hnormal
-      finite := E.finiteQuotient
-      cyclic := CyclicCohomology.isCyclic_of_generator g hg }
-  let hEcfTateFinite :
-      Finite (IntegralGroupCohomology.Universe.tate (Ecf.fixedRepresentation A) 0) :=
-    (hcf Kcf Ecf).finiteTateHZero
-  let hMTateFinite : Finite (IntegralGroupCohomology.Universe.tate M 0) := by
-    simpa [M, K, L, hLK, Kcf, Ecf,
-      FiniteCyclicSubextension.fixedRepresentation] using hEcfTateFinite
-  let hHFinite : Finite H :=
-    Finite.of_equiv (IntegralGroupCohomology.Universe.tate M 0) eHTate.symm
-  have hcardT : Nat.card H = n := by
-    calc
-      Nat.card H = Nat.card (IntegralGroupCohomology.Universe.tate M 0) :=
-        Nat.card_congr eHTate
-      _ = n := by
-        convert hcf.integralTateHZero_card Kcf Ecf using 1 <;>
-          simp [n, M, K, L, Kcf, Ecf,
-            FiniteCyclicSubextension.fixedRepresentation,
-            FiniteCyclicSubextension.toFiniteAbstractExtension,
-            FiniteAbstractFieldExtension.degree,
-            FiniteAbstractFieldExtension.toFiniteAbstractExtension]
-  have hfieldValInjective : Function.Injective fieldVal :=
-    ((Nat.bijective_iff_surjective_and_card fieldVal).2
-      ⟨hfieldValSurjective, hcardT.trans (Nat.card_zmod n).symm⟩).1
+  have hfieldValInjective := injective_of_tate_card hcf E hnormal g hg fieldVal hfieldValSurjective
   let U := v.unitRepresentation E hnormal
   let S := IntegralGroupCohomology.Universe.normHomCompSub U g
   have hExact : S.Exact := by
@@ -329,32 +345,31 @@ private theorem classFieldAxiom_unramifiedUnits_hZero
       apply sub_eq_zero.mp
       exact (IntegralGroupCohomology.Universe.normHomCompSub_g_apply U g u).symm.trans hu
     let uM : M.V :=
-      (extensionFixedRepresentationEquiv A K L hLK hnormal).symm u.1
+      (extensionFixedRepresentationEquiv A K L hLK hnormal).symm u.val
     have huMFixed : M.ρ g uM = uM := by
       have hUaction :
-          (((U.ρ g u).1 : ambientFixedAddSubgroup A L) : A.V) =
-            relativeCosetAction A K L hLK u.1 g := by
-        simpa [U] using
-          v.unitRepresentation_action_coe E hnormal g u
+          (((U.ρ g u).val : ambientFixedAddSubgroup A L) : A.V) =
+            relativeCosetAction A K L hLK u.val g :=
+        v.unitRepresentation_action_coe E hnormal g u
       have hMaction :
-          (M.ρ g uM).1 = relativeCosetAction A K L hLK u.1 g := by
-        simpa [M, uM] using
+          (M.ρ g uM).val = relativeCosetAction A K L hLK u.val g := by
+        simpa only [M, uM, Rep.res_obj_ρ, AddEquiv.apply_symm_apply] using
           extensionFixedRepresentation_action_coe A K L hLK hnormal g uM
       apply Subtype.ext
       calc
-        (M.ρ g uM).1 = relativeCosetAction A K L hLK u.1 g := hMaction
-        _ = (((U.ρ g u).1 : ambientFixedAddSubgroup A L) : A.V) :=
+        (M.ρ g uM).val = relativeCosetAction A K L hLK u.val g := hMaction
+        _ = (((U.ρ g u).val : ambientFixedAddSubgroup A L) : A.V) :=
           hUaction.symm
-        _ = u.1.1 := by rw [huFixed]
-        _ = uM.1 := rfl
+        _ = u.val.val := by rw [huFixed]
+        _ = uM.val := rfl
     have huMcycle : T.g uM = 0 := by
       change M.ρ g uM - uM = 0
       exact sub_eq_zero.mpr huMFixed
     let uCycle : C := ⟨uM, huMcycle⟩
     have huClassVal :
         fieldVal (Submodule.mkQ (LinearMap.range T.moduleCatToCycles) uCycle) = 0 := by
-      change v.valueModulo n hn (v.valuationAt E.field u.1) = 0
-      rw [(v.mem_unitAddSubgroup_iff E.field u.1).1 u.2, map_zero]
+      change v.valueModulo n hn (v.valuationAt E.field u.val) = 0
+      rw [(v.mem_unitAddSubgroup_iff E.field u.val).1 u.property, map_zero]
     have huClass :
         Submodule.mkQ (LinearMap.range T.moduleCatToCycles) uCycle = 0 := by
       apply hfieldValInjective
@@ -370,15 +385,15 @@ private theorem classFieldAxiom_unramifiedUnits_hZero
     let normK : ambientFixedAddSubgroup A K :=
       relativeNorm A K L hLK yL
     have hnormInclusion :
-        fixedFieldInclusion A K L hLK normK = u.1 := by
+        fixedFieldInclusion A K L hLK normK = u.val := by
       apply Subtype.ext
       calc
-        normK.1 = (M.norm.asHom.hom y).1 :=
+        normK.val = (M.norm.asHom.hom y).val :=
           (extensionFixedRepresentation_norm_coe A K L hLK hnormal y).symm
-        _ = uM.1 := congrArg Subtype.val hyNorm
-        _ = u.1.1 := rfl
-    have huVal : v.valuationAt E.field u.1 = 0 :=
-      (v.mem_unitAddSubgroup_iff E.field u.1).1 u.2
+        _ = uM.val := congrArg Subtype.val hyNorm
+        _ = u.val.val := rfl
+    have huVal : v.valuationAt E.field u.val = 0 :=
+      (v.mem_unitAddSubgroup_iff E.field u.val).1 u.property
     have htower := v.normalizedValuation_tower E yL
     change (E.residueDegree D : ℕ) •
         ((v.valuationAt E.field yL : v.valueGroup) : ZHat) =
@@ -395,7 +410,7 @@ private theorem classFieldAxiom_unramifiedUnits_hZero
         _ = ((v.valuationAt E.field
               (fixedFieldInclusion A K L hLK normK) : v.valueGroup) : ZHat) := by
           rw [v.valuationAt_fixedFieldInclusion_of_unramified E hUnramified normK]
-        _ = ((v.valuationAt E.field u.1 : v.valueGroup) : ZHat) := by
+        _ = ((v.valuationAt E.field u.val : v.valueGroup) : ZHat) := by
           rw [hnormInclusion]
         _ = 0 := congrArg Subtype.val huVal
         _ = n • (0 : ZHat) := (nsmul_zero n).symm
@@ -405,12 +420,12 @@ private theorem classFieldAxiom_unramifiedUnits_hZero
     apply Subtype.ext
     apply Subtype.ext
     calc
-      ((((U.norm.asHom.hom yU).1 : ambientFixedAddSubgroup A L)) : A.V) =
-          normK.1 := v.unitRepresentation_norm_coe E hnormal yU
-      _ = (M.norm.asHom.hom y).1 :=
+      ((((U.norm.asHom.hom yU).val : ambientFixedAddSubgroup A L)) : A.V) =
+          normK.val := v.unitRepresentation_norm_coe E hnormal yU
+      _ = (M.norm.asHom.hom y).val :=
         (extensionFixedRepresentation_norm_coe A K L hLK hnormal y).symm
-      _ = uM.1 := congrArg Subtype.val hyNorm
-      _ = u.1.1 := rfl
+      _ = uM.val := congrArg Subtype.val hyNorm
+      _ = u.val.val := rfl
   exact (IntegralGroupCohomology.Universe.isZero_tateZero_iff_exact U g hg).mpr hExact
 
 /-- **the unramified cohomology consequence.**  The class field axiom implies the unit-cohomology
@@ -598,7 +613,7 @@ theorem abstractReciprocity_galois_exact
       (QuotientGroup.mk k) = 1 at hk
     have hkM : k ∈ extensionSubgroup K M hMK :=
       (QuotientGroup.eq_one_iff k).1 hk
-    let m : M.toSubgroup := ⟨k.1, hkM⟩
+    let m : M.toSubgroup := ⟨k.val, hkM⟩
     refine ⟨QuotientGroup.mk m, ?_⟩
     exact congrArg
       (fun t : K.toSubgroup =>
@@ -611,7 +626,7 @@ theorem abstractReciprocity_galois_exact
     intro m
     change (QuotientGroup.mk (Subgroup.inclusion hMK m) :
       K.toSubgroup ⧸ extensionSubgroup K M hMK) = 1
-    exact (QuotientGroup.eq_one_iff _).2 m.2
+    exact (QuotientGroup.eq_one_iff _).2 m.property
 
 /-- Finiteness of `L | K` also implies finiteness of `L | M`. -/
 theorem abstractReciprocity_lowerExtension_finite
@@ -629,7 +644,8 @@ theorem abstractReciprocity_lowerExtension_finite
       intro x y hxy
       rw [QuotientGroup.leftRel_apply] at hxy ⊢
       apply (mem_extensionSubgroup_iff K L (hLM.trans hMK) _).2
-      simpa using (mem_extensionSubgroup_iff M L hLM _).1 hxy)
+      simpa only [Subgroup.coe_mul, InvMemClass.coe_inv, Subgroup.coe_inclusion] using
+        (mem_extensionSubgroup_iff M L hLM _).1 hxy)
   apply Finite.of_injective inclusion
   intro x y
   refine QuotientGroup.induction_on x ?_
@@ -642,11 +658,11 @@ theorem abstractReciprocity_lowerExtension_finite
       (QuotientGroup.mk (Subgroup.inclusion hMK m) :
           K.toSubgroup ⧸ extensionSubgroup K L (hLM.trans hMK)) =
         QuotientGroup.mk (Subgroup.inclusion hMK n) := by
-    simpa [inclusion] using h
+    simpa only [inclusion, Quotient.map'_mk''] using h
   have hmem := QuotientGroup.eq.mp h'
   have hG := (mem_extensionSubgroup_iff K L (hLM.trans hMK)
     ((Subgroup.inclusion hMK m)⁻¹ * Subgroup.inclusion hMK n)).1 hmem
-  simpa using hG
+  simpa only [Subgroup.coe_mul, InvMemClass.coe_inv, Subgroup.coe_inclusion] using hG
 
 /-- Norm transitivity identifies the norm image from `L` with a subgroup
 of the norm image from `M`. -/
@@ -767,7 +783,7 @@ theorem abstractReciprocityNormProjection_finiteNormClass
         (finiteNormClass A K L (hLM.trans hMK) a) =
       finiteNormClass A K M hMK a := by
   intro sharedOwner1 sharedOwner2
-  simp [abstractReciprocityNormProjection]
+  simp only [abstractReciprocityNormProjection]
   rfl
 
 /-- When the two base fields in norm--conjugation naturality coincide, its norm map is
@@ -972,7 +988,8 @@ theorem abstractReciprocity_cyclic_surjective_iff_bijective
     DegreeData.FiniteAbstractExtension.ofInclusion L K hLK
   let hEbaseAbsolute : Finite ((baseField G).toSubgroup ⧸
       extensionSubgroup (baseField G) E.base (le_baseField E.base)) := by
-    simpa [E, DegreeData.FiniteAbstractExtension.ofInclusion] using hKabsolute
+    simpa only [baseField_toSubgroup, DegreeData.FiniteAbstractExtension.ofInclusion,
+      E] using hKabsolute
   let : Finite (FiniteNormQuotient A K L hLK) :=
     finiteNormQuotient_finite_of_classFieldAxiom
       A hcf E hnormal g hg
@@ -1035,14 +1052,14 @@ theorem abstractReciprocity_cyclicTower_normMap_injective
   let ELK : DegreeData.FiniteAbstractExtension G :=
     DegreeData.FiniteAbstractExtension.ofInclusion L K (hLM.trans hMK)
   let hELMbaseAbsolute : Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) ELM.base (le_baseField ELM.base)) := by
-    simpa [ELM, DegreeData.FiniteAbstractExtension.ofInclusion] using hMabsolute
+      extensionSubgroup (baseField G) ELM.base (le_baseField ELM.base)) :=
+    hMabsolute
   let hEMKbaseAbsolute : Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) EMK.base (le_baseField EMK.base)) := by
-    simpa [EMK, DegreeData.FiniteAbstractExtension.ofInclusion] using hKabsolute
+      extensionSubgroup (baseField G) EMK.base (le_baseField EMK.base)) :=
+    hKabsolute
   let hELKbaseAbsolute : Finite ((baseField G).toSubgroup ⧸
-      extensionSubgroup (baseField G) ELK.base (le_baseField ELK.base)) := by
-    simpa [ELK, DegreeData.FiniteAbstractExtension.ofInclusion] using hKabsolute
+      extensionSubgroup (baseField G) ELK.base (le_baseField ELK.base)) :=
+    hKabsolute
   let f := abstractReciprocityNormMap A K M L hLM hMK
   let p := abstractReciprocityNormProjection A K M L hLM hMK
   let : Finite (FiniteNormQuotient A M L hLM) :=
@@ -1083,22 +1100,16 @@ theorem abstractReciprocity_cyclicTower_normMap_injective
   have hKMpositive : 0 < (EMK.degree : ℕ) := EMK.degree.property
   have hcardML :
       Nat.card (FiniteNormQuotient A M L hLM) =
-        (ELM.degree : ℕ) := by
-    simpa [ELM, DegreeData.FiniteAbstractExtension.ofInclusion] using
-      finiteNormQuotient_card_of_classFieldAxiom
-        A hcf ELM hMLnormal gML hgML
+        (ELM.degree : ℕ) :=
+    finiteNormQuotient_card_of_classFieldAxiom A hcf ELM hMLnormal gML hgML
   have hcardKL :
       Nat.card (FiniteNormQuotient A K L (hLM.trans hMK)) =
-        (ELK.degree : ℕ) := by
-    simpa [ELK, DegreeData.FiniteAbstractExtension.ofInclusion] using
-      finiteNormQuotient_card_of_classFieldAxiom
-        A hcf ELK hLnormal gKL hgKL
+        (ELK.degree : ℕ) :=
+    finiteNormQuotient_card_of_classFieldAxiom A hcf ELK hLnormal gKL hgKL
   have hcardKM :
       Nat.card (FiniteNormQuotient A K M hMK) =
-        (EMK.degree : ℕ) := by
-    simpa [EMK, DegreeData.FiniteAbstractExtension.ofInclusion] using
-      finiteNormQuotient_card_of_classFieldAxiom
-        A hcf EMK hMnormal gKM hgKM
+        (EMK.degree : ℕ) :=
+    finiteNormQuotient_card_of_classFieldAxiom A hcf EMK hMnormal gKM hgKM
   have hcardRange :
       Nat.card (FiniteNormQuotient A M L hLM) =
         Nat.card f.range := by
@@ -1139,7 +1150,7 @@ theorem abstractReciprocity_zHat_nsmul_eq_natCast_forces_zero
           zHatReduction n hn (n • z) := congrArg (zHatReduction n hn) h.symm
         _ = n • zHatReduction n hn z := map_nsmul (zHatReduction n hn) n z
         _ = 0 := by rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-    simpa using hkmodInt
+    simpa only [Int.cast_natCast] using hkmodInt
   exact Nat.eq_zero_of_dvd_of_lt
     ((ZMod.natCast_eq_zero_iff k n).1 hkmod) hk
 
@@ -1174,41 +1185,12 @@ theorem abstractReciprocity_valuationAt_fixedFieldInclusion_of_totallyRamified
       (relativeNorm A E.base.field E.field.field E.below
         (fixedFieldInclusion A E.base.field E.field.field E.below x)) :
           v.valueGroup) : ZHat) at htower
-  rw [hresidue, one_nsmul] at htower
-  have hbelow : E.below = EF.below := Subsingleton.elim _ _
-  rw [hbelow] at htower
-  change
-    ((v.valuationAt E.field
-      (fixedFieldInclusion A EF.base EF.field EF.below x) :
-        v.valueGroup) : ZHat) =
-      ((v.valuationAt E.base
-        (relativeNorm A EF.base EF.field EF.below
-          (fixedFieldInclusion A EF.base EF.field EF.below x)) :
-            v.valueGroup) : ZHat) at htower
-  rw [relativeNorm_fixedFieldInclusion A EF x] at htower
-  have hfixedFieldInclusion :
-      fixedFieldInclusion A EF.base EF.field EF.below x =
-        fixedFieldInclusion A E.base.field E.field.field E.below x := by
-    apply Subtype.ext
-    rfl
-  rw [hfixedFieldInclusion] at htower
-  have htower' :
-      ((v.valuationAt E.field
-        (fixedFieldInclusion A E.base.field E.field.field E.below x) :
-          v.valueGroup) : ZHat) =
-        ((v.valuationAt E.base ((E.degree : ℕ) • x) :
-          v.valueGroup) : ZHat) := by
-    simpa [EF, FiniteAbstractFieldExtension.degree] using htower
-  calc
-    ((v.valuationAt E.field
-      (fixedFieldInclusion A E.base.field E.field.field E.below x) :
-        v.valueGroup) : ZHat) =
-        ((v.valuationAt E.base ((E.degree : ℕ) • x) :
-          v.valueGroup) : ZHat) := htower'
-    _ = (E.degree : ℕ) •
-        ((v.valuationAt E.base x : v.valueGroup) : ZHat) :=
-      congrArg Subtype.val
-        (map_nsmul (v.valuationAt E.base) (E.degree : ℕ) x)
+  have hnorm :
+      relativeNorm A E.base.field E.field.field E.below
+        (fixedFieldInclusion A E.base.field E.field.field E.below x) = (E.degree : ℕ) • x :=
+    relativeNorm_fixedFieldInclusion A EF x
+  rw [hresidue, one_nsmul, hnorm] at htower
+  exact htower.trans (congrArg Subtype.val (map_nsmul (v.valuationAt E.base) (E.degree : ℕ) x))
 
 /-- The exact `k = 0` valuation endpoint of the totally ramified argument.  Here `K = M⁰`, `L = M`,
 and `x` is the element constructed in

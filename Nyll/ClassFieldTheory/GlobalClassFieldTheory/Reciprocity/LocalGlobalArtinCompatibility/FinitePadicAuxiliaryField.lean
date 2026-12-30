@@ -59,49 +59,8 @@ variable
     [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L] [IsAbelianGalois K L]
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
-
-local instance finitePadicAuxiliaryExtensionNormal :
-    (extensionSubgroup
-      (numberFieldTowerBaseSubgroup K L)
-      (numberFieldTowerTopSubgroup L)
-      (numberFieldTowerTopSubgroup_le_baseSubgroup K L)).Normal :=
-  numberFieldTowerExtensionSubgroup_normal K L
-
-local instance finitePadicAuxiliaryExtensionQuotientFinite :
-    Finite
-      ((numberFieldTowerBaseSubgroup K L).toSubgroup ⧸
-        extensionSubgroup
-          (numberFieldTowerBaseSubgroup K L)
-          (numberFieldTowerTopSubgroup L)
-          (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) :=
-  numberFieldTowerExtensionQuotient_finite K L
-
-noncomputable local instance finitePadicAuxiliaryExtensionQuotientIsMulCommutative :
-    IsMulCommutative
-      ((numberFieldTowerBaseSubgroup K L).toSubgroup ⧸
-        extensionSubgroup
-          (numberFieldTowerBaseSubgroup K L)
-          (numberFieldTowerTopSubgroup L)
-          (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) := by
-  let e :
-      ((numberFieldTowerBaseSubgroup K L).toSubgroup ⧸
-          extensionSubgroup
-            (numberFieldTowerBaseSubgroup K L)
-            (numberFieldTowerTopSubgroup L)
-            (numberFieldTowerTopSubgroup_le_baseSubgroup K L)) ≃*
-        Gal(L / K) :=
-    numberFieldTowerExtensionQuotientEquivGaloisGroup K L
-  exact
-    { is_comm :=
-        ⟨fun x y => by
-          apply e.injective
-          rw [map_mul, map_mul]
-          exact
-            (inferInstance :
-              IsMulCommutative (Gal(L / K))).is_comm.comm
-                (e x) (e y)⟩ }
+attribute [local instance] rationalCyclotomicPrimeFact numberFieldTowerExtensionNormal
+  finitePadicTowerExtensionQuotientFinite numberFieldTowerExtensionQuotientIsMulCommutative
 
 /-- The concrete auxiliary fixed field attached to a simultaneous
 finite/cyclotomic lift. -/
@@ -163,7 +122,7 @@ theorem numberFieldTowerBaseField_le_finitePadicCyclicFixedField
   obtain ⟨u, hu, rfl⟩ := hσ
   exact
     (IntermediateField.mem_fixingSubgroup_iff
-      (numberFieldTowerBaseField K L) u.1).1 u.2 x hx
+      (numberFieldTowerBaseField K L) u.val).1 u.property x hx
 
 /-- The compatible embedding of the original base field into the
 genuine auxiliary fixed field. -/
@@ -457,7 +416,7 @@ noncomputable def numberFieldTowerFinitePadicAuxiliarySubgroupLift
     (τ : (numberFieldTowerBaseSubgroup K L).toSubgroup) :
     (numberFieldTowerFinitePadicCyclicFixedSubgroup
       (K := K) (L := L) p τ).toSubgroup :=
-  ⟨τ.1,
+  ⟨τ.val,
     numberFieldTowerFinitePadicCyclicFixedSubgroup_generator_mem
       (K := K) (L := L) p τ⟩
 
@@ -508,7 +467,7 @@ theorem numberFieldTowerFinitePadicAuxiliaryAutomorphism_apply_val
         (numberFieldTowerFinitePadicAuxiliaryCompositumSubextension
           (K := K) (L := L) p τ).below) :
       SeparableClosure ℚ) =
-        τ.1 (x : SeparableClosure ℚ) := by
+        τ.val (x : SeparableClosure ℚ) := by
   let P :=
     numberFieldTowerFinitePadicAuxiliaryCompositumSubextension
       (K := K) (L := L) p τ
@@ -557,7 +516,7 @@ theorem numberFieldTowerFinitePadicAuxiliaryAutomorphism_restriction
           exact congrArg Subtype.val
             (AlgEquiv.restrictNormal_commutes
               ((AlgEquiv.restrictScalarsHom K) σE) L x)
-    _ = τ.1 (numberFieldSeparableClosureEmbedding L x) := by
+    _ = τ.val (numberFieldSeparableClosureEmbedding L x) := by
       rw [
         numberFieldTowerFinitePadicAuxiliaryAutomorphism_apply_val
           (K := K) (L := L) p τ]
@@ -594,12 +553,12 @@ noncomputable def
     numberFieldTowerFinitePlaceExtensionToSeparableClosure
       K L v (chosenFinitePlaceExtension (L := L) v)
   refine
-    ⟨wΩ.1.comp (f := F.val.toRingHom) F.val.injective, ?_⟩
+    ⟨wΩ.val.comp (f := F.val.toRingHom) F.val.injective, ?_⟩
   intro x
   change
-    wΩ.1 (numberFieldTowerLowerEmbedding K L x) =
+    wΩ.val (numberFieldTowerLowerEmbedding K L x) =
       NumberField.HeightOneSpectrum.adicAbv K v x
-  exact wΩ.2 x
+  exact wΩ.property x
 
 /-- Restriction of the same separable-closure place to the genuine
 auxiliary compositum.  Its restriction to `K` agrees exactly with the
@@ -624,12 +583,12 @@ noncomputable def
     numberFieldTowerFinitePlaceExtensionToSeparableClosure
       K L v (chosenFinitePlaceExtension (L := L) v)
   refine
-    ⟨wΩ.1.comp (f := E.val.toRingHom) E.val.injective, ?_⟩
+    ⟨wΩ.val.comp (f := E.val.toRingHom) E.val.injective, ?_⟩
   intro x
   change
-    wΩ.1 (numberFieldTowerLowerEmbedding K L x) =
+    wΩ.val (numberFieldTowerLowerEmbedding K L x) =
       NumberField.HeightOneSpectrum.adicAbv K v x
-  exact wΩ.2 x
+  exact wΩ.property x
 
 /-- The centre of the restricted place on the auxiliary compositum
 lies above the centre of the same place on the auxiliary base field. -/
@@ -734,17 +693,17 @@ private opaque
     let σE := numberFieldTowerFinitePadicAuxiliaryAutomorphism
       (K := K) (L := L) p τ
     ∀ x : E,
-      wE.1 (σE x) =
+      wE.val (σE x) =
         (numberFieldTowerFinitePlaceExtensionToSeparableClosure
-          K L v (chosenFinitePlaceExtension (L := L) v)).1
-            (τ.1 (x : SeparableClosure ℚ)) := by
+          K L v (chosenFinitePlaceExtension (L := L) v)).val
+            (τ.val (x : SeparableClosure ℚ)) := by
   let : Algebra K (SeparableClosure ℚ) :=
     numberFieldTowerSeparableClosureBaseAlgebra K L
   dsimp only
   intro x
   change
     (numberFieldTowerFinitePlaceExtensionToSeparableClosure
-      K L v (chosenFinitePlaceExtension (L := L) v)).1
+      K L v (chosenFinitePlaceExtension (L := L) v)).val
         ((numberFieldTowerFinitePadicAuxiliaryAutomorphism
           (K := K) (L := L) p τ x :
             LocalClassFieldTheory.abstractRelativeFixedField
@@ -767,7 +726,7 @@ private opaque numberFieldTowerFinitePadicAuxiliaryAutomorphism_mem_topPlaceDeco
       (numberFieldTowerSeparableClosureEquivBaseSubgroup K L).symm τ ∈
         absoluteValueDecompositionGroup K
           (numberFieldTowerFinitePlaceExtensionToSeparableClosure
-            K L v (chosenFinitePlaceExtension (L := L) v)).1) :
+            K L v (chosenFinitePlaceExtension (L := L) v)).val) :
     let S := numberFieldTowerFinitePadicCyclicFixedSubgroup
       (K := K) (L := L) p τ
     let F := LocalClassFieldTheory.abstractFixedField
@@ -776,16 +735,10 @@ private opaque numberFieldTowerFinitePadicAuxiliaryAutomorphism_mem_topPlaceDeco
       (K := K) (L := L) v p τ
     let σE := numberFieldTowerFinitePadicAuxiliaryAutomorphism
       (K := K) (L := L) p τ
-    σE ∈ absoluteValueDecompositionGroup F wE.1 := by
+    σE ∈ absoluteValueDecompositionGroup F wE.val := by
   let : Algebra K (SeparableClosure ℚ) :=
     numberFieldTowerSeparableClosureBaseAlgebra K L
   dsimp only at hdecomposition ⊢
-  let S :=
-    numberFieldTowerFinitePadicCyclicFixedSubgroup
-      (K := K) (L := L) p τ
-  let F :=
-    LocalClassFieldTheory.abstractFixedField
-      ℚ (SeparableClosure ℚ) S
   let wE :=
     numberFieldTowerFinitePadicAuxiliaryTopPlaceExtension
       (K := K) (L := L) v p τ
@@ -794,22 +747,22 @@ private opaque numberFieldTowerFinitePadicAuxiliaryAutomorphism_mem_topPlaceDeco
       (K := K) (L := L) p τ
   intro x
   change
-    wE.1 (σE x) < 1 ↔
-      wE.1 x < 1
+    wE.val (σE x) < 1 ↔
+      wE.val x < 1
   rw [
     numberFieldTowerFinitePadicAuxiliaryTopPlace_automorphism_apply
       (K := K) (L := L) v p τ x,
     show
-      wE.1 x =
+      wE.val x =
         (numberFieldTowerFinitePlaceExtensionToSeparableClosure
           K L v
-          (chosenFinitePlaceExtension (L := L) v)).1
+          (chosenFinitePlaceExtension (L := L) v)).val
             (x : SeparableClosure ℚ) from rfl]
   exact hdecomposition (x : SeparableClosure ℚ)
 
 /-- The restricted top-field place and the chosen extension above its centre
 have the same decomposition group. -/
-private opaque numberFieldTowerFinitePadicAuxiliaryTopDecompositionGroup_eq_chosen
+private theorem numberFieldTowerFinitePadicAuxiliaryTopDecompositionGroup_eq_chosen
     (v : HeightOneSpectrum (𝓞 K))
     (p : Nat.Primes)
     (τ : (numberFieldTowerBaseSubgroup K L).toSubgroup)
@@ -855,50 +808,25 @@ private opaque numberFieldTowerFinitePadicAuxiliaryTopDecompositionGroup_eq_chos
     let wE := numberFieldTowerFinitePadicAuxiliaryTopPlaceExtension
       (K := K) (L := L) v p τ
     let V := finitePlaceExtensionCentre (K := K) (L := F) v wF
-    absoluteValueDecompositionGroup F wE.1 =
+    absoluteValueDecompositionGroup F wE.val =
       absoluteValueDecompositionGroup F
-        (chosenFinitePlaceExtension (L := E) V).1 := by
+        (chosenFinitePlaceExtension (L := E) V).val := by
   intro S P F E hHfinite hPfinite finiteQF finiteFE towerQFE finiteQE numberFieldF numberFieldE
     abelianGalois baseAlgebra wF wE V
-  let W := finitePlaceExtensionCentre (K := K) (L := E) v wE
-  let Wover :
-      {W' : HeightOneSpectrum (𝓞 E) //
-        finitePlaceBelow (K := F) W' = V} :=
-    ⟨W,
-      numberFieldTowerFinitePadicAuxiliaryTopPlace_below
-        (K := K) (L := L) v p τ hτ⟩
-  let wFE :
-      AbsoluteValueExtension
-        (NumberField.HeightOneSpectrum.adicAbv F V) E :=
-    (finitePlaceExtensionEquivAbove
-      (K := F) (L := E) V).symm Wover
-  have hwFEcentre :
-      finitePlaceExtensionCentre
-          (K := F) (L := E) V wFE =
-        W := by
-    exact
-      congrArg Subtype.val
-        ((finitePlaceExtensionEquivAbove
-          (K := F) (L := E) V).apply_symm_apply Wover)
-  have hwEquiv : wE.1.IsEquiv wFE.1 := by
-    apply
-      finitePlaceExtensions_isEquiv_of_centres_eq
-        (F := K) (M := F) v V wE wFE
-    exact hwFEcentre.symm
-  calc
-    absoluteValueDecompositionGroup F wE.1 =
-        absoluteValueDecompositionGroup F wFE.1 :=
-      absoluteValueDecompositionGroup_eq_of_absoluteValue_isEquiv
-        (F := F) wE.1 wFE.1 hwEquiv
-    _ =
-      absoluteValueDecompositionGroup F
-          (chosenFinitePlaceExtension (L := E) V).1 :=
-      absoluteValueDecompositionGroup_eq_of_exactExtensions_of_isMulCommutative
-        (F := F)
-        (NumberField.HeightOneSpectrum.adicAbv F V)
-        (RayClass.adicAbv_isNontrivial V)
-        wFE
-        (chosenFinitePlaceExtension (L := E) V)
+  let Wover : {W : HeightOneSpectrum (𝓞 E) // finitePlaceBelow (K := F) W = V} :=
+    ⟨finitePlaceExtensionCentre (K := K) (L := E) v wE,
+      numberFieldTowerFinitePadicAuxiliaryTopPlace_below (K := K) (L := L) v p τ hτ⟩
+  let e := finitePlaceExtensionEquivAbove (K := F) (L := E) V
+  let wFE := e.symm Wover
+  have hwEquiv : wE.val.IsEquiv wFE.val := by
+    apply finitePlaceExtensions_isEquiv_of_centres_eq (F := K) (M := F) v V wE wFE
+    exact (congrArg Subtype.val (e.apply_symm_apply Wover)).symm
+  exact
+    (absoluteValueDecompositionGroup_eq_of_absoluteValue_isEquiv
+      (F := F) wE.val wFE.val hwEquiv).trans
+      (absoluteValueDecompositionGroup_eq_of_exactExtensions_of_isMulCommutative
+        (F := F) (NumberField.HeightOneSpectrum.adicAbv F V)
+        (RayClass.adicAbv_isNontrivial V) wFE (chosenFinitePlaceExtension (L := E) V))
 
 /-- Pointwise form of norm/restriction naturality.  Keeping the function
 equality and its coercion normalization in this small declaration prevents
@@ -933,7 +861,46 @@ private theorem globalNormResidueMonoidHom_norm_restriction_apply
     ← globalNormResidueMonoidHom_eq_ofEmbedding K L jLower] at h
   exact h
 
-
+/-- Taking the local norm of an upper representative gives a simultaneous representative
+of the restricted automorphism, by the two norm–restriction identities. -/
+private noncomputable def descendFinitePlaceRepresentative
+    {F : Type w} {E : Type x}
+    [Field F] [NumberField F] [Field E] [NumberField E]
+    [Algebra K F] [Algebra K E] [Algebra F E] [Algebra L E]
+    [IsScalarTower K F E] [IsScalarTower K L E]
+    [FiniteDimensional F E] [IsAbelianGalois F E]
+    [FiniteDimensional K F] [IsGalois K F]
+    (v : HeightOneSpectrum (𝓞 K)) (V : HeightOneSpectrum (𝓞 F))
+    (hV : finitePlaceBelow (K := K) V = v)
+    (σE : Gal(E/F)) (σK : Gal(L/K))
+    (hrestrict : ((AlgEquiv.restrictNormalHom L).comp (AlgEquiv.restrictScalarsHom K)) σE = σK)
+    (hRange : σE ∈ (chosenFinitePlaceArtinMonoidHom (K := F) (L := E) V).range)
+    (hcompat : (globalNormResidueMonoidHom F E).comp (IdeleGroup.finitePlaceIdeleClass V) =
+      chosenFinitePlaceArtinMonoidHom (K := F) (L := E) V) :
+    {z : (v.adicCompletion K)ˣ //
+      chosenFinitePlaceArtinMonoidHom (K := K) (L := L) v z = σK ∧
+      globalNormResidueMonoidHom K L (IdeleGroup.finitePlaceIdeleClass v z) = σK} := by
+  letI : Algebra (v.adicCompletion K) (V.adicCompletion F) :=
+    (finitePlaceAdicCompletionMap K F v ⟨V, hV⟩).toAlgebra
+  let restriction : Gal(E / F) →* Gal(L / K) :=
+    (AlgEquiv.restrictNormalHom L).comp (AlgEquiv.restrictScalarsHom K)
+  let y : (V.adicCompletion F)ˣ := Classical.choose hRange
+  have hy : chosenFinitePlaceArtinMonoidHom (K := F) (L := E) V y = σE :=
+    Classical.choose_spec hRange
+  let z := LocalFieldTheory.normUnits (v.adicCompletion K) (V.adicCompletion F) y
+  refine ⟨z, ?_, ?_⟩
+  · have hnat := DFunLike.congr_fun
+      (chosenFinitePlaceArtinMonoidHom_norm_restriction_of_below_eq
+        (K := K) (L := L) (K' := F) (L' := E) v V hV) y
+    exact hnat.symm.trans ((congrArg restriction hy).trans hrestrict)
+  · have hupper : globalNormResidueMonoidHom F E (IdeleGroup.finitePlaceIdeleClass V y) = σE :=
+      (DFunLike.congr_fun hcompat y).trans hy
+    have hnorm : _root_.ideleClassNorm K F (IdeleGroup.finitePlaceIdeleClass V y) =
+        IdeleGroup.finitePlaceIdeleClass v z :=
+      IdeleGroup.ideleClassNorm_finitePlaceIdeleClass_eq_normUnits
+        (K := K) (L := F) v ⟨V, hV⟩ y
+    rw [← hnorm, ← globalNormResidueMonoidHom_norm_restriction_apply K F L E, hupper]
+    exact hrestrict
 
 /-- The auxiliary-field construction produces a lower local unit
 whose chosen local Artin value and global norm-residue value are both
@@ -951,12 +918,12 @@ opaque numberFieldTowerFinitePadicAuxiliaryLocalGlobalRepresentative
       (numberFieldTowerSeparableClosureEquivBaseSubgroup K L).symm τ ∈
         absoluteValueDecompositionGroup K
           (numberFieldTowerFinitePlaceExtensionToSeparableClosure
-            K L v (chosenFinitePlaceExtension (L := L) v)).1)
+            K L v (chosenFinitePlaceExtension (L := L) v)).val)
     (n : ℕ) (hn : 0 < n)
     (hdegree :
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ =
-        (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n)
+        (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n)
     (hprimaryQuotient :
       numberFieldTowerFiniteQuotientCoordinate
           (K := K) (L := L) τ ∈
@@ -966,7 +933,7 @@ opaque numberFieldTowerFinitePadicAuxiliaryLocalGlobalRepresentative
               (numberFieldTowerBaseSubgroup K L)
               (numberFieldTowerTopSubgroup L)
               (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          p.1) :
+          p.val) :
     {z : (v.adicCompletion K)ˣ //
       chosenFinitePlaceArtinMonoidHom (K := K) (L := L) v z =
           numberFieldTowerExtensionQuotientEquivGaloisGroup K L
@@ -1037,85 +1004,25 @@ opaque numberFieldTowerFinitePadicAuxiliaryLocalGlobalRepresentative
   let wF :=
     numberFieldTowerFinitePadicAuxiliaryBasePlaceExtension
       (K := K) (L := L) v p τ
-  let wE :=
-    numberFieldTowerFinitePadicAuxiliaryTopPlaceExtension
-      (K := K) (L := L) v p τ
   let V :=
     finitePlaceExtensionCentre
       (K := K) (L := F) v wF
   have hVbelow : finitePlaceBelow (K := K) V = v :=
     finitePlaceBelow_finitePlaceExtensionCentre
       (K := K) (L := F) v wF
-  let Vover :
-      {V' : HeightOneSpectrum (𝓞 F) //
-        finitePlaceBelow (K := K) V' = v} :=
-    ⟨V, hVbelow⟩
-  letI auxiliaryCompletionAlgebra :
-      Algebra (v.adicCompletion K) (V.adicCompletion F) :=
-    (finitePlaceAdicCompletionMap K F v Vover).toAlgebra
   let σE : Gal(E / F) :=
-    numberFieldTowerFinitePadicAuxiliaryAutomorphism
-      (K := K) (L := L) p τ
-  have hσtop :
-      σE ∈ absoluteValueDecompositionGroup F wE.1 :=
-    numberFieldTowerFinitePadicAuxiliaryAutomorphism_mem_topPlaceDecomposition
-      (K := K) (L := L) v p τ hdecomposition
-  have hgroup :=
-    numberFieldTowerFinitePadicAuxiliaryTopDecompositionGroup_eq_chosen
+    numberFieldTowerFinitePadicAuxiliaryAutomorphism (K := K) (L := L) p τ
+  have hRange : σE ∈ (chosenFinitePlaceArtinMonoidHom (K := F) (L := E) V).range := by
+    have hgroup := numberFieldTowerFinitePadicAuxiliaryTopDecompositionGroup_eq_chosen
       (K := K) (L := L) v p τ hτ
-  have hσchosen :
-      σE ∈ absoluteValueDecompositionGroup F
-        (chosenFinitePlaceExtension (L := E) V).1 := by
-    rw [← hgroup]
-    exact hσtop
-  have hRange :
-      σE ∈ (chosenFinitePlaceArtinMonoidHom
-        (K := F) (L := E) V).range := by
     rw [chosenFinitePlaceArtinMonoidHom_range (K := F) (L := E) V]
-    exact hσchosen
-  let y : (V.adicCompletion F)ˣ := Classical.choose hRange
-  have hy :
-      chosenFinitePlaceArtinMonoidHom (K := F) (L := E) V y =
-        numberFieldTowerFinitePadicAuxiliaryAutomorphism
-          (K := K) (L := L) p τ :=
-    Classical.choose_spec hRange
-  let z : (v.adicCompletion K)ˣ :=
-    LocalFieldTheory.normUnits
-      (v.adicCompletion K) (V.adicCompletion F) y
-  have hz :
-      z = LocalFieldTheory.normUnits
-        (v.adicCompletion K) (V.adicCompletion F) y := by
-    rfl
+    exact (SetLike.ext_iff.mp hgroup σE).mp <|
+      numberFieldTowerFinitePadicAuxiliaryAutomorphism_mem_topPlaceDecomposition
+        (K := K) (L := L) v p τ hdecomposition
   let σK : Gal(L / K) :=
     numberFieldTowerExtensionQuotientEquivGaloisGroup K L
       (numberFieldTowerFiniteQuotientCoordinate
         (K := K) (L := L) τ)
-  let restriction : Gal(E / F) →* Gal(L / K) :=
-    (AlgEquiv.restrictNormalHom L).comp
-      (AlgEquiv.restrictScalarsHom K)
-  have hrestrict : restriction σE = σK :=
-    numberFieldTowerFinitePadicAuxiliaryAutomorphism_restriction
-      (K := K) (L := L) p τ
-  have hlocal :
-      chosenFinitePlaceArtinMonoidHom (K := K) (L := L) v z =
-        σK := by
-    rw [hz]
-    have hnat :=
-      DFunLike.congr_fun
-        (chosenFinitePlaceArtinMonoidHom_norm_restriction_of_below_eq
-          (K := K) (L := L) (K' := F) (L' := E)
-          v V hVbelow) y
-    calc
-      chosenFinitePlaceArtinMonoidHom (K := K) (L := L) v
-          (LocalFieldTheory.normUnits
-            (v.adicCompletion K) (V.adicCompletion F) y) =
-        restriction
-          (chosenFinitePlaceArtinMonoidHom (K := F) (L := E) V y) := by
-            simpa only [
-              MonoidHom.coe_comp, Function.comp_apply, restriction]
-              using hnat.symm
-      _ = restriction σE := congrArg restriction hy
-      _ = σK := hrestrict
   let j : E →ₐ[ℚ] SeparableClosure ℚ :=
     E.val.restrictScalars ℚ
   have hPUnramified :
@@ -1132,38 +1039,10 @@ opaque numberFieldTowerFinitePadicAuxiliaryLocalGlobalRepresentative
         chosenFinitePlaceArtinMonoidHom (K := F) (L := E) V := by
     rw [globalNormResidueMonoidHom_eq_ofEmbedding F E j]
     exact hEmbedded
-  have hupper :
-      globalNormResidueMonoidHom F E (IdeleGroup.finitePlaceIdeleClass V y) =
-        σE :=
-    (congrArg
-      (fun φ : (V.adicCompletion F)ˣ →* Gal(E / F) => φ y)
-      hcompat).trans hy
-  have hnormClass :
-      _root_.ideleClassNorm K F
-          (IdeleGroup.finitePlaceIdeleClass V y) =
-        IdeleGroup.finitePlaceIdeleClass v z := by
-    rw [hz]
-    simpa only [Vover] using
-      (IdeleGroup.ideleClassNorm_finitePlaceIdeleClass_eq_normUnits
-        (K := K) (L := F) v Vover y)
-  have hglobal :
-      globalNormResidueMonoidHom K L
-          (IdeleGroup.finitePlaceIdeleClass v z) =
-        σK := by
-    calc
-      globalNormResidueMonoidHom K L
-          (IdeleGroup.finitePlaceIdeleClass v z) =
-          globalNormResidueMonoidHom K L
-            (_root_.ideleClassNorm K F
-              (IdeleGroup.finitePlaceIdeleClass V y)) :=
-        congrArg (globalNormResidueMonoidHom K L) hnormClass.symm
-      _ = restriction
-          (globalNormResidueMonoidHom F E (IdeleGroup.finitePlaceIdeleClass V y)) :=
-        (globalNormResidueMonoidHom_norm_restriction_apply
-          K F L E (IdeleGroup.finitePlaceIdeleClass V y)).symm
-      _ = restriction σE := congrArg restriction hupper
-      _ = σK := hrestrict
-  exact ⟨z, hlocal, hglobal⟩
+  exact descendFinitePlaceRepresentative (K := K) (L := L) (F := F) (E := E)
+    v V hVbelow σE σK
+    (numberFieldTowerFinitePadicAuxiliaryAutomorphism_restriction (K := K) (L := L) p τ)
+    hRange hcompat
 
 
 /-- Every genuine finite-place decomposition automorphism has a
@@ -1174,7 +1053,7 @@ theorem exists_numberFieldTowerFinitePadicLift_of_finitePlace
     (p : Nat.Primes)
     (σ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1) :
+        (chosenFinitePlaceExtension (L := L) v).val) :
     let _ : Algebra K (SeparableClosure ℚ) :=
       numberFieldTowerSeparableClosureBaseAlgebra K L
     let _ : Algebra L (SeparableClosure ℚ) :=
@@ -1185,19 +1064,19 @@ theorem exists_numberFieldTowerFinitePadicLift_of_finitePlace
       numberFieldTowerExtensionQuotientEquivGaloisGroup K L
           (numberFieldTowerFiniteQuotientCoordinate
             (K := K) (L := L) τ) =
-        σ.1 ∧
+        σ.val ∧
       (numberFieldTowerSeparableClosureEquivBaseSubgroup K L).symm τ ∈
         absoluteValueDecompositionGroup K
           (numberFieldTowerFinitePlaceExtensionToSeparableClosure
             K L v
-            (chosenFinitePlaceExtension (L := L) v)).1 ∧
+            (chosenFinitePlaceExtension (L := L) v)).val ∧
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ ≠
         1 ∧
       ∃ n : ℕ, 0 < n ∧
         numberFieldTowerBaseSubgroupPadicCyclotomicDegree
             (K := K) (L := L) p τ =
-          (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n := by
+          (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   obtain ⟨τΩ, hτΩrestrict, n, hn, hτΩdegree⟩ :=
     exists_finitePlaceSeparableClosureLift_with_positivePadicCyclotomicDegree
@@ -1205,39 +1084,39 @@ theorem exists_numberFieldTowerFinitePadicLift_of_finitePlace
   let τ :
       (numberFieldTowerBaseSubgroup K L).toSubgroup :=
     numberFieldTowerSeparableClosureEquivBaseSubgroup
-      K L τΩ.1
+      K L τΩ.val
   have hfinite :
       numberFieldTowerExtensionQuotientEquivGaloisGroup K L
           (numberFieldTowerFiniteQuotientCoordinate
             (K := K) (L := L) τ) =
-        σ.1 := by
+        σ.val := by
     change
       numberFieldTowerExtensionQuotientEquivGaloisGroup K L
           (QuotientGroup.mk
             (numberFieldTowerSeparableClosureEquivBaseSubgroup
-              K L τΩ.1)) =
-        σ.1
+              K L τΩ.val)) =
+        σ.val
     rw [
       numberFieldTowerExtensionQuotientEquivGaloisGroup_mk_baseSubgroupEquiv]
     exact congrArg Subtype.val hτΩrestrict
   have hdegree :
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ =
-        (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n := by
+        (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n := by
     exact hτΩdegree
   have hdecomposition :
       (numberFieldTowerSeparableClosureEquivBaseSubgroup K L).symm τ ∈
         absoluteValueDecompositionGroup K
           (numberFieldTowerFinitePlaceExtensionToSeparableClosure
             K L v
-            (chosenFinitePlaceExtension (L := L) v)).1 := by
-    simpa only [τ, MulEquiv.symm_apply_apply] using τΩ.2
+            (chosenFinitePlaceExtension (L := L) v)).val := by
+    simpa only [τ, MulEquiv.symm_apply_apply] using τΩ.property
   refine
     ⟨τ, hfinite, hdecomposition, ?_, n, hn, hdegree⟩
   rw [hdegree]
   exact
     PadicInt.multiplicative_positiveNatDegree_ne_one
-      p.1 n hn
+      p.val n hn
 
 /-- Generation of the actual finite Galois group transports back
 through the compatible finite quotient coordinate. -/
@@ -1333,7 +1212,7 @@ theorem
       P.toSubgroup →*
         Q :=
     (MonoidHom.fst Q
-      (Multiplicative ℤ_[p.1])).comp
+      (Multiplicative ℤ_[p.val])).comp
         P.toSubgroup.subtype
   have hprojection :
       Γ.toSubgroup.map finiteProjection = ⊤ := by
@@ -1345,7 +1224,7 @@ theorem
     subst q
     refine
       ⟨γ,
-        (ClassFormation.padicCyclicClosureGenerator γ).2,
+        (ClassFormation.padicCyclicClosureGenerator γ).property,
         ?_⟩
     rfl
   have hquotientSurjective :
@@ -1531,7 +1410,7 @@ theorem
     (hdegree :
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ =
-        (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n)
+        (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n)
     (hprimary :
       numberFieldTowerFiniteQuotientCoordinate
           (K := K) (L := L) τ ∈
@@ -1541,7 +1420,7 @@ theorem
               (numberFieldTowerBaseSubgroup K L)
               (numberFieldTowerTopSubgroup L)
               (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          p.1) :
+          p.val) :
     numberFieldInRationalSeparableClosure L ≤
       numberFieldTowerFinitePadicCyclicFixedField
             (K := K) (L := L) p τ ⊔
@@ -1589,9 +1468,9 @@ theorem
       intro x hx
       apply Subtype.ext
       have hfix :
-          σ x.1 = x.1 :=
+          σ x.val = x.val :=
         (IntermediateField.mem_fixingSubgroup_iff
-          (IntermediateField.lift E) σ).1 hσ.2 x.1
+          (IntermediateField.lift E) σ).1 hσ.2 x.val
             ((IntermediateField.mem_lift x).2 hx)
       exact
         (AlgEquiv.restrictNormal_commutes
@@ -1623,10 +1502,10 @@ theorem exists_finitePlaceCyclotomicAuxiliaryFixedField
     (p : Nat.Primes)
     (σ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1)
+        (chosenFinitePlaceExtension (L := L) v).val)
     (hσ :
       Subgroup.closure
-          ({σ.1} : Set (Gal(L/K))) =
+          ({σ.val} : Set (Gal(L/K))) =
         ⊤) :
     let _ : Algebra K (SeparableClosure ℚ) :=
       numberFieldTowerSeparableClosureBaseAlgebra K L
@@ -1638,12 +1517,12 @@ theorem exists_finitePlaceCyclotomicAuxiliaryFixedField
       numberFieldTowerExtensionQuotientEquivGaloisGroup K L
           (numberFieldTowerFiniteQuotientCoordinate
             (K := K) (L := L) τ) =
-        σ.1 ∧
+        σ.val ∧
       (numberFieldTowerSeparableClosureEquivBaseSubgroup K L).symm τ ∈
         absoluteValueDecompositionGroup K
           (numberFieldTowerFinitePlaceExtensionToSeparableClosure
             K L v
-            (chosenFinitePlaceExtension (L := L) v)).1 ∧
+            (chosenFinitePlaceExtension (L := L) v)).val ∧
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ ≠
         1 ∧
@@ -1660,7 +1539,7 @@ theorem exists_finitePlaceCyclotomicAuxiliaryFixedField
       ∃ n : ℕ, 0 < n ∧
         numberFieldTowerBaseSubgroupPadicCyclotomicDegree
             (K := K) (L := L) p τ =
-          (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n := by
+          (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   obtain
       ⟨τ, hτσ, hτdecomposition, hτdegree,
@@ -1669,7 +1548,7 @@ theorem exists_finitePlaceCyclotomicAuxiliaryFixedField
       (K := K) (L := L) v p σ
   have hgenerate :=
     numberFieldTowerFiniteQuotientCoordinate_generates_of_galoisGenerator
-      (K := K) (L := L) τ σ.1 hτσ hσ
+      (K := K) (L := L) τ σ.val hτσ hσ
   refine
     ⟨τ, hτσ, hτdecomposition, hτdegree,
       numberFieldTowerFinitePadicCyclicFixedField_finiteDimensional
@@ -1693,15 +1572,15 @@ theorem exists_finitePlacePrimaryCyclotomicAuxiliaryFixedField
     (p : Nat.Primes)
     (σ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1)
+        (chosenFinitePlaceExtension (L := L) v).val)
     (hgenerate :
       Subgroup.closure
-          ({σ.1} : Set (Gal(L/K))) =
+          ({σ.val} : Set (Gal(L/K))) =
         ⊤)
     (hprimary :
-      σ.1 ∈
+      σ.val ∈
         CommGroup.primaryComponent
-          (Gal(L/K)) p.1) :
+          (Gal(L/K)) p.val) :
     let _ : Algebra K (SeparableClosure ℚ) :=
       numberFieldTowerSeparableClosureBaseAlgebra K L
     let _ : Algebra L (SeparableClosure ℚ) :=
@@ -1712,12 +1591,12 @@ theorem exists_finitePlacePrimaryCyclotomicAuxiliaryFixedField
       numberFieldTowerExtensionQuotientEquivGaloisGroup K L
           (numberFieldTowerFiniteQuotientCoordinate
             (K := K) (L := L) τ) =
-        σ.1 ∧
+        σ.val ∧
       (numberFieldTowerSeparableClosureEquivBaseSubgroup K L).symm τ ∈
         absoluteValueDecompositionGroup K
           (numberFieldTowerFinitePlaceExtensionToSeparableClosure
             K L v
-            (chosenFinitePlaceExtension (L := L) v)).1 ∧
+            (chosenFinitePlaceExtension (L := L) v)).val ∧
       numberFieldTowerBaseSubgroupPadicCyclotomicDegree
           (K := K) (L := L) p τ ≠
         1 ∧
@@ -1738,7 +1617,7 @@ theorem exists_finitePlacePrimaryCyclotomicAuxiliaryFixedField
       ∃ n : ℕ, 0 < n ∧
         numberFieldTowerBaseSubgroupPadicCyclotomicDegree
             (K := K) (L := L) p τ =
-          (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n := by
+          (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n := by
   intro sharedOwner1 sharedOwner2 sharedOwner3
   obtain
       ⟨τ, hτσ, hτdecomposition, hτdegree,
@@ -1755,7 +1634,7 @@ theorem exists_finitePlacePrimaryCyclotomicAuxiliaryFixedField
               (numberFieldTowerBaseSubgroup K L)
               (numberFieldTowerTopSubgroup L)
               (numberFieldTowerTopSubgroup_le_baseSubgroup K L))
-          p.1 := by
+          p.val := by
     obtain ⟨m, hm⟩ := hprimary
     refine ⟨m, ?_⟩
     let e :=
@@ -1763,17 +1642,17 @@ theorem exists_finitePlacePrimaryCyclotomicAuxiliaryFixedField
     let q :=
       numberFieldTowerFiniteQuotientCoordinate
         (K := K) (L := L) τ
-    let N : ℕ := p.1 ^ m
-    have hq : e q = σ.1 := by
+    let N : ℕ := p.val ^ m
+    have hq : e q = σ.val := by
       exact hτσ
-    have hmN : σ.1 ^ N = 1 := by
+    have hmN : σ.val ^ N = 1 := by
       exact hm
     change q ^ N = 1
     apply e.injective
     calc
       e (q ^ N) = (e q) ^ N := by
         exact map_pow e q N
-      _ = σ.1 ^ N := by rw [hq]
+      _ = σ.val ^ N := by rw [hq]
       _ = 1 := hmN
       _ = e 1 := (map_one e).symm
   have hcontainment :=

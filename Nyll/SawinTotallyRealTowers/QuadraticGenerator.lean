@@ -9,14 +9,15 @@ module
 public import Mathlib.Algebra.Group.Even
 public import Mathlib.FieldTheory.KummerExtension
 public import Mathlib.FieldTheory.KummerPolynomial
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+import StacksCore.RingTheory.IsQuadraticExtension
 
 /-!
 # A nonsquare rational generator for a quadratic extension
 
-The nontrivial square root of unity in ℚ makes every quadratic extension
-a Kummer extension. The resulting generator has irreducible polynomial
-`X ^ 2 - C d`, which forces its rational square `d` to be nonzero and
-nonsquare. No ramification or reality assumption is involved.
+Stacks Tag 0BIN identifies a quadratic extension of `ℚ` with a quadratic
+algebra for a nonsquare rational parameter. Transporting its canonical
+generator gives the generator in the given extension.
 -/
 
 @[expose] public section
@@ -33,23 +34,18 @@ theorem exists_nonsquare_rat_generator_of_isQuadraticExtension
     ∃ (d : ℚ) (α : L), α ^ 2 = algebraMap ℚ L d ∧
       IntermediateField.adjoin ℚ ({α} : Set L) = ⊤ ∧
       ¬ IsSquare d ∧ d ≠ 0 := by
-  have hroots : (primitiveRoots (Module.finrank ℚ L) ℚ).Nonempty := by
-    rw [Algebra.IsQuadraticExtension.finrank_eq_two ℚ L]
-    refine ⟨-1, (mem_primitiveRoots (by decide : 0 < 2)).mpr ?_⟩
-    exact IsPrimitiveRoot.neg_one 0 (by decide)
-  obtain ⟨α, ⟨d, hd⟩, hα⟩ :=
-    exists_root_adjoin_eq_top_of_isCyclic ℚ L hroots
-  have hαsq : α ^ 2 = algebraMap ℚ L d := by
-    simpa only [Algebra.IsQuadraticExtension.finrank_eq_two ℚ L] using hd.symm
-  have hirred : Irreducible (Polynomial.X ^ 2 - Polynomial.C d) := by
-    simpa only [Algebra.IsQuadraticExtension.finrank_eq_two ℚ L] using
-      (irreducible_X_pow_sub_C_of_root_adjoin_eq_top hd.symm hα)
-  refine ⟨d, α, hαsq, hα, ?_, ?_⟩
-  · intro hsq
-    obtain ⟨r, hr⟩ := hsq.exists_sq
-    exact (pow_ne_of_irreducible_X_pow_sub_C hirred
-      (dvd_refl 2) (by decide : (2 : ℕ) ≠ 1) r) hr.symm
-  · exact ne_zero_of_irreducible_X_pow_sub_C'
-      (by decide : (2 : ℕ) ≠ 1) hirred
+  obtain ⟨-, -, -, d, hd, ⟨e⟩⟩ := Algebra.IsQuadraticExtension.of_field_two_ne_zero ℚ L
+  let ω : QuadraticAlgebra ℚ d 0 := QuadraticAlgebra.omega
+  refine ⟨d, e.symm ω, ?_, ?_, hd, ?_⟩
+  · rw [← map_pow, sq, show ω * ω = algebraMap ℚ (QuadraticAlgebra ℚ d 0) d by
+      rw [QuadraticAlgebra.omega_mul_omega_eq_algebraMap, map_zero, zero_mul, add_zero],
+      AlgEquiv.commutes]
+  · apply IntermediateField.adjoin_eq_top_of_algebra
+    change Algebra.adjoin ℚ {e.symm.toAlgHom ω} = ⊤
+    rw [← AlgHom.map_adjoin_singleton, QuadraticAlgebra.adjoin_omega_eq_top,
+      Algebra.map_top, AlgHom.range_eq_top]
+    exact e.symm.surjective
+  · intro h
+    exact hd ⟨0, h.trans (zero_mul 0).symm⟩
 
 end ClassFieldTower.Sawin

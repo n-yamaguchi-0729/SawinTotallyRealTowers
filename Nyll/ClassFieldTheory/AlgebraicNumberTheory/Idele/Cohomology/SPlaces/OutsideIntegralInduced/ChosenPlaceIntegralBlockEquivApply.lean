@@ -69,7 +69,7 @@ theorem
   let := decompositionGroupLocalUnitsAction vK hvK u
   apply
     (inducedRightCosetCoordinates
-      (absoluteValueDecompositionGroup K u.1)).injective
+      (absoluteValueDecompositionGroup K u.val)).injective
   funext q
   apply Units.ext
   rfl

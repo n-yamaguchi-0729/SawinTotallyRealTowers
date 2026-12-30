@@ -52,7 +52,7 @@ def idealNthPowerRadicalKummerSubgroup (n : ℕ+) :
 `n`-th root for the principal fractional ideal. -/
 theorem mem_idealNthPowerRadicalKummerSubgroup_iff
     (n : ℕ+) (a : Kˣ) :
-    a ∈ (idealNthPowerRadicalKummerSubgroup K n).1 ↔
+    a ∈ (idealNthPowerRadicalKummerSubgroup K n).val ↔
       ∃ I : NumberFieldFractionalIdealGroup K,
         I ^ (n : ℕ) = toPrincipalIdeal (𝓞 K) K a :=
   Iff.rfl
@@ -84,7 +84,7 @@ private theorem fractionalIdealGroup_pow_injective (n : ℕ+) :
 principal ideal. -/
 noncomputable def idealNthRoot
     (n : ℕ+)
-    (a : (idealNthPowerRadicalKummerSubgroup K n).1) :
+    (a : (idealNthPowerRadicalKummerSubgroup K n).val) :
     NumberFieldFractionalIdealGroup K :=
   Classical.choose
     ((MonoidHom.mem_range (G := NumberFieldFractionalIdealGroup K)).mp a.property)
@@ -92,9 +92,9 @@ noncomputable def idealNthRoot
 @[simp]
 theorem idealNthRoot_pow
     (n : ℕ+)
-    (a : (idealNthPowerRadicalKummerSubgroup K n).1) :
+    (a : (idealNthPowerRadicalKummerSubgroup K n).val) :
     idealNthRoot K n a ^ (n : ℕ) =
-      toPrincipalIdeal (𝓞 K) K a.1 := by
+      toPrincipalIdeal (𝓞 K) K a.val := by
   unfold idealNthRoot
   exact Classical.choose_spec
     ((MonoidHom.mem_range (G := NumberFieldFractionalIdealGroup K)).mp a.property)
@@ -102,9 +102,9 @@ theorem idealNthRoot_pow
 /-- The chosen ideal root agrees with any ideal having the required power. -/
 theorem idealNthRoot_eq_of_pow_eq
     (n : ℕ+)
-    (a : (idealNthPowerRadicalKummerSubgroup K n).1)
+    (a : (idealNthPowerRadicalKummerSubgroup K n).val)
     (I : NumberFieldFractionalIdealGroup K)
-    (hI : I ^ (n : ℕ) = toPrincipalIdeal (𝓞 K) K a.1) :
+    (hI : I ^ (n : ℕ) = toPrincipalIdeal (𝓞 K) K a.val) :
     idealNthRoot K n a = I := by
   apply fractionalIdealGroup_pow_injective K n
   change idealNthRoot K n a ^ (n : ℕ) = I ^ (n : ℕ)
@@ -112,7 +112,7 @@ theorem idealNthRoot_eq_of_pow_eq
 
 /-- Taking the unique ideal root is multiplicative. -/
 noncomputable def idealNthRootHom (n : ℕ+) :
-    (idealNthPowerRadicalKummerSubgroup K n).1 →*
+    (idealNthPowerRadicalKummerSubgroup K n).val →*
       NumberFieldFractionalIdealGroup K where
   toFun := idealNthRoot K n
   map_one' := by
@@ -124,10 +124,10 @@ noncomputable def idealNthRootHom (n : ℕ+) :
       (idealNthRoot K n a * idealNthRoot K n b)
     rw [mul_pow, idealNthRoot_pow K n a, idealNthRoot_pow K n b]
     change
-      toPrincipalIdeal (𝓞 K) K a.1 *
-          toPrincipalIdeal (𝓞 K) K b.1 =
-        toPrincipalIdeal (𝓞 K) K (a.1 * b.1)
-    exact (map_mul (toPrincipalIdeal (𝓞 K) K) a.1 b.1).symm
+      toPrincipalIdeal (𝓞 K) K a.val *
+          toPrincipalIdeal (𝓞 K) K b.val =
+        toPrincipalIdeal (𝓞 K) K (a.val * b.val)
+    exact (map_mul (toPrincipalIdeal (𝓞 K) K) a.val b.val).symm
 
 /-- The `n`-torsion subgroup of the ordinary ideal class group. -/
 abbrev ClassGroupNthPowerTorsion (n : ℕ) :=
@@ -170,24 +170,24 @@ theorem card_classGroupNthPowerTorsion_eq_card_pClassGroup (n : ℕ) :
 /-- Send a radical element to the class of the unique ideal root of its
 principal ideal. -/
 noncomputable def idealNthRootClassHom (n : ℕ+) :
-    (idealNthPowerRadicalKummerSubgroup K n).1 →*
+    (idealNthPowerRadicalKummerSubgroup K n).val →*
       ClassGroup (𝓞 K) :=
   (ClassGroup.mk K).comp (idealNthRootHom K n)
 
 /-- The ideal-root class is killed by `n`. -/
 theorem idealNthRootClassHom_mem_torsion
     (n : ℕ+)
-    (a : (idealNthPowerRadicalKummerSubgroup K n).1) :
+    (a : (idealNthPowerRadicalKummerSubgroup K n).val) :
     idealNthRootClassHom K n a ∈ ClassGroupNthPowerTorsion K (n : ℕ) := by
   rw [MonoidHom.mem_ker]
   change (ClassGroup.mk K (idealNthRoot K n a)) ^ (n : ℕ) = 1
   rw [← map_pow, idealNthRoot_pow K n a]
-  exact (ClassGroup.mk_eq_one_iff_mem_principal _).2 ⟨a.1, rfl⟩
+  exact (ClassGroup.mk_eq_one_iff_mem_principal _).2 ⟨a.val, rfl⟩
 
 /-- The ideal-root class map with codomain restricted to class-group
 `n`-torsion. -/
 noncomputable def idealNthRootClassTorsionHom (n : ℕ+) :
-    (idealNthPowerRadicalKummerSubgroup K n).1 →*
+    (idealNthPowerRadicalKummerSubgroup K n).val →*
       ClassGroupNthPowerTorsion K (n : ℕ) :=
   (idealNthRootClassHom K n).codRestrict
     (ClassGroupNthPowerTorsion K (n : ℕ))
@@ -222,7 +222,7 @@ noncomputable def idealNthPowerRadicalToClassTorsion
 @[simp]
 theorem idealNthPowerRadicalToClassTorsion_mk
     (n : ℕ+)
-    (a : (idealNthPowerRadicalKummerSubgroup K n).1) :
+    (a : (idealNthPowerRadicalKummerSubgroup K n).val) :
     idealNthPowerRadicalToClassTorsion K n
         (restrictedRadicalQuotientMk n
           (idealNthPowerRadicalKummerSubgroup K n) a) =
@@ -242,9 +242,9 @@ theorem idealNthPowerRadicalToClassTorsion_surjective
     ∀ hd : d ^ (n : ℕ) = 1,
       ∃ q : IdealNthPowerRadicalQuotient K n,
         idealNthPowerRadicalToClassTorsion K n q = ⟨d, hd⟩
-  suffices h : motive c.1 by
+  suffices h : motive c.val by
     exact h c.property
-  refine ClassGroup.induction K (P := motive) ?_ c.1
+  refine ClassGroup.induction K (P := motive) ?_ c.val
   intro I
   dsimp only [motive]
   intro hIpow
@@ -252,7 +252,7 @@ theorem idealNthPowerRadicalToClassTorsion_surjective
     rw [map_pow, hIpow]
   obtain ⟨a, ha⟩ :=
     (ClassGroup.mk_eq_one_iff_mem_principal (I ^ (n : ℕ))).mp hprincipal
-  let aRad : (idealNthPowerRadicalKummerSubgroup K n).1 :=
+  let aRad : (idealNthPowerRadicalKummerSubgroup K n).val :=
     ⟨a, ⟨I, ha.symm⟩⟩
   refine ⟨restrictedRadicalQuotientMk n
       (idealNthPowerRadicalKummerSubgroup K n) aRad, ?_⟩

@@ -68,7 +68,7 @@ noncomputable def arithmeticStageFinitePlaceQuotientInclusion
     ArithmeticStageFinitePlaceDecompositionGroup F p hpOdd U v →ₜ*
       (MaxEverywhereUnramifiedProPGaloisGroup F p ⧸
         (U : Subgroup (MaxEverywhereUnramifiedProPGaloisGroup F p))) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (openNormalQuotientContinuousEquivArithmeticStageGalois
       F p hpOdd U).symm).comp
     (arithmeticStageFinitePlaceDecompositionInclusion F p hpOdd U v)

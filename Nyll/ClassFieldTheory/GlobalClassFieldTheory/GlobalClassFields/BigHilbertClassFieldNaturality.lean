@@ -56,11 +56,11 @@ private noncomputable def infinitePlaceCompletionCongrHom
     e.toRingHom.toAlgebra
   let v :=
     W.comap e.toRingHom
-  letI : W.1.LiesOver v.1 :=
+  letI : W.val.LiesOver v.val :=
     ⟨rfl⟩
   exact
     AbsoluteValue.Completion.map
-      v.1 W.1
+      v.val W.val
 
 private theorem infinitePlaceCompletionCongrHom_algebraMap
     (e : K ≃ₐ[ℚ] M)
@@ -73,17 +73,17 @@ private theorem infinitePlaceCompletionCongrHom_algebraMap
     e.toRingHom.toAlgebra
   let v : InfinitePlace K :=
     W.comap e.toRingHom
-  let : W.1.LiesOver v.1 :=
+  let : W.val.LiesOver v.val :=
     ⟨rfl⟩
   change
     AbsoluteValue.Completion.map
-        v.1 W.1
+        v.val W.val
         (algebraMap K v.Completion x) =
       algebraMap M W.Completion
         (algebraMap K M x)
   simpa only [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
     Algebra.algebraMap_self_apply, WithAbs.map_apply, WithAbs.ofAbs_toAbs] using
-    (AbsoluteValue.Completion.map_coe v.1 W.1 (WithAbs.toAbs v.1 x))
+    (AbsoluteValue.Completion.map_coe v.val W.val (WithAbs.toAbs v.val x))
 
 private theorem
     relativeAdeleBaseChangeRingEquiv_relativeAdeleCongr_infiniteComponent_tmul
@@ -101,13 +101,13 @@ private theorem
     e.toRingHom.toAlgebra
   let v : InfinitePlace K :=
     W.comap e.toRingHom
-  let : W.1.LiesOver v.1 :=
+  let : W.val.LiesOver v.val :=
     ⟨rfl⟩
   change
     (relativeAdeleBaseChangeRingEquiv
         (K := ℚ) (L := M) (b ⊗ₜ[ℚ] e x)).1 W =
       AbsoluteValue.Completion.map
-        v.1 W.1
+        v.val W.val
         ((relativeAdeleBaseChangeRingEquiv
           (K := ℚ) (L := K) (b ⊗ₜ[ℚ] x)).1 v)
   let qv :=
@@ -123,15 +123,15 @@ private theorem
     exact
       infinitePlaceBelow_infinitePlaceBelow
         (K := ℚ) (M := K) (L := M) W
-  let : v.1.LiesOver qv.1 :=
+  let : v.val.LiesOver qv.val :=
     ⟨rfl⟩
-  let : W.1.LiesOver qW.1 :=
+  let : W.val.LiesOver qW.val :=
     ⟨rfl⟩
-  let : W.1.LiesOver qv.1 :=
-    ⟨congrArg (fun q : InfinitePlace ℚ => q.1) hq.symm⟩
+  let : W.val.LiesOver qv.val :=
+    ⟨congrArg (fun q : InfinitePlace ℚ => q.val) hq.symm⟩
   have hxMap :
       AbsoluteValue.Completion.map
-          v.1 W.1
+          v.val W.val
           (algebraMap K v.Completion x) =
         algebraMap M W.Completion (e x) := by
     simpa only [infinitePlaceCompletionCongrHom] using
@@ -139,23 +139,23 @@ private theorem
   have hcomponent
       (qv' : InfinitePlace ℚ)
       (h : qv' = qW)
-      [v.1.LiesOver qv'.1] :
+      [v.val.LiesOver qv'.val] :
       AbsoluteValue.Completion.map
-            qW.1 W.1 (b.1 qW) *
+            qW.val W.val (b.1 qW) *
           algebraMap M W.Completion (e x) =
         AbsoluteValue.Completion.map
-            v.1 W.1
+            v.val W.val
             (AbsoluteValue.Completion.map
-                qv'.1 v.1 (b.1 qv') *
+                qv'.val v.val (b.1 qv') *
               algebraMap K v.Completion x) := by
     subst qv'
     have hcomp :
         AbsoluteValue.Completion.map
-            v.1 W.1
+            v.val W.val
             (AbsoluteValue.Completion.map
-              qW.1 v.1 (b.1 qW)) =
+              qW.val v.val (b.1 qW)) =
           AbsoluteValue.Completion.map
-            qW.1 W.1 (b.1 qW) := by
+            qW.val W.val (b.1 qW) := by
       convert
         (infinitePlaceCompletionMap_comp_apply
           (K := ℚ) (M := K) (L := M) W (b.1 qW)) using 1
@@ -236,7 +236,7 @@ private theorem
     e.toRingHom.toAlgebra
   let v :=
     W.comap e.toRingHom
-  let : W.1.LiesOver v.1 :=
+  let : W.val.LiesOver v.val :=
     ⟨rfl⟩
   let :
       NumberField.ComplexEmbedding.LiesOver
@@ -247,11 +247,11 @@ private theorem
   have hComplex :
       InfinitePlace.Completion.extensionEmbedding W
           (AbsoluteValue.Completion.map
-            v.1 W.1 x) =
+            v.val W.val x) =
         InfinitePlace.Completion.extensionEmbedding v x := by
     have h := InfinitePlace.Completion.liesOver_extensionEmbedding_apply
       (v := v) (w := W) (φ := InfinitePlace.Completion.extensionEmbedding W) (x := x)
-    rwa [AbsoluteValue.Completion.algebraMap_apply_of_liesOver v.1 W.1] at h
+    rwa [AbsoluteValue.Completion.algebraMap_apply_of_liesOver v.val W.val] at h
   apply Complex.ofReal_injective
   simpa only [
     InfinitePlace.Completion.extensionEmbeddingOfIsReal_apply,
@@ -323,8 +323,8 @@ private theorem ideleCongr_mem_infiniteCongruenceSubgroup_iff
       rw [← InfinitePlace.comap_comp]
       convert InfinitePlace.comap_id v using 1
       ext x
-      change v.1 (e.symm (e x)) = v.1 x
-      exact congrArg v.1 (e.symm_apply_apply x)
+      change v.val (e.symm (e x)) = v.val x
+      exact congrArg v.val (e.symm_apply_apply x)
     have hW :
         IdeleGroup.infiniteComponent W (ideleCongr e a) ∈
           RayClass.infinitePositiveSubgroup W := by

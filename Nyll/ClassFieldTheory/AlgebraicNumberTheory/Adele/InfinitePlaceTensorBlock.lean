@@ -57,7 +57,7 @@ theorem infinitePlaceLocalTensorAlgEquiv_conjugation
           (K := K) (L := L)
           (A := w.Completion) σ z) =
       localTensorConjugation
-        (K := K) (L := L) w.1 σ
+        (K := K) (L := L) w.val σ
         (infinitePlaceLocalTensorAlgEquiv
           (K := K) (L := L) w z) := by
   induction z using TensorProduct.inductionOn with
@@ -73,7 +73,7 @@ theorem infinitePlaceLocalTensorUnitsEquiv_smul
     let := scalarTensorUnitsAction
       (K := K) (L := L) (A := w.Completion)
     let := localTensorUnitsAction
-      (K := K) (L := L) w.1
+      (K := K) (L := L) w.val
     infinitePlaceLocalTensorUnitsEquiv
         (K := K) (L := L) w (σ • z) =
       σ • infinitePlaceLocalTensorUnitsEquiv
@@ -93,54 +93,54 @@ relative idele restricted product. -/
 noncomputable def
     infinitePlaceTensorUnitsEquivLocalPlaceBlock
     (w : InfinitePlace K)
-    (hw : w.1.IsNontrivial)
-    (u : AbsoluteValueExtension w.1 L) :
+    (hw : w.val.IsNontrivial)
+    (u : AbsoluteValueExtension w.val L) :
     let :=
-      decompositionGroupLocalUnitsAction w.1 hw u
+      decompositionGroupLocalUnitsAction w.val hw u
     let hK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) u.1
-    let : SMul K u.1.Completion := hK.toSMul
+        (K := K) u.val
+    let : SMul K u.val.Completion := hK.toSMul
     let :=
       AbsoluteValue.completionAlgebra
-        w.1 u.1 u.2
-    let : ∀ u' : AbsoluteValueExtension w.1 L,
-        Algebra w.1.Completion u'.1.Completion :=
+        w.val u.val u.property
+    let : ∀ u' : AbsoluteValueExtension w.val L,
+        Algebra w.val.Completion u'.val.Completion :=
       fun u' =>
         AbsoluteValue.completionAlgebra
-          w.1 u'.1 u'.2
+          w.val u'.val u'.property
     (w.Completion ⊗[K] L)ˣ ≃*
-      LocalPlaceBlock w.1 hw u := by
+      LocalPlaceBlock w.val hw u := by
   intro sharedOwner1 hK sharedOwner3 sharedOwner4 sharedOwner5
   exact
     (infinitePlaceLocalTensorUnitsEquiv
       (K := K) (L := L) w).trans
       (localTensorUnitsEquivLocalPlaceBlock
-        w.1 hw u)
+        w.val hw u)
 
 section Equivariance
 
 variable
     (w : InfinitePlace K)
-    (hw : w.1.IsNontrivial)
-    (u : AbsoluteValueExtension w.1 L)
+    (hw : w.val.IsNontrivial)
+    (u : AbsoluteValueExtension w.val L)
 
 local instance infinitePlaceExtensionCompletionAlgebra :
-    Algebra K u.1.Completion :=
-  AbsoluteValue.extensionCompletionAlgebra (K := K) u.1
+    Algebra K u.val.Completion :=
+  AbsoluteValue.extensionCompletionAlgebra (K := K) u.val
 
 local instance infinitePlaceExtensionCompletionSMul :
-    SMul K u.1.Completion :=
+    SMul K u.val.Completion :=
   infinitePlaceExtensionCompletionAlgebra w u |>.toSMul
 
 local instance infinitePlaceLocalizedCompletionAlgebra :
-    Algebra w.1.Completion u.1.Completion :=
-  AbsoluteValue.completionAlgebra w.1 u.1 u.2
+    Algebra w.val.Completion u.val.Completion :=
+  AbsoluteValue.completionAlgebra w.val u.val u.property
 
 local instance infinitePlaceAllCompletionAlgebra
-    (u' : AbsoluteValueExtension w.1 L) :
-    Algebra w.1.Completion u'.1.Completion :=
-  AbsoluteValue.completionAlgebra w.1 u'.1 u'.2
+    (u' : AbsoluteValueExtension w.val L) :
+    Algebra w.val.Completion u'.val.Completion :=
+  AbsoluteValue.completionAlgebra w.val u'.val u'.property
 
 local instance infinitePlaceScalarTensorUnitsAction :
     MulDistribMulAction (L ≃ₐ[K] L) (w.Completion ⊗[K] L)ˣ :=
@@ -149,8 +149,8 @@ local instance infinitePlaceScalarTensorUnitsAction :
 local instance infinitePlaceLocalTensorUnitsAction :
     MulDistribMulAction
       (L ≃ₐ[K] L)
-      (LocalTensorAlgebra (L := L) w.1)ˣ :=
-  localTensorUnitsAction (K := K) (L := L) w.1
+      (LocalTensorAlgebra (L := L) w.val)ˣ :=
+  localTensorUnitsAction (K := K) (L := L) w.val
 
 omit [NumberField K] [NumberField L] in
 /-- The actual archimedean local tensor equivalence is equivariant for the
@@ -160,7 +160,7 @@ theorem
     (σ : L ≃ₐ[K] L)
     (z : (w.Completion ⊗[K] L)ˣ) :
     let :=
-      decompositionGroupLocalUnitsAction w.1 hw u
+      decompositionGroupLocalUnitsAction w.val hw u
     infinitePlaceTensorUnitsEquivLocalPlaceBlock
         (K := K) (L := L) w hw u (σ • z) =
       σ •
@@ -177,17 +177,17 @@ theorem
   calc
     infinitePlaceTensorUnitsEquivLocalPlaceBlock
         (K := K) (L := L) w hw u (σ • z) =
-      localTensorUnitsEquivLocalPlaceBlock w.1 hw u
+      localTensorUnitsEquivLocalPlaceBlock w.val hw u
         (σ • infinitePlaceLocalTensorUnitsEquiv
           (K := K) (L := L) w z) :=
       congrArg
-        (localTensorUnitsEquivLocalPlaceBlock w.1 hw u)
+        (localTensorUnitsEquivLocalPlaceBlock w.val hw u)
         hsource
     _ =
       σ • infinitePlaceTensorUnitsEquivLocalPlaceBlock
         (K := K) (L := L) w hw u z :=
       localTensorUnitsEquivLocalPlaceBlock_smul
-        w.1 hw u σ
+        w.val hw u σ
         (infinitePlaceLocalTensorUnitsEquiv
           (K := K) (L := L) w z)
 

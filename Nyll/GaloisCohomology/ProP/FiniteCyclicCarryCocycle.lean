@@ -235,13 +235,13 @@ noncomputable def finiteCyclicCarryTwoCocycle
     (hg : ∀ x : G, x ∈ Subgroup.zpowers g)
     (a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap) :
     groupCohomology.cocycles₂ A := by
-  have hag : A.ρ g a.1 = a.1 := by
-    have hagzero := a.2
-    change A.ρ g a.1 - a.1 = 0 at hagzero
+  have hag : A.ρ g a.val = a.val := by
+    have hagzero := a.property
+    change A.ρ g a.val - a.val = 0 at hagzero
     exact sub_eq_zero.mp hagzero
-  have ha : a.1 ∈ A.ρ.invariants :=
-    (Representation.mem_invariants_iff_of_forall_mem_zpowers A.ρ g hg a.1).2 hag
-  refine ⟨fun xy ↦ finiteCyclicCarry g hg xy.1 xy.2 • a.1, ?_⟩
+  have ha : a.val ∈ A.ρ.invariants :=
+    (Representation.mem_invariants_iff_of_forall_mem_zpowers A.ρ g hg a.val).2 hag
+  refine ⟨fun xy ↦ finiteCyclicCarry g hg xy.1 xy.2 • a.val, ?_⟩
   rw [groupCohomology.mem_cocycles₂_iff]
   intro x y z
   rw [map_nsmul, ha x, ← add_nsmul, ← add_nsmul,
@@ -255,7 +255,7 @@ theorem finiteCyclicCarryTwoCocycle_apply
     (a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap)
     (x y : G) :
     finiteCyclicCarryTwoCocycle A g hg a (x, y) =
-      finiteCyclicCarry g hg x y • a.1 :=
+      finiteCyclicCarry g hg x y • a.val :=
   rfl
 
 @[simp]
@@ -266,7 +266,7 @@ theorem finiteCyclicCarryTwoCocycle_zpow_val
     (a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap)
     (i j : ZMod (Nat.card G)) :
     finiteCyclicCarryTwoCocycle A g hg a (g ^ i.val, g ^ j.val) =
-      zmodCarry i j • a.1 := by
+      zmodCarry i j • a.val := by
   rw [finiteCyclicCarryTwoCocycle_apply, finiteCyclicCarry_zpow_val]
 
 @[simp]

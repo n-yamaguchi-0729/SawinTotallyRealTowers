@@ -84,24 +84,25 @@ theorem dehomogenizeOne_d
   funext x
   rcases x with ⟨g, h⟩
   change
-    ((((trivialZModPCochainsLifted p Q).d 1 2).hom c).1
+    ((((trivialZModPCochainsLifted p Q).d 1 2).hom c).val
         1 g (g * h)) =
-      c.1 1 h - c.1 1 (g * h) + c.1 1 g
+      c.val 1 h - c.val 1 (g * h) + c.val 1 g
   have hd :
-      (((trivialZModPCochainsLifted p Q).d 1 2).hom c).1 =
-        (d (trivialZModPLifted p Q) 2).hom c.1 := by
+      (((trivialZModPCochainsLifted p Q).d 1 2).hom c).val =
+        (d (trivialZModPLifted p Q) 2).hom c.val := by
     simpa only [Nat.reduceAdd] using
       homogeneousCochains.d_apply (trivialZModPLifted p Q) 1 c
   have hdeval := congrArg
     (fun t ↦ t 1 g (g * h)) hd
   rw [hdeval]
   simp only [Nat.reduceAdd, hom_d_succ, d_zero, hom_ofHom,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun,
-    ContinuousMap.sub_apply, ContinuousMap.const_apply, ContinuousMap.comp_apply,
-    ContinuousMap.coe_mk]
-  have hc := congrArg (fun t ↦ t g (g * h)) (c.2 g)
-  change c.1 (g⁻¹ * g) (g⁻¹ * (g * h)) = c.1 g (g * h) at hc
-  have hc' : c.1 1 h = c.1 g (g * h) := by simpa only [inv_mul_cancel, inv_mul_cancel_left] using hc
+    sub_apply, coind₁ι_toFun, coind₁Map_toFun,
+    ContinuousMap.const_apply, ContinuousMap.comp_apply,
+    ContinuousLinearMap.coe_toContinuousMap, ContIntertwiningMap.coe_toContinuousLinearMap]
+  have hc := congrArg (fun t ↦ t g (g * h)) (c.property g)
+  change c.val (g⁻¹ * g) (g⁻¹ * (g * h)) = c.val g (g * h) at hc
+  have hc' : c.val 1 h = c.val g (g * h) := by simpa only [inv_mul_cancel,
+    inv_mul_cancel_left] using hc
   rw [← hc']
   abel
 
@@ -116,26 +117,26 @@ theorem dehomogenizeTwo_d
   funext x
   rcases x with ⟨g, h, k⟩
   change
-    ((((trivialZModPCochainsLifted p Q).d 2 3).hom c).1
+    ((((trivialZModPCochainsLifted p Q).d 2 3).hom c).val
         1 g (g * h) (g * h * k)) =
-      c.1 1 h (h * k) - c.1 1 (g * h) ((g * h) * k) +
-        c.1 1 g (g * (h * k)) - c.1 1 g (g * h)
+      c.val 1 h (h * k) - c.val 1 (g * h) ((g * h) * k) +
+        c.val 1 g (g * (h * k)) - c.val 1 g (g * h)
   have hd :
-      (((trivialZModPCochainsLifted p Q).d 2 3).hom c).1 =
-        (d (trivialZModPLifted p Q) 3).hom c.1 := by
+      (((trivialZModPCochainsLifted p Q).d 2 3).hom c).val =
+        (d (trivialZModPLifted p Q) 3).hom c.val := by
     simpa only [Nat.reduceAdd] using
       homogeneousCochains.d_apply (trivialZModPLifted p Q) 2 c
   have hdeval := congrArg
     (fun t ↦ t 1 g (g * h) (g * h * k)) hd
   rw [hdeval]
   simp only [Nat.reduceAdd, hom_d_succ, d_zero, hom_ofHom,
-    ContIntertwiningMap.sub_apply, coind₁ι_toFun, coind₁Map_toFun,
-    ContinuousMap.sub_apply, ContinuousMap.const_apply, ContinuousMap.comp_apply,
-    ContinuousMap.coe_mk]
-  have hc := congrArg (fun t ↦ t g (g * h) (g * h * k)) (c.2 g)
-  change c.1 (g⁻¹ * g) (g⁻¹ * (g * h))
-      (g⁻¹ * (g * h * k)) = c.1 g (g * h) (g * h * k) at hc
-  have hc' : c.1 1 h (h * k) = c.1 g (g * h) (g * h * k) := by
+    sub_apply, coind₁ι_toFun, coind₁Map_toFun,
+    ContinuousMap.const_apply, ContinuousMap.comp_apply,
+    ContinuousLinearMap.coe_toContinuousMap, ContIntertwiningMap.coe_toContinuousLinearMap]
+  have hc := congrArg (fun t ↦ t g (g * h) (g * h * k)) (c.property g)
+  change c.val (g⁻¹ * g) (g⁻¹ * (g * h))
+      (g⁻¹ * (g * h * k)) = c.val g (g * h) (g * h * k) at hc
+  have hc' : c.val 1 h (h * k) = c.val g (g * h) (g * h * k) := by
     simpa only [mul_assoc, inv_mul_cancel, inv_mul_cancel_left] using hc
   rw [← hc']
   rw [show g * h * k = g * (h * k) by group]

@@ -93,19 +93,19 @@ theorem finitePlaceExtension_isEquiv_adicAbv
     (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L) :
-    w.1.IsEquiv
+    w.val.IsEquiv
       (HeightOneSpectrum.adicAbv L
         (finitePlaceExtensionCentre
           (K := K) (L := L) v w)) := by
   apply AbsoluteValue.isEquiv_iff_lt_one_iff.mpr
   intro x
   have hle (y : L) :
-      w.1 y ≤ 1 ↔
+      w.val y ≤ 1 ↔
         HeightOneSpectrum.adicAbv L
             (finitePlaceExtensionCentre
               (K := K) (L := L) v w) y ≤ 1 := by
     rw [← mem_absoluteValueValuationSubring_iff
-        w.1 (finitePlaceExtension_nonarchimedean
+        w.val (finitePlaceExtension_nonarchimedean
           (K := K) (L := L) v w),
       ← mem_absoluteValueValuationSubring_iff
         (HeightOneSpectrum.adicAbv L
@@ -139,10 +139,10 @@ theorem finitePlaceExtension_isEquiv_adicAbv
   · subst x
     rw [map_zero, map_zero]
   calc
-    w.1 x < 1 ↔ 1 < (w.1 x)⁻¹ :=
-      (one_lt_inv₀ (w.1.pos hx)).symm
-    _ ↔ 1 < w.1 x⁻¹ := by rw [map_inv₀]
-    _ ↔ ¬ w.1 x⁻¹ ≤ 1 := not_le.symm
+    w.val x < 1 ↔ 1 < (w.val x)⁻¹ :=
+      (one_lt_inv₀ (w.val.pos hx)).symm
+    _ ↔ 1 < w.val x⁻¹ := by rw [map_inv₀]
+    _ ↔ ¬ w.val x⁻¹ ≤ 1 := not_le.symm
     _ ↔ ¬ HeightOneSpectrum.adicAbv L
           (finitePlaceExtensionCentre
             (K := K) (L := L) v w) x⁻¹ ≤ 1 :=
@@ -192,7 +192,7 @@ theorem finitePlaceExtension_adicAbv_eq_rpow
     HeightOneSpectrum.adicAbv L
         (finitePlaceExtensionCentre
           (K := K) (L := L) v w) x =
-      w.1 x ^ finitePlaceExtensionExponent
+      w.val x ^ finitePlaceExtensionExponent
         (K := K) (L := L) v w :=
   (congrFun
     (AbsoluteValue.isEquiv_iff_exists_rpow_eq.mp
@@ -205,12 +205,12 @@ noncomputable def finitePlaceExtensionWithAbsRingEquiv
     (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L) :
-    WithAbs w.1 ≃+*
+    WithAbs w.val ≃+*
       WithAbs
         (HeightOneSpectrum.adicAbv L
           (finitePlaceExtensionCentre
             (K := K) (L := L) v w)) :=
-  WithAbs.congr w.1
+  WithAbs.congr w.val
     (HeightOneSpectrum.adicAbv L
       (finitePlaceExtensionCentre
         (K := K) (L := L) v w))
@@ -248,11 +248,11 @@ noncomputable def finitePlaceExtensionCompletionRingEquiv
     (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L) :
-    w.1.Completion ≃+*
+    w.val.Completion ≃+*
       (HeightOneSpectrum.adicAbv L
         (finitePlaceExtensionCentre
           (K := K) (L := L) v w)).Completion :=
-  (AbsoluteValue.Completion.equiv w.1).trans
+  (AbsoluteValue.Completion.equiv w.val).trans
     ((UniformSpace.Completion.mapRingEquiv
       (finitePlaceExtensionWithAbsRingEquiv (K := K) (L := L) v w)
       (finitePlaceExtensionWithAbsRingEquiv_continuous (K := K) (L := L) v w)
@@ -263,9 +263,9 @@ noncomputable def finitePlaceExtensionCompletionRingEquiv
 omit [FiniteDimensional K L] in
 private theorem finitePlaceExtensionCompletionRingEquiv_coe
     (v : HeightOneSpectrum (𝓞 K))
-    (w : AbsoluteValueExtension (HeightOneSpectrum.adicAbv K v) L) (a : WithAbs w.1) :
+    (w : AbsoluteValueExtension (HeightOneSpectrum.adicAbv K v) L) (a : WithAbs w.val) :
     finitePlaceExtensionCompletionRingEquiv (K := K) (L := L) v w
-        (a : w.1.Completion) =
+        (a : w.val.Completion) =
       (finitePlaceExtensionWithAbsRingEquiv (K := K) (L := L) v w a :
         (HeightOneSpectrum.adicAbv L (finitePlaceExtensionCentre (K := K) (L := L) v w)).Completion)
       := by
@@ -285,7 +285,7 @@ theorem finitePlaceExtensionCompletionRingEquiv_toCompletion
     (x : L) :
     finitePlaceExtensionCompletionRingEquiv
         (K := K) (L := L) v w
-        (AbsoluteValue.toCompletion w.1 x) =
+        (AbsoluteValue.toCompletion w.val x) =
       AbsoluteValue.toCompletion
         (HeightOneSpectrum.adicAbv L
           (finitePlaceExtensionCentre
@@ -308,7 +308,7 @@ theorem finitePlaceExtensionCompletionRingEquiv_continuous
       ((show Continuous (UniformSpace.Completion.map
         (finitePlaceExtensionWithAbsRingEquiv (K := K) (L := L) v w)) from
           UniformSpace.Completion.continuous_map).comp
-        (AbsoluteValue.Completion.continuous_toCompletion w.1))
+        (AbsoluteValue.Completion.continuous_toCompletion w.val))
   refine h.congr fun x => ?_
   simp only [Function.comp_apply, finitePlaceExtensionCompletionRingEquiv, RingEquiv.trans_apply,
     AbsoluteValue.Completion.equiv_apply, AbsoluteValue.Completion.equiv_symm_apply,
@@ -321,7 +321,7 @@ theorem finitePlaceExtensionCompletionRingEquiv_norm
     (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L)
-    (x : w.1.Completion) :
+    (x : w.val.Completion) :
     ‖finitePlaceExtensionCompletionRingEquiv
         (K := K) (L := L) v w x‖ =
       ‖x‖ ^ finitePlaceExtensionExponent
@@ -339,7 +339,7 @@ theorem finitePlaceExtensionCompletionRingEquiv_norm
     rw [finitePlaceExtensionCompletionRingEquiv_coe, AbsoluteValue.Completion.norm_coe,
       AbsoluteValue.Completion.norm_coe]
     exact finitePlaceExtension_adicAbv_eq_rpow
-      (K := K) (L := L) v w (WithAbs.equiv w.1 a)
+      (K := K) (L := L) v w (WithAbs.equiv w.val a)
 
 /-- The existing comparison from the standard absolute-value completion
 to the concrete adic completion is an isometry. -/
@@ -358,7 +358,7 @@ noncomputable def finitePlaceExtensionAdicCompletionRingEquiv
     (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L) :
-    w.1.Completion ≃+*
+    w.val.Completion ≃+*
       (finitePlaceExtensionCentre
         (K := K) (L := L) v w).adicCompletion L :=
   (finitePlaceExtensionCompletionRingEquiv
@@ -372,7 +372,7 @@ theorem finitePlaceExtensionAdicCompletionRingEquiv_norm
     (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L)
-    (x : w.1.Completion) :
+    (x : w.val.Completion) :
     ‖finitePlaceExtensionAdicCompletionRingEquiv
         (K := K) (L := L) v w x‖ =
       ‖x‖ ^ finitePlaceExtensionExponent
@@ -391,7 +391,7 @@ theorem finitePlaceExtensionAdicCompletionRingEquiv_toCompletion
     (x : L) :
     finitePlaceExtensionAdicCompletionRingEquiv
         (K := K) (L := L) v w
-        (AbsoluteValue.toCompletion w.1 x) =
+        (AbsoluteValue.toCompletion w.val x) =
       FinitePlace.embedding
         (finitePlaceExtensionCentre
           (K := K) (L := L) v w) x := by
@@ -407,12 +407,12 @@ theorem finitePlaceExtensionAdicCompletionRingEquiv_mem_integers_iff
     (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension
       (HeightOneSpectrum.adicAbv K v) L)
-    (x : w.1.Completion) :
+    (x : w.val.Completion) :
     finitePlaceExtensionAdicCompletionRingEquiv
           (K := K) (L := L) v w x ∈
         (finitePlaceExtensionCentre
           (K := K) (L := L) v w).adicCompletionIntegers L ↔
-      x ∈ absoluteValueCompletionIntegers w.1
+      x ∈ absoluteValueCompletionIntegers w.val
         (absoluteValueExtension_isNonarchimedean
           (HeightOneSpectrum.adicAbv K v)
           (HeightOneSpectrum.isNonarchimedean_adicAbv K v) w) := by

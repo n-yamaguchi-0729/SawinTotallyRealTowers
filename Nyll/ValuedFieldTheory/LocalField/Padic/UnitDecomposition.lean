@@ -148,7 +148,7 @@ theorem padic_finrank_eq_one
       (fun x : ℚ_[F.residueCharacteristic] =>
         ((F.qpadicNumbersEquivQpadicClosureSubfield x :
           F.qpadicClosureSubfield) : ℚ_[p]))
-    exact isUniformEmbedding_subtype_val.isUniformInducing.comp
+    exact isUniformEmbedding_subtypeVal.isUniformInducing.comp
       F.qpadicNumbersToQpadicClosureSubfield_isUniformInducing
   have huniform :
       direct.toUniformSpace = restricted.toUniformSpace := by
@@ -272,11 +272,11 @@ noncomputable def padicIntValuationSubringContinuousMulEquiv
     { e.toMulEquiv with
       continuous_toFun := by
         apply Continuous.subtype_mk
-        exact isometry_subtype_coe.continuous.congr fun z =>
+        exact isometry_subtypeVal.continuous.congr fun z =>
           padicIntEquivValuationSubring_coe p z
       continuous_invFun := by
         apply Continuous.subtype_mk
-        exact isometry_subtype_coe.continuous.congr fun z =>
+        exact isometry_subtypeVal.continuous.congr fun z =>
           (padicIntEquivValuationSubring_symm_coe p z).symm }
 
 /-- Multiplicative tagging turns a continuous additive equivalence into a
@@ -565,8 +565,8 @@ noncomputable def padicUnitDecomposition
     have hmul : Continuous (fun z : RootGroup × U =>
         (z.1 : F.valuationSubringˣ) *
           (z.2 : F.valuationSubringˣ)) :=
-      (continuous_subtype_val.comp continuous_fst).mul
-        (continuous_subtype_val.comp continuous_snd)
+      (continuous_subtypeVal.comp continuous_fst).mul
+        (continuous_subtypeVal.comp continuous_snd)
     refine hmul.congr ?_
     intro z
     exact

@@ -233,25 +233,25 @@ theorem finitePlaceSplitsCompletely_over_intermediate_of_liesAbove
   let wM : AbsoluteValueExtension vM L :=
     chosenFinitePlaceExtension (L := L) v'
   let wK : AbsoluteValueExtension vK L :=
-    { val := wM.1
+    { val := wM.val
       property := by
         intro x
         rw [IsScalarTower.algebraMap_apply K M L,
-          wM.2]
+          wM.property]
         exact hAbove x }
   have hKbot :
-      absoluteValueDecompositionGroup K wK.1 = ⊥ := by
+      absoluteValueDecompositionGroup K wK.val = ⊥ := by
     exact
       absoluteValueDecompositionGroup_eq_bot_independent_extension
         vK hvK
         (chosenFinitePlaceExtension (L := L) v)
         wK hsplit
   change
-    absoluteValueDecompositionGroup M wM.1 = ⊥
+    absoluteValueDecompositionGroup M wM.val = ⊥
   exact
     absoluteValueDecompositionGroup_eq_bot_over_intermediate
       (K := K) (M := M) (L := L)
-      wM.1 hKbot
+      wM.val hKbot
 
 end FinitePlaceAscent
 

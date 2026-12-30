@@ -133,11 +133,11 @@ theorem reciprocityMap_mul
     (D.fieldInertia_le_frobeniusFixedField KR L hLK sigma3) pi3
   let p4 := fixedFieldInclusion A S4 E
     (D.fieldInertia_le_frobeniusFixedField KR L hLK sigma4) pi4
-  let u := D.frobeniusPowerSum A KR.field L hLK phi.1
+  let u := D.frobeniusPowerSum A KR.field L hLK phi.val
         (D.frobeniusExponent KR L hLK sigma4) p4 +
-      D.frobeniusPowerSum A KR.field L hLK phi.1
+      D.frobeniusPowerSum A KR.field L hLK phi.val
         (D.frobeniusExponent KR L hLK sigma1) p1 -
-      D.frobeniusPowerSum A KR.field L hLK phi.1
+      D.frobeniusPowerSum A KR.field L hLK phi.val
         (D.frobeniusExponent KR L hLK sigma3) p3
   let tau1 := D.frobeniusActionRemainder KR L hLK phi sigma1
   let tau4 := D.frobeniusActionRemainder KR L hLK phi sigma4
@@ -195,12 +195,12 @@ theorem reciprocityMap_mul
             (frobeniusMultiplicativityCorrectionAction tau1 tau4 i)
             (correction i) - correction i) at hdiff
   have hstar :
-      D.frobeniusQuotientAction A KR.field L hLK phi.1 uU.1 - uU.1 =
+      D.frobeniusQuotientAction A KR.field L hLK phi.val uU.val - uU.val =
         ∑ i ∈ (Finset.univ : Finset (Fin 3)),
-          (D.frobeniusQuotientAction A KR.field L hLK (tau i).1 (uiU i).1 -
-            (uiU i).1) := by
-    change D.frobeniusQuotientAction A KR.field L hLK phi.1 u - u = _
-    rw [show D.frobeniusQuotientAction A KR.field L hLK phi.1 u - u =
+          (D.frobeniusQuotientAction A KR.field L hLK (tau i).val (uiU i).val -
+            (uiU i).val) := by
+    change D.frobeniusQuotientAction A KR.field L hLK phi.val u - u = _
+    rw [show D.frobeniusQuotientAction A KR.field L hLK phi.val u - u =
       (D.frobeniusQuotientAction A KR.field L hLK tau4 p4 - p4) +
       (D.frobeniusQuotientAction A KR.field L hLK tau1 p1 - p1) +
       (p3 - D.frobeniusQuotientAction A KR.field L hLK (tau4 * tau1) p3) by
@@ -214,7 +214,7 @@ theorem reciprocityMap_mul
   obtain ⟨aK, haKdescend, haKunitNorm⟩ :=
     v.universalNormDescent hAxiom K L hLK phi hphi
       (Finset.univ : Finset (Fin 3)) tau uU uiU hstar
-  have haKnormRaw : aK.1 ∈ infiniteNormSubgroup A E K.field :=
+  have haKnormRaw : aK.val ∈ infiniteNormSubgroup A E K.field :=
     v.infiniteUnitNormSubgroup_le_normSubgroup E K haKunitNorm
   let r1 := relativeNorm A K.field S1 hS1K pi1
   let r2 := relativeNorm A K.field S2 hS2K pi2
@@ -228,8 +228,8 @@ theorem reciprocityMap_mul
           D.maximalUnramifiedNormClass A K.field L r3 := by
     apply D.maximalUnramifiedNormClass_add_eq_of_relativeNorm A KR L hLK
       r4 r1 r3 u hnormu
-    refine ⟨aK.1, haKdescend, ?_⟩
-    exact (D.mem_maximalUnramifiedNormSubgroup_iff A K.field L aK.1).2 (by
+    refine ⟨aK.val, haKdescend, ?_⟩
+    exact (D.mem_maximalUnramifiedNormSubgroup_iff A K.field L aK.val).2 (by
       simpa only [E] using haKnormRaw)
   have hclasses12 :
       D.maximalUnramifiedNormClass A K.field L r1 +

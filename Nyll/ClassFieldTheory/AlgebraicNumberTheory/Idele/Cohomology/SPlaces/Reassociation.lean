@@ -48,7 +48,7 @@ abbrev RelativeOutsideSPlaceFactors
     (S : Finset (HeightOneSpectrum (𝓞 K))) :=
   ∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
     relativeLocalTensorDecompositionIntegralUnitSubgroup
-      (K := K) (L := L) w.1
+      (K := K) (L := L) w.val
 
 /-- The componentwise Galois action on the integral factors outside
 `S`. -/
@@ -62,17 +62,17 @@ noncomputable def relativeOutsideSPlaceFactorsAction
       {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
       MulDistribMulAction (L ≃ₐ[K] L)
         (relativeLocalTensorDecompositionIntegralUnitSubgroup
-          (K := K) (L := L) w.1) :=
+          (K := K) (L := L) w.val) :=
     fun w =>
       relativeLocalTensorDecompositionIntegralUnitSubgroupAction
-        (K := K) (L := L) w.1
+        (K := K) (L := L) w.val
   exact
     piMulDistribMulAction
       (L ≃ₐ[K] L)
       (fun w :
         {w : HeightOneSpectrum (𝓞 K) // w ∉ S} =>
           relativeLocalTensorDecompositionIntegralUnitSubgroup
-            (K := K) (L := L) w.1)
+            (K := K) (L := L) w.val)
 
 /-- The componentwise Galois action on the product of unrestricted and
 outside-integral local factors. -/
@@ -193,19 +193,19 @@ theorem
         let :=
           scalarTensorUnitsAction
             (K := K) (L := L)
-            (A := w.1.adicCompletion K)
+            (A := w.val.adicCompletion K)
         exact
           RelativeIdeleGroup.finiteComponent_smul
-            (K := K) (L := L) w.1 σ z
+            (K := K) (L := L) w.val σ z
   · funext w
     apply Subtype.ext
     let :=
       scalarTensorUnitsAction
         (K := K) (L := L)
-        (A := w.1.adicCompletion K)
+        (A := w.val.adicCompletion K)
     exact
       RelativeIdeleGroup.finiteComponent_smul
-        (K := K) (L := L) w.1 σ z
+        (K := K) (L := L) w.val σ z
 
 /-- Transport of degree-zero Tate cohomology from the actual
 supported relative ideles to the unrestricted and outside-integral

@@ -90,8 +90,8 @@ noncomputable def artinFiniteSupportApproximation
       (IdeleGroup.infiniteComponent v a)) *
   ∏ v : ↥(globalArtinFiniteSupport
       (K := K) (L := L) a),
-    finitePlaceIdele v.1
-      (IdeleGroup.finiteComponent v.1 a)
+    finitePlaceIdele v.val
+      (IdeleGroup.finiteComponent v.val a)
 
 /-- The finite-support Artin approximation retains every infinite
 component. -/
@@ -160,7 +160,7 @@ theorem artinFiniteSupportApproximation_finiteComponent
         (globalArtinFiniteSupport
           (K := K) (L := L) a)
         (fun w =>
-          IdeleGroup.finiteComponent w.1 a) v =
+          IdeleGroup.finiteComponent w.val a) v =
       if v ∈ globalArtinFiniteSupport
           (K := K) (L := L) a then
         IdeleGroup.finiteComponent v a
@@ -174,7 +174,7 @@ theorem artinFiniteSupportApproximation_finiteComponent
         (globalArtinFiniteSupport
           (K := K) (L := L) a)
         (fun w =>
-          IdeleGroup.finiteComponent w.1 a)
+          IdeleGroup.finiteComponent w.val a)
         ⟨v, hv⟩
   · rw [ite_eq_right hv]
     exact
@@ -182,7 +182,7 @@ theorem artinFiniteSupportApproximation_finiteComponent
         (globalArtinFiniteSupport
           (K := K) (L := L) a)
         (fun w =>
-          IdeleGroup.finiteComponent w.1 a)
+          IdeleGroup.finiteComponent w.val a)
         v hv
 
 /-- At a place in the Artin support, the finite-support approximation keeps

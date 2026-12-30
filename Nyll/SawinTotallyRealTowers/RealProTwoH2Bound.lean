@@ -72,7 +72,7 @@ private theorem initialStage_inflationRange_natCard_le
   let M : IntermediateField ℚ (AlgebraicClosure ℚ) := maximalRealProPOutside 2 T
   let G : Type := M ≃ₐ[ℚ] M
   let E : FiniteGaloisIntermediateField ℚ (AlgebraicClosure ℚ) :=
-    (realProPOpenNormalStage 2 T U.1).val
+    (realProPOpenNormalStage 2 T U.val).val
   let : IsGalois ℚ M := maximalRealProPOutside_isGalois 2 T
   let : NumberField E := NumberField.of_module_finite ℚ E
   let : IsGalois ℚ E.toIntermediateField := E.isGalois
@@ -83,36 +83,37 @@ private theorem initialStage_inflationRange_natCard_le
   have hmu : (primitiveRoots 2 ℚ).Nonempty :=
     ⟨-1, (mem_primitiveRoots (by decide : 0 < 2)).mpr
       (IsPrimitiveRoot.neg_one 0 (by decide))⟩
+  let : Fact (Nat.Prime ((2 : ℕ+) : ℕ)) := ⟨Nat.prime_two⟩
   let f := (finiteKummerCoefficientH2Map ℚ E (2 : ℕ+) hmu).hom.toAddMonoidHom
   have hfield := finiteKummerCoefficientH2Map_range_finite_natCard_le_of_unramified_outside
     ℚ E sawinFinitePrimeSupport (2 : ℕ+) hmu
-    (realProPOpenNormalStage 2 T U.1).property.1
+    (realProPOpenNormalStage 2 T U.val).property.1
     (by
       intro v hv
       exact finiteRealPExtension_chosenFinitePlaceIsUnramified 2 T
-        (realProPOpenNormalStage 2 T U.1) v
+        (realProPOpenNormalStage 2 T U.val) v
         (fun h => hv ((mem_sawinFinitePrimeSupport_iff v).mpr h)))
     (finiteRealPExtension_chosenInfinitePlaceIsUnramified 2 T
-      (realProPOpenNormalStage 2 T U.1))
+      (realProPOpenNormalStage 2 T U.val))
   let : Finite f.range := hfield.1
-  let e : (G ⧸ (U.1 : Subgroup G)) ≃ₜ* Gal(E/ℚ) :=
-    realProPOpenNormalQuotientContinuousEquivStage 2 T U.1
+  let e : (G ⧸ (U.val : Subgroup G)) ≃ₜ* Gal(E/ℚ) :=
+    realProPOpenNormalQuotientContinuousEquivStage 2 T U.val
   let he : continuousCohomologyZModPLifted 2 Gal(E/ℚ) 2 ≃ₗ[ZMod 2]
-      continuousCohomologyZModPLifted 2 (G ⧸ (U.1 : Subgroup G)) 2 :=
+      continuousCohomologyZModPLifted 2 (G ⧸ (U.val : Subgroup G)) 2 :=
     continuousCohomologyZModPLiftedLinearEquiv e 2
   let dc : continuousCohomologyZModPLifted 2 Gal(E/ℚ) 2 ≃+
       groupCohomology (Rep.trivial ℤ Gal(E/ℚ) (ULift.{0} (ZMod 2))) 2 :=
     discreteContinuousH2AddEquiv (R := ℤ) (p := 2) (Q := Gal(E/ℚ))
-  let I : continuousCohomologyZModPLifted 2 (G ⧸ (U.1 : Subgroup G)) 2 →ₗ[ZMod 2]
+  let I : continuousCohomologyZModPLifted 2 (G ⧸ (U.val : Subgroup G)) 2 →ₗ[ZMod 2]
       continuousCohomologyZModPLifted 2 G 2 :=
     (continuousCohomologyZModPMapLifted 2
       (OpenNormalSubgroupInClass.quotientProj U) 2).hom.toLinearMap
   have hMap (x : continuousCohomologyZModPLifted 2 Gal(E/ℚ) 2) :
       I (he x) = (continuousCohomologyZModPMapLifted 2
-        (realProPOpenNormalStageRestriction 2 T U.1) 2).hom x := by
-    let eHom : (G ⧸ (U.1 : Subgroup G)) →ₜ* Gal(E/ℚ) := e
+        (realProPOpenNormalStageRestriction 2 T U.val) 2).hom x := by
+    let eHom := ContinuousMonoidHom.ofClass e
     have hDef : eHom.comp (OpenNormalSubgroupInClass.quotientProj U) =
-        realProPOpenNormalStageRestriction 2 T U.1 := by rfl
+        realProPOpenNormalStageRestriction 2 T U.val := by rfl
     have h := continuousCohomologyZModPMapLifted_comp 2 eHom
       (OpenNormalSubgroupInClass.quotientProj U) 2
     rw [hDef] at h
@@ -127,7 +128,7 @@ private theorem initialStage_inflationRange_natCard_le
       change f (dc (dc.symm x)) = 0
       exact (congrArg f (dc.apply_symm_apply x)).trans hx
     have hzero := finiteKummerContinuousH2Map_ker_le_realProPStageInflation_ker
-      T hThree U.1 hmu hc
+      T hThree U.val hmu hc
     apply Subtype.ext
     change I (he (dc.symm x)) = 0
     exact (hMap _).trans hzero

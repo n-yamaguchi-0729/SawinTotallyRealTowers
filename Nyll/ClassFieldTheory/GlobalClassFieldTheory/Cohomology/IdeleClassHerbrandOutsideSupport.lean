@@ -93,10 +93,10 @@ theorem
       ∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
         MulDistribMulAction (L ≃ₐ[K] L)
           (relativeLocalTensorDecompositionIntegralUnitSubgroup
-            (K := K) (L := L) w.1) :=
+            (K := K) (L := L) w.val) :=
     fun w =>
       relativeLocalTensorDecompositionIntegralUnitSubgroupAction
-        (K := K) (L := L) w.1
+        (K := K) (L := L) w.val
   let outsideAction :=
     relativeOutsideSPlaceFactorsAction
       (K := K) (L := L) S
@@ -107,12 +107,12 @@ theorem
         ∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
           HerbrandH0 (L ≃ₐ[K] L)
             (relativeLocalTensorDecompositionIntegralUnitSubgroup
-              (K := K) (L := L) w.1) :=
+              (K := K) (L := L) w.val) :=
     herbrandH0PiEquiv
       (G := L ≃ₐ[K] L)
       (fun w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S} =>
         relativeLocalTensorDecompositionIntegralUnitSubgroup
-          (K := K) (L := L) w.1)
+          (K := K) (L := L) w.val)
   let em :
       HerbrandHMinusOne (L ≃ₐ[K] L)
           (RelativeOutsideSPlaceFactors
@@ -120,12 +120,12 @@ theorem
         ∀ w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S},
           HerbrandHMinusOne (L ≃ₐ[K] L)
             (relativeLocalTensorDecompositionIntegralUnitSubgroup
-              (K := K) (L := L) w.1) σ :=
+              (K := K) (L := L) w.val) σ :=
     herbrandHMinusOnePiEquiv
       (G := L ≃ₐ[K] L)
       (fun w : {w : HeightOneSpectrum (𝓞 K) // w ∉ S} =>
         relativeLocalTensorDecompositionIntegralUnitSubgroup
-          (K := K) (L := L) w.1) σ
+          (K := K) (L := L) w.val) σ
   constructor
   · constructor
     intro x y
@@ -135,9 +135,9 @@ theorem
         Subsingleton
           (HerbrandH0 (L ≃ₐ[K] L)
             (relativeLocalTensorDecompositionIntegralUnitSubgroup
-              (K := K) (L := L) w.1)) :=
+              (K := K) (L := L) w.val)) :=
       relativeLocalTensorDecompositionIntegralUnitSubgroup_unramifiedHerbrandH0_subsingleton
-        (K := K) (L := L) w.1 σ hgen (hUnram w.1 w.2)
+        (K := K) (L := L) w.val σ hgen (hUnram w.val w.property)
     exact Subsingleton.elim _ _
   · constructor
     intro x y
@@ -147,9 +147,9 @@ theorem
         Subsingleton
           (HerbrandHMinusOne (L ≃ₐ[K] L)
             (relativeLocalTensorDecompositionIntegralUnitSubgroup
-              (K := K) (L := L) w.1) σ) :=
+              (K := K) (L := L) w.val) σ) :=
       relativeLocalTensorDecompositionIntegralUnitSubgroup_unramifiedHerbrandHMinusOne_subsingleton
-        (K := K) (L := L) w.1 σ hgen (hUnram w.1 w.2)
+        (K := K) (L := L) w.val σ hgen (hUnram w.val w.property)
     exact Subsingleton.elim _ _
 
 omit [NumberField L] in

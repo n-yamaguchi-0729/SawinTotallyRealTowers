@@ -60,10 +60,8 @@ theorem exists_finiteGalois_normSubgroup_le_powMonoidHom_range
   let : FiniteDimensional K K1 := eC.toLinearEquiv.finiteDimensional
   let : IsGalois K K1 := IsGalois.of_algEquiv eC
   have hnK1 : ((n : ℕ) : K1) ≠ 0 := by
-    intro h
-    apply hnK
-    apply (algebraMap K K1).injective
-    simpa using h
+    rw [← map_natCast (algebraMap K K1)]
+    exact (map_ne_zero_iff _ (algebraMap K K1).injective).mpr hnK
   have hmu1 : (primitiveRoots (n : ℕ) K1).Nonempty :=
     ⟨eC zeta, (mem_primitiveRoots n.pos).2
       (hzeta.map_of_injective eC.injective)⟩
@@ -120,51 +118,33 @@ theorem exists_finiteGalois_normSubgroup_le_powMonoidHom_range
       separable := inferInstance }
   let Delta := KummerTheory.maximalKummerSubgroup K1 n
   let L1 := kummerRadicalExtension
-    (K := K1) (Omega := SeparableClosure K) n Delta.1
+    (K := K1) (Omega := SeparableClosure K) n Delta.val
   let : IsGalois K1 L1 :=
     kummerRadicalExtension_isGalois
-      (K := K1) (Omega := SeparableClosure K) n Delta.1
+      (K := K1) (Omega := SeparableClosure K) n Delta.val
   let : FiniteDimensional K1 L1 :=
     KummerTheory.maximalKummerRadicalExtension_finiteDimensional
       (K := K1) (Omega := SeparableClosure K) n hnK1 hmu1
+  let : IsScalarTower K K1 L1 := IsScalarTower.of_algebraMap_eq' rfl
   let : Module.Free K1 L1 := Module.Free.of_divisionRing K1 L1
   have hnormK1 :
-      localNormSubgroup K1 L1 = (powMonoidHom (n : ℕ) : K1ˣ →* K1ˣ).range := by
-    simpa only [L1, Delta] using
-      maximalKummerNormSubgroup_eq_powMonoidHom_range
-        (K := K1) (Omega := SeparableClosure K) n hnK1 hmu1
+      localNormSubgroup K1 L1 = (powMonoidHom (n : ℕ) : K1ˣ →* K1ˣ).range :=
+    maximalKummerNormSubgroup_eq_powMonoidHom_range
+      (K := K1) (Omega := SeparableClosure K) n hnK1 hmu1
   have hnormL1 :
       localNormSubgroup K L1 ≤ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
     rintro x ⟨y, rfl⟩
-    have hy : normUnits K1 L1 y ∈ (powMonoidHom (n : ℕ) : K1ˣ →* K1ˣ).range := by
-      rw [← hnormK1]
-      exact ⟨y, rfl⟩
-    rw [MonoidHom.mem_range] at hy ⊢
+    have hy : normUnits K1 L1 y ∈ localNormSubgroup K1 L1 := ⟨y, rfl⟩
+    rw [hnormK1] at hy
     obtain ⟨a, ha⟩ := hy
     refine ⟨normUnits K K1 a, ?_⟩
-    calc
-      normUnits K K1 a ^ (n : ℕ) =
-          normUnits K K1 (a ^ (n : ℕ)) := by rw [map_pow]
-      _ = normUnits K K1 (normUnits K1 L1 y) := congrArg _ ha
-      _ = normUnits K L1 y := LocalFieldTheory.normUnits_tower K K1 L1 y
+    change a ^ (n : ℕ) = _ at ha
+    change normUnits K K1 a ^ (n : ℕ) = _
+    rw [← map_pow, ha, LocalFieldTheory.normUnits_tower K K1 L1 y]
   let L0 := L1.restrictScalars K
   let : FiniteDimensional K L1 := FiniteDimensional.trans K K1 L1
-  let eLin : L0 ≃ₗ[K] L1 :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
-      left_inv := by intro x; ext; rfl
-      right_inv := by intro x; ext; rfl
-      map_add' := by intro x y; ext; rfl
-      map_smul' := by intro a x; ext; rfl }
-  let : FiniteDimensional K L0 := Module.Finite.equiv eLin.symm
-  let eL : L1 ≃ₐ[K] L0 :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
-      left_inv := by intro x; ext; rfl
-      right_inv := by intro x; ext; rfl
-      map_add' := by intro x y; ext; rfl
-      map_mul' := by intro x y; ext; rfl
-      commutes' := by intro x; ext; rfl }
+  let eL : L1 ≃ₐ[K] L0 := AlgEquiv.refl
+  let : FiniteDimensional K L0 := Module.Finite.equiv eL.toLinearEquiv
   have hnormL0 :
       localNormSubgroup K L0 ≤ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
     rw [LocalFieldTheory.normSubgroup_algEquiv K L1 L0 eL]
@@ -179,21 +159,13 @@ theorem exists_finiteGalois_normSubgroup_le_powMonoidHom_range
       (IntermediateField.le_normalClosure L0)).toAlgebra
   let : SMul L0 F := Algebra.toSMul (self := hAlgL0F)
   let : Module L0 F := @Algebra.toModule L0 F _ _ hAlgL0F
-  let : IsScalarTower K L0 F := by
-    apply IsScalarTower.of_algebraMap_eq
-    intro x
-    rfl
+  let : IsScalarTower K L0 F := IsScalarTower.of_algebraMap_eq' rfl
   let : FiniteDimensional L0 F := FiniteDimensional.right K L0 F
-  have hnormFL0 : localNormSubgroup K F ≤ localNormSubgroup K L0 :=
-    LocalFieldTheory.normSubgroup_le_of_tower K L0 F
-  have hnormF : localNormSubgroup K F ≤ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
-    intro x hx
-    exact hnormL0 (hnormFL0 hx)
   let E : FiniteGaloisIntermediateField K (SeparableClosure K) :=
     { toIntermediateField := F
       finiteDimensional := inferInstance
       isGalois := inferInstance }
-  exact ⟨E, by simpa [E] using hnormF⟩
+  exact ⟨E, (LocalFieldTheory.normSubgroup_le_of_tower K L0 F).trans hnormL0⟩
 
 end LocalClassFieldTheory
 

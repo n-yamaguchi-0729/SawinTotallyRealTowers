@@ -43,13 +43,13 @@ def quotientSubgroupOfEquiv {H K M : Subgroup G} (hHK : H ≤ K) :
     rw [QuotientGroup.leftRel_apply] at hxy ⊢
     exact hxy)
   left_inv q := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro x
     change Quotient.map' _ _ (Quotient.map' _ _ (Quotient.mk'' x)) = Quotient.mk'' x
     simpa only [Quotient.map'_mk''] using
       congrArg Quotient.mk'' ((subgroupOfEquivOfLe hHK).symm_apply_apply x)
   right_inv q := by
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro x
     change Quotient.map' _ _ (Quotient.map' _ _ (Quotient.mk'' x)) = Quotient.mk'' x
     simpa only [Quotient.map'_mk''] using

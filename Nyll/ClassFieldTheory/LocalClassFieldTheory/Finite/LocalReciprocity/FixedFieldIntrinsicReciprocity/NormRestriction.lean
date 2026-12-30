@@ -30,12 +30,15 @@ open LocalFieldTheory RamificationTheory CyclicCohomology KummerTheory
 open ClassFormation
 open scoped IsMulCommutative ValuativeRel
 
-private theorem abelianizationCongr_trans_apply
-    {G : Type*} {H : Type*} {I : Type*} [Group G] [Group H] [Group I]
-    (e : G ≃* H) (f : H ≃* I) (z : Group.Abelianization G) :
-    (e.trans f).abelianizationCongr z =
-      f.abelianizationCongr (e.abelianizationCongr z) :=
-  (Group.Abelianization.map_map_apply e.toMonoidHom (g := f.toMonoidHom) (x := z)).symm
+/-- The same change of quotient coordinates on both sides cancels after abelianization. -/
+private theorem abelianizationCongr_cancel_left
+    {G : Type*} {H : Type*} {I : Type*} {J : Type*}
+    [Group G] [Group H] [Group I] [Group J]
+    (e : G ≃* H) (f : G ≃* I) (g : G ≃* J) (z : Group.Abelianization J) :
+    (e.symm.trans f).abelianizationCongr ((e.symm.trans g).abelianizationCongr.symm z) =
+      f.abelianizationCongr (g.abelianizationCongr.symm z) := by
+  rw [← Group.abelianizationCongr_trans, ← Group.abelianizationCongr_trans,
+    MulEquiv.trans_apply, MulEquiv.symm_trans_apply, MulEquiv.apply_symm_apply]
 
 /-- A compatible restriction of concrete embedded Galois actions induces the
 corresponding restriction map on ambient finite quotient representatives. -/
@@ -180,13 +183,13 @@ theorem AmbientEmbeddedFixedFieldPresentation.quotientRestriction
             (upper.extension.extensionQuotientMk sigma)
             (algebraMap L L' x)) := by
       rw [hqUpper_mk]
-    _ = sigma.1.1
+    _ = sigma.val.toEquiv
         (jUpper (algebraMap L L' x)) :=
       upper.quotientEquiv_mk_apply sigma (algebraMap L L' x)
-    _ = (Subgroup.inclusion hH'H sigma).1.1
+    _ = (Subgroup.inclusion hH'H sigma).val.toEquiv
         (jLower x) := by
       rw [hbase x]
-      change sigma.1.1 (jLower x) = sigma.1.1 (jLower x)
+      change sigma.val.toEquiv (jLower x) = sigma.val.toEquiv (jLower x)
       rfl
     _ = jLower
         (lower.quotientEquiv
@@ -420,10 +423,10 @@ theorem ambientEmbeddedNormResidueElement_norm_restriction
     (j : L' →ₐ[K] SeparableClosure K)
     (eLower :
       @AlgEquiv K (SeparableClosure K) (SeparableClosure K)
-        _ _ _
-        (separableClosure K (AlgebraicClosure K)).algebra
+        _ _ _ _
+        (separableClosure K (AlgebraicClosure K)).algebra.toSMul
         (((j.comp (IsScalarTower.toAlgHom K L L')).comp
-          (IsScalarTower.toAlgHom K K L)).toRingHom.toAlgebra))
+          (IsScalarTower.toAlgHom K K L)).toRingHom.toAlgebra.toSMul))
     (eUpper :
       letI : Algebra K' (SeparableClosure K) :=
         (j.comp (IsScalarTower.toAlgHom K K' L')).toRingHom.toAlgebra
@@ -439,8 +442,6 @@ theorem ambientEmbeddedNormResidueElement_norm_restriction
     FiniteDimensional.trans K K' L'
   let : Algebra.IsSeparable K L' :=
     Algebra.IsSeparable.trans K K' L'
-  let iUpper : K' →ₐ[K] SeparableClosure K :=
-    j.comp (IsScalarTower.toAlgHom K K' L')
   let jLower : L →ₐ[K] SeparableClosure K :=
     j.comp (IsScalarTower.toAlgHom K L L')
   let iLower : K →ₐ[K] SeparableClosure K :=
@@ -453,42 +454,23 @@ theorem ambientEmbeddedNormResidueElement_norm_restriction
   let H' := upper.base.field
   let J := lower.extension.field
   let J' := upper.extension.field
-  have hRangeHH :
-      AlgHom.fieldRange iLower ≤
-        AlgHom.fieldRange iUpper := by
-    intro x hx
-    rcases hx with ⟨y, rfl⟩
-    refine ⟨algebraMap K K' y, ?_⟩
-    change
-      j (algebraMap K' L' (algebraMap K K' y)) =
-        j (algebraMap L L' (algebraMap K L y))
-    rw [← IsScalarTower.algebraMap_apply K K' L',
-      ← IsScalarTower.algebraMap_apply K L L']
-  let hH'H : H'.toSubgroup ≤ H.toSubgroup := by
+  have hH'H : H'.toSubgroup ≤ H.toSubgroup := by
     change upper.base.field.toSubgroup ≤ lower.base.field.toSubgroup
     rw [lower.base_field_eq, upper.base_field_eq,
       lower.baseEmbedding_eq, upper.baseEmbedding_eq]
-    change
-      (AlgHom.fieldRange iUpper).fixingSubgroup ≤
-        (AlgHom.fieldRange iLower).fixingSubgroup
-    exact
-      (AlgHom.fieldRange iLower).fixingSubgroup_le
-        hRangeHH
-  have hRangeJJ :
-      AlgHom.fieldRange jLower ≤
-        AlgHom.fieldRange j := by
-    intro x hx
-    rcases hx with ⟨y, rfl⟩
-    exact ⟨algebraMap L L' y, rfl⟩
-  let hJ'J : J'.toSubgroup ≤ J.toSubgroup := by
+    apply (AlgHom.fieldRange iLower).fixingSubgroup_le
+    rintro _ ⟨y, rfl⟩
+    refine ⟨algebraMap K K' y, ?_⟩
+    change j (algebraMap K' L' (algebraMap K K' y)) =
+      j (algebraMap L L' (algebraMap K L y))
+    rw [← IsScalarTower.algebraMap_apply K K' L',
+      ← IsScalarTower.algebraMap_apply K L L']
+  have hJ'J : J'.toSubgroup ≤ J.toSubgroup := by
     change upper.extension.field.toSubgroup ≤ lower.extension.field.toSubgroup
     rw [lower.extension_field_eq, upper.extension_field_eq]
-    change
-      (AlgHom.fieldRange j).fixingSubgroup ≤
-        (AlgHom.fieldRange jLower).fixingSubgroup
-    exact
-      (AlgHom.fieldRange jLower).fixingSubgroup_le
-        hRangeJJ
+    apply (AlgHom.fieldRange jLower).fixingSubgroup_le
+    rintro _ ⟨y, rfl⟩
+    exact ⟨algebraMap L L' y, rfl⟩
   let hJH : J.toSubgroup ≤ H.toSubgroup := lower.extension.below
   let hJ'H' : J'.toSubgroup ≤ H'.toSubgroup := upper.extension.below
   let hJnormal :
@@ -523,174 +505,32 @@ theorem ambientEmbeddedNormResidueElement_norm_restriction
       Subgroup.quotientSubgroupOfEmbeddingOfLE
         H'.toSubgroup (le_baseField H)
     exact Finite.of_injective inclusion inclusion.injective
-  let FLower :=
-    abstractFixedField K (SeparableClosure K) H
-  let phiLower : K ≃ₐ[K] FLower :=
-    lower.baseEquiv
-  let FUpper :=
-    abstractFixedField K (SeparableClosure K) H'
-  let phiUpper : K' ≃ₐ[K] FUpper :=
-    upper.baseEquiv
-  let restrictActual :
-      Gal(L' / K') →* Gal(L / K) :=
-    (AlgEquiv.restrictNormalHom L).comp
-      (AlgEquiv.restrictScalarsHom K)
-  have hcompat : ∀ (τ : Gal(L' / K')) (x : L),
-      jLower (restrictActual τ x) =
-        j (τ (algebraMap L L' x)) := by
-    intro τ x
-    exact congrArg j
-      (AlgEquiv.restrictNormal_commutes
-        ((AlgEquiv.restrictScalarsHom K) τ) L x)
-  have hbase : ∀ x : L,
-      j (algebraMap L L' x) = jLower x := by
-    intro x
-    rfl
-  let aUpper : FUpperˣ :=
-    Units.mapEquiv phiUpper.toMulEquiv a
-  let aNorm : Kˣ :=
-    normUnits K K' a
-  let aLower : FLowerˣ :=
-    Units.mapEquiv phiLower.toMulEquiv aNorm
-  let symbolUpper :=
-    abstractFixedFieldNormResidueSymbol
-      K (SeparableClosure K)
-      (localResidueDatum K)
-      (localHenselianValuation K)
-      (separableClosureUnits_isClassFormation K)
-      H' J' hJ'H'
-  let symbolLower :=
-    abstractFixedFieldNormResidueSymbol
-      K (SeparableClosure K)
-      (localResidueDatum K)
-      (localHenselianValuation K)
-      (separableClosureUnits_isClassFormation K)
-      H J hJH
-  let upperSymbolValue :=
-    Additive.toMul
-      (symbolUpper (Additive.ofMul aUpper))
-  let lowerSymbolValue :=
-    Additive.toMul
-      (symbolLower (Additive.ofMul aLower))
-  let upperQuotientValue :=
-    upper.fixedFieldQuotientEquiv.abelianizationCongr.symm
-      upperSymbolValue
-  let lowerQuotientValue :=
-    lower.fixedFieldQuotientEquiv.abelianizationCongr.symm
-      lowerSymbolValue
-  have hraw :
-      normResidueNaturalityAbelianizedRestriction
-          H H' J J' hJH hJ'H' hH'H hJ'J
-          ((upper.extension.extensionQuotientMulEquiv.symm.trans
-            upper.fixedFieldQuotientEquiv).abelianizationCongr.symm
-            upperSymbolValue) =
-        (lower.extension.extensionQuotientMulEquiv.symm.trans
-          lower.fixedFieldQuotientEquiv).abelianizationCongr.symm
-          lowerSymbolValue := by
-    simpa only [H, H', J, J', hJH, hJ'H',
-      aUpper, aLower, aNorm, symbolUpper, symbolLower,
-      upperSymbolValue, lowerSymbolValue] using
-      AmbientEmbeddedFixedFieldPresentation.fixedFieldNormResidueTransport
-        K K' L L' lower upper hH'H hJ'J
-        hbase a
-  have htarget
-      (z : Group.Abelianization upper.extension.extensionQuotient) :
-      restrictActual
-          ((Group.Abelianization.equivOfComm (H := Gal(L' / K'))).symm
-            (upper.quotientEquiv.abelianizationCongr z)) =
-        (Group.Abelianization.equivOfComm (H := Gal(L / K))).symm
-          (lower.quotientEquiv.abelianizationCongr
-            (lower.extension.extensionQuotientMulEquiv.abelianizationCongr.symm
-              (normResidueNaturalityAbelianizedRestriction
-                H H' J J' hJH hJ'H' hH'H hJ'J
-                (upper.extension.extensionQuotientMulEquiv.abelianizationCongr
-                  z)))) := by
-    simpa only [abelianizationCongr_trans_apply,
-      ← Group.abelianizationCongr_symm,
-      MulEquiv.symm_apply_apply] using
-      AmbientEmbeddedFixedFieldPresentation.quotientRestriction
-        K K' L L' lower upper hH'H hJ'J restrictActual hbase hcompat
-        (upper.extension.extensionQuotientMulEquiv.abelianizationCongr z)
-  have hambient :
-      lower.extension.extensionQuotientMulEquiv.abelianizationCongr.symm
-          (normResidueNaturalityAbelianizedRestriction
-            H H' J J' hJH hJ'H' hH'H hJ'J
-            (upper.extension.extensionQuotientMulEquiv.abelianizationCongr
-              upperQuotientValue)) =
-        lowerQuotientValue := by
-    refine
-      lower.extension.extensionQuotientMulEquiv.abelianizationCongr.symm_apply_eq.mpr ?_
-    calc
-      normResidueNaturalityAbelianizedRestriction
-          H H' J J' hJH hJ'H' hH'H hJ'J
-          (upper.extension.extensionQuotientMulEquiv.abelianizationCongr
-            upperQuotientValue) =
-          normResidueNaturalityAbelianizedRestriction
-            H H' J J' hJH hJ'H' hH'H hJ'J
-            ((upper.extension.extensionQuotientMulEquiv.symm.trans
-              upper.fixedFieldQuotientEquiv).abelianizationCongr.symm
-              upperSymbolValue) := by
-        simp only [← Group.abelianizationCongr_trans,
-          ← Group.abelianizationCongr_symm, MulEquiv.symm_trans_apply,
-          MulEquiv.symm_symm, upperQuotientValue]
-      _ = (lower.extension.extensionQuotientMulEquiv.symm.trans
-            lower.fixedFieldQuotientEquiv).abelianizationCongr.symm
-            lowerSymbolValue := hraw
-      _ = lower.extension.extensionQuotientMulEquiv.abelianizationCongr
-            lowerQuotientValue := by
-        simp only [← Group.abelianizationCongr_trans,
-          ← Group.abelianizationCongr_symm, MulEquiv.symm_trans_apply,
-          MulEquiv.symm_symm, lowerQuotientValue]
-  have hupperEval :
-      upper.normResidueAbelianElement a =
-        upper.quotientEquiv.abelianizationCongr
-          upperQuotientValue := by
-    exact upper.normResidueAbelianElement_apply a
-  have hlowerEval :
-      lower.normResidueAbelianElement aNorm =
-        lower.quotientEquiv.abelianizationCongr
-          lowerQuotientValue := by
-    exact lower.normResidueAbelianElement_apply aNorm
-  let ambientUpper : Gal(L' / K') :=
-    ambientEmbeddedNormResidueElement K K' L' j eUpper a
-  let ambientLower : Gal(L / K) :=
-    ambientEmbeddedNormResidueElement K K L jLower eLower aNorm
-  have htransport :
-      restrictActual ambientUpper = ambientLower := by
-    dsimp only [ambientUpper, ambientLower,
-      ambientEmbeddedNormResidueElement,
-      ambientEmbeddedNormResidueAbelianElement]
-    change
-      restrictActual
-          ((Group.Abelianization.equivOfComm (H := Gal(L' / K'))).symm
-            (upper.normResidueAbelianElement a)) =
-        (Group.Abelianization.equivOfComm (H := Gal(L / K))).symm
-          (lower.normResidueAbelianElement aNorm)
-    rw [hupperEval, hlowerEval]
-    calc
-      restrictActual
-          ((Group.Abelianization.equivOfComm (H := Gal(L' / K'))).symm
-            (upper.quotientEquiv.abelianizationCongr
-              upperQuotientValue)) =
-        (Group.Abelianization.equivOfComm (H := Gal(L / K))).symm
-            (lower.quotientEquiv.abelianizationCongr
-              (lower.extension.extensionQuotientMulEquiv.abelianizationCongr.symm
-                (normResidueNaturalityAbelianizedRestriction
-                  H H' J J' hJH hJ'H' hH'H hJ'J
-                  (upper.extension.extensionQuotientMulEquiv.abelianizationCongr
-                    upperQuotientValue)))) :=
-        htarget upperQuotientValue
-      _ = (Group.Abelianization.equivOfComm (H := Gal(L / K))).symm
-            (lower.quotientEquiv.abelianizationCongr
-              lowerQuotientValue) :=
-        congrArg
-          (fun z =>
-            (Group.Abelianization.equivOfComm (H := Gal(L / K))).symm
-              (lower.quotientEquiv.abelianizationCongr z))
-          hambient
-  change
-    restrictActual ambientUpper = ambientLower
-  exact htransport
+  let restrictActual : Gal(L' / K') →* Gal(L / K) :=
+    (AlgEquiv.restrictNormalHom L).comp (AlgEquiv.restrictScalarsHom K)
+  have hcompat (τ : Gal(L' / K')) (x : L) :
+      jLower (restrictActual τ x) = j (τ (algebraMap L L' x)) :=
+    congrArg j (AlgEquiv.restrictNormal_commutes ((AlgEquiv.restrictScalarsHom K) τ) L x)
+  have hbase (x : L) : j (algebraMap L L' x) = jLower x := rfl
+  have hraw := AmbientEmbeddedFixedFieldPresentation.fixedFieldNormResidueTransport
+    K K' L L' lower upper hH'H hJ'J hbase a
+  have hrestrict := AmbientEmbeddedFixedFieldPresentation.quotientRestriction
+    K K' L L' lower upper hH'H hJ'J restrictActual hbase hcompat
+    ((upper.extension.extensionQuotientMulEquiv.symm.trans
+      upper.fixedFieldQuotientEquiv).abelianizationCongr.symm
+      (Additive.toMul
+        (abstractFixedFieldNormResidueSymbol K (SeparableClosure K)
+          (localResidueDatum K) (localHenselianValuation K)
+          (separableClosureUnits_isClassFormation K)
+          upper.base.field upper.extension.field upper.extension.below
+          (Additive.ofMul (Units.mapEquiv upper.baseEquiv.toMulEquiv a)))))
+  rw [hraw, abelianizationCongr_cancel_left, abelianizationCongr_cancel_left] at hrestrict
+  dsimp only [ambientEmbeddedNormResidueElement, ambientEmbeddedNormResidueAbelianElement]
+  change restrictActual
+      ((Group.Abelianization.equivOfComm (H := Gal(L' / K'))).symm
+        (upper.normResidueAbelianElement a)) =
+    (Group.Abelianization.equivOfComm (H := Gal(L / K))).symm
+      (lower.normResidueAbelianElement (normUnits K K' a))
+  exact hrestrict
 
 /-- The actual finite abelian local Artin maps satisfy norm--restriction
 naturality in an arbitrary finite square of nonarchimedean local fields. -/
@@ -728,10 +568,10 @@ theorem abelianLocalArtinMonoidHom_norm_restriction
     jLower.comp (IsScalarTower.toAlgHom K K L)
   let eLower :
       @AlgEquiv K (SeparableClosure K) (SeparableClosure K)
-        _ _ _
-        (separableClosure K (AlgebraicClosure K)).algebra
-        iLower.toRingHom.toAlgebra := by
-    refine @AlgEquiv.ofRingEquiv
+        _ _ _ _
+        (separableClosure K (AlgebraicClosure K)).algebra.toSMul
+        iLower.toRingHom.toAlgebra.toSMul := by
+    refine @AlgEquiv.ofCommutes
       K (SeparableClosure K) (SeparableClosure K)
       _ _ _
       (separableClosure K (AlgebraicClosure K)).algebra

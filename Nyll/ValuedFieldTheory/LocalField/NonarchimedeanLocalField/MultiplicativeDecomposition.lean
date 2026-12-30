@@ -45,7 +45,11 @@ theorem valuationUnitsMulHom_eq_iff_valuation_eq
       (fun z : Multiplicative Int => (z : WithZero (Multiplicative Int))) h
     simpa [valuationUnitsMulHom] using h'
   · intro h
-    simp [valuationUnitsMulHom, h]
+    have hu :
+        Units.map (ValuativeRel.valuation K).toMonoidWithZeroHom.toMonoidHom x =
+          Units.map (ValuativeRel.valuation K).toMonoidWithZeroHom.toMonoidHom y :=
+      Units.ext h
+    simp only [valuationUnitsMulHom, MonoidHom.comp_apply, hu]
 
 /-- The normalized valuation on `Kˣ`, viewed multiplicatively, is continuous. -/
 theorem valuationUnitsMulHom_continuous

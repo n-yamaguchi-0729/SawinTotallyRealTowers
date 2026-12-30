@@ -25,7 +25,7 @@ variable {Ω : Type u} [Field Ω]
 /-- The root of unity represented by a residue class through the chosen primitive root. -/
 noncomputable def primitiveRootCoordinate {n : ℕ} {ζ : Ωˣ}
     (hζ : IsPrimitiveRoot ζ n) (a : ZMod n) : Ωˣ :=
-  (hζ.zmodEquivZPowers a).toMul.1
+  (hζ.zmodEquivZPowers a).toMul.val
 
 /-- The supplied primitive-root coordinate as an additive coefficient map. -/
 noncomputable def primitiveRootCoordinateAddHom {n : ℕ} {ζ : Ωˣ}
@@ -44,7 +44,7 @@ theorem primitiveRootCoordinate_injective {n : ℕ} {ζ : Ωˣ}
 theorem primitiveRootCoordinate_natCast {n : ℕ} {ζ : Ωˣ}
     (hζ : IsPrimitiveRoot ζ n) (a : ℕ) :
     primitiveRootCoordinate hζ (a : ZMod n) = ζ ^ a :=
-  congrArg (fun z : Additive (Subgroup.zpowers ζ) => z.toMul.1)
+  congrArg (fun z : Additive (Subgroup.zpowers ζ) => z.toMul.val)
     (hζ.zmodEquivZPowers_apply_natCast a)
 
 /-- The supplied coordinate retains the signed exponent of an
@@ -52,7 +52,7 @@ integer divisor degree, including negative degrees. -/
 theorem primitiveRootCoordinate_intCast {n : ℕ} {ζ : Ωˣ}
     (hζ : IsPrimitiveRoot ζ n) (a : ℤ) :
     primitiveRootCoordinate hζ (a : ZMod n) = ζ ^ a :=
-  congrArg (fun z : Additive (Subgroup.zpowers ζ) => z.toMul.1)
+  congrArg (fun z : Additive (Subgroup.zpowers ζ) => z.toMul.val)
     (hζ.zmodEquivZPowers_apply_intCast a)
 
 theorem primitiveRootCoordinate_eq_pow_val {n : ℕ} [NeZero n] {ζ : Ωˣ}
@@ -77,7 +77,7 @@ theorem primitiveRootCoordinate_add {n : ℕ} {ζ : Ωˣ}
     (hζ : IsPrimitiveRoot ζ n) (a b : ZMod n) :
     primitiveRootCoordinate hζ (a + b) =
       primitiveRootCoordinate hζ a * primitiveRootCoordinate hζ b :=
-  congrArg (fun z : Additive (Subgroup.zpowers ζ) => z.toMul.1)
+  congrArg (fun z : Additive (Subgroup.zpowers ζ) => z.toMul.val)
     (hζ.zmodEquivZPowers.map_add a b)
 
 theorem primitiveRootCoordinate_pow_eq_one {n : ℕ} {ζ : Ωˣ}

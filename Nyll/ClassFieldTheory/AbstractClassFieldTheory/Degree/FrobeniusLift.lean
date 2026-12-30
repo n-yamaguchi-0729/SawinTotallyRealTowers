@@ -147,7 +147,7 @@ def frobeniusRestriction (D : DegreeData G)
     [hLnormal : (L.toSubgroup.subgroupOf K.field.toSubgroup).Normal] :
     D.FrobeniusElements K L hLK →
       (K.field.toSubgroup ⧸ (L.toSubgroup.subgroupOf K.field.toSubgroup)) :=
-  fun σ => D.extensionRestriction K.field L hLK σ.1
+  fun σ => D.extensionRestriction K.field L hLK σ.val
 
 private def normalizedExtensionImageAdd (D : DegreeData G)
     (K : FiniteResidueAbstractField D) (L : ClosedSubgroup G)
@@ -187,7 +187,7 @@ theorem frobeniusRestriction_surjective (D : DegreeData G)
     [hLfinite : Finite (K.field.toSubgroup ⧸ (L.toSubgroup.subgroupOf K.field.toSubgroup))] :
     Function.Surjective (D.frobeniusRestriction K L hLK) := by
   intro σ
-  refine Quotient.inductionOn' σ ?_
+  refine Quotient.inductionOn σ ?_
   intro s
   let H := D.normalizedExtensionImageAdd K L hLK
   have hH0 : H.index ≠ 0 :=
@@ -245,8 +245,8 @@ def finiteReciprocityNaturalityRestriction
     (L.toSubgroup.subgroupOf K.toSubgroup)
     (Subgroup.inclusion hK'K)
   intro k' hk'L'
-  change k'.1 ∈ L'.toSubgroup at hk'L'
-  change (Subgroup.inclusion hK'K k').1 ∈ L.toSubgroup
+  change k'.val ∈ L'.toSubgroup at hk'L'
+  change (Subgroup.inclusion hK'K k').val ∈ L.toSubgroup
   exact hL'L hk'L'
 
 /-- Restriction sends a represented finite reciprocity class to the corresponding
@@ -287,8 +287,8 @@ def finiteReciprocityNaturalityFrobeniusTowerMap
     (Subgroup.inclusion hK'K)
   rintro k' ⟨hk'L', hk'I⟩
   constructor
-  · change k'.1 ∈ L'.toSubgroup at hk'L'
-    change (Subgroup.inclusion hK'K k').1 ∈ L.toSubgroup
+  · change k'.val ∈ L'.toSubgroup at hk'L'
+    change (Subgroup.inclusion hK'K k').val ∈ L.toSubgroup
     exact hL'L hk'L'
   · exact hk'I
 
@@ -328,7 +328,7 @@ def finiteReciprocityNaturalityFrobeniusTowerMapContinuous
     change Continuous (fun k' : K'.toSubgroup =>
       QuotientGroup.mk (Subgroup.inclusion hK'K k'))
     apply QuotientGroup.continuous_mk.comp
-    exact continuous_subtype_val.subtype_mk _
+    exact continuous_subtypeVal.subtype_mk _
 
 /-- Frobenius residue-degree compatibility's normalized-degree square on the two infinite
 Frobenius quotients. -/
@@ -349,7 +349,7 @@ theorem finiteReciprocityNaturalityFrobeniusTowerMap_degree
         hLK hL'K' E.below hL'L q)).toAdd =
       (E.residueDegree : ℕ) •
         (D.extensionNormalizedDegree E.field L' hL'K' q).toAdd := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro k'
   change (D.normalizedDegree E.base (Subgroup.inclusion E.below k')).toAdd =
     (E.residueDegree : ℕ) • (D.normalizedDegree E.field k').toAdd

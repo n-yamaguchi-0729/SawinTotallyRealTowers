@@ -86,7 +86,7 @@ omit [FiniteDimensional K L] [IsGalois K L] in
 theorem finiteGaloisUnitsEquivAbstractFixedOfEmbedding_coe
     (i : L →ₐ[K] SeparableClosure K) (x : Lˣ) :
     (finiteGaloisUnitsEquivAbstractFixedOfEmbedding K L i
-      (Additive.ofMul x)).1 =
+      (Additive.ofMul x)).val =
       Additive.ofMul (Units.map i.toRingHom.toMonoidHom x) :=
   rfl
 
@@ -187,7 +187,7 @@ omit [FiniteDimensional K L] in
 /-- The canonical fixed-module equivalence sends a unit through the chosen embedding. -/
 @[simp]
 theorem finiteGaloisUnitsEquivAbstractFixed_coe (x : Lˣ) :
-    (finiteGaloisUnitsEquivAbstractFixed K L (Additive.ofMul x)).1 =
+    (finiteGaloisUnitsEquivAbstractFixed K L (Additive.ofMul x)).val =
       Additive.ofMul
         (Units.map
           (AlgebraicNumberTheory.separableEmbeddingIntoSeparableClosure K L).toRingHom.toMonoidHom

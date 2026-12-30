@@ -54,11 +54,11 @@ def restrictAbsoluteValueExtensionToIntermediate
     (M : IntermediateField F E) :
     AbsoluteValueExtension vF M where
   val :=
-    w.1.comp (f := M.val.toRingHom)
+    w.val.comp (f := M.val.toRingHom)
       M.val.injective
   property x := by
-    change w.1 (algebraMap F E x) = vF x
-    exact w.2 x
+    change w.val (algebraMap F E x) = vF x
+    exact w.property x
 
 @[simp]
 theorem restrictAbsoluteValueExtensionToIntermediate_apply
@@ -67,7 +67,7 @@ theorem restrictAbsoluteValueExtensionToIntermediate_apply
     (M : IntermediateField F E)
     (x : M) :
     (restrictAbsoluteValueExtensionToIntermediate
-      vF w M).1 x = w.1 x :=
+      vF w M).val x = w.val x :=
   rfl
 
 /-- Regard the original extension as an extension of its restriction
@@ -78,8 +78,8 @@ def absoluteValueExtensionOverIntermediate
     (M : IntermediateField F E) :
     AbsoluteValueExtension
       (restrictAbsoluteValueExtensionToIntermediate
-        vF w M).1 E where
-  val := w.1
+        vF w M).val E where
+  val := w.val
   property _ := rfl
 
 /-- Restriction of an extension of a nontrivial absolute value remains
@@ -90,14 +90,14 @@ theorem restrictAbsoluteValueExtensionToIntermediate_isNontrivial
     (w : AbsoluteValueExtension vF E)
     (M : IntermediateField F E) :
     (restrictAbsoluteValueExtensionToIntermediate
-      vF w M).1.IsNontrivial := by
+      vF w M).val.IsNontrivial := by
   rcases hvF with ⟨a, ha, hva⟩
   refine
     ⟨algebraMap F M a,
       (map_ne_zero (algebraMap F M)).2 ha, ?_⟩
   simpa only
     [(restrictAbsoluteValueExtensionToIntermediate
-      vF w M).2 a] using hva
+      vF w M).property a] using hva
 
 /-- For a normal subextension represented by a field type, its
 decomposition group is the restriction image of the decomposition
@@ -115,25 +115,25 @@ theorem absoluteValueDecompositionGroup_map_restrictNormalHom
     (vF : AbsoluteValue F ℝ)
     (hvF : vF.IsNontrivial)
     (w : AbsoluteValueExtension vF E) :
-    (absoluteValueDecompositionGroup F w.1).map
+    (absoluteValueDecompositionGroup F w.val).map
         (AlgEquiv.restrictNormalHom
           (F := F) (K₁ := E) M) =
       absoluteValueDecompositionGroup F
-        (w.1.comp (f := algebraMap M E)
+        (w.val.comp (f := algebraMap M E)
           (algebraMap M E).injective) := by
   let : IsGalois M E :=
     IsGalois.tower_top_of_isGalois F M E
   let vM : AbsoluteValueExtension vF M :=
     { val :=
-        w.1.comp (f := algebraMap M E)
+        w.val.comp (f := algebraMap M E)
           (algebraMap M E).injective
       property := by
         intro x
         change
-          w.1 (algebraMap M E (algebraMap F M x)) =
+          w.val (algebraMap M E (algebraMap F M x)) =
             vF x
         rw [← IsScalarTower.algebraMap_apply F M E]
-        exact w.2 x }
+        exact w.property x }
   let q :=
     AlgEquiv.restrictNormalHom
       (F := F) (K₁ := E) M
@@ -142,24 +142,24 @@ theorem absoluteValueDecompositionGroup_map_restrictNormalHom
   · rintro ⟨σ, hσ, rfl⟩
     change
       ∀ x : E,
-        w.1 (σ x) < 1 ↔ w.1 x < 1
+        w.val (σ x) < 1 ↔ w.val x < 1
       at hσ
     change
       ∀ x : M,
-        vM.1 ((q σ) x) < 1 ↔
-          vM.1 x < 1
+        vM.val ((q σ) x) < 1 ↔
+          vM.val x < 1
     intro x
     have hleft :
-        vM.1 ((q σ) x) =
-          w.1 (σ (algebraMap M E x)) := by
+        vM.val ((q σ) x) =
+          w.val (σ (algebraMap M E x)) := by
       change
-        w.1 (algebraMap M E ((q σ) x)) =
-          w.1 (σ (algebraMap M E x))
-      exact congrArg w.1
+        w.val (algebraMap M E ((q σ) x)) =
+          w.val (σ (algebraMap M E x))
+      exact congrArg w.val
         (AlgEquiv.restrictNormal_commutes
           σ M x)
     have hright :
-        vM.1 x = w.1 (algebraMap M E x) :=
+        vM.val x = w.val (algebraMap M E x) :=
       rfl
     rw [hleft, hright]
     exact hσ (algebraMap M E x)
@@ -173,43 +173,43 @@ theorem absoluteValueDecompositionGroup_map_restrictNormalHom
       (mem_absoluteValueDecompositionGroup_iff_extensionConjugate_eq
         vF hvF vM τ).mp hτ
     let wSigma :
-        AbsoluteValueExtension vM.1 E :=
+        AbsoluteValueExtension vM.val E :=
       { val :=
-          absoluteValueConjugate w.1 σ
+          absoluteValueConjugate w.val σ
         property := by
           intro x
           calc
-            w.1 (σ (algebraMap M E x)) =
-                vM.1 ((q σ) x) := by
+            w.val (σ (algebraMap M E x)) =
+                vM.val ((q σ) x) := by
               change
-                w.1 (σ (algebraMap M E x)) =
-                  w.1 (algebraMap M E ((q σ) x))
-              exact congrArg w.1
+                w.val (σ (algebraMap M E x)) =
+                  w.val (algebraMap M E ((q σ) x))
+              exact congrArg w.val
                 (AlgEquiv.restrictNormal_commutes
                   σ M x).symm
-            _ = vM.1 (τ x) := by
+            _ = vM.val (τ x) := by
               rw [hσ]
-            _ = vM.1 x := by
+            _ = vM.val x := by
               have hx :=
                 congrArg
                   (fun e :
                     AbsoluteValueExtension vF M =>
-                      e.1 x)
+                      e.val x)
                   hτext
               exact hx }
-    let wOverM : AbsoluteValueExtension vM.1 E :=
-      { val := w.1
+    let wOverM : AbsoluteValueExtension vM.val E :=
+      { val := w.val
         property := by
           intro x
           rfl }
-    let hvM : vM.1.IsNontrivial := by
+    let hvM : vM.val.IsNontrivial := by
       rcases hvF with ⟨a, ha, hva⟩
       refine
         ⟨algebraMap F M a,
           (map_ne_zero (algebraMap F M)).2 ha, ?_⟩
-      simpa only [vM.2 a] using hva
+      simpa only [vM.property a] using hva
     obtain ⟨ηM, hηM⟩ :=
-      absoluteValueConjugacy vM.1 hvM
+      absoluteValueConjugacy vM.val hvM
         wOverM wSigma
     let η : E ≃ₐ[F] E :=
       ηM.restrictScalars F
@@ -227,23 +227,23 @@ theorem absoluteValueDecompositionGroup_map_restrictNormalHom
     let δ : E ≃ₐ[F] E :=
       σ * η⁻¹
     have hδ :
-        δ ∈ absoluteValueDecompositionGroup F w.1 := by
+        δ ∈ absoluteValueDecompositionGroup F w.val := by
       change
         ∀ x : E,
-          w.1 (δ x) < 1 ↔
-            w.1 x < 1
+          w.val (δ x) < 1 ↔
+            w.val x < 1
       intro x
       have hx :=
         congrArg
-          (fun e : AbsoluteValueExtension vM.1 E =>
-            e.1 (ηM⁻¹ x))
+          (fun e : AbsoluteValueExtension vM.val E =>
+            e.val (ηM⁻¹ x))
           hηM
       change
-        w.1 (σ (ηM⁻¹ x)) =
-          w.1 (ηM (ηM⁻¹ x))
+        w.val (σ (ηM⁻¹ x)) =
+          w.val (ηM (ηM⁻¹ x))
         at hx
       have hvalue :
-          w.1 (δ x) = w.1 x := by
+          w.val (δ x) = w.val x := by
         simpa [δ, η] using hx
       rw [hvalue]
     refine ⟨δ, hδ, ?_⟩
@@ -288,13 +288,13 @@ theorem absoluteValueDecompositionGroup_conjugate_eq_of_isMulCommutative
     (ρ : L ≃ₐ[F] L) :
     absoluteValueDecompositionGroup F
         (absoluteValueExtensionConjugate
-          vF w ρ).1 =
-      absoluteValueDecompositionGroup F w.1 := by
+          vF w ρ).val =
+      absoluteValueDecompositionGroup F w.val := by
   ext τ
   change
     (∀ x : L,
-      w.1 (ρ (τ x)) < 1 ↔ w.1 (ρ x) < 1) ↔
-      ∀ x : L, w.1 (τ x) < 1 ↔ w.1 x < 1
+      w.val (ρ (τ x)) < 1 ↔ w.val (ρ x) < 1) ↔
+      ∀ x : L, w.val (τ x) < 1 ↔ w.val x < 1
   constructor
   · intro hτ x
     have hx := hτ (ρ⁻¹ x)
@@ -326,8 +326,8 @@ theorem absoluteValueDecompositionGroup_eq_of_exactExtensions_of_isMulCommutativ
     (vF : AbsoluteValue F ℝ)
     (hvF : vF.IsNontrivial)
     (w w' : AbsoluteValueExtension vF L) :
-    absoluteValueDecompositionGroup F w.1 =
-      absoluteValueDecompositionGroup F w'.1 := by
+    absoluteValueDecompositionGroup F w.val =
+      absoluteValueDecompositionGroup F w'.val := by
   obtain ⟨ρ, hρ⟩ :=
     absoluteValueConjugacy vF hvF w w'
   rw [hρ,
@@ -349,26 +349,26 @@ theorem absoluteValueDecompositionGroup_conjugate_eq_bot
     (w : AbsoluteValueExtension vF E)
     (ρ : E ≃ₐ[F] E)
     (hbot :
-      absoluteValueDecompositionGroup F w.1 = ⊥) :
+      absoluteValueDecompositionGroup F w.val = ⊥) :
     absoluteValueDecompositionGroup F
         (absoluteValueExtensionConjugate
-          vF w ρ).1 = ⊥ := by
+          vF w ρ).val = ⊥ := by
   apply le_bot_iff.mp
   intro τ hτ
   rw [Subgroup.mem_bot]
   change
     ∀ x : E,
-      w.1 (ρ (τ x)) < 1 ↔
-        w.1 (ρ x) < 1
+      w.val (ρ (τ x)) < 1 ↔
+        w.val (ρ x) < 1
     at hτ
   let δ : E ≃ₐ[F] E :=
     ρ * τ * ρ⁻¹
   have hδ :
-      δ ∈ absoluteValueDecompositionGroup F w.1 := by
+      δ ∈ absoluteValueDecompositionGroup F w.val := by
     change
       ∀ x : E,
-        w.1 (δ x) < 1 ↔
-          w.1 x < 1
+        w.val (δ x) < 1 ↔
+          w.val x < 1
     intro x
     simpa [δ] using hτ (ρ⁻¹ x)
   have hδOne : δ = 1 :=
@@ -386,8 +386,8 @@ theorem absoluteValueDecompositionGroup_eq_bot_independent_extension
     (hvF : vF.IsNontrivial)
     (w w' : AbsoluteValueExtension vF E)
     (hbot :
-      absoluteValueDecompositionGroup F w.1 = ⊥) :
-    absoluteValueDecompositionGroup F w'.1 = ⊥ := by
+      absoluteValueDecompositionGroup F w.val = ⊥) :
+    absoluteValueDecompositionGroup F w'.val = ⊥ := by
   obtain ⟨ρ, hρ⟩ :=
     absoluteValueConjugacy vF hvF w w'
   rw [hρ]
@@ -755,13 +755,13 @@ theorem finitePlaceSplitsCompletely_in_cyclicPrimeSubextension_actual
     restrictAbsoluteValueExtensionToIntermediate
       vK w M
   have hwBot :
-      absoluteValueDecompositionGroup K w.1 = ⊥ :=
+      absoluteValueDecompositionGroup K w.val = ⊥ :=
     hsplit
   have hwMbot :
-      absoluteValueDecompositionGroup K wM.1 = ⊥ := by
+      absoluteValueDecompositionGroup K wM.val = ⊥ := by
     change
       absoluteValueDecompositionGroup K
-        (w.1.comp (f := algebraMap M L)
+        (w.val.comp (f := algebraMap M L)
           (algebraMap M L).injective) = ⊥
     rw [← absoluteValueDecompositionGroup_map_restrictNormalHom
       (M := M) vK hvK w]
@@ -770,7 +770,7 @@ theorem finitePlaceSplitsCompletely_in_cyclicPrimeSubextension_actual
   change
     absoluteValueDecompositionGroup K
       (chosenFinitePlaceExtension
-        (L := M) v).1 = ⊥
+        (L := M) v).val = ⊥
   exact
     absoluteValueDecompositionGroup_eq_bot_independent_extension
       vK hvK wM

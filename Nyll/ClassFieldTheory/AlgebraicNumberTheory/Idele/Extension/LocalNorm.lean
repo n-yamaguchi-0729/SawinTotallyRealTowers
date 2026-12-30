@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import StacksFrontier.RingTheory.Norm.BaseChangeProduct
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.BaseChange
 public import Nyll.ValuedFieldTheory.Valuation.Completion.DegreeNormTrace
 public import Nyll.ValuedFieldTheory.Valuation.Completion.FiniteProductNormTrace
@@ -53,10 +54,10 @@ theorem localNorm_eq_prod
       completionTensorDecomposition_extensionFintype
         (K := K) (L := L) vK hvK
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Module.Finite vK.Completion w.1.Completion :=
+        Module.Finite vK.Completion w.val.Completion :=
       fun w ↦ completionModuleFinite vK hvK w
     _root_.Algebra.norm vK.Completion z =
       ∏ w : AbsoluteValueExtension vK L,
@@ -66,11 +67,11 @@ theorem localNorm_eq_prod
   intro sharedOwner1 sharedOwner2
   classical
   let : ∀ w : AbsoluteValueExtension vK L,
-      Module.Free vK.Completion w.1.Completion :=
+      Module.Free vK.Completion w.val.Completion :=
     fun w ↦ Module.Free.of_divisionRing
-      vK.Completion w.1.Completion
+      vK.Completion w.val.Completion
   let : ∀ w : AbsoluteValueExtension vK L,
-      Module.Finite vK.Completion w.1.Completion :=
+      Module.Finite vK.Completion w.val.Completion :=
     fun w ↦ completionModuleFinite vK hvK w
   let e :=
     completionTensorDecomposition_left
@@ -81,10 +82,10 @@ theorem localNorm_eq_prod
       (_root_.Algebra.norm_eq_of_algEquiv e z).symm
     _ = ∏ w : AbsoluteValueExtension vK L,
         _root_.Algebra.norm vK.Completion (e z w) :=
-      algebra_norm_pi_apply
+      Stacks.Norm.norm_pi_apply
         (R := vK.Completion)
         (fun w : AbsoluteValueExtension vK L ↦
-          w.1.Completion) (e z)
+          w.val.Completion) (e z)
 
 /-- The unit-valued version of `localNorm_eq_prod`, which is the formula
 used for local components of ideles. -/
@@ -98,10 +99,10 @@ theorem localNorm_units_eq_prod
       completionTensorDecomposition_extensionFintype
         (K := K) (L := L) vK hvK
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Module.Finite vK.Completion w.1.Completion :=
+        Module.Finite vK.Completion w.val.Completion :=
       fun w ↦ completionModuleFinite vK hvK w
     ((Units.map (_root_.Algebra.norm vK.Completion) z :
         vK.Completionˣ) : vK.Completion) =

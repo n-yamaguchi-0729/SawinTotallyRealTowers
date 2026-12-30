@@ -59,7 +59,7 @@ theorem standardLubinTatePrimitivePointIterateInteger_zero
     (n : ℕ) :
     standardLubinTatePrimitivePointIterateInteger hπ n 0 =
       standardLubinTatePrimitivePointInteger hπ n := by
-  simp [standardLubinTatePrimitivePointIterateInteger]
+  exact Polynomial.eval₂_X (standardLubinTateLevelCoefficientHom hπ n) _
 
 /-- One more iterate is evaluation of `y ↦ y ^ q + π y`. -/
 theorem standardLubinTatePrimitivePointIterateInteger_succ
@@ -115,7 +115,7 @@ theorem standardLubinTatePrimitivePointIterateInteger_addVal
               (y ^ q) =
             (q ^ (i + 1) : ℕ) := by
         rw [IsDiscreteValuationRing.addVal_pow, hiy]
-        simp [nsmul_eq_mul, pow_succ, Nat.mul_comm]
+        simp only [Nat.cast_pow, nsmul_eq_mul, pow_succ, Nat.mul_comm, Nat.cast_mul]
       have hmul :
           IsDiscreteValuationRing.addVal target.valuationSubring
               (standardLubinTateLevelCoefficientHom hπ n π * y) =

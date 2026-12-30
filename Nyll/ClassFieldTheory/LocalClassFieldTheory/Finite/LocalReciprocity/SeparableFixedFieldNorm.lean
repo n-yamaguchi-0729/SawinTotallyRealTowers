@@ -55,7 +55,7 @@ def baseFixingCosetToAlgHom :
         (closedFixingSubgroup K Ω E) (fixingSubgroupLeBase K Ω E)) →
       (E →ₐ[K] Ω) := fun q =>
   Quotient.liftOn' q
-    (fun σ => σ.1.toAlgHom.comp E.val)
+    (fun σ => σ.val.toAlgHom.comp E.val)
     (by
       intro σ τ hστ
       have hmem : σ⁻¹ * τ ∈
@@ -64,25 +64,25 @@ def baseFixingCosetToAlgHom :
             (closedFixingSubgroup K Ω E) (fixingSubgroupLeBase K Ω E) :=
         QuotientGroup.leftRel_apply.mp hστ
       let η : (closedFixingSubgroup K Ω E).toSubgroup :=
-        ⟨(σ⁻¹ * τ).1, hmem⟩
+        ⟨(σ⁻¹ * τ).val, hmem⟩
       have hτ : τ = σ * Subgroup.inclusion
           (fixingSubgroupLeBase K Ω E) η := by
         apply Subtype.ext
-        change τ.1 = σ.1 * η.1
-        simp [η]
+        change τ.val = σ.val * η.val
+        simp only [Subgroup.coe_mul, InvMemClass.coe_inv, mul_inv_cancel_left, η]
       apply AlgHom.ext
       intro x
       have hηfix :=
-        (IntermediateField.mem_fixingSubgroup_iff E η.1).mp η.2
-      have hηx : η.1 (x : Ω) = (x : Ω) := hηfix x x.2
+        (IntermediateField.mem_fixingSubgroup_iff E η.val).mp η.property
+      have hηx : η.val (x : Ω) = (x : Ω) := hηfix x x.property
       have hτ' := congrArg Subtype.val hτ
-      change τ.1 = σ.1 * η.1 at hτ'
-      change σ.1 (x : Ω) = τ.1 (x : Ω)
+      change τ.val = σ.val * η.val at hτ'
+      change σ.val (x : Ω) = τ.val (x : Ω)
       calc
-        σ.1 (x : Ω) = σ.1 (η.1 (x : Ω)) :=
-          congrArg σ.1 hηx.symm
-        _ = (σ.1 * η.1) (x : Ω) := rfl
-        _ = τ.1 (x : Ω) := by rw [hτ'])
+        σ.val (x : Ω) = σ.val (η.val (x : Ω)) :=
+          congrArg σ.val hηx.symm
+        _ = (σ.val * η.val) (x : Ω) := rfl
+        _ = τ.val (x : Ω) := by rw [hτ'])
 
 omit [IsSepClosed Ω] in
 /-- States the theorem `baseFixingCosetToAlgHom_mk`. -/
@@ -91,7 +91,7 @@ theorem baseFixingCosetToAlgHom_mk
     (σ : (closedFixingSubgroup K Ω
       (⊥ : IntermediateField K Ω)).toSubgroup) :
     baseFixingCosetToAlgHom K Ω E (QuotientGroup.mk σ) =
-      σ.1.toAlgHom.comp E.val :=
+      σ.val.toAlgHom.comp E.val :=
   rfl
 
 /-- Every embedding into the separable closure is represented by a base-fixing coset. -/
@@ -135,16 +135,16 @@ theorem baseFixingCosetToAlgHom_injective :
     (closedFixingSubgroup K Ω (⊥ : IntermediateField K Ω))
     (closedFixingSubgroup K Ω E) (fixingSubgroupLeBase K Ω E)
     ((Quotient.out q)⁻¹ * Quotient.out r)).2
-  change (Quotient.out q).1⁻¹ * (Quotient.out r).1 ∈ E.fixingSubgroup
+  change (Quotient.out q).val⁻¹ * (Quotient.out r).val ∈ E.fixingSubgroup
   rw [IntermediateField.mem_fixingSubgroup_iff]
   intro x hx
   let y : E := ⟨x, hx⟩
   have hy := congrArg (fun ψ : E →ₐ[K] Ω => ψ y) hqr
-  change (Quotient.out q).1 (y : Ω) =
-    (Quotient.out r).1 (y : Ω) at hy
-  change (Quotient.out q).1⁻¹ ((Quotient.out r).1 x) = x
+  change (Quotient.out q).val (y : Ω) =
+    (Quotient.out r).val (y : Ω) at hy
+  change (Quotient.out q).val⁻¹ ((Quotient.out r).val x) = x
   rw [← hy]
-  simp [y]
+  simp only [AlgEquiv.coe_inv, AlgEquiv.symm_apply_apply, y]
 
 /-- Left cosets of the absolute subgroup fixing `E` are the actual
 `K`-embeddings of `E` into the separably closed ambient field. -/
@@ -205,7 +205,7 @@ theorem relativeCosetAction_intermediateFieldUnit_val_of_isSeparable
         (intermediateFieldUnitsEquivGaloisFixed K Ω E
           (Additive.ofMul x)) q) : Ωˣ) : Ω) =
       baseFixingCosetToAlgHom K Ω E q (x : E) := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   rfl
 
@@ -217,7 +217,7 @@ theorem relativeNorm_intermediateFieldUnit_val_of_isSeparable (x : Eˣ) :
         (closedFixingSubgroup K Ω (⊥ : IntermediateField K Ω))
         (closedFixingSubgroup K Ω E) (fixingSubgroupLeBase K Ω E)
         (intermediateFieldUnitsEquivGaloisFixed K Ω E
-          (Additive.ofMul x))).1 : Additive Ωˣ) : Ωˣ) : Ω) =
+          (Additive.ofMul x))).val : Additive Ωˣ) : Ωˣ) : Ω) =
       algebraMap K Ω (Algebra.norm K (x : E)) := by
   let Q := (closedFixingSubgroup K Ω
       (⊥ : IntermediateField K Ω)).toSubgroup ⧸

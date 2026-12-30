@@ -6,6 +6,8 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+public import Mathlib.RingTheory.RamificationInertia.Ramification
+import Nyll.SchemeTheory.RingTheory.Localization.InertiaDegree
 public import Nyll.ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.Basic
 
 /-!
@@ -38,10 +40,41 @@ theorem ramificationIdx_tower
     (hP : Ideal.map (algebraMap B C) P ≠ ⊥)
     (hp : Ideal.map (algebraMap A C) p ≠ ⊥)
     (hPQ : Ideal.map (algebraMap B C) P ≤ Q) :
-    Ideal.ramificationIdx' p Q =
-      Ideal.ramificationIdx' p P *
-        Ideal.ramificationIdx' P Q := by
-  exact Ideal.ramificationIdx'_algebra_tower hP hp hPQ
+    sSup {n : ℕ | p.map (algebraMap A C) ≤ Q ^ n} =
+      sSup {n : ℕ | p.map (algebraMap A B) ≤ P ^ n} *
+        sSup {n : ℕ | P.map (algebraMap B C) ≤ Q ^ n} := by
+  have hmax := Ring.DimensionLEOne.maximalOfPrime (Ideal.ne_bot_of_map_ne_bot hP)
+    (inferInstance : P.IsPrime)
+  have : Q.LiesOver P :=
+    ⟨hmax.eq_of_le (Ideal.comap_isPrime Q (algebraMap B C)).ne_top
+      (Ideal.map_le_iff_le_comap.mp hPQ)⟩
+  have hpB : p.map (algebraMap A B) ≠ ⊥ := by
+    rw [IsScalarTower.algebraMap_eq A B C, ← Ideal.map_map] at hp
+    exact Ideal.ne_bot_of_map_ne_bot hp
+  have hQ := (inferInstance : Q.IsPrime).ne_top
+  rw [Ideal.sSup_pow_eq_multiplicity hQ hp, Ideal.sSup_pow_eq_multiplicity hmax.ne_top hpB,
+    Ideal.sSup_pow_eq_multiplicity hQ hP, IsScalarTower.algebraMap_eq A B C, ← Ideal.map_map,
+    Ideal.IsDedekindDomain.multiplicity_map_eq_ramificationIdx_mul P Q
+      (ne_bot_of_le_ne_bot hP hPQ),
+    Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity P Q hP, mul_comm]
+
+private theorem tower_of_liesOver
+    [IsDedekindDomain B] [IsDedekindDomain C]
+    {p : Ideal A} {P : Ideal B} {Q : Ideal C}
+    [P.IsPrime] [Q.IsPrime] [P.LiesOver p] [Q.LiesOver P]
+    (hP : Ideal.map (algebraMap B C) P ≠ ⊥)
+    (hp : Ideal.map (algebraMap A C) p ≠ ⊥)
+    (hPQ : Ideal.map (algebraMap B C) P ≤ Q) :
+    Q.ramificationIdx A = P.ramificationIdx A * Q.ramificationIdx B := by
+  have : Q.LiesOver p := Ideal.LiesOver.trans Q P p
+  have hpB : p.map (algebraMap A B) ≠ ⊥ := by
+    rw [IsScalarTower.algebraMap_eq A B C, ← Ideal.map_map] at hp
+    exact Ideal.ne_bot_of_map_ne_bot hp
+  rw [Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity p Q hp,
+    Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity p P hpB,
+    IsScalarTower.algebraMap_eq A B C, ← Ideal.map_map,
+    Ideal.IsDedekindDomain.multiplicity_map_eq_ramificationIdx_mul P Q
+      (ne_bot_of_le_ne_bot hP hPQ), mul_comm]
 
 /-- The prime-decomposition tower identity:
 inertia degrees multiply in a tower. -/
@@ -97,21 +130,20 @@ theorem dedekindTower_ideal_tower_invariants_of_top_product
     (hp : Ideal.map (algebraMap A C) p ≠ ⊥)
     (hPQ : Ideal.map (algebraMap B C) P ≤ Q)
     (hprod :
-      Ideal.ramificationIdx' P Q * Q.inertiaDeg B =
-        Ideal.ramificationIdx' p Q * Q.inertiaDeg A) :
-    Ideal.ramificationIdx' p P = 1 ∧
+      Q.ramificationIdx B * Q.inertiaDeg B =
+        Q.ramificationIdx A * Q.inertiaDeg A) :
+    P.ramificationIdx A = 1 ∧
       P.inertiaDeg A = 1 ∧
-      Ideal.ramificationIdx' P Q =
-        Ideal.ramificationIdx' p Q ∧
+      Q.ramificationIdx B =
+        Q.ramificationIdx A ∧
       Q.inertiaDeg B = Q.inertiaDeg A := by
   have heTop :
-      Ideal.ramificationIdx' P Q ≠ 0 :=
-    Ideal.IsDedekindDomain.ramificationIdx'_ne_zero
-      (p := P) (P := Q) hP inferInstance hPQ
+      Q.ramificationIdx B ≠ 0 :=
+    (Ideal.ramificationIdx_pos_of_isDedekindDomain Q hP).ne'
   exact
     dedekindTower_tower_invariants_of_top_product
       heTop (Q.inertiaDeg_pos B).ne'
-      (ramificationIdx_tower
+      (tower_of_liesOver
         (A := A) (B := B) (C := C) hP hp hPQ)
       (dedekindTower_inertiaDeg_tower
         (A := A) (B := B) (C := C) p P Q)
@@ -153,19 +185,18 @@ theorem dedekindRamification_ideal_tower_middle_invariants_of_top_invariants
     (hp : Ideal.map (algebraMap A C) p ≠ ⊥)
     (hPQ : Ideal.map (algebraMap B C) P ≤ Q)
     (heTop :
-      Ideal.ramificationIdx' P Q =
-        Ideal.ramificationIdx' p Q)
+      Q.ramificationIdx B =
+        Q.ramificationIdx A)
     (hfTop : Q.inertiaDeg B = 1) :
-    Ideal.ramificationIdx' p P = 1 ∧
+    P.ramificationIdx A = 1 ∧
       P.inertiaDeg A = Q.inertiaDeg A := by
   have heTop_ne :
-      Ideal.ramificationIdx' P Q ≠ 0 :=
-    Ideal.IsDedekindDomain.ramificationIdx'_ne_zero
-      (p := P) (P := Q) hP inferInstance hPQ
+      Q.ramificationIdx B ≠ 0 :=
+    (Ideal.ramificationIdx_pos_of_isDedekindDomain Q hP).ne'
   exact
     dedekindRamification_tower_middle_invariants_of_top_invariants
       heTop_ne
-      (ramificationIdx_tower
+      (tower_of_liesOver
         (A := A) (B := B) (C := C) hP hp hPQ)
       (dedekindTower_inertiaDeg_tower
         (A := A) (B := B) (C := C) p P Q)

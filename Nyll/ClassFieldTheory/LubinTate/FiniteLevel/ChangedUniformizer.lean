@@ -152,8 +152,7 @@ theorem standardLubinTateChangedUniformizerUnit_eq_unit_mul
     standardLubinTateChangedUniformizerUnit hπ u =
       standardLubinTateUnitFactorFieldUnit F u *
         standardLubinTateBaseUniformizerUnit hπ := by
-  apply Units.ext
-  simp [standardLubinTateChangedUniformizer]
+  exact Units.ext rfl
 
 /-- Equivalently, the unit factor is the quotient of the changed and
 original uniformizers. -/

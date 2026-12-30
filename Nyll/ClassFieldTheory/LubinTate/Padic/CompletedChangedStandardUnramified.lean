@@ -279,18 +279,7 @@ theorem
       ramificationIndex base.toDVF target.toDVF = 1 :=
     padicCompletedStandardChangedCompositum_ramificationIndex_eq_one
       p u n
-  exact {
-    maximalIdeal_ramificationIdx_eq_one := by
-      change target.maximalIdeal.ramificationIdx base.valuationSubring = 1
-      have hbaseMaximal_ne :
-          (base.maximalIdeal : Ideal base.valuationSubring) ≠ ⊥ :=
-        Ring.ne_bot_of_isMaximal_of_not_isField
-          (IsLocalRing.maximalIdeal.isMaximal base.valuationSubring)
-          (IsDiscreteValuationRing.not_isField base.valuationSubring)
-      rw [← Ideal.ramificationIdx'_eq_ramificationIdx
-        base.maximalIdeal target.maximalIdeal hbaseMaximal_ne]
-      exact hramification
-  }
+  exact { maximalIdeal_ramificationIdx_eq_one := hramification }
 
 end LubinTate
 

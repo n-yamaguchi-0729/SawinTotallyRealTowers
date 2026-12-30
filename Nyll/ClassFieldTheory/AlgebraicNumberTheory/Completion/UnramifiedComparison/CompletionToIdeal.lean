@@ -143,10 +143,8 @@ theorem
     (hunram :
       ChosenFinitePlaceIsUnramified
         (K := K) (L := L) v) :
-    v.asIdeal.ramificationIdx'
-        (finitePlaceExtensionCentre
-          (K := K) (L := L) v
-          (chosenFinitePlaceExtension (L := L) v)).asIdeal =
+    (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) =
       1 := by
   let vK := HeightOneSpectrum.adicAbv K v
   let w := chosenFinitePlaceExtension (L := L) v
@@ -223,7 +221,7 @@ theorem
       finitePlaceExtensionAdicCompletionRingEquiv
             (K := K) (L := L) v w
             (AbsoluteValue.completionMap
-              vK w.1 w.2
+              vK w.val w.property
               (algebraMap K vK.Completion
                 (πData.integer : K))) =
         _
@@ -257,7 +255,7 @@ theorem
       HeightOneSpectrum.valuation_of_algebraMap,
       πData.intValuation_eq_exp_neg_one]
   let eGlobal : ℕ :=
-    v.asIdeal.ramificationIdx' W.asIdeal
+    W.asIdeal.ramificationIdx (𝓞 K)
   have hvalued :
       WithZero.exp (-1 : ℤ) =
         WithZero.exp (-1 : ℤ) ^ eGlobal := by
@@ -341,8 +339,6 @@ theorem isUnramifiedAt_of_chosenFinitePlaceIsUnramified
         (W.asIdeal.under (𝓞 K)).ResidueField :=
     PerfectField.ofFinite
   apply Ideal.ramificationIdx_eq_one_iff.mp
-  rw [← Ideal.ramificationIdx'_eq_ramificationIdx
-    v.asIdeal W.asIdeal v.ne_bot]
   exact
     finitePlaceExtensionCentre_ramificationIdx'_eq_one_of_chosenFinitePlaceIsUnramified
       (K := K) (L := L) v hunram

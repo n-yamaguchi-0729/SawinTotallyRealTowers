@@ -98,7 +98,7 @@ theorem decompositionSubgroup_eq_top_iff_forall_smul_eq
   · intro hA
     ext σ
     rw [mem_decompositionSubgroup_iff]
-    simp [hA σ]
+    simp only [hA σ, Subgroup.mem_top]
 
 /-- Route-P core for the absolute decomposition group: if every finite
 separable intermediate restriction of the ambient valuation subring is the
@@ -464,29 +464,7 @@ theorem decompositionSubgroup_pointwise_smul
     decompositionSubgroup K (σ • A) =
       Subgroup.map (MulAut.conj σ).toMonoidHom
         (decompositionSubgroup K A) := by
-  ext τ
-  change τ ∈ MulAction.stabilizer (Field.absoluteGaloisGroup K) (σ • A) ↔
-    τ ∈ Subgroup.map (MulAut.conj σ).toMonoidHom
-      (MulAction.stabilizer (Field.absoluteGaloisGroup K) A)
-  rw [MulAction.mem_stabilizer_iff]
-  constructor
-  · intro hτ
-    refine ⟨σ⁻¹ * τ * σ, ?_, ?_⟩
-    · change (σ⁻¹ * τ * σ) • A = A
-      calc
-        (σ⁻¹ * τ * σ) • A = σ⁻¹ • (τ • (σ • A)) := by
-          simp [smul_smul, mul_assoc]
-        _ = σ⁻¹ • (σ • A) := by rw [hτ]
-        _ = A := by simp [smul_smul]
-    · simp [MulAut.conj_apply, mul_assoc]
-  · rintro ⟨η, hη, rfl⟩
-    change η • A = A at hη
-    calc
-      (MulAut.conj σ η) • (σ • A) =
-          σ • (η • (σ⁻¹ • (σ • A))) := by
-        simp [MulAut.conj_apply, smul_smul, mul_assoc]
-      _ = σ • (η • A) := by simp [smul_smul]
-      _ = σ • A := by rw [hη]
+  exact MulAction.stabilizer_smul_eq_stabilizer_map_conj σ A
 
 /-- The absolute inertia subgroup attached to a chosen valuation subring of the
 algebraic closure. -/
@@ -720,7 +698,8 @@ theorem absoluteResidueActionOfDecompositionSubgroupEqTop_range
             (σ : Field.absoluteGaloisGroup K) = σ := by
       ext
       rfl
-    simp [absoluteResidueActionOfDecompositionSubgroupEqTop, hσeq]
+    simp only [absoluteResidueActionOfDecompositionSubgroupEqTop, MonoidHom.coe_comp,
+      Function.comp_apply, hσeq]
 
 /-- The ambient residue action attached to `D_A = G_K` has kernel equal to
 ambient absolute inertia. -/

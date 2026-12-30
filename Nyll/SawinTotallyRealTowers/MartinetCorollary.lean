@@ -1,59 +1,52 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
-Statement adapted from Lean Eval:
-https://github.com/leanprover/lean-eval/blob/6b4b87b672f5301f24983a12fda65dac608453ce/generated/martinet_totally_real_towers/Challenge.lean
-Lean Eval repository: Copyright 2026 Lean FRO, LLC; Apache 2.0.
 -/
 
-module
-
-public import Nyll.SawinTotallyRealTowers.SawinTotallyRealTower
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Galois.UnboundedDegree
+public import Nyll.SawinTotallyRealTowers.MaximalRealProPOutside
+public import Nyll.SawinTotallyRealTowers.RealProPFrobeniusFixedFieldSplitting
+public import Nyll.SawinTotallyRealTowers.SawinDiscriminantBound
 
 /-!
-# Martinet's totally real towers as a corollary of Sawin's theorem
+# Martinet's discriminant bound inside a single Galois tower
 
-Forgetting the splitting conditions in Sawin's theorem gives totally real
-number fields of unbounded degree with uniformly bounded root discriminant.
+The ramification estimate applies to every finite Galois layer of the
+chosen field. The degree requirement can therefore be imposed separately.
 -/
 
 @[expose] public section
 
 namespace ClassFieldTower.Sawin
 
-/-- Totally real number fields of arbitrarily large degree satisfy a
-uniform exponential bound on their absolute discriminants. -/
-theorem exists_totallyReal_discr_le :
-    ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, ∃ d : ℕ, N ≤ d ∧
-      ∃ (K : Type) (_ : Field K) (_ : NumberField K)
-        (_ : NumberField.IsTotallyReal K),
-        Module.finrank ℚ K = d ∧
-          |(NumberField.discr K : ℝ)| ≤ C ^ d := by
-  obtain ⟨rdBound, Q, _hQ, _hprimes, hfields⟩ :=
-    sawin_totally_real_tower
-  have hC : (0 : ℝ) < max 1 rdBound :=
-    lt_of_lt_of_le zero_lt_one (le_max_left 1 rdBound)
-  refine ⟨max 1 rdBound, hC, ?_⟩
-  intro N
-  obtain ⟨K, fieldK, _charZeroK, numberFieldK, totallyRealK,
-    hN, hroot, _hsplit⟩ := hfields N
-  have hdegree : (0 : ℝ) < (Module.finrank ℚ K : ℝ) :=
-    Nat.cast_pos.mpr
-      (Module.finrank_pos : 0 < Module.finrank ℚ K)
-  have hrootC :
-      |(NumberField.discr K : ℝ)| ^
-          (Module.finrank ℚ K : ℝ)⁻¹ ≤ max 1 rdBound := by
-    simpa only [one_div] using
-      hroot.trans (le_max_right (1 : ℝ) rdBound)
-  have hdiscr :
-      |(NumberField.discr K : ℝ)| ≤
-        (max 1 rdBound) ^ (Module.finrank ℚ K : ℝ) :=
-    (Real.rpow_inv_le_iff_of_pos
-      (abs_nonneg (NumberField.discr K : ℝ)) hC.le hdegree).mp hrootC
-  refine ⟨Module.finrank ℚ K, hN, K, fieldK,
-    numberFieldK, totallyRealK, rfl, ?_⟩
-  simpa only [Real.rpow_natCast] using hdiscr
+/-- One totally real Galois extension contains finite Galois layers of
+unbounded degree. Every finite Galois layer in it is totally real and
+satisfies the exponential discriminant estimate with base 255255. -/
+theorem exists_totallyReal_tower_discr_natAbs_le :
+    ∃ L : IntermediateField ℚ (AlgebraicClosure ℚ),
+      IsGalois ℚ L ∧ NumberField.IsTotallyReal L ∧
+      (∀ n : ℕ, ∃ E : FiniteGaloisIntermediateField ℚ (AlgebraicClosure ℚ),
+        E.toIntermediateField ≤ L ∧ n ≤ Module.finrank ℚ E) ∧
+      ∀ E : FiniteGaloisIntermediateField ℚ (AlgebraicClosure ℚ),
+        E.toIntermediateField ≤ L →
+        let _ : NumberField E := NumberField.of_module_finite ℚ E
+        NumberField.IsTotallyReal E ∧
+          (NumberField.discr E).natAbs ≤ 255255 ^ Module.finrank ℚ E := by
+  obtain ⟨_, L, hGal, hReal, hAut, hTower, _⟩ :=
+    exists_sawinInfinite_totallyReal_split_field
+  refine ⟨L, hGal, hReal, ?_, ?_⟩
+  · exact @AlgebraicNumberTheory.exists_finiteGaloisIntermediateField_le_finrank_ge_of_infinite_aut
+      ℚ (AlgebraicClosure ℚ) _ _ _ L hGal hAut
+  · intro E hE
+    let _ : NumberField E := NumberField.of_module_finite ℚ E
+    let _ : IsGalois ℚ E := E.isGalois
+    obtain ⟨hGroup, hFinite, hInfinite⟩ :=
+      (isAdmissibleFiniteLayer_iff_le_maximalRealProPOutside 2 sawinRationalPrimeSupport E).mpr
+        (hE.trans hTower)
+    exact ⟨(isUnramifiedAtInfinitePlaces_rat_iff_isTotallyReal E).mp hInfinite,
+      discr_natAbs_le_of_sawin_ramification E hGroup hFinite⟩
 
 end ClassFieldTower.Sawin

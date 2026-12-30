@@ -40,9 +40,9 @@ noncomputable def infinitePlaceCompletionCongrHom
   have hKM : infinitePlaceBelow (K := K) W = w := by
     change W.comap e.toRingHom = W.comap e.toRingHom
     rfl
-  let : W.1.LiesOver w.1 :=
-    ⟨congrArg (fun v : InfinitePlace K => v.1) hKM⟩
-  exact AbsoluteValue.Completion.map w.1 W.1
+  let : W.val.LiesOver w.val :=
+    ⟨congrArg (fun v : InfinitePlace K => v.val) hKM⟩
+  exact AbsoluteValue.Completion.map w.val W.val
 
 /-- The archimedean completion map is continuous. -/
 theorem infinitePlaceCompletionCongrHom_continuous
@@ -53,10 +53,10 @@ theorem infinitePlaceCompletionCongrHom_continuous
   have hKM : infinitePlaceBelow (K := K) W = w := by
     change W.comap e.toRingHom = W.comap e.toRingHom
     rfl
-  let : W.1.LiesOver w.1 :=
-    ⟨congrArg (fun v : InfinitePlace K => v.1) hKM⟩
-  change Continuous (AbsoluteValue.Completion.map w.1 W.1)
-  exact AbsoluteValue.Completion.continuous_map w.1 W.1
+  let : W.val.LiesOver w.val :=
+    ⟨congrArg (fun v : InfinitePlace K => v.val) hKM⟩
+  change Continuous (AbsoluteValue.Completion.map w.val W.val)
+  exact AbsoluteValue.Completion.continuous_map w.val W.val
 
 /-- Transport along a field isomorphism is an equivalence of the
 corresponding infinite-place completions. -/
@@ -73,14 +73,14 @@ noncomputable def infinitePlaceCompletionCongrEquiv
   have hMK : infinitePlaceBelow (K := M) w = W := by
     change (W.comap e.toRingHom).comap e.symm.toRingHom = W
     exact (ClassFieldTheory.infinitePlaceEquivOfRingEquiv e.toRingEquiv).right_inv W
-  let : W.1.LiesOver w.1 :=
-    ⟨congrArg (fun v : InfinitePlace K => v.1) hKM⟩
-  let : w.1.LiesOver W.1 :=
-    ⟨congrArg (fun v : InfinitePlace M => v.1) hMK⟩
+  let : W.val.LiesOver w.val :=
+    ⟨congrArg (fun v : InfinitePlace K => v.val) hKM⟩
+  let : w.val.LiesOver W.val :=
+    ⟨congrArg (fun v : InfinitePlace M => v.val) hMK⟩
   let f : w.Completion →+* W.Completion :=
-    AbsoluteValue.Completion.map w.1 W.1
+    AbsoluteValue.Completion.map w.val W.val
   let g : W.Completion →+* w.Completion :=
-    AbsoluteValue.Completion.map W.1 w.1
+    AbsoluteValue.Completion.map W.val w.val
   exact RingEquiv.ofRingHom f g
     (by
       apply RingHom.ext
@@ -88,18 +88,18 @@ noncomputable def infinitePlaceCompletionCongrEquiv
       change f (g x) = x
       refine AbsoluteValue.Completion.induction_on x ?_ ?_
       · exact isClosed_eq
-          ((AbsoluteValue.Completion.continuous_map w.1 W.1).comp
-            (AbsoluteValue.Completion.continuous_map W.1 w.1))
+          ((AbsoluteValue.Completion.continuous_map w.val W.val).comp
+            (AbsoluteValue.Completion.continuous_map W.val w.val))
           continuous_id
       · intro y
         dsimp only [f, g]
         rw [AbsoluteValue.Completion.map_coe
-            W.1 w.1 y,
-          AbsoluteValue.Completion.map_coe w.1 W.1]
-        apply congrArg (fun z : WithAbs W.1 => (z : W.Completion))
-        apply (WithAbs.equiv W.1).injective
-        change e (e.symm (WithAbs.equiv W.1 y)) =
-          WithAbs.equiv W.1 y
+            W.val w.val y,
+          AbsoluteValue.Completion.map_coe w.val W.val]
+        apply congrArg (fun z : WithAbs W.val => (z : W.Completion))
+        apply (WithAbs.equiv W.val).injective
+        change e (e.symm (WithAbs.equiv W.val y)) =
+          WithAbs.equiv W.val y
         exact e.apply_symm_apply _)
     (by
       apply RingHom.ext
@@ -107,18 +107,18 @@ noncomputable def infinitePlaceCompletionCongrEquiv
       change g (f x) = x
       refine AbsoluteValue.Completion.induction_on x ?_ ?_
       · exact isClosed_eq
-          ((AbsoluteValue.Completion.continuous_map W.1 w.1).comp
-            (AbsoluteValue.Completion.continuous_map w.1 W.1))
+          ((AbsoluteValue.Completion.continuous_map W.val w.val).comp
+            (AbsoluteValue.Completion.continuous_map w.val W.val))
           continuous_id
       · intro y
         dsimp only [f, g]
         rw [AbsoluteValue.Completion.map_coe
-            w.1 W.1 y,
-          AbsoluteValue.Completion.map_coe W.1 w.1]
-        apply congrArg (fun z : WithAbs w.1 => (z : w.Completion))
-        apply (WithAbs.equiv w.1).injective
-        change e.symm (e (WithAbs.equiv w.1 y)) =
-          WithAbs.equiv w.1 y
+            w.val W.val y,
+          AbsoluteValue.Completion.map_coe W.val w.val]
+        apply congrArg (fun z : WithAbs w.val => (z : w.Completion))
+        apply (WithAbs.equiv w.val).injective
+        change e.symm (e (WithAbs.equiv w.val y)) =
+          WithAbs.equiv w.val y
         exact e.symm_apply_apply _)
 
 /-- The completion map agrees with the number-field equivalence on
@@ -134,9 +134,9 @@ theorem infinitePlaceCompletionCongrHom_algebraMap
   have hKM : infinitePlaceBelow (K := K) W = w := by
     change W.comap e.toRingHom = W.comap e.toRingHom
     rfl
-  let : W.1.LiesOver w.1 :=
-    ⟨congrArg (fun v : InfinitePlace K => v.1) hKM⟩
-  change AbsoluteValue.Completion.map w.1 W.1 (algebraMap K w.Completion x) =
+  let : W.val.LiesOver w.val :=
+    ⟨congrArg (fun v : InfinitePlace K => v.val) hKM⟩
+  change AbsoluteValue.Completion.map w.val W.val (algebraMap K w.Completion x) =
     algebraMap M W.Completion (e x)
   have hAlg : algebraMap K M x = e x := by
     change e.toRingHom x = e x
@@ -144,7 +144,7 @@ theorem infinitePlaceCompletionCongrHom_algebraMap
   rw [← hAlg]
   simpa only [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
     Algebra.algebraMap_self_apply, WithAbs.map_apply, WithAbs.ofAbs_toAbs] using
-    (AbsoluteValue.Completion.map_coe w.1 W.1 (WithAbs.toAbs w.1 x))
+    (AbsoluteValue.Completion.map_coe w.val W.val (WithAbs.toAbs w.val x))
 
 /-- On infinite coordinates, `adeleCongr` is the completion map at the
 corresponding infinite place. -/
@@ -192,23 +192,23 @@ theorem adeleCongr_infiniteComponent
       simpa only [map_add] using congrArg₂ (· + ·) hz₁ hz₂
   | tmul b x =>
       let v := infinitePlaceBelow (K := ℚ) W
-      let : W.1.LiesOver
-          (infinitePlaceBelow (K := ℚ) W).1 := ⟨rfl⟩
-      let : w.1.LiesOver
-          (infinitePlaceBelow (K := ℚ) w).1 := ⟨rfl⟩
-      let : W.1.LiesOver w.1 :=
-        ⟨congrArg (fun q : InfinitePlace K => q.1) hW⟩
+      let : W.val.LiesOver
+          (infinitePlaceBelow (K := ℚ) W).val := ⟨rfl⟩
+      let : w.val.LiesOver
+          (infinitePlaceBelow (K := ℚ) w).val := ⟨rfl⟩
+      let : W.val.LiesOver w.val :=
+        ⟨congrArg (fun q : InfinitePlace K => q.val) hW⟩
       have hcomponent
           (v' : InfinitePlace ℚ) (hv' : v' = v)
-          [hWv : W.1.LiesOver v.1]
-          [hwv' : w.1.LiesOver v'.1]
-          [hWw : W.1.LiesOver w.1] :
+          [hWv : W.val.LiesOver v.val]
+          [hwv' : w.val.LiesOver v'.val]
+          [hWw : W.val.LiesOver w.val] :
           AbsoluteValue.Completion.map
-              v.1 W.1 (b.1 v) =
+              v.val W.val (b.1 v) =
             AbsoluteValue.Completion.map
-              w.1 W.1
+              w.val W.val
               (AbsoluteValue.Completion.map
-                v'.1 w.1 (b.1 v')) := by
+                v'.val w.val (b.1 v')) := by
         subst v'
         exact (infinitePlaceCompletionMap_comp_apply
           (K := ℚ) (M := K) (L := M) W (b.1 v)).symm
@@ -225,7 +225,7 @@ theorem adeleCongr_infiniteComponent
       exact congrArg₂ (· * ·)
         (hcomponent (infinitePlaceBelow (K := ℚ) w) hq
           (hWv := ⟨rfl⟩) (hwv' := ⟨rfl⟩)
-          (hWw := ⟨congrArg (fun q : InfinitePlace K => q.1) hW⟩))
+          (hWw := ⟨congrArg (fun q : InfinitePlace K => q.val) hW⟩))
         rfl
 
 end

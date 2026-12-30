@@ -194,25 +194,25 @@ theorem standardCyclotomicIdeleClassValue_toStandardClass (a : IdeleGroup K) :
 theorem standardCyclotomicIdeleClassValue_surjective :
     Function.Surjective (standardCyclotomicIdeleClassValue K) := by
   let f := fun c : IdeleClassGroup.normOneSubgroup (K := K) =>
-    standardCyclotomicIdeleClassValue K (Additive.ofMul c.1)
+    standardCyclotomicIdeleClassValue K (Additive.ofMul c.val)
   have hf : Continuous f := (standardCyclotomicIdeleClassValue_continuous K).comp
-    (continuous_ofMul.comp continuous_subtype_val)
+    (continuous_ofMul.comp continuous_subtypeVal)
   have hdense : DenseRange f := by
     apply (normalizedCyclotomicZHatIdeleValue_denseRange K).mono
     rintro _ ⟨a, rfl⟩
     obtain ⟨b, hb⟩ := exists_normOneIdele_same_normalizedCyclotomicZHatIdeleValue K a.toMul
     let c : IdeleClassGroup.normOneSubgroup (K := K) :=
-      ⟨IdeleGroup.toStandardClass K b.1,
-        (IdeleClassGroup.mk_mem_normOneSubgroup_iff b.1).2 b.2⟩
+      ⟨IdeleGroup.toStandardClass K b.val,
+        (IdeleClassGroup.mk_mem_normOneSubgroup_iff b.val).2 b.property⟩
     refine ⟨c, ?_⟩
-    exact (standardCyclotomicIdeleClassValue_toStandardClass K b.1).trans hb
+    exact (standardCyclotomicIdeleClassValue_toStandardClass K b.val).trans hb
   have hclosed : IsClosed (Set.range f) := (isCompact_range hf).isClosed
   intro z
   have hz : z ∈ Set.range f := by
     rw [← hclosed.closure_eq, hdense.closure_range]
     exact Set.mem_univ z
   obtain ⟨c, hc⟩ := hz
-  exact ⟨Additive.ofMul c.1, hc⟩
+  exact ⟨Additive.ofMul c.val, hc⟩
 
 /-- The standard cyclotomic class valuation scales by the two intersection
 degrees under the actual norm in any finite tower. -/
@@ -616,7 +616,7 @@ theorem
     ⟨IdeleGroup.toStandardClass ℚ
         (b : IdeleGroup ℚ),
       (IdeleClassGroup.mk_mem_normOneSubgroup_iff
-        (b : IdeleGroup ℚ)).2 b.2⟩
+        (b : IdeleGroup ℚ)).2 b.property⟩
   refine ⟨c, ?_⟩
   simp only [c,
     rationalCyclotomicZHatIdeleClassValueContinuous_mk]
@@ -636,7 +636,7 @@ theorem
   have hf : Continuous f := by
     exact
       (rationalCyclotomicZHatIdeleClassValueContinuous.continuous_toFun).comp
-        (continuous_ofMul.comp continuous_subtype_val)
+        (continuous_ofMul.comp continuous_subtypeVal)
   have hclosed : IsClosed (Set.range f) :=
     (isCompact_range hf).isClosed
   have hdense : DenseRange f := by
@@ -671,7 +671,7 @@ theorem normalizedCyclotomicZHatIdeleClassValue_normOne_denseRange :
     ⟨IdeleGroup.toStandardClass K
         (b : IdeleGroup K),
       (IdeleClassGroup.mk_mem_normOneSubgroup_iff
-        (b : IdeleGroup K)).2 b.2⟩
+        (b : IdeleGroup K)).2 b.property⟩
   refine ⟨c, ?_⟩
   simp only [c,
     normalizedCyclotomicZHatIdeleClassValueContinuous_mk]
@@ -690,7 +690,7 @@ theorem normalizedCyclotomicZHatIdeleClassValue_normOne_surjective :
   have hf : Continuous f := by
     exact
       (normalizedCyclotomicZHatIdeleClassValueContinuous K).continuous_toFun.comp
-        (continuous_ofMul.comp continuous_subtype_val)
+        (continuous_ofMul.comp continuous_subtypeVal)
   have hclosed : IsClosed (Set.range f) :=
     (isCompact_range hf).isClosed
   have hdense : Dense (Set.range f) := by
@@ -1029,13 +1029,15 @@ theorem rationalCyclotomicZHatValuation_normToBase_range :
         (normToBase (ideleClassRepresentation ℚ) H.field)).range =
         AddMonoidHom.range (G := Additive (IdeleClassGroup F)) (N := ZHat)
           (standardCyclotomicIdeleClassNormValue F) := by
-    ext z
-    constructor
-    · rintro ⟨a, rfl⟩
-      obtain ⟨c, rfl⟩ := eF.surjective a
-      exact ⟨c, (heval c).symm⟩
-    · rintro ⟨c, rfl⟩
-      exact ⟨eF c, heval c⟩
+    let f := rationalCyclotomicZHatValuation.comp
+      (normToBase (ideleClassRepresentation ℚ) H.field)
+    have hcomp : f.comp eF.toAddMonoidHom = standardCyclotomicIdeleClassNormValue F :=
+      AddMonoidHom.ext heval
+    change f.range = _
+    rw [← hcomp]
+    symm
+    rw [AddMonoidHom.range_comp, AddMonoidHom.range_eq_top.mpr eF.surjective,
+      ← AddMonoidHom.range_eq_map]
   calc
     (rationalCyclotomicZHatValuation.comp
         (normToBase (ideleClassRepresentation ℚ) H.field)).range =

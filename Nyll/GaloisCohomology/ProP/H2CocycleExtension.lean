@@ -180,20 +180,20 @@ theorem projection_surjective : Function.Surjective (projection z) := by
 
 /-- The kernel is the multiplicative wrapper of the lifted additive coefficient group. -/
 def kernelMulEquiv : (projection z).ker ≃* Multiplicative (A p) where
-  toFun x := x.1.left
+  toFun x := x.val.left
   invFun a := ⟨⟨a, 1⟩, rfl⟩
   left_inv x := by
     apply Subtype.ext
     apply ext
     · rfl
-    · have hx : x.1.right = 1 := x.property
+    · have hx : x.val.right = 1 := x.property
       exact hx.symm
   right_inv _ := rfl
   map_mul' x y := by
-    change x.1.left + y.1.left + normalizedCocycle z x.1.right y.1.right =
-      x.1.left + y.1.left
-    have hx : x.1.right = 1 := x.property
-    have hy : y.1.right = 1 := y.property
+    change x.val.left + y.val.left + normalizedCocycle z x.val.right y.val.right =
+      x.val.left + y.val.left
+    have hx : x.val.right = 1 := x.property
+    have hy : y.val.right = 1 := y.property
     rw [hx, hy, normalizedCocycle_one_left, add_zero]
 
 /-- Additively, the kernel is exactly the lifted copy of `ZMod p`. -/
@@ -206,7 +206,8 @@ instance instFiniteKernel [Fact p.Prime] : Finite (projection z).ker :=
 theorem kernel_isPGroup [Fact p.Prime] : IsPGroup p (projection z).ker := by
   have hA : IsPGroup p (Multiplicative (A p)) := by
     apply IsPGroup.of_card (n := 1)
-    simp [A]
+    simp only [A, Nat.card_eq_fintype_card, Fintype.card_multiplicative, Fintype.card_ulift,
+      ZMod.card, pow_one]
   exact hA.of_equiv (kernelMulEquiv z).symm
 
 /-- The coefficient kernel is central in the cocycle extension. -/
@@ -233,7 +234,8 @@ theorem isPGroup [Fact p.Prime] [Finite Q] (hQ : IsPGroup p Q) :
   obtain ⟨n, hn⟩ := IsPGroup.exists_card_eq hQ
   apply IsPGroup.of_card (n := n + 1)
   rw [Nat.card_congr (toProdEquiv z)]
-  simp [A, hn, pow_succ, Nat.mul_comm]
+  simp only [A, Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_ulift, ZMod.card, hn,
+    pow_succ, Nat.mul_comm]
 
 end H2CocycleExtension
 

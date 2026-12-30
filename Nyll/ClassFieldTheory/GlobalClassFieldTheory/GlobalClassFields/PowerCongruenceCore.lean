@@ -85,7 +85,7 @@ theorem ideleClassPowerLocalUnitSubgroup_le_closedFiniteIndexSubgroup
       (K := K) n S ∅ a).1 ha
   choose bInf hbInf using ha'.1
   choose bS hbS using
-    fun v : ↥S => ha'.2.1 v.1 v.2
+    fun v : ↥S => ha'.2.1 v.val v.property
   let b : IdeleGroup K :=
     IdeleGroup.ofComponents (ContinuousMulEquiv.piUnits.symm bInf)
       (IdeleGroup.finiteIdeleOfFinset S bS)
@@ -102,13 +102,13 @@ theorem ideleClassPowerLocalUnitSubgroup_le_closedFiniteIndexSubgroup
     exact hbInf w
   have hbFiniteComponent
       (v : ↥S) :
-      IdeleGroup.finiteComponent v.1 b = bS v := by
+      IdeleGroup.finiteComponent v.val b = bS v := by
     simp only [IdeleGroup.finiteComponent_apply, b, IdeleGroup.finiteCoordinates_ofComponents]
     exact IdeleGroup.finiteIdeleOfFinset_apply_mem S bS v
   have hbFinitePow
       (v : ↥S) :
       (bS v) ^ (n : ℕ) =
-        IdeleGroup.finiteComponent v.1 a := by
+        IdeleGroup.finiteComponent v.val a := by
     exact hbS v
   have huInfinite :
       IdeleGroup.infinitePart u ∈ m.infiniteCongruenceSubgroup := by
@@ -146,8 +146,8 @@ theorem ideleClassPowerLocalUnitSubgroup_le_closedFiniteIndexSubgroup
             simp only [u, map_mul, map_inv, map_pow]
           _ = 1 := by
             change
-              IdeleGroup.finiteComponent vS.1 a *
-                (IdeleGroup.finiteComponent vS.1 b ^
+              IdeleGroup.finiteComponent vS.val a *
+                (IdeleGroup.finiteComponent vS.val b ^
                   (n : ℕ))⁻¹ = 1
             rw [hbFiniteComponent vS, hbFinitePow vS]
             exact mul_inv_cancel _

@@ -132,7 +132,7 @@ theorem hasFiniteMinimalPresentation_of_finiteDimensional_h2
     isCompact_iff_compactSpace.mp (isCompact_range q.continuous_toFun)
   let erange : q.toMonoidHom.range ≃ₜ* G :=
     ContinuousMulEquiv.ofBijectiveCompactToT2 (Subgroup.subtype q.toMonoidHom.range)
-      continuous_subtype_val ⟨Subtype.coe_injective, by
+      continuous_subtypeVal ⟨Subtype.coe_injective, by
         intro g
         obtain ⟨f, rfl⟩ := hq g
         exact ⟨⟨q f, ⟨f, rfl⟩⟩, rfl⟩⟩

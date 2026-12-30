@@ -56,7 +56,7 @@ theorem
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K)
       (tau : (intrinsicAbstractBase F).toSubgroup),
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -99,9 +99,9 @@ theorem
   let psi :=
     intrinsicBaseEquivAmbientEmbeddedField K F i e
   let tauRF : RF.field.toSubgroup :=
-    ⟨tau.1, tau.2⟩
+    ⟨tau.val, tau.property⟩
   let psiTauRH : RH.field.toSubgroup :=
-    ⟨(psi tau).1, (psi tau).2⟩
+    ⟨(psi tau).val, (psi tau).property⟩
   have hdegree :
       (localResidueDatum F).normalizedDegree RF tauRF =
         (localResidueDatum K).normalizedDegree RH psiTauRH := by
@@ -187,7 +187,7 @@ theorem
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=

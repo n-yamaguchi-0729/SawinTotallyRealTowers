@@ -44,39 +44,39 @@ attribute [local instance] ClassFieldTower.ProP.continuousH1ZModModule
 
 variable (S : Finset (HeightOneSpectrum (𝓞 F)))
 variable (chi : ∀ v : ↥S, ContinuousH1ZMod (p := p)
-  (G := Field.absoluteGaloisGroup (v.1.adicCompletion F)))
+  (G := Field.absoluteGaloisGroup (v.val.adicCompletion F)))
 
 /-- The continuous finite product of local reciprocity characters on
 the actual finite coordinates of an idele. -/
 noncomputable def finiteSupportLocalReciprocityIdeleCharacter :
     IdeleGroup F →ₜ* Multiplicative (ZMod p) where
-  toFun x := ∏ v : ↥S, localReciprocityUnitCharacter (v.1.adicCompletion F) p (chi v)
-    (IdeleGroup.finiteComponent v.1 x)
+  toFun x := ∏ v : ↥S, localReciprocityUnitCharacter (v.val.adicCompletion F) p (chi v)
+    (IdeleGroup.finiteComponent v.val x)
   map_one' := by simp only [map_one, Finset.prod_const_one]
   map_mul' x y := by simp only [map_mul, Finset.prod_mul_distrib]
   continuous_toFun := continuous_finsetProd Finset.univ fun v _ ↦
-    (localReciprocityUnitCharacter (v.1.adicCompletion F) p (chi v)).continuous_toFun.comp
-      (IdeleGroup.finiteComponentContinuous v.1).continuous_toFun
+    (localReciprocityUnitCharacter (v.val.adicCompletion F) p (chi v)).continuous_toFun.comp
+      (IdeleGroup.finiteComponentContinuous v.val).continuous_toFun
 
 @[simp]
 theorem finiteSupportLocalReciprocityIdeleCharacter_apply (x : IdeleGroup F) :
     finiteSupportLocalReciprocityIdeleCharacter F p S chi x =
-      ∏ v : ↥S, localReciprocityUnitCharacter (v.1.adicCompletion F) p (chi v)
-        (IdeleGroup.finiteComponent v.1 x) := rfl
+      ∏ v : ↥S, localReciprocityUnitCharacter (v.val.adicCompletion F) p (chi v)
+        (IdeleGroup.finiteComponent v.val x) := rfl
 
 /-- The corresponding functional on global power classes is the finite
 sum of local reciprocity pairings after localization. -/
 noncomputable def finiteSupportLocalReciprocityPowerClassFunctional :
     Module.Dual (ZMod p) (absolutePowerClassModP F p) :=
-  ∑ v : ↥S, (localReciprocityH1PowerClassPairing (v.1.adicCompletion F) p (chi v)).comp
-    (finitePlacePowerClassLocalization F p v.1)
+  ∑ v : ↥S, (localReciprocityH1PowerClassPairing (v.val.adicCompletion F) p (chi v)).comp
+    (finitePlacePowerClassLocalization F p v.val)
 
 @[simp]
 theorem finiteSupportLocalReciprocityPowerClassFunctional_apply
     (x : absolutePowerClassModP F p) :
     finiteSupportLocalReciprocityPowerClassFunctional F p S chi x =
-      ∑ v : ↥S, localReciprocityH1PowerClassPairing (v.1.adicCompletion F) p (chi v)
-        (finitePlacePowerClassLocalization F p v.1 x) := by
+      ∑ v : ↥S, localReciprocityH1PowerClassPairing (v.val.adicCompletion F) p (chi v)
+        (finitePlacePowerClassLocalization F p v.val x) := by
   simp only [finiteSupportLocalReciprocityPowerClassFunctional, LinearMap.sum_apply,
     LinearMap.comp_apply]
 
@@ -86,15 +86,15 @@ theorem finiteSupportLocalReciprocityIdeleCharacter_principal
     (a : Fˣ) :
     (finiteSupportLocalReciprocityIdeleCharacter F p S chi
       (IdeleGroup.principalIdele F a)).toAdd =
-      ∑ v : ↥S, localReciprocityH1PowerClassPairing (v.1.adicCompletion F) p (chi v)
-        (finitePlacePowerClassLocalization F p v.1
+      ∑ v : ↥S, localReciprocityH1PowerClassPairing (v.val.adicCompletion F) p (chi v)
+        (finitePlacePowerClassLocalization F p v.val
           (Additive.ofMul (QuotientGroup.mk' (powMonoidHom p : Fˣ →* Fˣ).range a))) := by
   rw [finiteSupportLocalReciprocityIdeleCharacter_apply, toAdd_prod]
   apply Finset.sum_congr rfl
   intro v _
   rw [finitePlacePowerClassLocalization_mk]
-  have hcoord : IdeleGroup.finiteComponent v.1 (IdeleGroup.principalIdele F a) =
-      Units.map (algebraMap F (v.1.adicCompletion F)).toMonoidHom a := by
+  have hcoord : IdeleGroup.finiteComponent v.val (IdeleGroup.principalIdele F a) =
+      Units.map (algebraMap F (v.val.adicCompletion F)).toMonoidHom a := by
     apply Units.ext
     rfl
   rw [hcoord]
@@ -120,13 +120,13 @@ theorem finiteSupportLocalReciprocityIdeleCharacter_principal_functional
 /-- A supporting finite-place embedding recovers its prescribed local
 reciprocity character. -/
 theorem finiteSupportLocalReciprocityIdeleCharacter_finitePlace_mem
-    (v : ↥S) (a : (v.1.adicCompletion F)ˣ) :
-    finiteSupportLocalReciprocityIdeleCharacter F p S chi (IdeleGroup.finitePlaceIdele v.1 a) =
-      localReciprocityUnitCharacter (v.1.adicCompletion F) p (chi v) a := by
+    (v : ↥S) (a : (v.val.adicCompletion F)ˣ) :
+    finiteSupportLocalReciprocityIdeleCharacter F p S chi (IdeleGroup.finitePlaceIdele v.val a) =
+      localReciprocityUnitCharacter (v.val.adicCompletion F) p (chi v) a := by
   rw [finiteSupportLocalReciprocityIdeleCharacter_apply, Finset.prod_eq_single v]
   · rw [IdeleGroup.finitePlaceIdele_finiteComponent_same]
   · intro w _ hw
-    rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v.1 w.1 a
+    rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v.val w.val a
       (fun h ↦ hw (Subtype.ext h)), map_one]
   · intro hv
     exact (hv (Finset.mem_univ v)).elim
@@ -139,10 +139,10 @@ theorem finiteSupportLocalReciprocityIdeleCharacter_finitePlace_notMem
   rw [finiteSupportLocalReciprocityIdeleCharacter_apply]
   apply Finset.prod_eq_one
   intro w _
-  have hw : w.1 ≠ v := by
+  have hw : w.val ≠ v := by
     intro h
     exact hv (h ▸ w.property)
-  rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v w.1 a hw, map_one]
+  rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v w.val a hw, map_one]
 
 open scoped Classical in
 /-- Evaluation at an arbitrary finite-place embedding, with its actual
@@ -159,7 +159,7 @@ theorem finiteSupportLocalReciprocityIdeleCharacter_finitePlace
     rw [finiteSupportLocalReciprocityIdeleCharacter_apply, Finset.prod_eq_single w]
     · rw [IdeleGroup.finitePlaceIdele_finiteComponent_same]
     · intro t _ ht
-      rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v t.1 a
+      rw [IdeleGroup.finitePlaceIdele_finiteComponent_of_ne v t.val a
         (fun h ↦ ht (Subtype.ext h)), map_one]
     · intro hw
       exact (hw (Finset.mem_univ w)).elim

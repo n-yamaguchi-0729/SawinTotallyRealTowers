@@ -28,9 +28,9 @@ open LocalFieldTheory.Padic
 from the global coordinate-reassembly stages. -/
 noncomputable def localDecomposition :
     ((p : Nat.Primes) →
-      padicUnitFiniteFactor p.1 × Multiplicative ℤ_[p.1]) ≃ₜ*
-    ((p : Nat.Primes) → ℤ_[p.1]ˣ) :=
+      padicUnitFiniteFactor p.val × Multiplicative ℤ_[p.val]) ≃ₜ*
+    ((p : Nat.Primes) → ℤ_[p.val]ˣ) :=
   continuousMulEquivPiCongr fun p =>
-    padicUnitDecomposition p.1
+    padicUnitDecomposition p.val
 
 end KummerTheory.ProfiniteUnitDecomposition.Internal

@@ -270,11 +270,11 @@ def integerUnitOfValuationMapZero (K : Type u)
   val := ⟨(x : K), by
     rw [valuation_integer_membership]
     have hv := valuation_eq_one_of_valuationMap_eq_zero K hx
-    simp [hv]⟩
+    simp only [hv, Std.le_refl]⟩
   inv := ⟨(x⁻¹ : K), by
     rw [valuation_integer_membership]
     have hv := valuation_eq_one_of_valuationMap_eq_zero K hx
-    simp [hv]⟩
+    simp only [map_inv₀, hv, inv_one, Std.le_refl]⟩
   val_inv := by
     apply Subtype.ext
     change (x : K) * (x : K)⁻¹ = 1
@@ -370,7 +370,7 @@ theorem additiveIntegerUnitsToFieldUnits_range_eq_ker_valuationMap (K : Type u)
     refine ⟨Additive.ofMul
       (integerUnitOfValuationMapZero K (Additive.toMul x) ?_), ?_⟩
     · simpa using hx
-    · simp [additiveIntegerUnitsToFieldUnits]
+    · exact congrArg Additive.ofMul (integerUnitOfValuationMapZero_spec K (Additive.toMul x) hx)
 
 /-- Additive quotient form of the local valuation sequence: `Kˣ / 𝒪[K]ˣ ≃ ℤ`. -/
 noncomputable def fieldUnitsModIntegerUnitsAddEquivInt (K : Type u)

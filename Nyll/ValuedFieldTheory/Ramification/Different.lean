@@ -9,6 +9,7 @@ module
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.FiniteExtension.Core
 public import Mathlib.RingTheory.DedekindDomain.Different
 public import Nyll.ValuedFieldTheory.Ramification.Different.Powers
+import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.RamificationIdeal
 
 /-!
 # Different and codifferent for valued finite extensions
@@ -64,8 +65,7 @@ theorem mem_codifferentSubmodule_iff_trace_mul_integral
         (1 : Submodule target.valuationSubring L) ↔
       ∀ a ∈ (1 : Submodule target.valuationSubring L),
         IsIntegral base.valuationSubring (Algebra.trace K L (z * a))
-  rw [Submodule.mem_traceDual_iff_isIntegral]
-  simp [Algebra.traceForm_apply]
+  exact Submodule.mem_traceDual_iff_isIntegral
 
 omit [FiniteDimensional K L] in
 /-- The trace-dual operation is antitone.  This is the general filtration
@@ -114,7 +114,7 @@ theorem differentIdealOfFiniteSeparable_eq_differentIdeal
     [Module.IsTorsionFree base.valuationSubring target.valuationSubring] :
     (differentIdealOfFiniteSeparable base target) =
       differentIdeal base.valuationSubring target.valuationSubring := by
-  simp [differentIdealOfFiniteSeparable]
+  simp only [differentIdealOfFiniteSeparable]
 
 /-- Finite-separable trace-dual membership written directly as a trace
 integrality condition. -/
@@ -598,7 +598,7 @@ theorem maximalIdeal_pow_sub_one_dvd_differentIdealOfFiniteSeparable
 
 /-- Finite-separable different lower bound at the canonical
 ramification index: `P^(e - 1)` divides the finite-separable different.  This
-uses mathlib's defining containment for `Ideal.ramificationIdx`, so callers do
+uses the factorization of the extended maximal ideal, so callers do
 not have to supply the divisibility hypothesis separately. -/
 theorem maximalIdeal_pow_ramificationIndex_sub_one_dvd_differentIdealOfFiniteSeparable
     [Algebra.IsSeparable K L]
@@ -608,10 +608,9 @@ theorem maximalIdeal_pow_ramificationIndex_sub_one_dvd_differentIdealOfFiniteSep
   refine
     (maximalIdeal_pow_sub_one_dvd_differentIdealOfFiniteSeparable base target)
       (ramificationIndex base.toDVF target.toDVF) ?_
-  rw [ramificationIndex]
   exact Ideal.dvd_iff_le.mpr
-    (Ideal.le_pow_ramificationIdx'
-      (p := base.maximalIdeal) (P := target.maximalIdeal))
+    (open LocalFieldTheory.DiscreteValuationField.ValuedExtension in
+      (maximalIdeal_map_eq_target_maximalIdeal_pow_ramificationIndex base target).le)
 
 /-- If the canonical ramification index is nontrivial, the target
 maximal ideal divides the finite-separable different. -/

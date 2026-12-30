@@ -50,11 +50,11 @@ idèle-class image lies in the corresponding ray congruence subgroup. -/
 theorem infinitePlaceIdeleClass_range_le_congruenceSubgroup_of_not_mem
     (m : RayClass.Modulus K) (v : RayClass.RealPlace K)
     (hv : v ∉ m.infinitePart) :
-    (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤
+    (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤
       m.congruenceSubgroup := by
   rintro _ ⟨x, rfl⟩
   rw [RayClass.Modulus.congruenceSubgroup]
-  refine ⟨IdeleGroup.infinitePlaceIdele v.1 x, ?_, rfl⟩
+  refine ⟨IdeleGroup.infinitePlaceIdele v.val x, ?_, rfl⟩
   apply Subgroup.mem_sup_left
   rw [RayClass.Modulus.mem_ideleCongruenceSubgroup_iff]
   refine ⟨?_, ?_⟩
@@ -64,21 +64,21 @@ theorem infinitePlaceIdeleClass_range_le_congruenceSubgroup_of_not_mem
       intro hwv
       subst w
       exact hv hw
-    have hwv' : w.1 ≠ v.1 := by
+    have hwv' : w.val ≠ v.val := by
       intro h
       exact hwv (Subtype.ext h)
     change
-      IdeleGroup.infiniteComponent w.1
-          (IdeleGroup.infinitePlaceIdele v.1 x) ∈
-        RayClass.infinitePositiveSubgroup w.1
+      IdeleGroup.infiniteComponent w.val
+          (IdeleGroup.infinitePlaceIdele v.val x) ∈
+        RayClass.infinitePositiveSubgroup w.val
     rw [IdeleGroup.infinitePlaceIdele_infiniteComponent_of_ne
-      v.1 w.1 x hwv']
+      v.val w.val x hwv']
     exact Subgroup.one_mem _
   · rw [RayClass.mem_finiteCongruenceSubgroup_iff]
     intro w
     change
       IdeleGroup.finiteComponent w
-          (IdeleGroup.infinitePlaceIdele v.1 x) ∈
+          (IdeleGroup.infinitePlaceIdele v.val x) ∈
         ClassFieldTheory.rayLocalHigherUnitGroup w (m.finitePart w)
     rw [IdeleGroup.infinitePlaceIdele_finiteComponent]
     exact Subgroup.one_mem _
@@ -88,7 +88,7 @@ private theorem eraseRealPlace_isDefiningModulus_of_range_le
     (m : RayClass.Modulus K)
     (hm : IsDefiningModulus H m)
     (v : RayClass.RealPlace K)
-    (hvH : (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤ H) :
+    (hvH : (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤ H) :
     IsDefiningModulus H (m.eraseRealPlace v) := by
   classical
   let m' : RayClass.Modulus K := m.eraseRealPlace v
@@ -102,15 +102,15 @@ private theorem eraseRealPlace_isDefiningModulus_of_range_le
     have ha' :=
       (RayClass.Modulus.mem_ideleCongruenceSubgroup_iff m' a).1 ha
     let s : IdeleGroup K :=
-      IdeleGroup.infinitePlaceIdele v.1
-        (IdeleGroup.infiniteComponent v.1 a)
+      IdeleGroup.infinitePlaceIdele v.val
+        (IdeleGroup.infiniteComponent v.val a)
     let b : IdeleGroup K := a * s⁻¹
     have hsH : q s ∈ H := by
       change
-        IdeleGroup.infinitePlaceIdeleClass v.1
-            (IdeleGroup.infiniteComponent v.1 a) ∈ H
+        IdeleGroup.infinitePlaceIdeleClass v.val
+            (IdeleGroup.infiniteComponent v.val a) ∈ H
       apply hvH
-      exact ⟨IdeleGroup.infiniteComponent v.1 a, rfl⟩
+      exact ⟨IdeleGroup.infiniteComponent v.val a, rfl⟩
     have hbCong : b ∈ m.ideleCongruenceSubgroup := by
       rw [RayClass.Modulus.mem_ideleCongruenceSubgroup_iff]
       refine ⟨?_, ?_⟩
@@ -119,8 +119,8 @@ private theorem eraseRealPlace_isDefiningModulus_of_range_le
         by_cases hwv : w = v
         · subst w
           change
-            IdeleGroup.infiniteComponent v.1 b ∈
-              RayClass.infinitePositiveSubgroup v.1
+            IdeleGroup.infiniteComponent v.val b ∈
+              RayClass.infinitePositiveSubgroup v.val
           dsimp only [b]
           rw [map_mul, map_inv]
           dsimp only [s]
@@ -133,17 +133,17 @@ private theorem eraseRealPlace_isDefiningModulus_of_range_le
           have haw :=
             (RayClass.Modulus.mem_infiniteCongruenceSubgroup_iff
               m' (IdeleGroup.infinitePart a)).1 ha'.1 w hw'
-          have hwv' : w.1 ≠ v.1 := by
+          have hwv' : w.val ≠ v.val := by
             intro h
             exact hwv (Subtype.ext h)
           change
-            IdeleGroup.infiniteComponent w.1 b ∈
-              RayClass.infinitePositiveSubgroup w.1
+            IdeleGroup.infiniteComponent w.val b ∈
+              RayClass.infinitePositiveSubgroup w.val
           dsimp only [b]
           rw [map_mul, map_inv]
           dsimp only [s]
           rw [IdeleGroup.infinitePlaceIdele_infiniteComponent_of_ne
-              v.1 w.1 _ hwv',
+              v.val w.val _ hwv',
             inv_one, mul_one]
           exact haw
       · rw [RayClass.mem_finiteCongruenceSubgroup_iff]
@@ -187,7 +187,7 @@ theorem eraseRealPlace_isDefiningModulus_iff
     (v : RayClass.RealPlace K) :
     IsDefiningModulus H (m.eraseRealPlace v) ↔
       IsDefiningModulus H m ∧
-        (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤ H := by
+        (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤ H := by
   classical
   constructor
   · intro hm'
@@ -212,7 +212,7 @@ theorem eraseRealPlaces_isDefiningModulus_of_ranges_le
     (hm : IsDefiningModulus H m)
     (s : Finset (RayClass.RealPlace K))
     (hs : ∀ v ∈ s,
-      (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤ H) :
+      (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤ H) :
     IsDefiningModulus H (m.eraseRealPlaces s) := by
   classical
   revert hs
@@ -237,7 +237,7 @@ the target subgroup. -/
 noncomputable def fullConductorInfinitePart
     (H : ConductorialSubgroup K) : Finset (RayClass.RealPlace K) :=
   (Finset.univ : Finset (RayClass.RealPlace K)).filter fun v =>
-    ¬ (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤ H.1
+    ¬ (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤ H.val
 
 /-- Membership in the infinite part of the full conductor is the failure of
 the corresponding one-place idèle-class image to lie in the target subgroup. -/
@@ -245,14 +245,14 @@ the corresponding one-place idèle-class image to lie in the target subgroup. -/
 theorem mem_fullConductorInfinitePart_iff
     (H : ConductorialSubgroup K) (v : RayClass.RealPlace K) :
     v ∈ H.fullConductorInfinitePart ↔
-      ¬ (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤ H.1 := by
+      ¬ (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤ H.val := by
   simp only [fullConductorInfinitePart, Finset.mem_filter,
     Finset.mem_univ, true_and]
 
 /-- Every defining modulus contains the infinite part of the full conductor. -/
 theorem fullConductorInfinitePart_subset_of_isDefiningModulus
     (H : ConductorialSubgroup K) {m : RayClass.Modulus K}
-    (hm : IsDefiningModulus H.1 m) :
+    (hm : IsDefiningModulus H.val m) :
     H.fullConductorInfinitePart ⊆ m.infinitePart := by
   intro v hv
   have hvNot := (H.mem_fullConductorInfinitePart_iff v).1 hv
@@ -271,22 +271,22 @@ noncomputable def fullConductor
 /-- The full conductor is itself a defining modulus. -/
 theorem fullConductor_isDefiningModulus
     (H : ConductorialSubgroup K) :
-    IsDefiningModulus H.1 H.fullConductor := by
+    IsDefiningModulus H.val H.fullConductor := by
   classical
   obtain ⟨m, hm, hfinite⟩ :=
     H.exists_definingModulus_finitePart_eq_narrowFiniteConductor
   let s : Finset (RayClass.RealPlace K) :=
     m.infinitePart \ H.fullConductorInfinitePart
   have hs : ∀ v ∈ s,
-      (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤ H.1 := by
+      (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤ H.val := by
     intro v hv
     have hvNot : v ∉ H.fullConductorInfinitePart :=
       (Finset.mem_sdiff.mp hv).2
     by_contra hvRange
     exact hvNot (H.mem_fullConductorInfinitePart_iff v |>.2 hvRange)
   have hmErase :
-      IsDefiningModulus H.1 (m.eraseRealPlaces s) :=
-    eraseRealPlaces_isDefiningModulus_of_ranges_le H.1 m hm s hs
+      IsDefiningModulus H.val (m.eraseRealPlaces s) :=
+    eraseRealPlaces_isDefiningModulus_of_ranges_le H.val m hm s hs
   have hsubset : H.fullConductorInfinitePart ⊆ m.infinitePart :=
     H.fullConductorInfinitePart_subset_of_isDefiningModulus hm
   have hmod : m.eraseRealPlaces s = H.fullConductor := by
@@ -302,7 +302,7 @@ theorem fullConductor_isDefiningModulus
 /-- A modulus is defining exactly when it is at least the full conductor. -/
 theorem isDefiningModulus_iff_fullConductor_le
     (H : ConductorialSubgroup K) (m : RayClass.Modulus K) :
-    IsDefiningModulus H.1 m ↔ H.fullConductor ≤ m := by
+    IsDefiningModulus H.val m ↔ H.fullConductor ≤ m := by
   constructor
   · intro hm
     exact

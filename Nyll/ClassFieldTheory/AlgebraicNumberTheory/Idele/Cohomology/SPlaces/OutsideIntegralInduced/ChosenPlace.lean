@@ -76,7 +76,7 @@ private noncomputable def chosenFinitePlaceDecompositionGroupFintypeProvider
     (w₀ : HeightOneSpectrum (𝓞 K)) :
     Fintype
       (absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) w₀).1) :=
+        (chosenFinitePlaceExtension (L := L) w₀).val) :=
   Fintype.ofFinite _
 
 private theorem zpowers_generator_map
@@ -85,13 +85,10 @@ private theorem zpowers_generator_map
     (hg : ∀ x : G, x ∈ Subgroup.zpowers g) :
     ∀ y : H, y ∈ Subgroup.zpowers (e g) := by
   intro y
-  have hmem : e.symm y ∈ Subgroup.zpowers g :=
-    hg (e.symm y)
-  have himage : e (e.symm y) ∈
-      (Subgroup.zpowers g).map e.toMonoidHom :=
-    ⟨e.symm y, hmem, rfl⟩
-  rw [MonoidHom.map_zpowers] at himage
-  simpa using himage
+  obtain ⟨x, rfl⟩ := e.surjective y
+  change e x ∈ Subgroup.zpowers (e.toMonoidHom g)
+  rw [← MonoidHom.map_zpowers]
+  exact ⟨x, hg x, rfl⟩
 
 private theorem subsingleton_of_equiv_of_equiv
     {A B C : Type*}
@@ -129,7 +126,7 @@ private theorem
     let E := ChosenFinitePlaceLocalizedCompletion
       (K := K) (L := L) w₀
     let H := absoluteValueDecompositionGroup K
-      (chosenFinitePlaceExtension (L := L) w₀).1
+      (chosenFinitePlaceExtension (L := L) w₀).val
     letI : Fintype H :=
       chosenFinitePlaceDecompositionGroupFintypeProvider
         (K := K) (L := L) w₀
@@ -144,7 +141,7 @@ private theorem
   let w := chosenFinitePlaceExtension (L := L) w₀
   let E := ChosenFinitePlaceLocalizedCompletion
     (K := K) (L := L) w₀
-  let H := absoluteValueDecompositionGroup K w.1
+  let H := absoluteValueDecompositionGroup K w.val
   let eLocal :=
     chosenFinitePlaceDecompositionGroupEquivProvider
       (K := K) (L := L) w₀
@@ -223,7 +220,7 @@ theorem
   let E := ChosenFinitePlaceLocalizedCompletion
     (K := K) (L := L) w₀
   let H := absoluteValueDecompositionGroup K
-    (chosenFinitePlaceExtension (L := L) w₀).1
+    (chosenFinitePlaceExtension (L := L) w₀).val
   let : Fintype H :=
     chosenFinitePlaceDecompositionGroupFintypeProvider
       (K := K) (L := L) w₀
@@ -265,7 +262,7 @@ theorem
   let E := ChosenFinitePlaceLocalizedCompletion
     (K := K) (L := L) w₀
   let H := absoluteValueDecompositionGroup K
-    (chosenFinitePlaceExtension (L := L) w₀).1
+    (chosenFinitePlaceExtension (L := L) w₀).val
   let : Fintype H :=
     chosenFinitePlaceDecompositionGroupFintypeProvider
       (K := K) (L := L) w₀

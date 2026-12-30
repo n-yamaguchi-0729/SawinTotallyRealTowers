@@ -4,6 +4,9 @@ module
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+/-
 Statement adapted from Lean Eval:
 https://github.com/leanprover/lean-eval/blob/4ae7061fe4b0b70dcb7fe24fdee067b68636226b/generated/shafarevich_relation_rank_bound/Challenge.lean
 Lean Eval repository: Copyright 2026 Lean FRO, LLC; Apache 2.0.
@@ -11,7 +14,9 @@ Lean Eval repository: Copyright 2026 Lean FRO, LLC; Apache 2.0.
 
 public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.ArithmeticStageH2RadicalEmbedding
 public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.IdealPowerRadicalH2Bound
-public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.RelationRank.LeanEvalAdapter
+public import Nyll.SawinTotallyRealTowers.UnramifiedProPRelationRank.Global.MaximalEverywhereUnramifiedProPFiniteGeneration
+public import Nyll.GaloisCohomology.ProP.SmallLiftedComparison
+public import Nyll.ProCGroups.ProP.FiniteGeneratorRankBridge
 
 /-!
 # Shafarevich's relation-rank bound
@@ -82,9 +87,11 @@ theorem shafarevich_relation_rank_bound :
           NumberField.InfinitePlace.nrComplexPlaces F - 1) +
           (if ∃ ζ : F, IsPrimitiveRoot ζ p then 1 else 0)) := by
   classical
-  exact maxEverywhereUnramified_smallH2_and_finiteGeneratorRank_bound_of_lifted F p hpOdd
-    (NumberField.InfinitePlace.nrRealPlaces F + NumberField.InfinitePlace.nrComplexPlaces F - 1)
-    (if ∃ ζ : F, IsPrimitiveRoot ζ p then 1 else 0)
-    (shafarevich_relation_rank_bound_lifted F p hpOdd)
+  let G := MaxEverywhereUnramifiedProPGaloisGroup F p
+  have gen := maxEverywhereUnramifiedProPGaloisGroup_topologicallyFinitelyGenerated F p hpOdd
+  obtain ⟨finite, bound⟩ := shafarevich_relation_rank_bound_lifted F p hpOdd
+  rw [finiteTopologicalGeneratorRank_eq_topologicalGeneratorRank G gen,
+    ← continuousCohomologyZModPLiftedSmall_finrank_eq p G 2]
+  exact ⟨(continuousCohomologyZModP_finiteDimensional_iff_lifted p G 2).mpr finite, bound⟩
 
 end ClassFieldTower.Martinet.Shafarevich

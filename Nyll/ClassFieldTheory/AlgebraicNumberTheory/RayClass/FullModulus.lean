@@ -250,13 +250,13 @@ theorem localInfiniteCongruenceSubgroup_replaceFinitePart
 @[simp]
 theorem localInfiniteCongruenceSubgroup_of_mem
     (m : Modulus K) (v : RealPlace K) (hv : v ∈ m.infinitePart) :
-    m.localInfiniteCongruenceSubgroup v.1 = infinitePositiveSubgroup v.1 := by
+    m.localInfiniteCongruenceSubgroup v.val = infinitePositiveSubgroup v.val := by
   simp only [localInfiniteCongruenceSubgroup, v.property, hv, ↓reduceDIte]
 
 @[simp]
 theorem localInfiniteCongruenceSubgroup_of_not_mem
     (m : Modulus K) (v : RealPlace K) (hv : v ∉ m.infinitePart) :
-    m.localInfiniteCongruenceSubgroup v.1 = ⊤ := by
+    m.localInfiniteCongruenceSubgroup v.val = ⊤ := by
   simp only [localInfiniteCongruenceSubgroup, v.property, hv, ↓reduceDIte]
 
 @[simp]
@@ -288,12 +288,12 @@ theorem mem_infiniteCongruenceSubgroup_iff
     (m : Modulus K) (a : InfiniteIdeleGroup K) :
     a ∈ m.infiniteCongruenceSubgroup ↔
       ∀ v : RealPlace K, v ∈ m.infinitePart →
-        ContinuousMulEquiv.piUnits a v.1 ∈ infinitePositiveSubgroup v.1 :=
+        ContinuousMulEquiv.piUnits a v.val ∈ infinitePositiveSubgroup v.val :=
   by
     rw [mem_infiniteCongruenceSubgroup_iff_local]
     constructor
     · intro ha v hv
-      have hlocal := ha v.1
+      have hlocal := ha v.val
       rw [localInfiniteCongruenceSubgroup_of_mem m v hv] at hlocal
       exact hlocal
     · intro ha w
@@ -301,8 +301,8 @@ theorem mem_infiniteCongruenceSubgroup_iff
       · by_cases hmem : (⟨w, hw⟩ : RealPlace K) ∈ m.infinitePart
         · simpa [localInfiniteCongruenceSubgroup, hw, hmem] using
             ha ⟨w, hw⟩ hmem
-        · simp [localInfiniteCongruenceSubgroup, hw, hmem]
-      · simp [localInfiniteCongruenceSubgroup, hw]
+        · simp only [localInfiniteCongruenceSubgroup, hw, ↓reduceDIte, hmem, Subgroup.mem_top]
+      · simp only [localInfiniteCongruenceSubgroup, hw, ↓reduceDIte, Subgroup.mem_top]
 
 open scoped Classical in
 /-- Selecting every real place recovers the narrow infinite congruence
@@ -321,7 +321,7 @@ theorem infiniteCongruenceSubgroup_narrowOfFinite (f : FiniteModulus K) :
     · rw [mem_infinitePositiveSubgroup_iff]
       exact fun hreal => (hw hreal).elim
   · intro ha v
-    exact ha v.1
+    exact ha v.val
 
 /-- The idèle congruence subgroup attached to a full ray modulus. -/
 def ideleCongruenceSubgroup (m : Modulus K) :

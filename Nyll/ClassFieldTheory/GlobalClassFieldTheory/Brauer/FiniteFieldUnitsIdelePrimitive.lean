@@ -181,9 +181,9 @@ theorem finiteFieldUnitsTwoCocycle_isCoboundary_of_idelePrimitive
     (hb : (groupCohomology.d₁₂
         (Rep.ofMulDistribMulAction (Gal(L/K)) (RelativeIdeleGroup K L))).hom b =
       (groupCohomology.mapCocycles₂ (MonoidHom.id (Gal(L/K)))
-        (finiteFieldUnitsIdeleRepHom K L) c).1) :
+        (finiteFieldUnitsIdeleRepHom K L) c).val) :
     ∃ a : Gal(L/K) → Additive Lˣ,
-      (groupCohomology.d₁₂ (Rep.ofMulDistribMulAction (Gal(L/K)) Lˣ)).hom a = c.1 := by
+      (groupCohomology.d₁₂ (Rep.ofMulDistribMulAction (Gal(L/K)) Lˣ)).hom a = c.val := by
   let f : groupCohomology.H2 (Rep.ofMulDistribMulAction (Gal(L/K)) Lˣ) →ₗ[ℤ]
       groupCohomology.H2 (finiteIdeleShortComplex K L).X₂ :=
     (groupCohomology.map (MonoidHom.id (Gal(L/K))) (finiteFieldUnitsIdeleRepHom K L) 2).hom

@@ -40,7 +40,7 @@ noncomputable def ringOfIntegersEquivOfAlgEquiv
     (e : L ≃ₐ[K] E) : 𝓞 L ≃ₐ[𝓞 K] 𝓞 E := by
   let eℤ : L ≃ₐ[ℤ] E := e.restrictScalars ℤ
   let e𝓞 : 𝓞 L ≃ₐ[ℤ] 𝓞 E := eℤ.mapIntegralClosure
-  exact AlgEquiv.ofRingEquiv (f := e𝓞.toRingEquiv) (fun x => by
+  exact AlgEquiv.ofCommutes (e := e𝓞.toRingEquiv) (fun x => by
     apply Subtype.ext
     change e (algebraMap (𝓞 K) L x) = algebraMap (𝓞 K) E x
     rw [IsScalarTower.algebraMap_apply (𝓞 K) K L x,

@@ -113,8 +113,8 @@ structure FrobeniusFixedFieldTower
       field_le_base).Normal
   /-- The two chosen ambient Frobenius elements commute. -/
   commute :
-    baseFrobenius.1 * fieldFrobenius.1 =
-      fieldFrobenius.1 * baseFrobenius.1
+    baseFrobenius.val * fieldFrobenius.val =
+      fieldFrobenius.val * baseFrobenius.val
 
 namespace FrobeniusFixedFieldTower
 
@@ -343,17 +343,17 @@ def fieldFrobenius (P : FrobeniusPowerFixedFieldTower D) :
 
 /-- The original Frobenius commutes with its `n`-th power. -/
 theorem frobenius_commute_base (P : FrobeniusPowerFixedFieldTower D) :
-    P.frobenius.1 * P.baseFrobenius.1 =
-      P.baseFrobenius.1 * P.frobenius.1 := by
+    P.frobenius.val * P.baseFrobenius.val =
+      P.baseFrobenius.val * P.frobenius.val := by
   simpa [baseFrobenius] using
-    ((Commute.refl P.frobenius.1).pow_right P.n).eq
+    ((Commute.refl P.frobenius.val).pow_right P.n).eq
 
 /-- The original Frobenius commutes with its `n²`-th power. -/
 theorem frobenius_commute_field (P : FrobeniusPowerFixedFieldTower D) :
-    P.frobenius.1 * P.fieldFrobenius.1 =
-      P.fieldFrobenius.1 * P.frobenius.1 := by
+    P.frobenius.val * P.fieldFrobenius.val =
+      P.fieldFrobenius.val * P.frobenius.val := by
   simpa [fieldFrobenius] using
-    ((Commute.refl P.frobenius.1).pow_right (P.n * P.n)).eq
+    ((Commute.refl P.frobenius.val).pow_right (P.n * P.n)).eq
 
 /-- Inclusion of the field fixed by `φⁿ²` into the field fixed by `φⁿ`. -/
 theorem field_le_base (P : FrobeniusPowerFixedFieldTower D) :
@@ -424,10 +424,10 @@ noncomputable def toFrobeniusFixedFieldTower
     D.frobeniusPowerFixedField_normal P.ambientBase P.ambient.field
       P.ambient.below P.frobenius P.exponent_one P.n P.n P.n_pos P.n_pos
   commute := by
-    change P.baseFrobenius.1 * P.fieldFrobenius.1 =
-      P.fieldFrobenius.1 * P.baseFrobenius.1
+    change P.baseFrobenius.val * P.fieldFrobenius.val =
+      P.fieldFrobenius.val * P.baseFrobenius.val
     simpa [baseFrobenius, fieldFrobenius] using
-      ((Commute.refl P.frobenius.1).pow_pow P.n (P.n * P.n)).eq
+      ((Commute.refl P.frobenius.val).pow_pow P.n (P.n * P.n)).eq
 
 /-- The power tower together with the already assumed finiteness of its
 ambient extension. -/

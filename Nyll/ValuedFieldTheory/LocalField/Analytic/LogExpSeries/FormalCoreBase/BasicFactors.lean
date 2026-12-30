@@ -55,15 +55,16 @@ theorem mem_formalLogOnePlusProductArgumentBasicFactorFinset
     m ∈ formalLogOnePlusProductArgumentBasicFactorFinset ↔
       formalLogOnePlusProductArgumentBasicFactor m := by
   classical
-  simp [formalLogOnePlusProductArgumentBasicFactorFinset,
-    formalLogOnePlusProductArgumentBasicFactor]
+  simp only [formalLogOnePlusProductArgumentBasicFactorFinset, Fin.isValue, Finset.mem_insert,
+    Finset.mem_singleton, formalLogOnePlusProductArgumentBasicFactor]
 
 /-- Establishes the identity `formalLogOnePlusProductArgumentBasicFactorFinset.card = 3`. -/
 @[simp] theorem formalLogOnePlusProductArgumentBasicFactorFinset_card :
     formalLogOnePlusProductArgumentBasicFactorFinset.card = 3 := by
   classical
-  simp [formalLogOnePlusProductArgumentBasicFactorFinset,
-    finsupp_fin_two_single_left_ne_single_right]
+  rw [formalLogOnePlusProductArgumentBasicFactorFinset, Finset.card_triple_eq_three_iff]
+  exact ⟨finsupp_fin_two_single_left_ne_single_right, finsupp_fin_two_single_left_ne_mixed,
+    finsupp_fin_two_single_right_ne_mixed⟩
 
 /-- Labels the left, right, and mixed basic factors by `0`, `1`, and `2`.
 Non-basic inputs receive the mixed label; all uses that recover a factor from
@@ -211,7 +212,8 @@ theorem mem_formalLogOnePlusProductArgumentBasicFactorChoices
         ∀ i ∈ Finset.range q,
           formalLogOnePlusProductArgumentBasicFactor (l i) := by
   classical
-  simp [formalLogOnePlusProductArgumentBasicFactorChoices]
+  simp only [formalLogOnePlusProductArgumentBasicFactorChoices, Finset.mem_range,
+    Finset.mem_filter, Finset.mem_finsuppAntidiag]
 
 /-- Proves the bound `(formalLogOnePlusProductArgumentBasicFactorChoices q e).card ≤ 3 ^ q`. -/
 theorem formalLogOnePlusProductArgumentBasicFactorChoices_card_le_three_pow
@@ -308,7 +310,8 @@ theorem formalLogOnePlusProductArgument_mixedChoiceCount_eq_labelCount_two
       l i =
         Finsupp.single (0 : Fin 2) 1 +
           Finsupp.single (1 : Fin 2) 1
-  · simp [hmixed]
+  · simp only [hmixed, Fin.isValue, ↓reduceIte,
+      formalLogOnePlusProductArgumentBasicFactorLabel_mixed]
   · have hlabel :
         formalLogOnePlusProductArgumentBasicFactorLabel (l i) ≠
           (2 : Fin 3) := by
@@ -319,7 +322,7 @@ theorem formalLogOnePlusProductArgument_mixedChoiceCount_eq_labelCount_two
       · rw [hright, formalLogOnePlusProductArgumentBasicFactorLabel_right] at htwo
         exact (by decide : (1 : Fin 3) ≠ 2) htwo
       · exact hmixed hmixed'
-    simp [hmixed, hlabel]
+    simp only [Fin.isValue, hmixed, ↓reduceIte, hlabel]
 
 
 end MultiplicativeIntegerValuation

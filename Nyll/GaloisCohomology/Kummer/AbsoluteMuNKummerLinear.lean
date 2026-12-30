@@ -48,8 +48,8 @@ noncomputable def absoluteMuNHomogeneousZeroCochain (x : AbsoluteMuN K n) :
     apply Additive.toMul.injective
     apply Subtype.ext
     change (absoluteGaloisGroupContinuousMulEquiv K tau) •
-        ((absoluteGaloisGroupContinuousMulEquiv K (tau⁻¹ * sigma)) • x.toMul.1) =
-      (absoluteGaloisGroupContinuousMulEquiv K sigma) • x.toMul.1
+        ((absoluteGaloisGroupContinuousMulEquiv K (tau⁻¹ * sigma)) • x.toMul.val) =
+      (absoluteGaloisGroupContinuousMulEquiv K sigma) • x.toMul.val
     rw [← mul_smul]
     congr 1
     rw [← map_mul, mul_inv_cancel_left]⟩
@@ -59,7 +59,7 @@ theorem absoluteMuNHomogeneousZeroCochain_boundary_apply
     (x : AbsoluteMuN K n)
     (g h : Field.absoluteGaloisGroup K) :
     (((TopRep.homogeneousCochains (absoluteMuNTopRep K n)).d 0 1).hom
-        (absoluteMuNHomogeneousZeroCochain K n x)).1 g h =
+        (absoluteMuNHomogeneousZeroCochain K n x)).val g h =
       absoluteMuNActionContinuousLinearMap K n h x -
         absoluteMuNActionContinuousLinearMap K n g x := by
   have hd := TopRep.homogeneousCochains.d_apply
@@ -89,7 +89,7 @@ noncomputable def absoluteKummerMuNMulCorrection (a b : Kˣ) : AbsoluteMuN K (n 
 /-- Evaluation of the multiplicativity correction in the ambient unit group. -/
 @[simp]
 theorem absoluteKummerMuNMulCorrection_apply_coe (a b : Kˣ) :
-    (absoluteKummerMuNMulCorrection K n a b).toMul.1 =
+    (absoluteKummerMuNMulCorrection K n a b).toMul.val =
       absoluteKummerMuNChosenRoot K n (a * b) /
         (absoluteKummerMuNChosenRoot K n a * absoluteKummerMuNChosenRoot K n b) :=
   rfl

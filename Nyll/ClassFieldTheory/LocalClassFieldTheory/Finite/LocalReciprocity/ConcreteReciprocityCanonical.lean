@@ -136,7 +136,7 @@ theorem finiteGaloisClosedFixingSubgroup_conjugator
       (x := τ)
     refine Iff.trans ?_ (Iff.of_eq hmapmem.symm)
     refine Iff.trans ?_ hmem.symm
-    simp [σ, mul_assoc]
+    simp only [inv_inv, MulAut.smul_def, MulAut.inv_apply, MulAut.conj_symm_apply, σ]
   exact congrArg (fun H : Subgroup (intrinsicAbsoluteGalois K) => H.carrier) hs
 
 /-- The abstract base field is the top subgroup and hence is fixed by every
@@ -200,7 +200,7 @@ the automorphism carrying `i` to `j`. -/
 def finiteGaloisConjugateBaseElement
     (i j : L →ₐ[K] SeparableClosure K) (τ : (intrinsicAbstractBase K).toSubgroup) :
     (intrinsicAbstractBase K).toSubgroup :=
-  ⟨finiteGaloisEmbeddingConjugator K L i j * τ.1 *
+  ⟨finiteGaloisEmbeddingConjugator K L i j * τ.val *
       (finiteGaloisEmbeddingConjugator K L i j)⁻¹, by
     change _ ∈ (⊥ : IntermediateField K (SeparableClosure K)).fixingSubgroup
     rw [IntermediateField.fixingSubgroup_bot]
@@ -411,8 +411,8 @@ theorem finiteGaloisConjugationOfEmbeddings_mk
   rw [finiteReciprocityNaturalityConjugation_mk, extensionQuotientCongr_mk]
   apply congrArg QuotientGroup.mk
   apply Subtype.ext
-  simp [finiteGaloisConjugateBaseElement,
-    conjugateSubgroupEquiv_apply_coe, s, mul_assoc]
+  simp only [MulEquiv.subgroupCongr_apply, conjugateSubgroupEquiv_apply_coe, inv_inv, mul_assoc,
+    finiteGaloisConjugateBaseElement, s]
 
 private theorem finiteGaloisConjugationOfEmbeddings_apply_factor
     (i j : L →ₐ[K] SeparableClosure K)
@@ -597,16 +597,16 @@ private theorem baseFixingExtensionQuotientEquivGaloisGroup_mk_apply
     (τ : (closedFixingSubgroup K Ω
       (⊥ : IntermediateField K Ω)).toSubgroup) (x : E) :
     E.val ((baseFixingExtensionQuotientEquivGaloisGroup K Ω E
-      (QuotientGroup.mk τ)) x) = τ.1 (E.val x) := by
+      (QuotientGroup.mk τ)) x) = τ.val (E.val x) := by
   have hq :
       baseFixingExtensionQuotientEquivAmbient K Ω E
           (QuotientGroup.mk τ) =
-        QuotientGroup.mk' (closedFixingSubgroup K Ω E).toSubgroup τ.1 := by
+        QuotientGroup.mk' (closedFixingSubgroup K Ω E).toSubgroup τ.val := by
     rfl
   have hn := InfiniteGalois.normalAutEquivQuotient_apply
-    (closedFixingSubgroup K Ω E) τ.1
+    (closedFixingSubgroup K Ω E) τ.val
   change InfiniteGalois.normalAutEquivQuotient (closedFixingSubgroup K Ω E)
-      (QuotientGroup.mk' _ τ.1) = _ at hn
+      (QuotientGroup.mk' _ τ.val) = _ at hn
   rw [baseFixingExtensionQuotientEquivGaloisGroup, MulEquiv.trans_apply, hq,
     MulEquiv.trans_apply, hn, AlgEquiv.autCongr_apply]
   simp only [AlgEquiv.trans_apply, IntermediateField.equivOfEq_symm,
@@ -614,17 +614,17 @@ private theorem baseFixingExtensionQuotientEquivGaloisGroup_mk_apply
   change
     (((AlgEquiv.restrictNormalHom
       (IntermediateField.fixedField
-        (closedFixingSubgroup K Ω E).toSubgroup) τ.1)
+        (closedFixingSubgroup K Ω E).toSubgroup) τ.val)
       ⟨E.val x, _⟩ : IntermediateField.fixedField
         (closedFixingSubgroup K Ω E).toSubgroup) : Ω) =
-      τ.1 (E.val x)
+      τ.val (E.val x)
   calc
     (((AlgEquiv.restrictNormalHom
       (IntermediateField.fixedField
-        (closedFixingSubgroup K Ω E).toSubgroup) τ.1)
+        (closedFixingSubgroup K Ω E).toSubgroup) τ.val)
       ⟨E.val x, _⟩ : IntermediateField.fixedField
         (closedFixingSubgroup K Ω E).toSubgroup) : Ω) =
-        τ.1 (E.val x) := by
+        τ.val (E.val x) := by
       rw [AlgEquiv.restrictNormalHom_apply]
 
 /-- Formula for the quotient equivalence on a representative, expressed
@@ -635,7 +635,7 @@ theorem finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding_mk_apply
     [FiniteDimensional K L] [IsGalois K L]
     (i : L →ₐ[K] SeparableClosure K) (τ : (intrinsicAbstractBase K).toSubgroup) (x : L) :
     i ((finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K L i
-      (QuotientGroup.mk τ)) x) = τ.1 (i x) := by
+      (QuotientGroup.mk τ)) x) = τ.val (i x) := by
   let E := finiteGaloisFieldRangeOfEmbedding K L i
   let e := finiteGaloisFieldRangeEquivOfEmbedding K L i
   let g := baseFixingExtensionQuotientEquivGaloisGroup
@@ -644,13 +644,13 @@ theorem finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding_mk_apply
     K (SeparableClosure K) E τ (e x)
   have he (y : E) : i (e.symm y) = E.val y := by
     exact congrArg Subtype.val (e.apply_symm_apply y)
-  change i (((e.autCongr).symm g) x) = τ.1 (i x)
+  change i (((e.autCongr).symm g) x) = τ.val (i x)
   calc
     i (((e.autCongr).symm g) x) = E.val (g (e x)) := by
       simpa only [AlgEquiv.autCongr_symm, AlgEquiv.autCongr_apply,
         AlgEquiv.trans_apply, AlgEquiv.symm_symm] using he (g (e x))
-    _ = τ.1 (E.val (e x)) := hb
-    _ = τ.1 (i x) := rfl
+    _ = τ.val (E.val (e x)) := hb
+    _ = τ.val (i x) := rfl
 
 /-- The explicit norm-quotient comparison sends a base-unit representative
 to the same representative in the ordinary field norm quotient. -/
@@ -681,9 +681,9 @@ theorem finiteNormQuotientEquivEmbeddedNormQuotient_finiteNormClass_baseUnit
           (localNormSubgroup_fieldRange_eq K (SeparableClosure K) L i)))
         ((MonoidHom.toAdditive (normClass K (AlgHom.fieldRange i)))
           (Additive.ofMul x)) := by
-      simp [intrinsicAbsoluteUnits, intrinsicAbstractBase,
-        finiteGaloisClosedFixingSubgroupOfEmbedding,
-        finiteGaloisFieldRangeOfEmbedding]
+      unfold finiteGaloisClosedFixingSubgroupOfEmbedding finiteGaloisFieldRangeOfEmbedding
+      rw [finiteNormQuotientEquivEmbeddedNormQuotient_finiteNormClass,
+        AddEquiv.symm_apply_apply]
     _ = (MonoidHom.toAdditive (normClass K L)) (Additive.ofMul x) := by
       change Additive.ofMul
           ((normQuotientEquivOfNormSubgroupEq K (AlgHom.fieldRange i) L
@@ -862,14 +862,15 @@ theorem finiteGaloisAbstractQuotientEquivGaloisGroup_conjugation
       j ((finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K L j
           (QuotientGroup.mk
             (finiteGaloisConjugateBaseElement K L i j τ))) x) =
-          (finiteGaloisConjugateBaseElement K L i j τ).1 (j x) :=
+          (finiteGaloisConjugateBaseElement K L i j τ).val (j x) :=
         finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding_mk_apply
           K L j (finiteGaloisConjugateBaseElement K L i j τ) x
-      _ = σ (τ.1 (i x)) := by
+      _ = σ (τ.val (i x)) := by
         have hinv : σ⁻¹ (j x) = i x := by
           apply σ.injective
-          simp [σ]
-        simp [finiteGaloisConjugateBaseElement, σ, hinv]
+          simp only [AlgEquiv.coe_inv, AlgEquiv.apply_symm_apply,
+            finiteGaloisEmbeddingConjugator_apply, σ]
+        simp only [finiteGaloisConjugateBaseElement, AlgEquiv.mul_apply, hinv, σ]
       _ = σ (i ((finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K L i
           (QuotientGroup.mk τ)) x)) := by
         exact congrArg σ

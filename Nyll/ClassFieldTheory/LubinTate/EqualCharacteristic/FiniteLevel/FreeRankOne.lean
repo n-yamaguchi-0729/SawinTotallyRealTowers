@@ -58,9 +58,7 @@ theorem equalCharacteristicLubinTateParameterSeries_coeff
     (i : Fin (n + 1)) :
     PowerSeries.coeff i
         (equalCharacteristicLubinTateParameterSeries F n a) = a i := by
-  have hi : ¬ n < (i : ℕ) :=
-    Nat.not_lt_of_ge (Nat.le_of_lt_succ i.isLt)
-  simp [equalCharacteristicLubinTateParameterSeries, hi]
+  rw [equalCharacteristicLubinTateParameterSeries, PowerSeries.coeff_mk, dite_eq_left i.isLt]
 
 /-- Evaluation of a finite parameter at the chosen primitive division-level
 `n + 1` point. -/
@@ -91,8 +89,8 @@ theorem equalCharacteristicLubinTateParameterRoot_injective
   intro a b hab
   funext i
   have hvalue :
-      (equalCharacteristicLubinTateParameterRoot F n a).1 =
-        (equalCharacteristicLubinTateParameterRoot F n b).1 :=
+      (equalCharacteristicLubinTateParameterRoot F n a).val =
+        (equalCharacteristicLubinTateParameterRoot F n b).val :=
     congrArg Subtype.val hab
   have hcoeff :=
     chosenEqualCharacteristicLubinTatePrimitiveRoot_bracket_eq_coeff F n
@@ -111,7 +109,7 @@ noncomputable def equalCharacteristicLubinTateTorsionEquivRootSet
         (equalCharacteristicSeparableUniformizer F) (n + 1) ≃
       (equalCharacteristicLubinTatePiPolynomialIterate F (n + 1)).rootSet
         (SeparableClosure F.residueField⸨X⸩) where
-  toFun x := ⟨x.1, by
+  toFun x := ⟨x.val, by
     have hP : equalCharacteristicLubinTatePiPolynomialIterate F (n + 1) ≠ 0 := by
       apply Polynomial.ne_zero_of_natDegree_gt
       · rw [equalCharacteristicLubinTatePiPolynomialIterate_natDegree]
@@ -119,13 +117,13 @@ noncomputable def equalCharacteristicLubinTateTorsionEquivRootSet
     rw [Polynomial.mem_rootSet_of_ne hP, Polynomial.aeval_def,
       ← equalCharacteristicSeparableBaseHom_eq_algebraMap,
       equalCharacteristicLubinTatePiPolynomialIterate_eval₂]
-    exact x.2⟩
-  invFun x := ⟨x.1, by
+    exact x.property⟩
+  invFun x := ⟨x.val, by
     have hP : equalCharacteristicLubinTatePiPolynomialIterate F (n + 1) ≠ 0 := by
       apply Polynomial.ne_zero_of_natDegree_gt
       · rw [equalCharacteristicLubinTatePiPolynomialIterate_natDegree]
         exact Nat.pow_pos Nat.card_pos
-    have hx := (Polynomial.mem_rootSet_of_ne hP).mp x.2
+    have hx := (Polynomial.mem_rootSet_of_ne hP).mp x.property
     rw [Polynomial.aeval_def,
       ← equalCharacteristicSeparableBaseHom_eq_algebraMap,
       equalCharacteristicLubinTatePiPolynomialIterate_eval₂] at hx
@@ -262,7 +260,7 @@ theorem equalCharacteristicLubinTateTruncatedRing_inductionOn₂
       motive (equalCharacteristicLubinTateTruncatedRingMk F n a)
         (equalCharacteristicLubinTateTruncatedRingMk F n b)) :
     motive q r := by
-  exact Quotient.inductionOn₂' q r mk
+  exact Quotient.inductionOn₂ q r mk
 
 /-- Descend a ring homomorphism through the named truncated coefficient
 ring. -/
@@ -325,7 +323,7 @@ noncomputable def equalCharacteristicLubinTateTorsionEndRingHom
     apply Subtype.ext
     exact congrArg (fun f : AddMonoid.End
         (SeparableClosure F.residueField⸨X⸩) =>
-      f x.1) (equalCharacteristicLubinTateAmbientBracket_zero F
+      f x.val) (equalCharacteristicLubinTateAmbientBracket_zero F
         (equalCharacteristicSeparableCoefficientHom F)
         (equalCharacteristicSeparableUniformizer F) (n + 1))
   map_one' := by
@@ -334,13 +332,13 @@ noncomputable def equalCharacteristicLubinTateTorsionEndRingHom
     apply Subtype.ext
     exact equalCharacteristicLubinTateAmbientBracket_one_apply_of_torsion F
       (equalCharacteristicSeparableCoefficientHom F)
-      (equalCharacteristicSeparableUniformizer F) (n + 1) x.1 x.2
+      (equalCharacteristicSeparableUniformizer F) (n + 1) x.val x.property
   map_add' a b := by
     apply AddMonoidHom.ext
     intro x
     apply Subtype.ext
     exact congrArg (fun f : AddMonoid.End
-        (SeparableClosure F.residueField⸨X⸩) => f x.1)
+        (SeparableClosure F.residueField⸨X⸩) => f x.val)
       (equalCharacteristicLubinTateAmbientBracket_add F
         (equalCharacteristicSeparableCoefficientHom F)
         (equalCharacteristicSeparableUniformizer F) (n + 1) a b)
@@ -350,7 +348,7 @@ noncomputable def equalCharacteristicLubinTateTorsionEndRingHom
     apply Subtype.ext
     exact equalCharacteristicLubinTateAmbientBracket_mul_apply_of_torsion F
       (equalCharacteristicSeparableCoefficientHom F)
-      (equalCharacteristicSeparableUniformizer F) (n + 1) a b x.1 x.2
+      (equalCharacteristicSeparableUniformizer F) (n + 1) a b x.val x.property
 
 /-- `T^(n+1)` acts trivially on division-level `n + 1` division points. -/
 theorem equalCharacteristicLubinTateTruncationIdeal_le_ker
@@ -370,7 +368,7 @@ theorem equalCharacteristicLubinTateTruncationIdeal_le_ker
   change equalCharacteristicLubinTateAmbientBracket F
       (equalCharacteristicSeparableCoefficientHom F)
       (equalCharacteristicSeparableUniformizer F) (n + 1)
-      (PowerSeries.X ^ (n + 1)) x.1 = 0
+      (PowerSeries.X ^ (n + 1)) x.val = 0
   rw [equalCharacteristicLubinTateAmbientBracket_apply]
   apply Finset.sum_eq_zero
   intro i hi

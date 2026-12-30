@@ -70,7 +70,7 @@ noncomputable def equalCharacteristicCompletedFrobeniusAlgEquiv
     (u : F.residueField⟦X⟧ˣ) (n : ℕ) :
     equalCharacteristicCompletedLevelField F n ≃ₐ[F.residueField⸨X⸩]
       equalCharacteristicCompletedLevelField F n :=
-  AlgEquiv.ofRingEquiv
+  AlgEquiv.ofCommutes (e := equalCharacteristicCompletedFrobeniusLiftEquiv F n u⁻¹)
     (equalCharacteristicCompletedFrobeniusLiftEquiv_fixesLaurentBase F u n)
 
 /-- States the theorem `equalCharacteristicCompletedFrobeniusAlgEquiv_apply`. -/

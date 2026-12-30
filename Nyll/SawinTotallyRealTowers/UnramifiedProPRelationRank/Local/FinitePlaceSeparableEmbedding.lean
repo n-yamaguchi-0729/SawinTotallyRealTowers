@@ -40,18 +40,18 @@ local instance finitePlaceSeparableEmbeddingBaseAlgebra : Algebra F (SeparableCl
   Algebra.compHom (SeparableClosure Kv) (algebraMap F Kv)
 local instance finitePlaceSeparableEmbeddingBaseTower : IsScalarTower F Kv (SeparableClosure Kv) :=
   IsScalarTower.of_algebraMap_eq' rfl
-local instance finitePlaceSeparableEmbeddingAbsoluteAlgebra : Algebra F w.1.Completion :=
-  AbsoluteValue.extensionCompletionAlgebra (K := F) w.1
-local instance finitePlaceSeparableEmbeddingCompletionAlgebra : Algebra Kv w.1.Completion :=
-  AbsoluteValue.completionAlgebra (HeightOneSpectrum.adicAbv F v) w.1 w.2
+local instance finitePlaceSeparableEmbeddingAbsoluteAlgebra : Algebra F (w).val.Completion :=
+  AbsoluteValue.extensionCompletionAlgebra (K := F) (w).val
+local instance finitePlaceSeparableEmbeddingCompletionAlgebra : Algebra Kv (w).val.Completion :=
+  AbsoluteValue.completionAlgebra (HeightOneSpectrum.adicAbv F v) (w).val (w).property
 
 /-- The selected global algebraic closure inside the local separable closure. -/
 def finitePlaceSeparableEmbedding : AlgebraicClosure F →ₐ[F] SeparableClosure Kv where
   toRingHom := (finitePlaceAlgebraicLocalizationAlgEquivSeparableClosure F v).toRingHom.comp
-    (AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv F v) w.1 w.2)
+    (AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv F v) (w).val (w).property)
   commutes' x := by
     change (finitePlaceAlgebraicLocalizationAlgEquivSeparableClosure F v)
-      (AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv F v) w.1 w.2
+      (AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv F v) (w).val (w).property
         (algebraMap F (AlgebraicClosure F) x)) = _
     rw [AbsoluteValue.toAlgebraicLocalization_algebraMap]
     exact (finitePlaceAlgebraicLocalizationAlgEquivSeparableClosure F v).commutes
@@ -62,18 +62,20 @@ theorem finitePlaceSeparableEmbedding_equivariant
     (sigma : finitePlaceAbsoluteDecompositionGroup F v) (x : AlgebraicClosure F) :
     finitePlaceDecompositionGroupContinuousMulEquivSeparableAbsoluteGaloisGroup F v sigma
         (finitePlaceSeparableEmbedding F v x) =
-      finitePlaceSeparableEmbedding F v (sigma.1 x) := by
+      finitePlaceSeparableEmbedding F v (sigma.val x) := by
   rw [finitePlaceDecompositionTransport_apply]
   change (AlgEquiv.autCongr (finitePlaceAlgebraicLocalizationAlgEquivSeparableClosure F v)
     (decompositionGroupEquivAlgebraicLocalizationAut
       (HeightOneSpectrum.adicAbv F v) (RayClass.adicAbv_isNontrivial v) w sigma))
       ((finitePlaceAlgebraicLocalizationAlgEquivSeparableClosure F v)
-        (AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv F v) w.1 w.2 x)) = _
+        (AbsoluteValue.toAlgebraicLocalization
+          (HeightOneSpectrum.adicAbv F v) (w).val (w).property x)) = _
   simp only [AlgEquiv.autCongr_apply, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply]
   change (finitePlaceAlgebraicLocalizationAlgEquivSeparableClosure F v)
     ((decompositionGroupToLocalization (HeightOneSpectrum.adicAbv F v)
       (RayClass.adicAbv_isNontrivial v) w sigma)
-        (AbsoluteValue.toAlgebraicLocalization (HeightOneSpectrum.adicAbv F v) w.1 w.2 x)) = _
+        (AbsoluteValue.toAlgebraicLocalization
+          (HeightOneSpectrum.adicAbv F v) (w).val (w).property x)) = _
   rw [decompositionGroupToLocalization_toLocalization]
   rfl
 

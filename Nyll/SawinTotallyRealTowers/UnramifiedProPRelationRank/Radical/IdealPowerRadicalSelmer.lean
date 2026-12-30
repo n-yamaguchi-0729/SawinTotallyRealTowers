@@ -57,9 +57,6 @@ private theorem valuationOfNeZeroMod_mk_eq_one_iff
         (QuotientGroup.mk'
           (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a) = 1 ↔
       (n : ℤ) ∣ (v.valuationOfNeZero a).toAdd := by
-  erw [HeightOneSpectrum.valuationOfNeZeroMod, MonoidHom.comp_apply,
-    QuotientGroup.map_mk' (G := Kˣ)
-      (N := MonoidHom.range (powMonoidHom (n : ℕ)))]
   change
     ((v.valuationOfNeZero a).toAdd : ZMod (n : ℕ)) = 0 ↔ _
   exact ZMod.intCast_zmod_eq_zero_iff_dvd _ _
@@ -68,7 +65,7 @@ private theorem valuationOfNeZeroMod_mk_eq_one_iff
 valuations are divisible by the exponent. -/
 theorem mem_idealNthPowerRadicalKummerSubgroup_iff_valuation
     (n : ℕ+) (a : Kˣ) :
-    a ∈ (idealNthPowerRadicalKummerSubgroup K n).1 ↔
+    a ∈ (idealNthPowerRadicalKummerSubgroup K n).val ↔
       ∀ v : HeightOneSpectrum (𝓞 K),
         (n : ℤ) ∣ (v.valuationOfNeZero a).toAdd := by
   constructor
@@ -121,14 +118,14 @@ abbrev EmptySupportSelmerGroup (n : ℕ+) :=
 /-- A representative in the ideal-power radical defines its empty-support Selmer class. -/
 noncomputable def idealRadicalRepresentativeToEmptySelmer
     (n : ℕ+) :
-    (idealNthPowerRadicalKummerSubgroup K n).1 →*
+    (idealNthPowerRadicalKummerSubgroup K n).val →*
       EmptySupportSelmerGroup K n where
   toFun a := ⟨QuotientGroup.mk'
-      (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a.1, by
+      (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a.val, by
     intro v _
-    exact (valuationOfNeZeroMod_mk_eq_one_iff K n a.1 v).2
+    exact (valuationOfNeZeroMod_mk_eq_one_iff K n a.val v).2
       ((mem_idealNthPowerRadicalKummerSubgroup_iff_valuation
-        K n a.1).1 a.property v)⟩
+        K n a.val).1 a.property v)⟩
   map_one' := by
     apply Subtype.ext
     exact map_one _
@@ -136,7 +133,7 @@ noncomputable def idealRadicalRepresentativeToEmptySelmer
     apply Subtype.ext
     exact map_mul
       (QuotientGroup.mk'
-        (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range) a.1 b.1
+        (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range) a.val b.val
 
 private theorem restrictedNthPowers_le_ker_representativeToEmptySelmer
     (n : ℕ+) :
@@ -166,7 +163,7 @@ noncomputable def idealNthPowerRadicalQuotientToEmptySelmer
 @[simp]
 theorem idealNthPowerRadicalQuotientToEmptySelmer_mk
     (n : ℕ+)
-    (a : (idealNthPowerRadicalKummerSubgroup K n).1) :
+    (a : (idealNthPowerRadicalKummerSubgroup K n).val) :
     idealNthPowerRadicalQuotientToEmptySelmer K n
         (restrictedRadicalQuotientMk n
           (idealNthPowerRadicalKummerSubgroup K n) a) =
@@ -191,13 +188,13 @@ theorem idealNthPowerRadicalQuotientToEmptySelmer_injective
     (idealNthPowerRadicalKummerSubgroup K n)).2
   have hquot :
       QuotientGroup.mk'
-          (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a.1 =
+          (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range a.val =
         QuotientGroup.mk'
-          (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range b.1 :=
+          (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range b.val :=
     congrArg Subtype.val hqr
   obtain ⟨c, hc⟩ := (QuotientGroup.eq_iff_div_mem.mp hquot)
   refine ⟨c, ?_⟩
-  change c ^ (n : ℕ) = a.1 / b.1
+  change c ^ (n : ℕ) = a.val / b.val
   simpa only [powMonoidHom_apply] using hc
 
 theorem idealNthPowerRadicalQuotientToEmptySelmer_surjective
@@ -206,14 +203,14 @@ theorem idealNthPowerRadicalQuotientToEmptySelmer_surjective
       (idealNthPowerRadicalQuotientToEmptySelmer K n) := by
   intro x
   obtain ⟨a, ha⟩ := QuotientGroup.mk'_surjective
-    (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range x.1
+    (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range x.val
   have hval : ∀ v : HeightOneSpectrum (𝓞 K),
       (n : ℤ) ∣ (v.valuationOfNeZero a).toAdd := by
     intro v
     apply (valuationOfNeZeroMod_mk_eq_one_iff K n a v).1
     rw [ha]
     exact x.property v (Set.notMem_empty v)
-  let aRad : (idealNthPowerRadicalKummerSubgroup K n).1 :=
+  let aRad : (idealNthPowerRadicalKummerSubgroup K n).val :=
     ⟨a, (mem_idealNthPowerRadicalKummerSubgroup_iff_valuation K n a).2 hval⟩
   refine ⟨restrictedRadicalQuotientMk n
     (idealNthPowerRadicalKummerSubgroup K n) aRad, ?_⟩

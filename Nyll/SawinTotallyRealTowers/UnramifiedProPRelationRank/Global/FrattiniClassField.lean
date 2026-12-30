@@ -205,7 +205,7 @@ private theorem powerCommutatorFixedField_le_hilbertInMaximal
     (hpOdd : Odd p) :
     powerCommutatorFixedField F p ≤ H F p := by
   intro x hx
-  change x.1 ∈ hilbertElementaryLayerInAlgebraicClosure F p
+  change x.val ∈ hilbertElementaryLayerInAlgebraicClosure F p
   exact liftedPowerCommutatorFixedField_le_hilbert F p hpOdd
     ((IntermediateField.mem_lift x).2 hx)
 

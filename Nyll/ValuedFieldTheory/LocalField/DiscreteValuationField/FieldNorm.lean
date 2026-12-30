@@ -111,8 +111,9 @@ theorem fieldNormSubgroup_inv_mul_mem_iff_exists_mul_norm_eq
 @[simp] theorem fieldNormUnits_algebraMap (u : Kˣ) :
     normUnits K L (Units.map (algebraMap K L).toMonoidHom u) =
       u ^ Module.finrank K L := by
-  ext
-  simp [normUnits, Algebra.norm_algebraMap]
+  apply Units.ext
+  rw [Units.val_pow_eq_pow_val]
+  exact Algebra.norm_algebraMap (S := L) (u : K)
 
 /-- Establishes the identity `normUnits K L (Units.map (algebraMap K L).toMonoidHom u) = u`. -/
 theorem fieldNormUnits_algebraMap_of_finrank_eq_one

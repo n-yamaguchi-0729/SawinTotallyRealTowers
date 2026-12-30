@@ -435,18 +435,17 @@ noncomputable def numberFieldTowerSeparableClosureEquivBaseSubgroup :
   refine
     { toFun := numberFieldTowerSeparableClosureToBaseSubgroup K L
       invFun := fun τ =>
-        { τ.1 with
-          commutes' := fun x => ?_ }
+        AlgEquiv.ofCommutes τ.val.toRingEquiv fun x => ?_
       left_inv := ?_
       right_inv := ?_
       map_mul' := map_mul
         (numberFieldTowerSeparableClosureToBaseSubgroup K L) }
   · have hτ :
         ∀ z ∈ numberFieldTowerBaseField K L,
-          τ.1 z = z := by
+          τ.val z = z := by
       exact
         (IntermediateField.mem_fixingSubgroup_iff
-          (numberFieldTowerBaseField K L) τ.1).1 τ.2
+          (numberFieldTowerBaseField K L) τ.val).1 τ.property
     exact
       hτ
         (numberFieldTowerLowerEmbedding K L x)
@@ -478,7 +477,7 @@ theorem numberFieldTowerSeparableClosureEquivBaseSubgroup_apply_coe
       AlgEquiv.restrictScalars ℚ σ := by
   intro sharedOwner1
   change
-    (numberFieldTowerSeparableClosureToBaseSubgroup K L σ).1 =
+    (numberFieldTowerSeparableClosureToBaseSubgroup K L σ).val =
       AlgEquiv.restrictScalars ℚ σ
   rfl
 

@@ -47,12 +47,12 @@ noncomputable def multiplicativeInducedRepIsoCoind :
       Rep.coind H.subtype (Rep.ofMulDistribMulAction H B) := by
   let e : Additive (InducedModule (B := B) H) ≃+
       Rep.coind H.subtype (Rep.ofMulDistribMulAction H B) :=
-    { toFun := fun f ↦ ⟨fun x ↦ Additive.ofMul (f.toMul.1 x), by
+    { toFun := fun f ↦ ⟨fun x ↦ Additive.ofMul (f.toMul.val x), by
         intro h x
-        exact congrArg Additive.ofMul (f.toMul.2 h x)⟩
-      invFun := fun f ↦ Additive.ofMul ⟨fun x ↦ (f.1 x).toMul, by
+        exact congrArg Additive.ofMul (f.toMul.property h x)⟩
+      invFun := fun f ↦ Additive.ofMul ⟨fun x ↦ (f.val x).toMul, by
         intro h x
-        exact congrArg Additive.toMul (f.2 h x)⟩
+        exact congrArg Additive.toMul (f.property h x)⟩
       left_inv := fun f ↦ by
         apply Additive.toMul.injective
         apply Subtype.ext
@@ -132,7 +132,7 @@ theorem multiplicativeInducedCohomologyIso_hom_eq_map (i : ℕ) :
 
 /-- The additive version of evaluation returns the same original value at one. -/
 theorem multiplicativeInducedEvaluation_apply (x : Additive (InducedModule (B := B) H)) :
-    multiplicativeInducedEvaluation H B x = Additive.ofMul (x.toMul.1 1) := rfl
+    multiplicativeInducedEvaluation H B x = Additive.ofMul (x.toMul.val 1) := rfl
 
 /-- The existing independent-universe Shapiro map recovers the original selected induced map. -/
 theorem multiplicativeInducedIntegralCohomologyIso_cohomologyIsoOriginal (i : ℕ) :

@@ -72,15 +72,13 @@ theorem exists_roots_principalUnit_uniformizer_zpow_of_completeDVF
           (Units.mk0 (π : K) hπ.ne_zero) ^ n := by
   let V : MultiplicativeIntegerValuation Kˣ :=
     (multiplicativeIntegerValuationOfUniformizer F) hπ
-  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F)
-        hπ
+  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup :=
+    multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F hπ
   have hπV :
-      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_isUniformizer F) hπ
-  simpa [V] using
+      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) :=
+    multiplicativeIntegerValuationOfUniformizer_isUniformizer F hπ
+  simpa only [Subtype.exists, mem_iff, pow_one, IsLocalRing.mem_maximalIdeal,
+    mem_nonunits_iff, exists_prop, mem_rootsOfUnity] using
     exists_roots_principalUnit_uniformizer_zpow_of_zeroSubgroup_eq_unitGroup
       (F := F) V hzero hπV x
 
@@ -110,15 +108,12 @@ theorem roots_principalUnit_uniformizer_zpow_eq_iff_of_completeDVF
       ζ = η ∧ p = q ∧ m = n := by
   let V : MultiplicativeIntegerValuation Kˣ :=
     (multiplicativeIntegerValuationOfUniformizer F) hπ
-  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F)
-        hπ
+  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup :=
+    multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F hπ
   have hπV :
-      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_isUniformizer F) hπ
-  simpa [V] using
+      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) :=
+    multiplicativeIntegerValuationOfUniformizer_isUniformizer F hπ
+  exact
     roots_principalUnit_uniformizer_zpow_eq_iff_of_zeroSubgroup_eq_unitGroup
       (F := F) V hzero hπV ζ η p q m n
 
@@ -136,14 +131,11 @@ noncomputable def fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
     fieldUnitDecompositionFactors F ≃* Kˣ := by
   let V : MultiplicativeIntegerValuation Kˣ :=
     (multiplicativeIntegerValuationOfUniformizer F) hπ
-  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F)
-        hπ
+  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup :=
+    multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F hπ
   have hπV :
-      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_isUniformizer F) hπ
+      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) :=
+    multiplicativeIntegerValuationOfUniformizer_isUniformizer F hπ
   exact
     fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_zeroSubgroup_eq_unitGroup
       (F := F) V hzero hπV
@@ -174,14 +166,11 @@ theorem fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply
         (Units.mk0 (π : K) hπ.ne_zero) ^ Multiplicative.toAdd z.2 := by
   let V : MultiplicativeIntegerValuation Kˣ :=
     (multiplicativeIntegerValuationOfUniformizer F) hπ
-  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F)
-        hπ
+  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup :=
+    multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F hπ
   have hπV :
-      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_isUniformizer F) hπ
+      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) :=
+    multiplicativeIntegerValuationOfUniformizer_isUniformizer F hπ
   have happ :=
     fieldUnitsEquivRootsPrincipalUnitsUniformizer_apply
       F V
@@ -189,8 +178,9 @@ theorem fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply
         mem_zeroSubgroup_iff_exists_valuationSubringUnitFieldUnitHom_eq
           (F := F) V hzero y)
       hπV z
-  simp [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF,
-    fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_zeroSubgroup_eq_unitGroup]
+  simp only [fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF,
+    fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_zeroSubgroup_eq_unitGroup,
+    fieldUnitsEquivRootsPrincipalUnitsUniformizer_apply]
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   multiplicativeIntegerValuationOfUniformizer
@@ -220,14 +210,11 @@ theorem multiplicativeIntegerValuationOfUniformizer_fieldUnitsEquivRootsPrincipa
     exact
       mem_zeroSubgroup_iff_exists_valuationSubringUnitFieldUnitHom_eq
         (F := F) V
-        (by
-          simpa [V] using
-            (multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F) hπ)
+        (multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F hπ)
         y
   have hπV :
-      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_isUniformizer F) hπ
+      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) :=
+    multiplicativeIntegerValuationOfUniformizer_isUniformizer F hπ
   have hunit :
       valuationSubringUnitFieldUnitHom F
             (z.1.1 : F.valuationSubringˣ) *
@@ -278,7 +265,7 @@ theorem uniformizerValueExponent_fieldUnitsEquivRootsPrincipalUnitsUniformizer_s
       F hπ
       ((fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
         F hπ).symm x)
-  simpa using h.symm
+  simpa only [MulEquiv.apply_symm_apply] using h.symm
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   uniformizerValueExponent
@@ -301,7 +288,7 @@ theorem fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_snd
   have h :
       Multiplicative.toAdd ((E.symm x).2) =
         (uniformizerValueExponent F) hπ x := by
-    simp [E]
+    simp only [uniformizerValueExponent_fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm, E]
   calc
     (E.symm x).2 = Multiplicative.ofAdd (Multiplicative.toAdd ((E.symm x).2)) := rfl
     _ = Multiplicative.ofAdd ((uniformizerValueExponent F) hπ x) := by
@@ -337,7 +324,7 @@ theorem fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_factors_mul_uniformiz
   have hexp :
       Multiplicative.toAdd ((E.symm x).2) =
         (uniformizerValueExponent F) hπ x := by
-    simp [E]
+    simp only [fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_snd, toAdd_ofAdd, E]
   calc
     valuationSubringUnitFieldUnitHom F
           (((E.symm x).1.1 : F.valuationSubringˣ)) *
@@ -387,10 +374,9 @@ theorem fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_unitPart_eq_mul_unifo
           (((fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
             F hπ).symm x).1.2 : F.valuationSubringˣ)
   have hux :
-      u * ϖ ^ (uniformizerValueExponent F) hπ x = x := by
-    simpa [u, ϖ] using
-      fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_factors_mul_uniformizer_zpow
-        F hπ x
+      u * ϖ ^ (uniformizerValueExponent F) hπ x = x :=
+    fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_factors_mul_uniformizer_zpow
+      F hπ x
   calc
     u = u * 1 := (mul_one u).symm
     _ = u * (ϖ ^ (uniformizerValueExponent F) hπ x *
@@ -419,20 +405,20 @@ theorem fieldUnitsEquivRootsPrincipalUnitsUniformizer_unitPart_mem_unitGroup
   let V : MultiplicativeIntegerValuation Kˣ :=
     (multiplicativeIntegerValuationOfUniformizer F) hπ
   have hzero :
-      V.zeroSubgroup = F.valuation.valuationSubring.unitGroup := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F) hπ
+      V.zeroSubgroup = F.valuation.valuationSubring.unitGroup :=
+    multiplicativeIntegerValuationOfUniformizer_zeroSubgroup_eq_unitGroup F hπ
   have hπV :
-      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) := by
-    simpa [V] using
-      (multiplicativeIntegerValuationOfUniformizer_isUniformizer F) hπ
+      V.IsUniformizer (Units.mk0 (π : K) hπ.ne_zero) :=
+    multiplicativeIntegerValuationOfUniformizer_isUniformizer F hπ
   have hmem :
       x * (Units.mk0 (π : K) hπ.ne_zero) ^
           (-((uniformizerValueExponent F) hπ x)) ∈
         V.zeroSubgroup := by
     rw [V.mem_zeroSubgroup_iff, V.val_mul, V.val_uniformizer_zpow hπV]
-    simp [V]
-  simpa [hzero] using hmem
+    simp only [multiplicativeIntegerValuationOfUniformizer_val, add_neg_cancel, V]
+  simpa only [zpow_neg, ValuationSubring.mem_unitGroup_iff, Units.val_mul,
+    Units.val_inv_eq_inv_val, Units.val_zpow_eq_zpow_val, Units.val_mk0, map_mul,
+    map_inv₀, map_zpow₀, hzero] using hmem
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   uniformizerValueExponent
@@ -465,8 +451,7 @@ theorem valuationSubringUnitFieldUnitHom_fieldUnitUniformizerUnitPart
         (fieldUnitUniformizerUnitPart F hπ x) =
       x * (Units.mk0 (π : K) hπ.ne_zero) ^
         (-((uniformizerValueExponent F) hπ x)) := by
-  apply Units.ext
-  simp [valuationSubringUnitFieldUnitHom, fieldUnitUniformizerUnitPart]
+  exact Units.ext rfl
 
 /--
 Establishes the identity `(((fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF F
@@ -504,8 +489,8 @@ theorem fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_fst_eq_unitPart
         (fieldUnitUniformizerUnitPart F hπ x) := by
   apply (valuationSubringUnitsEquivRootsTimesPrincipalUnits
     F).injective
-  simpa [valuationSubringUnitsEquivRootsTimesPrincipalUnits_apply]
-    using
+  simpa only [valuationSubringUnitsEquivRootsTimesPrincipalUnits_apply,
+    MulEquiv.apply_symm_apply] using
       fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_unitSubringUnit_eq
         F hπ x
 
@@ -535,7 +520,7 @@ theorem uniformizerValueExponent_eq_of_mrangeRestrict_eq
       rw [(uniformizerValueUnit_zpow_uniformizerValueExponent_eq_fieldUnitValueUnit F)]
     _ = (_root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF.fieldUnitValueUnit F) x := by
       ext
-      simpa [CompleteDVF.fieldUnitValueUnit] using hval
+      simpa only [fieldUnitValueUnit, Units.val_mk0] using hval
     _ = (uniformizerValueUnit F) hπ ^ (uniformizerValueExponent F) hπ x := by
       rw [(uniformizerValueUnit_zpow_uniformizerValueExponent_eq_fieldUnitValueUnit F)]
 
@@ -571,14 +556,14 @@ theorem eventually_uniformizerValueExponent_eq_mrangeRestrict
         ne_of_gt
           ((_root_.Valuation.restrict_pos_iff
             (Valued.v : _root_.Valuation K Γ) (x : K)).2
-              (zero_lt_iff.mpr hxne))
+              (pos_iff_ne_zero.mpr hxne))
       simpa only [_root_.Valuation.restrict_inj] using
         (Valued.isOpen_sphere K hxrestrictne).mem_nhds (by rfl)
   have hlocUnits :
       { y : Kˣ |
           (Valued.v : _root_.Valuation K Γ) (y : K) =
             (Valued.v : _root_.Valuation K Γ) (x : K) } ∈ 𝓝 x := by
-    simpa [Set.preimage] using Units.continuous_val.continuousAt hlocK
+    exact Units.continuous_val.continuousAt hlocK
   exact Filter.mem_of_superset hlocUnits fun y hy =>
     uniformizerValueExponent_eq_of_mrangeRestrict_eq
       F hπ (by
@@ -693,7 +678,7 @@ theorem continuous_fieldUnitUniformizerUnitPart_mrangeRestrict
               F hπ x)
     exact Continuous.subtype_mk hcoerced fun x =>
       (fieldUnitUniformizerUnitPart F hπ x :
-        F.valuationSubring).2
+        F.valuationSubring).property
   · have hfieldInvK :
         Continuous (fun x : Kˣ =>
           (((x * ϖ ^ (-((uniformizerValueExponent F) hπ x)) : Kˣ)⁻¹ :
@@ -719,7 +704,7 @@ theorem continuous_fieldUnitUniformizerUnitPart_mrangeRestrict
               F hπ x)
     exact Continuous.subtype_mk hcoercedInv fun x =>
       (((fieldUnitUniformizerUnitPart F hπ x)⁻¹ :
-          F.valuationSubringˣ) : F.valuationSubring).2
+          F.valuationSubringˣ) : F.valuationSubring).property
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   higherPrincipalUnitGroup
@@ -742,13 +727,14 @@ theorem isOpen_higherPrincipalUnitGroup_one_mrangeRestrict
       F.valuation (((u : F.valuationSubring) - 1 : F.valuationSubring) : K) < 1 := by
     have hu_mem :
         ((u : F.valuationSubring) - 1 : F.valuationSubring) ∈ F.maximalIdeal := by
-      simpa [mem_iff] using hu
-    simpa using
+      simpa only [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, SetLike.mem_coe,
+        mem_iff, pow_one] using hu
+    simpa only [AddSubgroupClass.coe_sub, OneMemClass.coe_one, gt_iff_lt] using
       (_root_.Valuation.mem_maximalIdeal_iff K F.valuation).1 hu_mem
   have htoK :
       Continuous (fun y : F.valuationSubringˣ =>
         ((y : F.valuationSubring) : K)) :=
-    continuous_subtype_val.comp Units.continuous_val
+    continuous_subtypeVal.comp Units.continuous_val
   have hballK :
       { y : K |
           (Valued.v : _root_.Valuation K Γ)
@@ -773,7 +759,7 @@ theorem isOpen_higherPrincipalUnitGroup_one_mrangeRestrict
             (((y : F.valuationSubring) : K) -
               ((u : F.valuationSubring) : K)) < (1 : Γ) } ∈
         𝓝 u := by
-    simpa [Set.preimage] using htoK.continuousAt hballK
+    exact htoK.continuousAt hballK
   exact Filter.mem_of_superset hballUnits fun y hy => by
     have hy_lt :
         F.valuation
@@ -796,7 +782,8 @@ theorem isOpen_higherPrincipalUnitGroup_one_mrangeRestrict
     have hy_mem :
         ((y : F.valuationSubring) - 1 : F.valuationSubring) ∈ F.maximalIdeal :=
       (_root_.Valuation.mem_maximalIdeal_iff K F.valuation).2 hyu_lt
-    simpa [mem_iff] using hy_mem
+    simpa only [SetLike.mem_coe, mem_iff, pow_one, IsLocalRing.mem_maximalIdeal,
+      mem_nonunits_iff] using hy_mem
 
 /-- The residue-unit map is locally constant on valuation-ring units. -/
 theorem eventually_residueUnitHom_eq_mrangeRestrict
@@ -814,7 +801,7 @@ theorem eventually_residueUnitHom_eq_mrangeRestrict
   have htoK :
       Continuous (fun y : F.valuationSubringˣ =>
         ((y : F.valuationSubring) : K)) :=
-    continuous_subtype_val.comp Units.continuous_val
+    continuous_subtypeVal.comp Units.continuous_val
   have hballK :
       { y : K |
           (Valued.v : _root_.Valuation K Γ)
@@ -823,14 +810,14 @@ theorem eventually_residueUnitHom_eq_mrangeRestrict
     rw [Valued.mem_nhds]
     refine ⟨1, ?_⟩
     intro y hy
-    simpa using hy
+    simpa only [Set.mem_ofPred_eq, Units.val_one, Valuation.restrict_lt_one_iff] using hy
   have hballUnits :
       { y : F.valuationSubringˣ |
           (Valued.v : _root_.Valuation K Γ)
             (((y : F.valuationSubring) : K) -
               ((u : F.valuationSubring) : K)) < (1 : Γ) } ∈
         𝓝 u := by
-    simpa [Set.preimage] using htoK.continuousAt hballK
+    exact htoK.continuousAt hballK
   exact Filter.mem_of_superset hballUnits fun y hy => by
     have hy_lt :
         F.valuation
@@ -841,7 +828,7 @@ theorem eventually_residueUnitHom_eq_mrangeRestrict
         ((y : F.valuationSubring) - (u : F.valuationSubring) :
           F.valuationSubring) ∈ F.maximalIdeal :=
       (_root_.Valuation.mem_maximalIdeal_iff K F.valuation).2 (by
-        simpa using hy_lt)
+        simpa only [AddSubgroupClass.coe_sub] using hy_lt)
     have hres :
         F.residueMap (y : F.valuationSubring) =
           F.residueMap (u : F.valuationSubring) :=
@@ -885,9 +872,7 @@ theorem valuationSubringUnitsEquivRootsTimesPrincipalUnits_symm_fst_eq_residue
     residueUnitHom F
         (((E.symm u).1 : F.valuationSubringˣ)) =
       residueUnitHom F u
-  simpa [
-    valuationSubringUnitsEquivRootsTimesPrincipalUnits_apply,
-    map_mul, hp] using hres
+  simpa only [map_mul, hp, mul_one] using hres
 
 /--
 Establishes the identity `(((valuationSubringUnitsEquivRootsTimesPrincipalUnits F).symm u).2 :
@@ -983,7 +968,7 @@ theorem continuous_valuationSubringUnitFieldUnitHom_mrangeRestrict
       valuationSubringUnitFieldUnitHom F u) := by
   intro sharedOwner1
   have hsub : Continuous (fun x : F.valuationSubring => (x : K)) :=
-    continuous_subtype_val
+    continuous_subtypeVal
   rw [Units.continuous_iff]
   constructor
   · convert hsub.comp Units.continuous_val using 1
@@ -1024,7 +1009,7 @@ theorem continuous_valuationSubringUnitsEquivRootsTimesPrincipalUnits_symm_snd_c
   have hrootUnit :
       Continuous (fun u : F.valuationSubringˣ =>
         (((E.symm u).1 : F.valuationSubringˣ))) :=
-    continuous_subtype_val.comp hroot
+    continuous_subtypeVal.comp hroot
   have hrootField : Continuous rootToField :=
     (continuous_valuationSubringUnitFieldUnitHom_mrangeRestrict
       F).comp hrootUnit
@@ -1055,9 +1040,9 @@ theorem continuous_valuationSubringUnitsEquivRootsTimesPrincipalUnits_symm_snd_c
           (fun a : F.valuationSubringˣ =>
             ((valuationSubringUnitFieldUnitHom F a : Kˣ) : K))
           hsnd
-      simpa [rootToField, unitToField, map_mul] using hfield
+      exact hfield
     exact Continuous.subtype_mk hcoerced fun u =>
-      (((E.symm u).2 : F.valuationSubringˣ) : F.valuationSubring).2
+      (((E.symm u).2 : F.valuationSubringˣ) : F.valuationSubring).property
   · have hpartInvK :
         Continuous (fun u : F.valuationSubringˣ =>
           ((((rootToField u)⁻¹ * unitToField u : Kˣ)⁻¹ : Kˣ) : K)) :=
@@ -1085,10 +1070,10 @@ theorem continuous_valuationSubringUnitsEquivRootsTimesPrincipalUnits_symm_snd_c
         (((valuationSubringUnitFieldUnitHom F
           (((E.symm u).2 : F.valuationSubringˣ)))⁻¹ : Kˣ) : K) =
           ((((rootToField u)⁻¹ * unitToField u : Kˣ)⁻¹ : Kˣ) : K)
-      simpa [E, rootToField, unitToField, map_mul] using hfieldInv
+      exact hfieldInv
     exact Continuous.subtype_mk hcoercedInv fun u =>
       ((((E.symm u).2 : F.valuationSubringˣ)⁻¹ :
-        F.valuationSubringˣ) : F.valuationSubring).2
+        F.valuationSubringˣ) : F.valuationSubring).property
 
 /-- The principal-unit factor of the inverse unit decomposition is continuous. -/
 theorem continuous_valuationSubringUnitsEquivRootsTimesPrincipalUnits_symm_snd_mrangeRestrict
@@ -1155,7 +1140,7 @@ theorem continuous_rootsPrincipalUnitUniformizerMulHom_mrangeRestrict
     exact
       (continuous_valuationSubringUnitFieldUnitHom_mrangeRestrict
         F).comp
-        (continuous_subtype_val.comp (continuous_fst.comp continuous_fst))
+        (continuous_subtypeVal.comp (continuous_fst.comp continuous_fst))
   have hp :
       Continuous fun z : fieldUnitDecompositionFactors F =>
         valuationSubringUnitFieldUnitHom F
@@ -1163,7 +1148,7 @@ theorem continuous_rootsPrincipalUnitUniformizerMulHom_mrangeRestrict
     exact
       (continuous_valuationSubringUnitFieldUnitHom_mrangeRestrict
         F).comp
-        (continuous_subtype_val.comp (continuous_snd.comp continuous_fst))
+        (continuous_subtypeVal.comp (continuous_snd.comp continuous_fst))
   have hn :
       Continuous fun z : fieldUnitDecompositionFactors F =>
         (Units.mk0 (π : K) hπ.ne_zero : Kˣ) ^ Multiplicative.toAdd z.2 := by
@@ -1214,26 +1199,10 @@ theorem continuous_fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_mrangeRest
         F hπ)
   have hfst :
       Continuous (fun x : Kˣ => (E.symm x).1) := by
-    rw [continuous_iff_continuousAt]
-    intro x
-    rw [ContinuousAt]
-    have hpoint (y : Kˣ) :
-        (E.symm y).1 =
-          (valuationSubringUnitsEquivRootsTimesPrincipalUnits F).symm
-            (fieldUnitUniformizerUnitPart F hπ y) := by
-      dsimp only [E]
-      exact
-        fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_fst_eq_unitPart
-          F hπ y
-    rw [hpoint x]
-    exact Filter.Tendsto.congr'
-      (Filter.Eventually.of_forall fun y => (hpoint y).symm)
-      (hfstComp.tendsto x)
-  have hsnd :
-      Continuous (fun x : Kˣ => (E.symm x).2) := by
-    simpa [E] using
-      continuous_fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_snd_mrangeRestrict
-        F hπ
+    exact hfstComp.congr fun y =>
+      (fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_fst_eq_unitPart F hπ y).symm
+  have hsnd : Continuous (fun x : Kˣ => (E.symm x).2) :=
+    continuous_fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm_snd_mrangeRestrict F hπ
   exact hfst.prodMk hsnd
 
 /-- The uniformizer–residue–principal-unit decomposition, topological group-isomorphism form for
@@ -1287,15 +1256,14 @@ theorem exists_roots_principalUnit_uniformizer_zpow_of_withZeroValuation
   have : Finite F.residueField := by
     change Finite (IsLocalRing.ResidueField v.valuationSubring)
     infer_instance
-  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup := by
-    simpa [F, V] using
-      MultiplicativeIntegerValuation.ofWithZeroValuation_zeroSubgroup_eq_unitGroup
-        (K := K) v
-  have hϖV : V.IsUniformizer ϖ := by
-    simpa [V] using
-      MultiplicativeIntegerValuation.ofWithZeroValuation_isUniformizer_of_valuation_eq_exp_neg
-        (K := K) v ϖ hϖ
-  simpa [F, V] using
+  have hzero : V.zeroSubgroup = F.valuation.valuationSubring.unitGroup :=
+    MultiplicativeIntegerValuation.ofWithZeroValuation_zeroSubgroup_eq_unitGroup
+      (K := K) v
+  have hϖV : V.IsUniformizer ϖ :=
+    MultiplicativeIntegerValuation.ofWithZeroValuation_isUniformizer_of_valuation_eq_exp_neg
+      (K := K) v ϖ hϖ
+  simpa only [Subtype.exists, mem_iff, pow_one, IsLocalRing.mem_maximalIdeal,
+    mem_nonunits_iff, exists_prop, mem_rootsOfUnity] using
     exists_roots_principalUnit_uniformizer_zpow_of_zeroSubgroup_eq_unitGroup
       (F := F) V hzero hϖV x
 
@@ -1341,16 +1309,15 @@ theorem roots_principalUnit_uniformizer_zpow_eq_iff_of_withZeroValuation
       mem_zeroSubgroup_iff_exists_valuationSubringUnitFieldUnitHom_eq
         (F := F) V
         (by
-          simpa [F, V] using
+          exact
             MultiplicativeIntegerValuation.ofWithZeroValuation_zeroSubgroup_eq_unitGroup
               (K := K) v)
         y
-  have hϖV : V.IsUniformizer ϖ := by
-    simpa [V] using
-      MultiplicativeIntegerValuation.ofWithZeroValuation_isUniformizer_of_valuation_eq_exp_neg
-        (K := K) v ϖ hϖ
+  have hϖV : V.IsUniformizer ϖ :=
+    MultiplicativeIntegerValuation.ofWithZeroValuation_isUniformizer_of_valuation_eq_exp_neg
+      (K := K) v ϖ hϖ
   intro ζ η p q m n
-  simpa [F, V] using
+  exact
     higherPrincipalUnitGroup.roots_principalUnit_uniformizer_zpow_eq_iff
       F V hzero hϖV ζ η p q m n
 

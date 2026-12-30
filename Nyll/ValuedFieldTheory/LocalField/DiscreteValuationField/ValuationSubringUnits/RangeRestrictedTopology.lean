@@ -102,7 +102,7 @@ theorem mrangeRestrict_exists_uniformizer_pow_lt_unit
   have : MulArchimedean Γˣ :=
     WithZeroValuation.isCyclic_mulArchimedean Γˣ
   have hdelta_inv : (1 : Γˣ) < delta⁻¹ :=
-    one_lt_inv'.2 hdelta_lt_one
+    one_lt_inv.2 hdelta_lt_one
   obtain ⟨N, hN⟩ := exists_lt_pow hdelta_inv gamma⁻¹
   refine ⟨N, ?_⟩
   have hpow_lt : delta ^ N < gamma := by
@@ -164,7 +164,7 @@ theorem mem_subfield_of_mrangeRestrict_isClosed_of_forall_valuationSubring_smodE
         ((open ValuationTheory.DiscreteValuationField.Valuation in
           mem_maximalIdeal_pow_iff_valuation_le_uniformizer_pow
             (val := F.valuation) hπ N (x := zInt - b))).1 hdiff_mem
-    refine ⟨(z : K), ?_, z.2⟩
+    refine ⟨(z : K), ?_, z.property⟩
     apply hgamma
     have hdiff_le' :
         (LocalFieldTheory.DiscreteValuationField.CompleteDVF.mrangeRestrict F) ((z : K) - (b : K)) ≤

@@ -32,18 +32,18 @@ noncomputable section
 namespace GlobalClassFieldTheory
 namespace Reciprocity
 
-local instance (q : Nat.Primes) : Fact q.1.Prime :=
-  ⟨q.2⟩
+private local instance (q : Nat.Primes) : Fact q.val.Prime :=
+  ⟨q.property⟩
 
 /-- The height-one prime of `𝓞 ℚ` indexed by `q` lies over the principal
 prime ideal `(q)` of `ℤ`. -/
 theorem rationalPrime_liesOver_integerSpan
     (q : Nat.Primes) :
     (RayClass.rationalPrime q).asIdeal.LiesOver
-      (Ideal.span {(q.1 : ℤ)}) := by
+      (Ideal.span {(q.val : ℤ)}) := by
   constructor
   change
-    Ideal.span {(q.1 : ℤ)} =
+    Ideal.span {(q.val : ℤ)} =
       (RayClass.rationalPrime q).asIdeal.comap
         (algebraMap ℤ (𝓞 ℚ))
   rw [← RayClass.natGenerator_rationalPrime q,
@@ -59,7 +59,7 @@ theorem rationalPrime_liesOver_integerSpan
 cyclotomic level is algebraically unramified away from the level. -/
 theorem rationalCyclotomicLevel_isUnramifiedAt_chosenFinitePlaceCentre
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     Algebra.IsUnramifiedAt (𝓞 ℚ)
       (finitePlaceExtensionCentre
         (K := ℚ)
@@ -82,17 +82,17 @@ theorem rationalCyclotomicLevel_isUnramifiedAt_chosenFinitePlaceCentre
       (K := ℚ) (L := L) v
       (chosenFinitePlaceExtension (L := L) v)
   let hvq :
-      v.asIdeal.LiesOver (Ideal.span {(q.1 : ℤ)}) := by
+      v.asIdeal.LiesOver (Ideal.span {(q.val : ℤ)}) := by
     dsimp only [v]
     exact rationalPrime_liesOver_integerSpan q
   let hWq :
-      W.asIdeal.LiesOver (Ideal.span {(q.1 : ℤ)}) :=
+      W.asIdeal.LiesOver (Ideal.span {(q.val : ℤ)}) :=
     Ideal.LiesOver.trans W.asIdeal v.asIdeal
-      (Ideal.span {(q.1 : ℤ)})
+      (Ideal.span {(q.val : ℤ)})
   have hAbsolute :
       W.asIdeal.ramificationIdx ℤ = 1 :=
     IsCyclotomicExtension.Rat.ramificationIdx_eq_of_not_dvd
-      q.1 L W.asIdeal hq
+      q.val L W.asIdeal hq
   have hTower :
       W.asIdeal.ramificationIdx ℤ =
         v.asIdeal.ramificationIdx ℤ *
@@ -109,7 +109,7 @@ theorem rationalCyclotomicLevel_isUnramifiedAt_chosenFinitePlaceCentre
 place whose underlying rational prime does not divide the level. -/
 theorem rationalCyclotomicLevel_chosenFinitePlaceIsUnramified
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) :
+    (hq : ¬ q.val ∣ (m : ℕ)) :
     ChosenFinitePlaceIsUnramified
       (K := ℚ)
       (L := KummerTheory.rationalCyclotomicLevel m)

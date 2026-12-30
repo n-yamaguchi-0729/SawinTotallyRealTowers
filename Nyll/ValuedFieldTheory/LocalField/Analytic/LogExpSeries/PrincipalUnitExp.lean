@@ -69,7 +69,7 @@ noncomputable def principalUnitExpSeriesOfWithZeroValuation
       rw [CompleteDVF.mem_maximalIdeal_iff]
       change v (expSeriesFieldOfWithZeroValuation v x hnK - 1) < 1
       exact hlt
-    simpa [pow_one] using ha0
+    simpa only [pow_one, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] using ha0
   exact
     CompleteDVF.higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup
       F (n := 1) le_rfl a ha
@@ -106,7 +106,7 @@ noncomputable def principalUnitExpSeriesOfMaximalIdealPowOfWithZeroValuationScal
     have hge :
         (n : ℤ) ≤
           (ofWithZeroValuation v).val (Units.mk0 x hx) := by
-      simpa [F, x] using
+      simpa only [F, x, ofWithZeroValuation_val, Units.val_mk0] using
         ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
           (v := v) (π := π) hπ hπval n
           (a := (a : F.valuationSubring)) a.property hx
@@ -115,7 +115,7 @@ noncomputable def principalUnitExpSeriesOfMaximalIdealPowOfWithZeroValuationScal
       v (expSeriesFieldOfWithZeroValuation v x hnK - 1) ≤
         (1 : WithZero (Multiplicative ℤ)) := by
     by_cases hx : x = 0
-    · simp [x, hx]
+    · simp only [hx, expSeriesField_zero_ofWithZeroValuation, sub_self, map_zero, zero_le, x]
     · have hv :
           v (expSeriesFieldOfWithZeroValuation v x hnK - 1) = v x :=
         valuation_expSeriesField_sub_one_eq_self_ofWithZeroValuation_scaled_of_threshold
@@ -128,7 +128,7 @@ noncomputable def principalUnitExpSeriesOfMaximalIdealPowOfWithZeroValuationScal
         have hxBound := (CompleteDVF.mem_valuationSubring_iff F x).1 hxMem
         change v x ≤ 1 at hxBound
         exact hxBound
-      simpa [hv] using hxInt
+      simpa only [hv, ge_iff_le] using hxInt
   let b : F.valuationSubring :=
     ⟨expSeriesFieldOfWithZeroValuation v x hnK - 1,
       (CompleteDVF.mem_valuationSubring_iff F
@@ -143,25 +143,24 @@ noncomputable def principalUnitExpSeriesOfMaximalIdealPowOfWithZeroValuationScal
     intro hbne
     by_cases hx : x = 0
     · have hbzero : (b : K) = 0 := by
-        simp [b, x, hx]
+        simp only [hx, expSeriesField_zero_ofWithZeroValuation, sub_self, x, b]
       exact False.elim (hbne hbzero)
     · have hv :
-          v (b : K) = v x := by
-        simpa [b] using
-          valuation_expSeriesField_sub_one_eq_self_ofWithZeroValuation_scaled_of_threshold
-            (v := v) (p := p) e (x := x) hx hnK hnval
-            (hxthreshold hx) hcomplete
+          v (b : K) = v x :=
+        valuation_expSeriesField_sub_one_eq_self_ofWithZeroValuation_scaled_of_threshold
+          (v := v) (p := p) e (x := x) hx hnK hnval
+          (hxthreshold hx) hcomplete
       have hge :
           (n : ℤ) ≤
             (ofWithZeroValuation v).val (Units.mk0 x hx) := by
-        simpa [F, x] using
+        simpa only [F, x, ofWithZeroValuation_val, Units.val_mk0] using
           ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
             (v := v) (π := π) hπ hπval n
             (a := (a : F.valuationSubring)) a.property hx
       have hvaleq :
           (ofWithZeroValuation v).val (Units.mk0 (b : K) hbne) =
             (ofWithZeroValuation v).val (Units.mk0 x hx) := by
-        simp [ofWithZeroValuation_val, hv]
+        simp only [ofWithZeroValuation_val, Units.val_mk0, hv]
       rw [hvaleq]
       exact hge
   exact
@@ -198,7 +197,10 @@ field exponential series.
         F.valuationSubringˣ) : F.valuationSubring) : K) =
       expSeriesFieldOfWithZeroValuation v
         (((a : F.valuationSubring) : K)) hnK := by
-  simp [principalUnitExpSeriesOfMaximalIdealPowOfWithZeroValuationScaled]
+  simp only [principalUnitExpSeriesOfMaximalIdealPowOfWithZeroValuationScaled,
+    CompleteDVF.higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup_val,
+    CompleteDVF.higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val, AddMemClass.coe_add,
+    OneMemClass.coe_one, add_sub_cancel]
 
 /-- Scaled principal-unit exponential additivity on the sharp convergence threshold:
 `Exp(a+b)=Exp(a)Exp(b)` for `a,b ∈ m^n`. -/
@@ -243,7 +245,7 @@ theorem principalUnitExpSeries_maximalIdealPow_add_eq_mul_ofWithZeroValuationSca
     have hge :
         (n : ℤ) ≤
           (ofWithZeroValuation v).val (Units.mk0 x hx) := by
-      simpa [F, x] using
+      simpa only [F, x, ofWithZeroValuation_val, Units.val_mk0] using
         ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
           (v := v) (π := π) hπ hπval n
           (a := (a : F.valuationSubring)) a.property hx
@@ -255,7 +257,7 @@ theorem principalUnitExpSeries_maximalIdealPow_add_eq_mul_ofWithZeroValuationSca
     have hge :
         (n : ℤ) ≤
           (ofWithZeroValuation v).val (Units.mk0 y hy) := by
-      simpa [F, y] using
+      simpa only [F, y, ofWithZeroValuation_val, Units.val_mk0] using
         ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
           (v := v) (π := π) hπ hπval n
           (a := (b : F.valuationSubring)) b.property hy
@@ -270,7 +272,9 @@ theorem principalUnitExpSeries_maximalIdealPow_add_eq_mul_ofWithZeroValuationSca
   apply Subtype.ext
   apply Units.ext
   apply Subtype.ext
-  simpa [F, x, y] using hfield
+  simpa only [F, x, y, principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled,
+    Submodule.coe_add, AddMemClass.coe_add, Subgroup.coe_mul, Units.val_mul, MulMemClass.coe_mul]
+    using hfield
 
 /-- The additive parameter `x = u - 1` attached to a first principal unit. -/
 noncomputable def principalUnitSubOneOfWithZeroValuation
@@ -301,8 +305,10 @@ expSeriesFieldOfWithZeroValuation v x hnK - 1`.
       (principalUnitExpSeriesOfWithZeroValuation
         (v := v) (p := p) x hnK hnval hvx hcomplete) =
       expSeriesFieldOfWithZeroValuation v x hnK - 1 := by
-  simp [principalUnitSubOneOfWithZeroValuation,
-    principalUnitExpSeriesOfWithZeroValuation]
+  simp only [principalUnitSubOneOfWithZeroValuation, principalUnitExpSeriesOfWithZeroValuation,
+    CompleteDVF.higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup_val,
+    CompleteDVF.higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val, AddMemClass.coe_add,
+    OneMemClass.coe_one, add_sub_cancel]
 
 /-- The additive parameter of the principal-unit exponential has the same
 valuation as its input. -/
@@ -437,7 +443,10 @@ series.
           (CompleteDVF.higherPrincipalUnitGroup F) 1) : F.valuationSubringˣ) :
           F.valuationSubring) : K) =
       expSeriesFieldOfWithZeroValuation v x hnK := by
-  simp [principalUnitExpSeriesOfWithZeroValuation]
+  simp only [principalUnitExpSeriesOfWithZeroValuation,
+    CompleteDVF.higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup_val,
+    CompleteDVF.higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val, AddMemClass.coe_add,
+    OneMemClass.coe_one, add_sub_cancel]
 
 /-- The principal-unit exponential has valuation one after forgetting back to
 the field. -/
@@ -519,7 +528,8 @@ theorem principalUnitExpSeries_eq_one_iff_ofWithZeroValuation
         principalUnitSubOneOfWithZeroValuation v
           (principalUnitExpSeriesOfWithZeroValuation
             (v := v) (p := p) x hnK hnval hvx hcomplete) = 0 := by
-      simp [h, principalUnitSubOneOfWithZeroValuation]
+      simp only [principalUnitSubOneOfWithZeroValuation, h, OneMemClass.coe_one, Units.val_one,
+        sub_self]
     exact hne hzero
   · intro hx
     subst x
@@ -586,7 +596,8 @@ theorem principalUnitExpSeries_add_eq_mul_ofWithZeroValuation
   apply Subtype.ext
   apply Units.ext
   apply Subtype.ext
-  simpa [principalUnitExpSeriesOfWithZeroValuation] using
+  simpa only [principalUnitExpSeries_val_ofWithZeroValuation, Subgroup.coe_mul, Units.val_mul,
+    MulMemClass.coe_mul] using
     expSeriesField_add_eq_mul_ofWithZeroValuation_of_lt_exp_neg_one
       (v := v) (p := p) x y hnK hnval hvx hvy hcomplete
 
@@ -607,15 +618,15 @@ theorem principalUnitExpSeries_neg_mul_self_eq_one_ofWithZeroValuation
       CompleteSpace K) :
     (principalUnitExpSeriesOfWithZeroValuation
         (v := v) (p := p) (-x) hnK hnval
-        (by simpa using hvx) hcomplete) *
+        (by rwa [Valuation.map_neg]) hcomplete) *
       (principalUnitExpSeriesOfWithZeroValuation
         (v := v) (p := p) x hnK hnval hvx hcomplete) =
         (1 : (CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1) := by
   have hmul :=
     principalUnitExpSeries_add_eq_mul_ofWithZeroValuation
-      (v := v) (p := p) (-x) x hnK hnval (by simpa using hvx) hvx
+      (v := v) (p := p) (-x) x hnK hnval (by rwa [Valuation.map_neg]) hvx
       hcomplete
-  simpa [neg_add_cancel] using hmul.symm
+  simpa only [neg_add_cancel, principalUnitExpSeries_zero_ofWithZeroValuation] using hmul.symm
 
 /-- The principal-unit exponential of `-x` is a right inverse to the
 principal-unit exponential of `x`. -/
@@ -636,13 +647,13 @@ theorem principalUnitExpSeries_mul_neg_self_eq_one_ofWithZeroValuation
         (v := v) (p := p) x hnK hnval hvx hcomplete) *
       (principalUnitExpSeriesOfWithZeroValuation
         (v := v) (p := p) (-x) hnK hnval
-        (by simpa using hvx) hcomplete) =
+        (by rwa [Valuation.map_neg]) hcomplete) =
         (1 : (CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1) := by
   have hmul :=
     principalUnitExpSeries_add_eq_mul_ofWithZeroValuation
-      (v := v) (p := p) x (-x) hnK hnval hvx (by simpa using hvx)
+      (v := v) (p := p) x (-x) hnK hnval hvx (by rwa [Valuation.map_neg])
       hcomplete
-  simpa [add_neg_cancel] using hmul.symm
+  simpa only [add_neg_cancel, principalUnitExpSeries_zero_ofWithZeroValuation] using hmul.symm
 
 /-- Principal-unit inverse form of the exponential identity:
 `Exp(-x) = Exp(x)⁻¹`. -/
@@ -661,7 +672,7 @@ theorem principalUnitExpSeries_neg_eq_inv_self_ofWithZeroValuation
       CompleteSpace K) :
     principalUnitExpSeriesOfWithZeroValuation
         (v := v) (p := p) (-x) hnK hnval
-        (by simpa using hvx) hcomplete =
+        (by rwa [Valuation.map_neg]) hcomplete =
       (principalUnitExpSeriesOfWithZeroValuation
         (v := v) (p := p) x hnK hnval hvx hcomplete)⁻¹ := by
   exact
@@ -688,7 +699,7 @@ theorem principalUnitExpSeries_inv_eq_neg_self_ofWithZeroValuation
         (v := v) (p := p) x hnK hnval hvx hcomplete)⁻¹ =
       principalUnitExpSeriesOfWithZeroValuation
         (v := v) (p := p) (-x) hnK hnval
-        (by simpa using hvx) hcomplete := by
+        (by rwa [Valuation.map_neg]) hcomplete := by
   exact
     inv_eq_of_mul_eq_one_right
       (principalUnitExpSeries_mul_neg_self_eq_one_ofWithZeroValuation
@@ -717,7 +728,7 @@ noncomputable def principalUnitExpSeriesHomOfWithZeroValuation
   map_one' := principalUnitExpSeries_zero_ofWithZeroValuation v hnK hnval hcomplete
   map_mul' := by
     intro x y
-    simpa using
+    simpa only [toAdd_mul, AddSubgroup.coe_add] using
       principalUnitExpSeries_add_eq_mul_ofWithZeroValuation
         (v := v) (p := p) (x.toAdd : K) (y.toAdd : K)
         hnK hnval x.toAdd.property y.toAdd.property hcomplete
@@ -775,13 +786,14 @@ theorem principalUnitExpSeriesHom_eq_one_iff_ofWithZeroValuation
           (x := ((x.toAdd : expConvergenceAddSubgroupOfWithZeroValuation v) : K))
           hnK hnval x.toAdd.property hcomplete).1
           (by
-            simpa [principalUnitExpSeriesHomOfWithZeroValuation] using hx)
+            simpa only [principalUnitExpSeriesHomOfWithZeroValuation, MonoidHom.coe_mk,
+              OneHom.coe_mk] using hx)
     have hxSub :
         x.toAdd =
           (0 : expConvergenceAddSubgroupOfWithZeroValuation v) :=
       Subtype.ext hx0
     apply Multiplicative.ext
-    simpa using hxSub
+    simpa only [toAdd_one, toAdd_eq_zero] using hxSub
   · intro hx
     rw [hx, _root_.map_one]
 
@@ -966,7 +978,8 @@ theorem principalUnitSubOne_val_lt_one_ofWithZeroValuation
     (((u : F.valuationSubringˣ) : F.valuationSubring) - 1)).1 hu
   change v ((((u : F.valuationSubringˣ) : F.valuationSubring) - 1 :
     F.valuationSubring) : K) < (1 : WithZero (Multiplicative ℤ)) at hlt
-  simpa [principalUnitSubOneOfWithZeroValuation, F] using hlt
+  simpa only [F, principalUnitSubOneOfWithZeroValuation, gt_iff_lt,
+    AddSubgroupClass.coe_sub, OneMemClass.coe_one] using hlt
 
 /-- The additive parameter `u - 1` of a first principal unit is
 topologically nilpotent in the valued-field topology. -/
@@ -1009,7 +1022,7 @@ Establishes the identity `principalUnitSubOneOfWithZeroValuation v (1 :
     principalUnitSubOneOfWithZeroValuation v
         (1 : (CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1) =
       0 := by
-  simp [principalUnitSubOneOfWithZeroValuation]
+  simp only [principalUnitSubOneOfWithZeroValuation, OneMemClass.coe_one, Units.val_one, sub_self]
 
 /-- For a first principal unit, the additive parameter `u - 1` vanishes
 exactly at the identity. -/
@@ -1025,11 +1038,13 @@ theorem principalUnitSubOne_eq_zero_iff_ofWithZeroValuation
     apply Subtype.ext
     apply Units.ext
     apply Subtype.ext
-    simpa [principalUnitSubOneOfWithZeroValuation, F] using
+    simpa only [F, OneMemClass.coe_one, Units.val_one, OneMemClass.coe_eq_one,
+      Units.val_eq_one] using
       (sub_eq_zero.mp h)
   · intro h
     subst u
-    simp [principalUnitSubOneOfWithZeroValuation]
+    simp only [principalUnitSubOneOfWithZeroValuation, OneMemClass.coe_one, Units.val_one,
+      sub_self]
 
 /-- The additive parameter of a product of first principal units is
 `(u - 1) + (w - 1) + (u - 1)(w - 1)`.  This is the algebraic input for the
@@ -1043,7 +1058,8 @@ theorem principalUnitSubOne_mul_ofWithZeroValuation
         principalUnitSubOneOfWithZeroValuation v w +
           principalUnitSubOneOfWithZeroValuation v u *
             principalUnitSubOneOfWithZeroValuation v w := by
-  simp [principalUnitSubOneOfWithZeroValuation]
+  simp only [principalUnitSubOneOfWithZeroValuation, Units.val_mul,
+    MulMemClass.coe_mul]
   ring
 
 /-- Additive parameter of the product of two exponential-series principal

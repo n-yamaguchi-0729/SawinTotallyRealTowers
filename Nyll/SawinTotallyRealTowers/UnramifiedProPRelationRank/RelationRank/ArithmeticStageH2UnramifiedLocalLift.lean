@@ -95,7 +95,7 @@ theorem arithmeticStageH2_exists_unramifiedLocalLift
   let : CompactSpace (finitePlaceAbsoluteDecompositionGroup F v) :=
     isCompact_iff_compactSpace.mp
       (HilbertRamification.absoluteValueDecompositionGroup_isClosed
-        F (finitePlaceAbsoluteValueExtension F v).1).isCompact
+        F (finitePlaceAbsoluteValueExtension F v).val).isCompact
   apply ClassFieldTower.ProP.H2CocycleExtension.exists_lift_of_restriction_eq_zero
     (arithmeticStageFinitePlaceUnramifiedQuotientMap F p U v)
     (ClassFieldTower.ProP.degreeTwoCocycleRepresentative xU)
@@ -171,12 +171,12 @@ theorem arithmeticStageH2AbsoluteLocalLift_inertia
         (U : Subgroup (MaxEverywhereUnramifiedProPGaloisGroup F p))) 2)
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F))
     (sigma : finitePlaceAbsoluteInertiaSubgroup F v) :
-    arithmeticStageH2AbsoluteLocalLift F p U xU v sigma.1 = 1 := by
+    arithmeticStageH2AbsoluteLocalLift F p U xU v sigma.val = 1 := by
   change arithmeticStageH2UnramifiedLocalLift F p U xU v
-    (quotientMk (finitePlaceAbsoluteInertiaSubgroup F v) sigma.1) = 1
-  have hq : quotientMk (finitePlaceAbsoluteInertiaSubgroup F v) sigma.1 = 1 :=
+    (quotientMk (finitePlaceAbsoluteInertiaSubgroup F v) sigma.val) = 1
+  have hq : quotientMk (finitePlaceAbsoluteInertiaSubgroup F v) sigma.val = 1 :=
     (QuotientGroup.eq_one_iff (N := finitePlaceAbsoluteInertiaSubgroup F v)
-      sigma.1).mpr sigma.2
+      sigma.val).mpr sigma.property
   rw [hq, map_one]
 
 /-- The local solution is unramified: its kernel contains absolute inertia. -/
@@ -201,7 +201,7 @@ noncomputable def arithmeticStageFinitePlaceAbsoluteRestriction
     finitePlaceAbsoluteDecompositionGroup F v →ₜ*
       ((openNormalArithmeticStage F p hpOdd U).field ≃ₐ[F]
         (openNormalArithmeticStage F p hpOdd U).field) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (openNormalQuotientContinuousEquivArithmeticStageGalois F p hpOdd U)).comp
       (arithmeticStageFinitePlaceAbsoluteQuotientMap F p U v)
 

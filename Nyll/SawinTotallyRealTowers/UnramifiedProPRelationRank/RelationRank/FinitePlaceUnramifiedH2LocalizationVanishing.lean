@@ -55,16 +55,16 @@ noncomputable def finitePlaceUnramifiedToMaxEverywhereUnramifiedProP
     intro sigma hsigma
     let tau : finitePlaceAbsoluteInertiaSubgroup F v := ⟨sigma, hsigma⟩
     have htau :
-        (tau.1.1 : Field.absoluteGaloisGroup F) ∈
+        (tau.val.val : Field.absoluteGaloisGroup F) ∈
           (absoluteUnramifiedKernel F p).toSubgroup :=
       finitePlaceAbsoluteInertia_mem_absoluteUnramifiedKernel F p v tau
     have htauKer :
-        (tau.1.1 : Field.absoluteGaloisGroup F) ∈
+        (tau.val.val : Field.absoluteGaloisGroup F) ∈
           (absoluteToMaxEverywhereUnramifiedProP F p).toMonoidHom.ker := by
       rw [absoluteToMaxEverywhereUnramifiedProP_ker]
       exact htau
     have hz : absoluteToMaxEverywhereUnramifiedProP F p
-        (tau.1.1 : Field.absoluteGaloisGroup F) = 1 :=
+        (tau.val.val : Field.absoluteGaloisGroup F) = 1 :=
       MonoidHom.mem_ker.mp htauKer
     exact hz
   exact QuotientGroup.liftₜ
@@ -76,7 +76,7 @@ theorem finitePlaceUnramifiedToMaxEverywhereUnramifiedProP_mk
     (sigma : finitePlaceAbsoluteDecompositionGroup F v) :
     finitePlaceUnramifiedToMaxEverywhereUnramifiedProP F p v
         (QuotientGroup.mk' (finitePlaceAbsoluteInertiaSubgroup F v) sigma) =
-      absoluteToMaxEverywhereUnramifiedProP F p sigma.1 := by
+      absoluteToMaxEverywhereUnramifiedProP F p sigma.val := by
   rfl
 
 omit [Fact p.Prime] in

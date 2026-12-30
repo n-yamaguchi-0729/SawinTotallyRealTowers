@@ -246,7 +246,7 @@ theorem
       (K := K) (Omega := Omega) n hnK hmu S'
   let : IsMulCommutative G :=
     KummerTheory.kummerRadicalExtension_isMulCommutative
-      n hmu (fullSUnitKummerSubgroup (K := K) n S').1
+      n hmu (fullSUnitKummerSubgroup (K := K) n S').val
   let : Module (ZMod (n : ℕ)) (Additive G) :=
     additiveZModModuleOfPowEqOne (n : ℕ)
       (fullSUnitKummerExtension_galois_pow_eq_one

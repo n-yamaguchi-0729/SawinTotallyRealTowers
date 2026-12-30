@@ -55,10 +55,10 @@ theorem localHerbrandHMinusOne_subsingleton
       τ ∈ Subgroup.zpowers σ) :
     let hK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let := localizedCompletionGlobalAlgebra vK w
     let := localizedCompletionIsScalarTower vK w
     let : FiniteDimensional vK.Completion
@@ -67,16 +67,16 @@ theorem localHerbrandHMinusOne_subsingleton
     let : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    let : Fintype (absoluteValueDecompositionGroup K w.1) :=
+    let : Fintype (absoluteValueDecompositionGroup K w.val) :=
       Fintype.ofFinite _
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
     Subsingleton
       (HerbrandHMinusOne
-        (absoluteValueDecompositionGroup K w.1)
+        (absoluteValueDecompositionGroup K w.val)
         (LocalizedCompletion vK w)ˣ
         (subgroupGeneratorOfGenerator
-          (absoluteValueDecompositionGroup K w.1)
+          (absoluteValueDecompositionGroup K w.val)
           σ hgen)) := by
   intro hK sharedOwner2 sharedOwner3 sharedOwner4 sharedOwner5 sharedOwner6 sharedOwner7
     sharedOwner8 sharedOwner9
@@ -116,10 +116,10 @@ theorem localHerbrandHMinusOne_card_eq_one_of_absoluteValue
       τ ∈ Subgroup.zpowers σ) :
     let hK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let := localizedCompletionGlobalAlgebra vK w
     let := localizedCompletionIsScalarTower vK w
     let : FiniteDimensional vK.Completion
@@ -128,26 +128,26 @@ theorem localHerbrandHMinusOne_card_eq_one_of_absoluteValue
     let : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    let : Fintype (absoluteValueDecompositionGroup K w.1) :=
+    let : Fintype (absoluteValueDecompositionGroup K w.val) :=
       Fintype.ofFinite _
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
     Nat.card
       (HerbrandHMinusOne
-        (absoluteValueDecompositionGroup K w.1)
+        (absoluteValueDecompositionGroup K w.val)
         (LocalizedCompletion vK w)ˣ
         (subgroupGeneratorOfGenerator
-          (absoluteValueDecompositionGroup K w.1)
+          (absoluteValueDecompositionGroup K w.val)
           σ hgen)) = 1 := by
   intro hK sharedOwner2 sharedOwner3 sharedOwner4 sharedOwner5 sharedOwner6 sharedOwner7
     sharedOwner8 sharedOwner9
   let :
       Subsingleton
         (HerbrandHMinusOne
-          (absoluteValueDecompositionGroup K w.1)
+          (absoluteValueDecompositionGroup K w.val)
           (LocalizedCompletion vK w)ˣ
           (subgroupGeneratorOfGenerator
-            (absoluteValueDecompositionGroup K w.1)
+            (absoluteValueDecompositionGroup K w.val)
             σ hgen)) :=
     localHerbrandHMinusOne_subsingleton
       vK hvK w σ hgen

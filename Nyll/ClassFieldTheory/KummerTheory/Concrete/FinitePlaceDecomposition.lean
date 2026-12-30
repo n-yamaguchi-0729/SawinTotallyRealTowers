@@ -73,20 +73,20 @@ theorem
           vK.Completionˣ →* vK.Completionˣ).range) :
     (beta : L) ∈
       IntermediateField.fixedField
-        (absoluteValueDecompositionGroup K w.1) := by
+        (absoluteValueDecompositionGroup K w.val) := by
   let : NeZero (n : ℕ) := ⟨n.ne_zero⟩
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let := localizedCompletionGlobalAlgebra vK w
   let := localizedCompletionIsScalarTower vK w
   let C := vK.Completion
   let E := LocalizedCompletion vK w
   let toE :=
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   let aC : Cˣ :=
     Units.map (algebraMap K C).toMonoidHom a
   have hbeta_val :
@@ -117,7 +117,7 @@ theorem
         rw [hbeta_val]
       _ = algebraMap C E (algebraMap K C (a : K)) :=
         AbsoluteValue.toAlgebraicLocalization_algebraMap
-          vK w.1 w.2 (a : K)
+          vK w.val w.property (a : K)
   have hyE :
       yE ^ (n : ℕ) =
         Units.map (algebraMap C E).toMonoidHom aC := by
@@ -168,7 +168,7 @@ theorem
       _ = toE (beta : L) := by
         simpa [betaE] using
           congrArg Units.val
-            (show q * yE = betaE by simp [q])
+            (show q * yE = betaE by simp only [div_mul_cancel, q])
   have hcomap :
       (beta : L) ∈
         ((algebraMap C E).fieldRange).comap toE :=
@@ -199,7 +199,7 @@ theorem
       (beta : L) ∈
         IntermediateField.fixedField
           (absoluteValueDecompositionGroup K
-            (chosenFinitePlaceExtension (L := L) v).1) := by
+            (chosenFinitePlaceExtension (L := L) v).val) := by
   let : NeZero (n : ℕ) := ⟨n.ne_zero⟩
   let vK := HeightOneSpectrum.adicAbv K v
   let w := chosenFinitePlaceExtension (L := L) v
@@ -207,16 +207,16 @@ theorem
     RayClass.adicAbv_isNontrivial v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let := localizedCompletionGlobalAlgebra vK w
   let := localizedCompletionIsScalarTower vK w
   let C := vK.Completion
   let E := LocalizedCompletion vK w
   let toE :=
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   let e :
       Cˣ ≃ₜ* (v.adicCompletion K)ˣ :=
     finitePlaceCompletionUnitsContinuousMulEquiv v
@@ -303,7 +303,7 @@ theorem
           rw [hbeta_val]
         _ = algebraMap C E (algebraMap K C (a : K)) :=
           AbsoluteValue.toAlgebraicLocalization_algebraMap
-            vK w.1 w.2 (a : K)
+            vK w.val w.property (a : K)
     apply
       (MonoidHom.mem_range
         (G := (v.adicCompletion K)ˣ)).mpr

@@ -144,18 +144,8 @@ theorem relativeIdeleNorm_range_eq_allPlaceLocalNormCondition
         (K := K) (L := L) a).2
     constructor
     · intro v
-      have hv :
-          IdeleGroup.infiniteComponent v a ∈
-            (Units.map
-              (Algebra.norm v.Completion :
-                (v.Completion ⊗[K] L) →* v.Completion)).range := by
-        exact
-          Subgroup.mem_iInf.mp
-            (show
-              a ∈ allInfinitePlaceLocalNormCondition
-                (K := K) (L := L) from ha.2) v
-      simpa [_root_.infiniteTensorNormSubgroup,
-        _root_.infiniteTensorDetNorm] using hv
+      exact Subgroup.mem_iInf.mp
+        (show a ∈ allInfinitePlaceLocalNormCondition (K := K) (L := L) from ha.2) v
     · intro v
       have hv :
           IdeleGroup.finiteComponent v a ∈
@@ -358,7 +348,7 @@ private theorem principalIdeleHerbrandH0Map_native_mk
           (⟨(RelativeIdeleGroup.principalSubgroup K L).subtype a,
             fun σ ↦ by
               rw [← RelativeIdeleGroup.Cohomology.principalIdeleSubtype_equivariant
-                K L σ a, a.2 σ]⟩ :
+                K L σ a, a.property σ]⟩ :
             fixedSubgroup (L ≃ₐ[K] L) (RelativeIdeleGroup K L)) := by
   intro sharedOwner1 sharedOwner2 a
   exact congrArg Additive.toMul
@@ -382,7 +372,7 @@ noncomputable def principalIdeleHerbrandH0Map
       fixedSubgroup (L ≃ₐ[K] L) (RelativeIdeleGroup K L) :=
     { toFun := fun a => ⟨P.subtype a, fun σ => by
         rw [← RelativeIdeleGroup.Cohomology.principalIdeleSubtype_equivariant
-          K L σ a, a.2 σ]⟩
+          K L σ a, a.property σ]⟩
       map_one' := Subtype.ext rfl
       map_mul' := fun _ _ => Subtype.ext rfl }
   refine HerbrandH0.lift (HerbrandH0.mk.comp f) ?_
@@ -408,7 +398,7 @@ theorem principalIdeleHerbrandH0Map_mk
         HerbrandH0.mk
           (⟨(RelativeIdeleGroup.principalSubgroup K L).subtype a, fun σ => by
             rw [← RelativeIdeleGroup.Cohomology.principalIdeleSubtype_equivariant
-              K L σ a, a.2 σ]⟩ :
+              K L σ a, a.property σ]⟩ :
             fixedSubgroup (L ≃ₐ[K] L) (RelativeIdeleGroup K L)) := by
   intro hI hP a
   rfl
@@ -506,7 +496,7 @@ theorem ideleClassToPrincipalConnecting_range_eq_ker
   have hbase : Function.MulExact δm fm := by
     apply
       CyclicCohomology.ProfiniteCohomology.Herbrand.mulExact_of_moduleCat_shortComplex_exact
-    · simpa using TateCohomology.exact₁ hS (-1)
+    exact TateCohomology.exact₁ hS (-1)
   have htarget : Function.MulExact connecting principal := by
     exact
       Function.mulExact_transport_mulEquiv δm fm eP eI hbase
@@ -617,7 +607,7 @@ theorem fieldUnitsHerbrandH0_map_baseFieldUnit_eq_one_of_mem_norm
       fixedSubgroup (L ≃ₐ[K] L) (RelativeIdeleGroup K L) :=
     ⟨(RelativeIdeleGroup.principalSubgroup K L).subtype aP, fun σ ↦ by
       rw [← RelativeIdeleGroup.Cohomology.principalIdeleSubtype_equivariant
-        K L σ aP, aP.2 σ]⟩
+        K L σ aP, aP.property σ]⟩
   have hmk : HerbrandH0.mk aI = 1 := by
     apply (HerbrandH0.mk_eq_one_iff aI).2
     obtain ⟨z, hz⟩ := hx
@@ -811,7 +801,8 @@ theorem everywhereLocalFieldNormSubgroup_le_global_of_subsingleton
     apply
       fieldUnitsToRelativeIdeleHerbrandH0_injective_of_subsingleton
         K L
-    simpa using hqMap
+    rw [map_one]
+    exact hqMap
   have hxTate :
       (baseFieldUnitAsFixedUnit K L x : Lˣ) ∈
         tateNormSubgroup (L ≃ₐ[K] L) Lˣ :=

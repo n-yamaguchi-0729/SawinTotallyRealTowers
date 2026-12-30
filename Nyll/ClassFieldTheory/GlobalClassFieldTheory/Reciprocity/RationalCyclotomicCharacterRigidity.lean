@@ -28,8 +28,8 @@ noncomputable section
 namespace GlobalClassFieldTheory
 namespace Reciprocity
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+/-- Primality for the p-adic component of the cyclotomic character. -/
+local instance characterPrimeFact (p : Nat.Primes) : Fact p.val.Prime := ⟨p.property⟩
 
 /-- An automorphism of the full rational cyclotomic field has square one
 as soon as every prime-power reduction of its genuine cyclotomic
@@ -52,9 +52,9 @@ theorem rationalCyclotomicAutomorphism_sq_eq_one_of_character_reductions
   apply Units.ext
   apply PadicInt.ext_of_toZModPow.mp
   intro k
-  let u : ℤ_[p.1]ˣ :=
+  let u : ℤ_[p.val]ˣ :=
     KummerTheory.rationalCyclotomicCharacterPrimeProduct σ p
-  let f : ℤ_[p.1] →* ZMod (p.1 ^ k) :=
+  let f : ℤ_[p.val] →* ZMod (p.val ^ k) :=
     (PadicInt.toZModPow k).toMonoidHom
   have hk : Units.map f (u ^ 2) = 1 := by
     change
@@ -70,10 +70,10 @@ theorem rationalCyclotomicAutomorphism_sq_eq_one_of_character_reductions
         f ↑(u ^ 2) := rfl
     _ = ↑(Units.map f (u ^ 2)) :=
       (Units.coe_map f (u ^ 2)).symm
-    _ = ↑(1 : (ZMod (p.1 ^ k))ˣ) :=
+    _ = ↑(1 : (ZMod (p.val ^ k))ˣ) :=
       congrArg Units.val hk
-    _ = f ↑(1 : ℤ_[p.1]ˣ) := (map_one f).symm
-    _ = (PadicInt.toZModPow k) ↑(1 : ℤ_[p.1]ˣ) := rfl
+    _ = f ↑(1 : ℤ_[p.val]ˣ) := (map_one f).symm
+    _ = (PadicInt.toZModPow k) ↑(1 : ℤ_[p.val]ˣ) := rfl
 
 end Reciprocity
 end GlobalClassFieldTheory

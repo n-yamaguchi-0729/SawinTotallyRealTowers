@@ -44,11 +44,11 @@ theorem kummerRootSet_finiteKummerRadicalSubgroup_le
   let gammaOmega : Omegaˣ := Units.map E.val.toMonoidHom gamma
   let betaUnit : Omegaˣ := Units.mk0 beta hbeta_ne
   have hbetaUnit_pow : betaUnit ^ (n : ℕ) =
-      Units.map (algebraMap K Omega).toMonoidHom a.1 := by
+      Units.map (algebraMap K Omega).toMonoidHom a.val := by
     apply Units.ext
     exact hbeta_pow
   have hgammaOmega_pow : gammaOmega ^ (n : ℕ) =
-      Units.map (algebraMap K Omega).toMonoidHom a.1 := by
+      Units.map (algebraMap K Omega).toMonoidHom a.val := by
     apply Units.ext
     exact congrArg E.val (congrArg Units.val hgamma_pow)
   have hratio_pow : (betaUnit / gammaOmega) ^ (n : ℕ) = 1 := by
@@ -65,7 +65,7 @@ theorem kummerRootSet_finiteKummerRadicalSubgroup_le
   have hbeta_val := congrArg Units.val hbeta_eq
   change (betaUnit : Omega) ∈ E
   rw [hbeta_val]
-  exact E.mul_mem (E.algebraMap_mem (zeta : K)) gamma.1.property
+  exact E.mul_mem (E.algebraMap_mem (zeta : K)) gamma.val.property
 
 /-- The radical extension constructed from the actual radical subgroup of
 `E` is contained in `E`. -/

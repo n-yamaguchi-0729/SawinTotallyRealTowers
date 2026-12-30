@@ -78,8 +78,7 @@ def automorphismUnitQuotient
 @[simp] theorem automorphismUnitQuotient_one
     (A : _root_.ValuationSubring L) (x : Lˣ) :
     automorphismUnitQuotient K A 1 x = 1 := by
-  ext
-  simp [automorphismUnitQuotient]
+  exact div_self' x
 
 /-- States the theorem `automorphismUnitQuotient_mul`. -/
 theorem automorphismUnitQuotient_mul
@@ -88,8 +87,8 @@ theorem automorphismUnitQuotient_mul
       automorphismUnitQuotient K A σ
         (Units.mapEquiv ((τ : L ≃ₐ[K] L).toMulEquiv) x) *
       automorphismUnitQuotient K A τ x := by
-  ext
-  simp [automorphismUnitQuotient, div_eq_mul_inv, mul_assoc]
+  unfold automorphismUnitQuotient
+  exact (div_mul_div_cancel _ _ x).symm
 
 /-- The decomposition and inertia subgroup definitions:
 the ramification group `R_w`, as the subgroup of inertia whose unit quotients
@@ -102,10 +101,9 @@ def ramificationGroup (A : _root_.ValuationSubring L) :
         A.principalUnitGroup}
   one_mem' := by
     intro x
-    have hmap : Units.mapEquiv (AlgEquiv.toMulEquiv (1 : L ≃ₐ[K] L)) x = x := by
-      ext
-      rfl
-    simp [automorphismUnitQuotient, hmap]
+    change automorphismUnitQuotient K A 1 x ∈ A.principalUnitGroup
+    rw [automorphismUnitQuotient_one]
+    exact A.principalUnitGroup.one_mem
   mul_mem' := by
     intro σ τ hσ hτ x
     change
@@ -138,8 +136,10 @@ def ramificationGroup (A : _root_.ValuationSubring L) :
         automorphismUnitQuotient K A
             ((σ⁻¹ : inertiaGroup K A) : decompositionGroup K A) x =
           (automorphismUnitQuotient K A (σ : decompositionGroup K A) y)⁻¹ := by
-      ext
-      simp [automorphismUnitQuotient, y, div_eq_mul_inv]
+      have h := automorphismUnitQuotient_mul K A (σ : decompositionGroup K A)
+        (σ : decompositionGroup K A)⁻¹ x
+      rw [mul_inv_cancel, automorphismUnitQuotient_one] at h
+      exact eq_inv_of_mul_eq_one_right h.symm
     rw [hquot]
     exact hyinv
 
@@ -541,18 +541,8 @@ variable {M : Type*} [Field M] [Algebra K M] [Algebra M L]
 /-- Restrict scalars on automorphisms along an intermediate field
 `K ⊆ M ⊆ L`.  This is the inclusion `G(L/M) -> G(L/K)` used in
 scalar-restriction compatibility of ramification subgroups. -/
-def restrictAutomorphismScalars : (L ≃ₐ[M] L) →* (L ≃ₐ[K] L) where
-  toFun σ :=
-    { σ with
-      commutes' := by
-        intro a
-        simp [IsScalarTower.algebraMap_eq K M L, σ.commutes (algebraMap K M a)] }
-  map_one' := by
-    ext x
-    rfl
-  map_mul' σ τ := by
-    ext x
-    rfl
+def restrictAutomorphismScalars : (L ≃ₐ[M] L) →* (L ≃ₐ[K] L) :=
+  AlgEquiv.restrictScalarsHom K
 
 /-- scalar-restriction compatibility of ramification subgroups, decomposition-group membership form:
 an `M`-automorphism stabilizes `A` exactly when the same automorphism, viewed

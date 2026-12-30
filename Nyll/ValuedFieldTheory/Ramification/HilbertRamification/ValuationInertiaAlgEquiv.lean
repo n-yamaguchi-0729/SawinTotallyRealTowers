@@ -80,7 +80,7 @@ theorem autCongr_mem_valuationInertiaGroupInAut
       ((RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup K A).subtype
         delta) (e.symm y) = _
     rw [happ]
-    simp [AlgEquiv.autCongr_apply]
+    exact (e.symm_apply_apply (sigma (e.symm y))).symm
   rw [← hAB]
   refine ⟨(etaRaw :
       RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup K

@@ -84,8 +84,8 @@ private theorem rationalAmbientFixedAddEquiv_transport_apply_val
             X ≃+ ambientFixedAddSubgroup
               (ideleClassRepresentation ℚ) Y.field)
           hAB)
-        e x).1) =
-      (e x).1 := by
+        e x).val) =
+      (e x).val := by
   cases hAB
   rfl
 
@@ -100,8 +100,8 @@ private theorem rationalIdeleClassEquivFixed_congr_apply_val
       (AlgEquiv.refl : B ≃ₐ[ℚ] B))
     (c : Additive (IdeleClassGroup B)) :
     ((rationalIdeleClassEquivFixed A)
-        (MulEquiv.toAdditive (ideleClassCongr e) c)).1 =
-      ((rationalIdeleClassEquivFixed B) c).1 := by
+        (MulEquiv.toAdditive (ideleClassCongr e) c)).val =
+      ((rationalIdeleClassEquivFixed B) c).val := by
   cases h
   have he' : e = AlgEquiv.refl := by
     apply AlgEquiv.ext
@@ -129,9 +129,9 @@ private theorem rationalIdeleClassEquivFixed_transport_baseEquiv_val
     ((rationalIdeleClassEquivFixed A)
       (Additive.ofMul
         (ideleClassCongr (K := T) (M := A)
-          (e.trans (IntermediateField.equivOfEq h).symm) c))).1 =
+          (e.trans (IntermediateField.equivOfEq h).symm) c))).val =
     ((rationalIdeleClassEquivFixed B)
-      (Additive.ofMul (ideleClassCongr (K := T) (M := B) e c))).1 := by
+      (Additive.ofMul (ideleClassCongr (K := T) (M := B) e c))).val := by
   cases h
   have he :
       e.trans (IntermediateField.equivOfEq (rfl : A = A)).symm = e := by
@@ -184,7 +184,7 @@ private theorem closedSubgroupCongr_apply_val
     {H H' : ClosedSubgroup G}
     (hH : H = H') (σ : H.toSubgroup) :
     (((MulEquiv.subgroupCongr
-        (congrArg ClosedSubgroup.toSubgroup hH)) σ).1 : G) = σ.1 := by
+        (congrArg ClosedSubgroup.toSubgroup hH)) σ).val : G) = σ.val := by
   cases hH
   rfl
 
@@ -523,44 +523,11 @@ private theorem
     let j : E →ₐ[ℚ] SeparableClosure ℚ :=
       E.val.restrictScalars ℚ
     numberFieldEmbeddedBaseSubgroup F E j = H.field := by
-  dsimp only
-  have hi :
-      numberFieldEmbeddedLowerEmbedding
-          (abstractFixedField ℚ (SeparableClosure ℚ) H.field)
-          (abstractRelativeFixedField
-            ℚ (SeparableClosure ℚ) P.below)
-          ((abstractRelativeFixedField
-            ℚ (SeparableClosure ℚ) P.below).val.restrictScalars ℚ) =
-        (abstractFixedField
-          ℚ (SeparableClosure ℚ) H.field).val := by
+  intro F E j
+  have hi : numberFieldEmbeddedLowerEmbedding F E j = F.val := by
     ext x
     rfl
-  have hRange :
-      (numberFieldEmbeddedLowerEmbedding
-        (abstractFixedField ℚ (SeparableClosure ℚ) H.field)
-        (abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ) P.below)
-        ((abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ) P.below).val.restrictScalars ℚ)).fieldRange =
-        abstractFixedField ℚ (SeparableClosure ℚ) H.field := by
-    ext x
-    constructor
-    · rintro ⟨y, rfl⟩
-      change
-        numberFieldEmbeddedLowerEmbedding
-            (abstractFixedField ℚ (SeparableClosure ℚ) H.field)
-            (abstractRelativeFixedField
-              ℚ (SeparableClosure ℚ) P.below)
-            ((abstractRelativeFixedField
-              ℚ (SeparableClosure ℚ) P.below).val.restrictScalars ℚ) y ∈
-          abstractFixedField ℚ (SeparableClosure ℚ) H.field
-      rw [hi]
-      exact y.property
-    · intro hx
-      refine ⟨⟨x, hx⟩, ?_⟩
-      rw [hi]
-      rfl
-  rw [numberFieldEmbeddedBaseSubgroup, hRange]
+  rw [numberFieldEmbeddedBaseSubgroup, hi, IntermediateField.fieldRange_val]
   exact
     closedFixingSubgroup_abstractFixedField_eq
       ℚ (SeparableClosure ℚ) H.field
@@ -580,28 +547,12 @@ private theorem
     let j : E →ₐ[ℚ] SeparableClosure ℚ :=
       E.val.restrictScalars ℚ
     numberFieldEmbeddedTopSubgroup F E j = P.field := by
-  dsimp only
-  rw [numberFieldEmbeddedTopSubgroup]
-  have hjRangeSelf :
-      ((abstractRelativeFixedField
-        ℚ (SeparableClosure ℚ) P.below).val.restrictScalars ℚ).fieldRange =
-        (abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ) P.below).restrictScalars ℚ := by
-    ext x
-    constructor
-    · rintro ⟨y, rfl⟩
-      exact y.property
-    · intro hx
-      exact ⟨⟨x, hx⟩, rfl⟩
-  have hjRange :
-      ((abstractRelativeFixedField
-        ℚ (SeparableClosure ℚ) P.below).val.restrictScalars ℚ).fieldRange =
-        abstractFixedField ℚ (SeparableClosure ℚ) P.field := by
-    exact hjRangeSelf.trans
-      (IntermediateField.extendScalars_restrictScalars
-        (abstractFixedField_le
-          ℚ (SeparableClosure ℚ) P.below))
-  rw [hjRange]
+  intro F E j
+  have hjRangeSelf : j.fieldRange = E.restrictScalars ℚ := SetLike.ext' Subtype.range_val
+  have hjRange : j.fieldRange = abstractFixedField ℚ (SeparableClosure ℚ) P.field :=
+    hjRangeSelf.trans (IntermediateField.extendScalars_restrictScalars
+      (abstractFixedField_le ℚ (SeparableClosure ℚ) P.below))
+  rw [numberFieldEmbeddedTopSubgroup, hjRange]
   exact
     closedFixingSubgroup_abstractFixedField_eq
       ℚ (SeparableClosure ℚ) P.field
@@ -801,7 +752,7 @@ private theorem
     apply AlgEquiv.ext
     intro x
     apply Subtype.ext
-    change x.1 = x.1
+    change x.val = x.val
     rfl
   let hEmbeddedQuotientFinite := numberFieldEmbeddedAbsoluteQuotientFinite F E j
   let hEmbeddedFixedFiniteDimensional :=
@@ -810,8 +761,8 @@ private theorem
   have hTransport := rationalAmbientFixedAddEquiv_transport_apply_val hHEmbedded x c
   let e := numberFieldEmbeddedAbstractBaseFieldEquiv F E j
   let F' := abstractFixedField ℚ (SeparableClosure ℚ) (numberFieldEmbeddedBaseSubgroup F E j)
-  have hLeft : (x c).1 =
-      (rationalIdeleClassEquivFixed F' (MulEquiv.toAdditive (ideleClassCongr e) c)).1 := rfl
+  have hLeft : (x c).val =
+      (rationalIdeleClassEquivFixed F' (MulEquiv.toAdditive (ideleClassCongr e) c)).val := rfl
   have hCompare := rationalIdeleClassEquivFixed_congr_apply_val hFixedBase e heBase c
   have hRight := rationalAbstractFixedFieldIdeleClassEquivFixed_coe H.field c
   exact Subtype.ext (hTransport.trans (hLeft.trans (hCompare.trans hRight.symm)))
@@ -1039,7 +990,7 @@ private noncomputable def
       (numberFieldEmbeddedBaseSubgroup F E j).toSubgroup :=
     (MulEquiv.subgroupCongr
       (congrArg ClosedSubgroup.toSubgroup hBase.symm)) σ
-  exact σEmbedded.1.1 (x : SeparableClosure ℚ)
+  exact σEmbedded.val.toEquiv (x : SeparableClosure ℚ)
 
 /-- The embedded quotient endpoint sends a canonical representative to the
 packaged ambient value above. -/
@@ -1130,7 +1081,7 @@ private theorem
     (ambientEmbeddedExtensionQuotientEquivGaloisGroup
         ℚ F E j eSep (QuotientGroup.mk σEmbedded) x :
         SeparableClosure ℚ) =
-      σEmbedded.1.1 (x : SeparableClosure ℚ) at hmk
+      σEmbedded.val.toEquiv (x : SeparableClosure ℚ) at hmk
   simpa only [
     abstractFixedFieldInclusionAmbientEmbeddedQuotientMkApplyVal,
     abstractFixedFieldInclusionAmbientEmbeddedQuotientMkValue,
@@ -1147,7 +1098,7 @@ private theorem
     (x : abstractRelativeFixedField
       ℚ (SeparableClosure ℚ) P.below) :
     abstractFixedFieldInclusionRebasedAutomorphismApplyVal H P σ x =
-      σ.1.1 (x : SeparableClosure ℚ) := by
+      σ.val.toEquiv (x : SeparableClosure ℚ) := by
   let F :=
     abstractFixedField ℚ (SeparableClosure ℚ) H.field
   let E :=
@@ -1163,9 +1114,9 @@ private theorem
     (MulEquiv.subgroupCongr
       (congrArg ClosedSubgroup.toSubgroup hBase.symm)) σ
   have hσEmbedded :
-      (σEmbedded.1 : SeparableClosure ℚ ≃ₐ[ℚ] SeparableClosure ℚ) = σ.1 :=
+      (σEmbedded.val : SeparableClosure ℚ ≃ₐ[ℚ] SeparableClosure ℚ) = σ.val :=
     closedSubgroupCongr_apply_val hBase.symm σ
-  change σEmbedded.1.1 (x : SeparableClosure ℚ) = _
+  change σEmbedded.val.toEquiv (x : SeparableClosure ℚ) = _
   rw [hσEmbedded]
 
 /-- The packaged ambient representative acts by the original automorphism on
@@ -1179,7 +1130,7 @@ private theorem
     (x : abstractRelativeFixedField
       ℚ (SeparableClosure ℚ) P.below) :
     abstractFixedFieldInclusionAmbientEmbeddedQuotientMkApplyVal H P σ x =
-      σ.1.1 (x : SeparableClosure ℚ) := by
+      σ.val.toEquiv (x : SeparableClosure ℚ) := by
   exact
     (abstractFixedFieldInclusionAmbientEmbeddedQuotientMkApplyVal_eq_rebased
       H P σ x).trans
@@ -1197,7 +1148,7 @@ private theorem
       ℚ (SeparableClosure ℚ) P.below) :
     abstractFixedFieldInclusionEmbeddedExtensionQuotientApplyVal H P
         (P.toFiniteGaloisExtension.extensionQuotientMk σ) x =
-      σ.1.1 (x : SeparableClosure ℚ) := by
+      σ.val.toEquiv (x : SeparableClosure ℚ) := by
   calc
     _ = abstractFixedFieldInclusionAmbientEmbeddedQuotientMkApplyVal
         H P σ x := by
@@ -1221,7 +1172,7 @@ private theorem
       ℚ (SeparableClosure ℚ) P.below) :
     abstractFixedFieldInclusionCanonicalExtensionQuotientApplyVal H P
         (P.toFiniteGaloisExtension.extensionQuotientMk σ) x =
-      σ.1.1 (x : SeparableClosure ℚ) := by
+      σ.val.toEquiv (x : SeparableClosure ℚ) := by
   simp only [
     abstractFixedFieldInclusionCanonicalExtensionQuotientApplyVal,
     abstractFixedFieldInclusionCanonicalExtensionQuotientValue,
@@ -2382,12 +2333,12 @@ theorem
           ((AlgEquiv.restrictScalarsHom K)
             (qUpperRaw (QuotientGroup.mk σ)))
           L x)
-    _ = σ.1.1
+    _ = σ.val.toEquiv
         (j (algebraMap L L' x)) := by
       exact
         ambientEmbeddedExtensionQuotientEquivGaloisGroup_mk_apply
           ℚ K' L' j eUpper σ (algebraMap L L' x)
-    _ = (Subgroup.inclusion hH'H σ).1.1
+    _ = (Subgroup.inclusion hH'H σ).val.toEquiv
         (jLower x) := rfl
     _ = jLower
         (qLowerRaw
@@ -2502,10 +2453,10 @@ theorem numberFieldEmbeddedIdeleClassEquivAmbientFixed_relativeNorm
     apply Subtype.ext
     change
       ((rationalIdeleClassEquivFixed (E.restrictScalars ℚ))
-          (Additive.ofMul (ideleClassCongr eK' c))).1 =
+          (Additive.ofMul (ideleClassCongr eK' c))).val =
         ((rationalIdeleClassEquivFixed
             (abstractFixedField ℚ (SeparableClosure ℚ) H'))
-          (Additive.ofMul (ideleClassCongr eK'Base c))).1
+          (Additive.ofMul (ideleClassCongr eK'Base c))).val
     exact rationalIdeleClassEquivFixed_transport_baseEquiv_val
       (T := K') (A := E.restrictScalars ℚ)
       (B := abstractFixedField ℚ (SeparableClosure ℚ) H') hE eK'Base c

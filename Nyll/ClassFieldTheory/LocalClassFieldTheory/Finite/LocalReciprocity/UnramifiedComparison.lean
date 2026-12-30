@@ -93,7 +93,7 @@ private theorem abstractBaseFrobeniusLift_normalizedDegree :
       (Multiplicative.ofAdd (1 : ZHat)))
 
 private theorem abstractBaseFrobeniusLift_degree :
-    localResidueDegree K (abstractBaseFrobeniusLift K).1 =
+    localResidueDegree K (abstractBaseFrobeniusLift K).val =
       Multiplicative.ofAdd (1 : ZHat) := by
   apply Multiplicative.ext
   have h :=
@@ -268,7 +268,7 @@ theorem finiteGaloisResidueEmbeddingOfEmbedding_equivariant
         (galoisGroupResidueAlgEquivOfIsIntegralClosure K L
           (finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K L i
             (QuotientGroup.mk τ)) x) =
-      localSeparableResidueAlgAction K τ.1
+      localSeparableResidueAlgAction K τ.val
         (finiteGaloisResidueEmbeddingOfEmbedding K L i x) := by
   let A := localSeparableValuationSubring K
   let σ : Gal(L / K) :=
@@ -287,7 +287,7 @@ theorem finiteGaloisResidueEmbeddingOfEmbedding_equivariant
   let σaA : A := jO σa
   let τD : decompositionGroup K A :=
     toDecompositionGroupOfEqTop K A
-      (localSeparableDecompositionGroup_eq_top K) τ.1
+      (localSeparableDecompositionGroup_eq_top K) τ.val
   have hσaA : σaA = τD • aA := by
     apply Subtype.ext
     exact finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding_mk_apply
@@ -303,15 +303,15 @@ theorem finiteGaloisResidueEmbeddingOfEmbedding_equivariant
       simpa only [jO, σaA] using
         finiteGaloisResidueEmbeddingOfEmbedding_residue K L i σa
     _ = IsLocalRing.residue A (τD • aA) := by rw [hσaA]
-    _ = localSeparableResidueAlgAction K τ.1
+    _ = localSeparableResidueAlgAction K τ.val
         (IsLocalRing.residue A aA) := by
       change IsLocalRing.residue A (τD • aA) =
         residueAlgActionOfEqTop K A
-          (localSeparableDecompositionGroup_eq_top K) τ.1
+          (localSeparableDecompositionGroup_eq_top K) τ.val
             (IsLocalRing.residue A aA)
       exact (decompositionGroupResidueAction_residue
         (K := K) A τD aA).symm
-    _ = localSeparableResidueAlgAction K τ.1
+    _ = localSeparableResidueAlgAction K τ.val
         (finiteGaloisResidueEmbeddingOfEmbedding K L i
           (IsLocalRing.residue 𝒪[L] a)) := by
       rw [finiteGaloisResidueEmbeddingOfEmbedding_residue]
@@ -398,20 +398,20 @@ attribute [local instance] finiteGaloisResidueBaseExtension_normal
 unramified extension realized by an actual embedding. -/
 theorem finiteGaloisRestriction_eq_arithmeticFrobenius_of_degree_one
     (phi : (intrinsicAbstractBase K).toSubgroup)
-    (hphi : localResidueDegree K phi.1 = Multiplicative.ofAdd (1 : ZHat)) :
+    (hphi : localResidueDegree K phi.val = Multiplicative.ofAdd (1 : ZHat)) :
     finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K L i
       (QuotientGroup.mk phi) = arithmeticFrobeniusOfUnramifiedValuation K L := by
   let q : Gal(L / K) :=
     finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K L i
       (QuotientGroup.mk phi)
   have hselected :
-      localSeparableResidueAlgAction K phi.1 =
+      localSeparableResidueAlgAction K phi.val =
         FiniteField.frobeniusAlgEquivOfAlgebraic
           (decompositionResidueField K
             (localSeparableValuationSubring K))
           (selectedResidueField
             (localSeparableValuationSubring K)) :=
-    localSeparableResidueAlgAction_eq_frobenius_of_degree_one K phi.1
+    localSeparableResidueAlgAction_eq_frobenius_of_degree_one K phi.val
       hphi
   have hcard :
       Nat.card

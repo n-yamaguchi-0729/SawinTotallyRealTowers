@@ -463,20 +463,19 @@ theorem rationalResidueUnit_mul
   calc
     Nqr * Dqr⁻¹ =
         (Nqr * Dq * Dr) * (Dq⁻¹ * Dr⁻¹ * Dqr⁻¹) := by
-      simp [mul_comm, mul_left_comm, mul_assoc]
+      simp only [mul_comm, mul_left_comm, mul_assoc, mul_inv_cancel_left]
     _ = (Nq * Nr * Dqr) * (Dq⁻¹ * Dr⁻¹ * Dqr⁻¹) := by
       rw [hcross]
     _ = (Nq * Dq⁻¹) * (Nr * Dr⁻¹) := by
-      simp [mul_comm, mul_left_comm, mul_assoc]
+      simp only [mul_comm, mul_assoc, mul_left_comm, mul_inv_cancel_left]
 
 /-- The rational residue unit of one is one. -/
 theorem rationalResidueUnit_one (m : ℕ) :
     rationalResidueUnit m 1
         (by simpa only [Rat.num_one, Int.natAbs_one] using Nat.coprime_one_left m)
         (by simpa only [Rat.den_one] using Nat.coprime_one_left m) = 1 := by
-  apply Units.ext
-  simp [rationalResidueUnit, rationalNumeratorResidueUnit,
-    rationalDenominatorResidueUnit]
+  unfold rationalResidueUnit
+  exact mul_inv_cancel _
 
 /-- A rational residue unit is one exactly when its numerator and
 denominator are congruent modulo the modulus. -/
@@ -644,14 +643,16 @@ theorem rationalNumeratorResidueUnit_natCast
     (rationalNumeratorResidueUnit m (a : ℚ)
         (by simpa using hcop) : ZMod m) =
       (a : ZMod m) := by
-  simp [rationalNumeratorResidueUnit]
+  simp only [rationalNumeratorResidueUnit, Rat.num_natCast, ZMod.coe_unitOfIsCoprime,
+    Int.cast_natCast]
 
 /-- The denominator residue unit of a positive natural cast is one. -/
 theorem rationalDenominatorResidueUnit_natCast
     (m a : ℕ) (hden : Nat.Coprime ((a : ℚ).den) m) :
     rationalDenominatorResidueUnit m (a : ℚ) hden = 1 := by
   apply Units.ext
-  simp [rationalDenominatorResidueUnit]
+  simp only [rationalDenominatorResidueUnit, Rat.den_natCast, Nat.cast_one,
+    ZMod.coe_unitOfIsCoprime, Int.cast_one, Units.val_one]
 
 /-- Rational reduction of a positive natural cast agrees with ordinary
 residue reduction. -/
@@ -743,7 +744,7 @@ def rationalLocalIntegralValue
     (y : (v.adicCompletionIntegers ℚ).units) :
     v.adicCompletionIntegers ℚ :=
   ((v.adicCompletionIntegers ℚ).toSubmonoid.unitsEquivUnitsType y :
-    (v.adicCompletionIntegers ℚ)ˣ).1
+    (v.adicCompletionIntegers ℚ)ˣ).val
 
 /-- The residue criterion for a rational principal local unit to lie in a
 higher-unit group. -/
@@ -1119,8 +1120,8 @@ theorem principalIdele_infinite_mem_iff_pos
       0 <
         NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal
           Rat.isReal_infinitePlace
-          ((WithAbs.toAbs Rat.infinitePlace.1 (x : ℚ) :
-            WithAbs Rat.infinitePlace.1) :
+          ((WithAbs.toAbs Rat.infinitePlace.val (x : ℚ) :
+            WithAbs Rat.infinitePlace.val) :
               Rat.infinitePlace.Completion) at hpos
     rw [NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal_coe]
       at hpos
@@ -1139,7 +1140,7 @@ theorem principalIdele_infinite_mem_iff_pos
       0 <
         NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal
           hv
-          ((WithAbs.toAbs v.1 (x : ℚ) : WithAbs v.1) :
+          ((WithAbs.toAbs v.val (x : ℚ) : WithAbs v.val) :
             v.Completion)
     rw [NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal_coe]
     simpa only [WithAbs.equiv_apply, WithAbs.ofAbs_toAbs,
@@ -1170,15 +1171,15 @@ theorem principalIdele_positiveGenerator_mem_primeTo_iff_modEq
     intro p
     let v : HeightOneSpectrum (𝓞 ℚ) :=
       rationalPrime
-        ⟨p, (Nat.mem_primeFactors.mp p.2).1⟩
+        ⟨p, (Nat.mem_primeFactors.mp p.property).1⟩
     have hvgen : Rat.HeightOneSpectrum.natGenerator v = (p : ℕ) :=
       natGenerator_rationalPrime
-        ⟨p, (Nat.mem_primeFactors.mp p.2).1⟩
+        ⟨p, (Nat.mem_primeFactors.mp p.property).1⟩
     have hv : v ∈ (rationalModulus m).finitePart.support := by
       rw [rationalModulus, Modulus.finitePart_narrowOfFinite]
       rw [mem_rationalFiniteModulus_support_iff hm]
       rw [hvgen]
-      exact (Nat.mem_primeFactors.mp p.2).2.1
+      exact (Nat.mem_primeFactors.mp p.property).2.1
     have hcount := I.property v hv
     rw [← toPrincipalIdeal_positiveRationalIdealGeneratorUnit
       (I : NumberFieldFractionalIdealGroup ℚ)] at hcount

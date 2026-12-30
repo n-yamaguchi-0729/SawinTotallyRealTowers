@@ -281,8 +281,8 @@ private theorem infiniteTensorNormSubgroup_ne_top_of_isRamified
     (hramified : w.IsRamified K) :
     _root_.infiniteTensorNormSubgroup
       (K := K) (L := L) v ≠ ⊤ := by
-  let : w.1.LiesOver v.1 :=
-    ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+  let : w.val.LiesOver v.val :=
+    ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
   rw [
     _root_.infiniteTensorNormSubgroup_eq_localNormSubgroup
       (K := K) (L := L) v w hw]
@@ -400,8 +400,8 @@ theorem infiniteTensorNormSubgroup_eq_top_iff_isUnramifiedIn
         (K := K) (L := L) v w hw hRamified)
         htop
   · intro hunramified
-    let : w.1.LiesOver v.1 :=
-      ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+    let : w.val.LiesOver v.val :=
+      ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
     rw [
       _root_.infiniteTensorNormSubgroup_eq_localNormSubgroup
         (K := K) (L := L) v w hw]
@@ -430,45 +430,45 @@ theorem ideleClassNormFullConductor_infinitePart_eq_realRamificationLocus :
     (ideleClassNormConductorialSubgroup
         (K := K) (L := L)).fullConductor.infinitePart =
       (Finset.univ.filter fun v : RayClass.RealPlace K =>
-        ¬ v.1.IsUnramifiedIn L) := by
+        ¬ v.val.IsUnramifiedIn L) := by
   classical
   ext v
   change
     v ∈ (ideleClassNormConductorialSubgroup
         (K := K) (L := L)).fullConductorInfinitePart ↔
       v ∈ (Finset.univ.filter fun w : RayClass.RealPlace K =>
-        ¬ w.1.IsUnramifiedIn L)
+        ¬ w.val.IsUnramifiedIn L)
   rw [ConductorialSubgroup.mem_fullConductorInfinitePart_iff,
     Finset.mem_filter]
   simp only [Finset.mem_univ, true_and]
   change
-    (¬ (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤
+    (¬ (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤
         (_root_.ideleClassNorm K L).range) ↔
-      ¬ v.1.IsUnramifiedIn L
+      ¬ v.val.IsUnramifiedIn L
   apply not_congr
   calc
-    (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤
+    (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤
           (_root_.ideleClassNorm K L).range ↔
         _root_.infiniteTensorNormSubgroup
-            (K := K) (L := L) v.1 = ⊤ := by
+            (K := K) (L := L) v.val = ⊤ := by
       constructor
       · intro hRange
         apply top_unique
         intro x _hx
         apply
           (Reciprocity.infinitePlaceIdeleClass_mem_ideleClassNorm_range_iff
-            (K := K) (L := L) v.1 x).1
+            (K := K) (L := L) v.val x).1
         exact hRange ⟨x, rfl⟩
       · intro hTop
         rintro _ ⟨x, rfl⟩
         apply
           (Reciprocity.infinitePlaceIdeleClass_mem_ideleClassNorm_range_iff
-            (K := K) (L := L) v.1 x).2
+            (K := K) (L := L) v.val x).2
         rw [hTop]
         exact Subgroup.mem_top x
-    _ ↔ v.1.IsUnramifiedIn L :=
+    _ ↔ v.val.IsUnramifiedIn L :=
       infiniteTensorNormSubgroup_eq_top_iff_isUnramifiedIn
-        (K := K) (L := L) v.1
+        (K := K) (L := L) v.val
 
 omit [FiniteDimensional K L] in
 /-- A finite abelian number-field extension is unramified at every
@@ -577,7 +577,7 @@ theorem abelianFullConductor_mem_infinitePart_iff_realRamified
     v ∈
         (GlobalClassFieldTheory.GlobalClassFields.ideleClassNormConductorialSubgroup
           (K := K) (L := L)).fullConductor.infinitePart ↔
-      ¬ v.1.IsUnramifiedIn L := by
+      ¬ v.val.IsUnramifiedIn L := by
   classical
   rw [ideleClassNormFullConductor_infinitePart_eq_realRamificationLocus]
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]

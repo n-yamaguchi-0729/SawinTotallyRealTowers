@@ -48,21 +48,21 @@ variable (vK : AbsoluteValue K ℝ)
 /-- The base-field algebra structure on the chosen extension completion. -/
 @[reducible]
 noncomputable def extensionCompletionAlgebra :
-    Algebra K w.1.Completion :=
-  AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
+    Algebra K w.val.Completion :=
+  AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
 
 /-- The scalar action underlying `extensionCompletionAlgebra`. -/
 @[reducible]
 noncomputable def extensionCompletionSMul :
-    SMul K w.1.Completion :=
+    SMul K w.val.Completion :=
   (extensionCompletionAlgebra vK w).toSMul
 
 /-- The completed-base algebra structure on the chosen extension
 completion. -/
 @[reducible]
 noncomputable def completionAlgebra :
-    Algebra vK.Completion w.1.Completion :=
-  AbsoluteValue.completionAlgebra vK w.1 w.2
+    Algebra vK.Completion w.val.Completion :=
+  AbsoluteValue.completionAlgebra vK w.val w.property
 
 /-- The canonical valued structure on the completed base place. -/
 @[reducible]
@@ -102,11 +102,11 @@ base valuation ring. -/
 @[reducible]
 noncomputable def integerAlgebra
     (hvKna : IsNonarchimedean (vK : K → ℝ)) :
-    let _ : Algebra K w.1.Completion :=
+    let _ : Algebra K w.val.Completion :=
       extensionCompletionAlgebra vK w
-    let _ : SMul K w.1.Completion :=
+    let _ : SMul K w.val.Completion :=
       extensionCompletionSMul vK w
-    let _ : Algebra vK.Completion w.1.Completion :=
+    let _ : Algebra vK.Completion w.val.Completion :=
       completionAlgebra vK w
     let _ : Valued vK.Completion ℝ≥0 :=
       baseValued vK hvKna
@@ -127,10 +127,10 @@ omit [NumberField K] [NumberField L] [FiniteDimensional K L]
 local-induction completion pair. -/
 theorem valuationHasExtension
     (hvKna : IsNonarchimedean (vK : K → ℝ)) :
-    let _ : Algebra K w.1.Completion :=
+    let _ : Algebra K w.val.Completion :=
       extensionCompletionAlgebra vK w
-    let _ : SMul K w.1.Completion := extensionCompletionSMul vK w
-    let _ : Algebra vK.Completion w.1.Completion :=
+    let _ : SMul K w.val.Completion := extensionCompletionSMul vK w
+    let _ : Algebra vK.Completion w.val.Completion :=
       completionAlgebra vK w
     let _ : Valued vK.Completion ℝ≥0 := baseValued vK hvKna
     let _ : ValuativeRel vK.Completion := baseValuativeRel vK hvKna
@@ -151,10 +151,10 @@ local-induction completion pair. -/
 theorem isIntegralClosure
     (hvK : vK.IsNontrivial)
     (hvKna : IsNonarchimedean (vK : K → ℝ)) :
-    let _ : Algebra K w.1.Completion :=
+    let _ : Algebra K w.val.Completion :=
       extensionCompletionAlgebra vK w
-    let _ : SMul K w.1.Completion := extensionCompletionSMul vK w
-    let _ : Algebra vK.Completion w.1.Completion :=
+    let _ : SMul K w.val.Completion := extensionCompletionSMul vK w
+    let _ : Algebra vK.Completion w.val.Completion :=
       completionAlgebra vK w
     let _ : Valued vK.Completion ℝ≥0 := baseValued vK hvKna
     let _ : ValuativeRel vK.Completion := baseValuativeRel vK hvKna

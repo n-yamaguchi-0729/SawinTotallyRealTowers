@@ -43,7 +43,7 @@ theorem congrTop
       intro x
       exact (e.commutes x).symm)
   let eLM : L ≃ₐ[L] M :=
-    AlgEquiv.ofRingEquiv (f := e.toRingEquiv) (fun _ ↦ rfl)
+    AlgEquiv.ofCommutes (e := e.toRingEquiv) (fun _ ↦ rfl)
   let eOLM : (𝓞 L) ≃ₐ[𝓞 L] (𝓞 M) :=
     NumberField.RingOfIntegers.mapAlgEquiv eLM
   let : Algebra.FormallyUnramified (𝓞 L) (𝓞 M) :=

@@ -79,23 +79,23 @@ theorem residueDatumIn_fieldImage_closedFixingSubgroup
   let : Finite E := Module.finite_of_finite k
   constructor
   · rintro ⟨sigma, rfl⟩
-    change (residueAbsoluteDegreeIn k Omega sigma.1).toAdd ∈
+    change (residueAbsoluteDegreeIn k Omega sigma.val).toAdd ∈
       (zHatMulNat (Module.finrank k E)).toAddMonoidHom.range
     rw [zHatMulNat_range_eq_ker_reduction
       (Module.finrank k E) Module.finrank_pos]
     change zHatReduction (Module.finrank k E) Module.finrank_pos
-      (residueAbsoluteDegreeIn k Omega sigma.1).toAdd = 0
-    have hrestrict : AlgEquiv.restrictNormalHom E sigma.1 = 1 :=
+      (residueAbsoluteDegreeIn k Omega sigma.val).toAdd = 0
+    have hrestrict : AlgEquiv.restrictNormalHom E sigma.val = 1 :=
       (mem_fixingSubgroup_iff_restrictNormalHom_eq_one
-        k Omega E sigma.1).1 sigma.2
+        k Omega E sigma.val).1 sigma.property
     have hcoordinate :
         (finiteResidueFrobeniusExponentEquiv k E).symm
-            (AlgEquiv.restrictNormalHom E sigma.1) =
+            (AlgEquiv.restrictNormalHom E sigma.val) =
           Multiplicative.ofAdd
             (zHatReduction (Module.finrank k E) Module.finrank_pos
-              (residueAbsoluteDegreeIn k Omega sigma.1).toAdd) :=
+              (residueAbsoluteDegreeIn k Omega sigma.val).toAdd) :=
       finiteResidueFrobeniusExponentEquiv_symm_restrict_in
-        k Omega sigma.1 E
+        k Omega sigma.val E
     rw [hrestrict,
       MulEquiv.map_one (finiteResidueFrobeniusExponentEquiv k E).symm] at hcoordinate
     exact congrArg Multiplicative.toAdd hcoordinate |>.symm

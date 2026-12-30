@@ -116,13 +116,20 @@ theorem finitePlaceArithmeticFrobeniusLift_degree :
   exact (finitePlaceUnramifiedDegreeEquiv F v).apply_symm_apply _
 
 open LocalClassFieldTheory RamificationTheory.HilbertRamification.ValuationSubring in
+/-- Arithmetic Frobenius acts on the residue field by the residue-cardinality power. -/
+def HasArithmeticResidueAction (C : Type) [Field C] [ValuativeRel C] [TopologicalSpace C]
+    [IsNonarchimedeanLocalField C] (sigma : Gal(SeparableClosure C/C)) : Prop :=
+  ∀ x : selectedResidueField (localSeparableValuationSubring C),
+    localSeparableResidueAlgAction C sigma x =
+      x ^ Fintype.card (decompositionResidueField C (localSeparableValuationSubring C))
+
+open LocalClassFieldTheory RamificationTheory.HilbertRamification.ValuationSubring in
 private theorem residueAction_apply_pow_card_of_degree_one
     (C : Type) [Field C] [ValuativeRel C] [TopologicalSpace C]
     [IsNonarchimedeanLocalField C] (sigma : Gal(SeparableClosure C/C))
-    (hdegree : localResidueDegree C sigma = Multiplicative.ofAdd (1 : ZHat))
-    (x : selectedResidueField (localSeparableValuationSubring C)) :
-    localSeparableResidueAlgAction C sigma x =
-      x ^ Fintype.card (decompositionResidueField C (localSeparableValuationSubring C)) := by
+    (hdegree : localResidueDegree C sigma = Multiplicative.ofAdd (1 : ZHat)) :
+    HasArithmeticResidueAction C sigma := by
+  intro x
   have : Algebra.IsAlgebraic
       (decompositionResidueField C (localSeparableValuationSubring C))
       (selectedResidueField (localSeparableValuationSubring C)) :=
@@ -167,19 +174,12 @@ theorem finitePlaceResidueAction_of_arithmeticFrobeniusClass
     let : ValuativeRel vF.Completion := finitePlaceCompletionValuativeRel vF hvFna
     let : IsNonarchimedeanLocalField vF.Completion :=
       finitePlaceNormCompletionIsNonarchimedeanLocalField F v
-    ∀ x : selectedResidueField (localSeparableValuationSubring vF.Completion),
-      localSeparableResidueAlgAction vF.Completion
-        (finitePlaceDecompositionGroupContinuousMulEquivSeparableAbsoluteGaloisGroup
-          F v sigma) x =
-        x ^ Fintype.card
-          (decompositionResidueField vF.Completion
-            (localSeparableValuationSubring vF.Completion)) := by
-  intro vF hvFna hValued hValuative hLocal x
-  let C := vF.Completion
-  let sigmaLocal := finitePlaceDecompositionGroupContinuousMulEquivSeparableAbsoluteGaloisGroup
-    F v sigma
-  exact residueAction_apply_pow_card_of_degree_one C sigmaLocal
-    (arithmeticFrobeniusClass_has_local_degree_one F v sigma hsigma) x
+    HasArithmeticResidueAction vF.Completion
+      (finitePlaceDecompositionGroupContinuousMulEquivSeparableAbsoluteGaloisGroup F v sigma) := by
+  intro vF hvFna hValued hValuative hLocal
+  have h := arithmeticFrobeniusClass_has_local_degree_one F v sigma hsigma
+  exact residueAction_apply_pow_card_of_degree_one vF.Completion
+    (finitePlaceDecompositionGroupContinuousMulEquivSeparableAbsoluteGaloisGroup F v sigma) h
 
 /-- The chosen Frobenius class generates the whole unramified decomposition quotient. -/
 theorem finitePlaceArithmeticFrobeniusClass_topologicallyGenerates :

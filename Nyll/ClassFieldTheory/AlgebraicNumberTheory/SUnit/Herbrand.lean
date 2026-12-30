@@ -61,7 +61,7 @@ noncomputable def fullLogLatticeDistribMulAction
         ⟨σ • (z :
             SUnitGroup.LogHyperplane (K := L) S),
           fullLogLattice_smul_mem K L hS
-            σ z.1 z.2⟩
+            σ z.val z.property⟩
       one_smul := by
         intro z
         apply Subtype.ext
@@ -116,13 +116,13 @@ theorem sUnitFullLogMulHom_surjective
   intro z
   have hz :
       (Multiplicative.toAdd z :
-          SUnitGroup.fullLogLattice (K := L) S).1 ∈
+          SUnitGroup.fullLogLattice (K := L) S).val ∈
         LinearMap.range
           (SUnitGroup.fullLog (K := L) S).toIntLinearMap := by
     rw [← SUnitGroup.fullLogLattice_eq_range]
     exact
       (Multiplicative.toAdd z :
-        SUnitGroup.fullLogLattice (K := L) S).2
+        SUnitGroup.fullLogLattice (K := L) S).property
   obtain ⟨x, hx⟩ := hz
   refine ⟨Additive.toMul x, ?_⟩
   apply Multiplicative.toAdd.injective
@@ -130,7 +130,7 @@ theorem sUnitFullLogMulHom_surjective
   change
     SUnitGroup.fullLog (K := L) S x =
       (Multiplicative.toAdd z :
-        SUnitGroup.fullLogLattice (K := L) S).1
+        SUnitGroup.fullLogLattice (K := L) S).val
   exact hx
 
 /-- The kernel of the multiplicative full logarithm is exactly the
@@ -287,7 +287,7 @@ theorem sUnitTorsion_fullLog_exact
           SUnitGroup (K := L) S) ∈
             (sUnitFullLogMulHom L S).ker := by
       rw [sUnitFullLogMulHom_ker L S]
-      exact t.2
+      exact t.property
     exact ht
 
 end LogarithmicQuotient
@@ -398,7 +398,7 @@ noncomputable def fullLogLatticeProdIntToExtended
       exact e.apply_symm_apply _]
     exact
       (mem_fullLogHyperplaneDiagonalLattice_iff
-        L S _).mpr ⟨z.1.2, ⟨z.2, rfl⟩⟩
+        L S _).mpr ⟨z.1.property, ⟨z.2, rfl⟩⟩
   · intro x y
     apply Subtype.ext
     change
@@ -500,7 +500,7 @@ theorem fullLogLatticeProdIntToExtended_bijective
             (y :
               SUnitGroup.FullLogSpace (K := L) S) ∈
           fullLogHyperplaneDiagonalLattice L S :=
-      y.2
+      y.property
     obtain ⟨hyfirst, n, hn⟩ :=
       (mem_fullLogHyperplaneDiagonalLattice_iff
         L S _).mp hy
@@ -1088,20 +1088,8 @@ theorem fullLogLattice_herbrandQuotient_eq_stabilizerProduct_div_card
   obtain ⟨hExtended, hExtendedValue⟩ :=
     extendedFullLogLattice_herbrandQuotient_eq_stabilizerProduct
       K L hS σ hgen
-  let extendedH0Finite :
-      Finite
-        (HerbrandH0
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (extendedFullLogLattice L S))) :=
-    hExtended.1
-  let extendedHMinusOneFinite :
-      Finite
-        (HerbrandHMinusOne
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (extendedFullLogLattice L S)) σ) :=
-    hExtended.2
+  let := hExtended.1
+  let := hExtended.2
   let e :=
     extendedFullLogLatticeMulEquivProdInt L S
   have he :
@@ -1118,35 +1106,15 @@ theorem fullLogLattice_herbrandQuotient_eq_stabilizerProduct_div_card
     ⟨herbrandH0Finite_of_equivariantMulEquiv e he,
       herbrandHMinusOneFinite_of_equivariantMulEquiv
         e he σ⟩
-  let productH0Finite :
-      Finite
-        (HerbrandH0
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (SUnitGroup.fullLogLattice (K := L) S × ℤ))) :=
-    hProduct.1
-  let productHMinusOneFinite :
-      Finite
-        (HerbrandHMinusOne
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (SUnitGroup.fullLogLattice (K := L) S × ℤ)) σ) :=
-    hProduct.2
+  let := hProduct.1
+  let := hProduct.2
   let hInteger :
       HerbrandQuotientDefined
         (L ≃ₐ[K] L) (Multiplicative ℤ) σ :=
     ⟨trivialIntHerbrandH0Finite,
       trivialIntHerbrandHMinusOneFinite σ⟩
-  let integerH0Finite :
-      Finite
-        (HerbrandH0
-          (L ≃ₐ[K] L) (Multiplicative ℤ)) :=
-    hInteger.1
-  let integerHMinusOneFinite :
-      Finite
-        (HerbrandHMinusOne
-          (L ≃ₐ[K] L) (Multiplicative ℤ) σ) :=
-    hInteger.2
+  let := hInteger.1
+  let := hInteger.2
   let hLattice :=
     Universe.herbrandQuotientDefined_left_of_middle_right
       (fullLogLatticeProdIntIncl L S)
@@ -1157,32 +1125,9 @@ theorem fullLogLattice_herbrandQuotient_eq_stabilizerProduct_div_card
       (fullLogLatticeProdIntIncl_injective L S)
       (fullLogLatticeProdIntProj_surjective L S)
       σ hgen hProduct hInteger
-  let latticeH0Finite :
-      Finite
-        (HerbrandH0
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (SUnitGroup.fullLogLattice (K := L) S))) :=
-    hLattice.1
-  let latticeHMinusOneFinite :
-      Finite
-        (HerbrandHMinusOne
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (SUnitGroup.fullLogLattice (K := L) S)) σ) :=
-    hLattice.2
-  have hMultiplicative :
-      herbrandQuotient
-          (G := L ≃ₐ[K] L)
-          (A := Multiplicative
-            (SUnitGroup.fullLogLattice (K := L) S × ℤ)) σ =
-        herbrandQuotient
-            (G := L ≃ₐ[K] L)
-            (A := Multiplicative
-              (SUnitGroup.fullLogLattice (K := L) S)) σ *
-          herbrandQuotient
-            (G := L ≃ₐ[K] L)
-            (A := Multiplicative ℤ) σ :=
+  let := hLattice.1
+  let := hLattice.2
+  have hMultiplicative :=
     Universe.herbrandQuotient_multiplicative_of_shortExact
       (fullLogLatticeProdIntIncl L S)
       (fullLogLatticeProdIntProj L S)
@@ -1192,60 +1137,13 @@ theorem fullLogLattice_herbrandQuotient_eq_stabilizerProduct_div_card
       (fullLogLatticeProdIntIncl_injective L S)
       (fullLogLatticeProdIntProj_surjective L S)
       σ hgen
-  have hIntegerValue :
-      herbrandQuotient
-          (G := L ≃ₐ[K] L)
-          (A := Multiplicative ℤ) σ =
-        (Fintype.card (L ≃ₐ[K] L) : ℚ) :=
-    trivialInt_herbrandQuotient_eq_card σ
-  have hExtendedProduct :
-      herbrandQuotient
-          (G := L ≃ₐ[K] L)
-          (A := Multiplicative
-            (extendedFullLogLattice L S)) σ =
-        herbrandQuotient
-          (G := L ≃ₐ[K] L)
-          (A := Multiplicative
-            (SUnitGroup.fullLogLattice (K := L) S × ℤ)) σ := by
-    exact
-      herbrandQuotient_eq_of_equivariantMulEquiv
-        e he σ
+  have hIntegerValue := trivialInt_herbrandQuotient_eq_card σ
+  have hExtendedProduct := herbrandQuotient_eq_of_equivariantMulEquiv e he σ
   refine ⟨hLattice, ?_⟩
-  have hcard :
-      (Fintype.card (L ≃ₐ[K] L) : ℚ) ≠ 0 := by
-    exact_mod_cast
-      (Fintype.card_ne_zero :
-        Fintype.card (L ≃ₐ[K] L) ≠ 0)
-  rw [eq_div_iff hcard]
-  calc
-    @herbrandQuotient
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (SUnitGroup.fullLogLattice (K := L) S))
-          _ _ _ _ σ hLattice.1 hLattice.2 *
-        (Fintype.card (L ≃ₐ[K] L) : ℚ) =
-        @herbrandQuotient
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (SUnitGroup.fullLogLattice (K := L) S × ℤ))
-          _ _ _ _ σ hProduct.1 hProduct.2 := by
-      rw [← hIntegerValue]
-      exact hMultiplicative.symm
-    _ =
-        @herbrandQuotient
-          (L ≃ₐ[K] L)
-          (Multiplicative
-            (extendedFullLogLattice L S))
-          _ _ _ _ σ hExtended.1 hExtended.2 :=
-      hExtendedProduct.symm
-    _ =
-        ∏ ω :
-            MulAction.orbitRel.Quotient
-              (L ≃ₐ[K] L)
-              (SUnitGroup.LogPlace (K := L) S),
-          (Fintype.card
-            (permutationOrbitStabilizer ω) : ℚ) :=
-      hExtendedValue
+  have hcard : (Fintype.card (L ≃ₐ[K] L) : ℚ) ≠ 0 := by
+    exact_mod_cast (Fintype.card_ne_zero : Fintype.card (L ≃ₐ[K] L) ≠ 0)
+  rw [eq_div_iff hcard, ← hIntegerValue]
+  exact hMultiplicative.symm.trans (hExtendedProduct.symm.trans hExtendedValue)
 
 end LogLatticeHerbrand
 

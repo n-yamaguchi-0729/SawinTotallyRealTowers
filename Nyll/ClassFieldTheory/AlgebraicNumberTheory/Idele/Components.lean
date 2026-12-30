@@ -59,7 +59,7 @@ theorem unitComponentsEquiv_apply (a : (FiniteAdeleRing R K)ˣ) (v : HeightOneSp
 theorem eventually_unitComponent_mem (a : (FiniteAdeleRing R K)ˣ) :
     ∀ᶠ v in Filter.cofinite,
       unitComponent v a ∈ (v.adicCompletionIntegers K).units := by
-  filter_upwards [a.val.2, a.inv.2] with v hv hinv
+  filter_upwards [a.val.property, a.inv.property] with v hv hinv
   exact ⟨hv, hinv⟩
 
 /-- Finite adele units are determined by their local unit components. -/

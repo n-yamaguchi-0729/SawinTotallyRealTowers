@@ -149,19 +149,19 @@ def permutationSublatticeDistribMulAction
       permutationRepresentation ρ g x ∈ L) :
     DistribMulAction G (permutationSublattice ρ L hL) where
   smul g x :=
-    ⟨permutationRepresentation ρ g x.1,
-      permutationSublattice_stable ρ L hL g x.1 x.2⟩
+    ⟨permutationRepresentation ρ g x.val,
+      permutationSublattice_stable ρ L hL g x.val x.property⟩
   one_smul x := by
     apply Subtype.ext
-    change permutationRepresentation ρ 1 x.1 = x.1
+    change permutationRepresentation ρ 1 x.val = x.val
     rw [permutationRepresentation_one]
     rfl
   mul_smul g h x := by
     apply Subtype.ext
     change
-      permutationRepresentation ρ (g * h) x.1 =
+      permutationRepresentation ρ (g * h) x.val =
         permutationRepresentation ρ g
-          (permutationRepresentation ρ h x.1)
+          (permutationRepresentation ρ h x.val)
     rw [permutationRepresentation_mul]
     rfl
   smul_zero g := by
@@ -169,7 +169,7 @@ def permutationSublatticeDistribMulAction
     exact map_zero (permutationRepresentation ρ g)
   smul_add g x y := by
     apply Subtype.ext
-    exact map_add (permutationRepresentation ρ g) x.1 y.1
+    exact map_add (permutationRepresentation ρ g) x.val y.val
 
 /-- An additive action, written multiplicatively. -/
 @[reducible]
@@ -210,7 +210,7 @@ def multiplicativeSubmoduleMulEquiv
       (Multiplicative.toAdd x : N).property⟩
   invFun x :=
     Multiplicative.ofAdd
-      ⟨Multiplicative.toAdd x.1, x.2⟩
+      ⟨Multiplicative.toAdd x.val, x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -267,19 +267,19 @@ def completePermutationLatticeDistribMulAction
       permutationRepresentation ρ g x ∈ L) :
     DistribMulAction G L where
   smul g x :=
-    ⟨permutationRepresentation ρ g x.1,
-      hL g x.1 x.2⟩
+    ⟨permutationRepresentation ρ g x.val,
+      hL g x.val x.property⟩
   one_smul x := by
     apply Subtype.ext
-    change permutationRepresentation ρ 1 x.1 = x.1
+    change permutationRepresentation ρ 1 x.val = x.val
     rw [permutationRepresentation_one]
     rfl
   mul_smul g h x := by
     apply Subtype.ext
     change
-      permutationRepresentation ρ (g * h) x.1 =
+      permutationRepresentation ρ (g * h) x.val =
         permutationRepresentation ρ g
-          (permutationRepresentation ρ h x.1)
+          (permutationRepresentation ρ h x.val)
     rw [permutationRepresentation_mul]
     rfl
   smul_zero g := by
@@ -287,7 +287,7 @@ def completePermutationLatticeDistribMulAction
     exact map_zero (permutationRepresentation ρ g)
   smul_add g x y := by
     apply Subtype.ext
-    exact map_add (permutationRepresentation ρ g) x.1 y.1
+    exact map_add (permutationRepresentation ρ g) x.val y.val
 
 /-- The canonical complete permutation sublattice, viewed as a
 subgroup of the multiplicative copy of the ambient lattice. -/

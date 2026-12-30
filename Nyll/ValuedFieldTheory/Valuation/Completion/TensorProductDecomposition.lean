@@ -85,7 +85,7 @@ theorem completionTensorDecomposition_mapped_minpoly_eq_prod_extensionFactors
       (Algebra.IsSeparable.isSeparable K (pb.gen : L))
   calc
     p = ∏ g : CompletionExtensionFactorCompletionFactors vK (minpoly K pb.gen),
-        (g.1 : vK.Completion[X]) :=
+        (g.val : vK.Completion[X]) :=
       separable_monic_eq_prod_distinctNormalizedFactors p hpmonic hpsep
     _ = ∏ w : AbsoluteValueExtension vK L,
         completionExtensionFactor_extensionFactor vK pb.gen w := by
@@ -124,23 +124,23 @@ noncomputable def completionTensorDecomposition_factorEquiv
     [FiniteDimensional K L] [Algebra.IsSeparable K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) :
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     vK.Completion ⊗[K] L ≃ₐ[vK.Completion]
-      ∀ w : AbsoluteValueExtension vK L, w.1.Completion := by
+      ∀ w : AbsoluteValueExtension vK L, w.val.Completion := by
   classical
   letI := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK
   let pb := completionTensorDecomposition_powerBasis K L
   let hα := pb.isIntegral_gen
   let hgen := pb.adjoin_gen_eq_top
   letI hK : ∀ w : AbsoluteValueExtension vK L,
-      Algebra K w.1.Completion :=
-    fun w ↦ AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  letI : ∀ w : AbsoluteValueExtension vK L, SMul K w.1.Completion :=
+      Algebra K w.val.Completion :=
+    fun w ↦ AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  letI : ∀ w : AbsoluteValueExtension vK L, SMul K w.val.Completion :=
     fun w ↦ (hK w).toSMul
   letI : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
   let ebase := baseChangeEquivAdjoinRoot (A := vK.Completion) pb
   let hprod := completionTensorDecomposition_mapped_minpoly_eq_prod_extensionFactors
     (K := K) (L := L) vK hvK
@@ -164,23 +164,23 @@ theorem completionTensorDecomposition_factorEquiv_one_tmul_gen
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     completionTensorDecomposition_factorEquiv (K := K) (L := L) vK hvK
         (1 ⊗ₜ[K] (completionTensorDecomposition_powerBasis K L).gen) w =
-      AbsoluteValue.toCompletionAlgHom (K := K) w.1
+      AbsoluteValue.toCompletionAlgHom (K := K) w.val
         (completionTensorDecomposition_powerBasis K L).gen := by
   classical
   let := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK
   let pb := completionTensorDecomposition_powerBasis K L
   let hK : ∀ w : AbsoluteValueExtension vK L,
-      Algebra K w.1.Completion :=
-    fun w ↦ AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : ∀ w : AbsoluteValueExtension vK L, SMul K w.1.Completion :=
+      Algebra K w.val.Completion :=
+    fun w ↦ AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : ∀ w : AbsoluteValueExtension vK L, SMul K w.val.Completion :=
     fun w ↦ (hK w).toSMul
   let : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
   let factors := fun w : AbsoluteValueExtension vK L ↦
     completionExtensionFactor_extensionFactor vK pb.gen w
   let hcop := completionTensorDecomposition_extensionFactors_pairwise_coprime
@@ -212,21 +212,21 @@ theorem completionTensorDecomposition_factorEquiv_toAlgHom
     [FiniteDimensional K L] [Algebra.IsSeparable K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) :
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     (completionTensorDecomposition_factorEquiv (K := K) (L := L) vK hvK).toAlgHom =
       completionTensorMap_leftCanonicalHom vK := by
   classical
   let := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK
   let pb := completionTensorDecomposition_powerBasis K L
   let hK : ∀ w : AbsoluteValueExtension vK L,
-      Algebra K w.1.Completion :=
-    fun w ↦ AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : ∀ w : AbsoluteValueExtension vK L, SMul K w.1.Completion :=
+      Algebra K w.val.Completion :=
+    fun w ↦ AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : ∀ w : AbsoluteValueExtension vK L, SMul K w.val.Completion :=
     fun w ↦ (hK w).toSMul
   let : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
   apply (powerBasisBaseChange (A := vK.Completion) pb).algHom_ext
   funext w
   change
@@ -244,8 +244,8 @@ theorem completionTensorDecomposition_leftCanonicalHom_bijective
     [FiniteDimensional K L] [Algebra.IsSeparable K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) :
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     Function.Bijective
       (completionTensorMap_leftCanonicalHom (K := K) (L := L) vK) := by
   intro sharedOwner1
@@ -263,13 +263,13 @@ noncomputable def completionTensorDecomposition_left
     [FiniteDimensional K L] [Algebra.IsSeparable K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) :
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     vK.Completion ⊗[K] L ≃ₐ[vK.Completion]
-      ∀ w : AbsoluteValueExtension vK L, w.1.Completion := by
+      ∀ w : AbsoluteValueExtension vK L, w.val.Completion := by
   letI : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
   exact AlgEquiv.ofBijective
     (completionTensorMap_leftCanonicalHom (K := K) (L := L) vK)
     (completionTensorDecomposition_leftCanonicalHom_bijective
@@ -283,11 +283,11 @@ theorem completionTensorDecomposition_left_tmul_apply
     (b : vK.Completion) (a : L)
     (w : AbsoluteValueExtension vK L) :
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     completionTensorDecomposition_left (K := K) (L := L) vK hvK (b ⊗ₜ[K] a) w =
-      algebraMap vK.Completion w.1.Completion b *
-        AbsoluteValue.toCompletionAlgHom (K := K) w.1 a := by
+      algebraMap vK.Completion w.val.Completion b *
+        AbsoluteValue.toCompletionAlgHom (K := K) w.val a := by
   intro sharedOwner1
   change completionTensorMap_leftCanonicalHom (K := K) (L := L) vK
     (b ⊗ₜ[K] a) w = _
@@ -301,8 +301,8 @@ theorem completionTensorDecomposition_canonicalHom_bijective
     let := Algebra.TensorProduct.rightAlgebra
       (R := K) (A := L) (B := vK.Completion)
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     Function.Bijective
       (completionTensorMap_canonicalHom (K := K) (L := L) vK) := by
   intro sharedOwner1 sharedOwner2
@@ -322,15 +322,15 @@ noncomputable def completionTensorDecomposition
     letI := Algebra.TensorProduct.rightAlgebra
       (R := K) (A := L) (B := vK.Completion)
     letI : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     L ⊗[K] vK.Completion ≃ₐ[vK.Completion]
-      ∀ w : AbsoluteValueExtension vK L, w.1.Completion := by
+      ∀ w : AbsoluteValueExtension vK L, w.val.Completion := by
   letI := Algebra.TensorProduct.rightAlgebra
     (R := K) (A := L) (B := vK.Completion)
   letI : ∀ w : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w.1.Completion :=
-    fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+      Algebra vK.Completion w.val.Completion :=
+    fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
   exact AlgEquiv.ofBijective
     (completionTensorMap_canonicalHom (K := K) (L := L) vK)
     (completionTensorDecomposition_canonicalHom_bijective
@@ -345,8 +345,8 @@ theorem completionTensorDecomposition_toAlgHom
     let := Algebra.TensorProduct.rightAlgebra
       (R := K) (A := L) (B := vK.Completion)
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     (completionTensorDecomposition (K := K) (L := L) vK hvK).toAlgHom =
       completionTensorMap_canonicalHom vK := by
   intro sharedOwner1 sharedOwner2
@@ -362,11 +362,11 @@ theorem completionTensorDecomposition_tmul_apply
     let := Algebra.TensorProduct.rightAlgebra
       (R := K) (A := L) (B := vK.Completion)
     let : ∀ w : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w.1.Completion :=
-      fun w ↦ AbsoluteValue.completionAlgebra vK w.1 w.2
+        Algebra vK.Completion w.val.Completion :=
+      fun w ↦ AbsoluteValue.completionAlgebra vK w.val w.property
     completionTensorDecomposition (K := K) (L := L) vK hvK (a ⊗ₜ[K] b) w =
-      AbsoluteValue.toCompletionAlgHom (K := K) w.1 a *
-        algebraMap vK.Completion w.1.Completion b := by
+      AbsoluteValue.toCompletionAlgHom (K := K) w.val a *
+        algebraMap vK.Completion w.val.Completion b := by
   intro sharedOwner1 sharedOwner2
   change completionTensorMap_canonicalHom (K := K) (L := L) vK
     (a ⊗ₜ[K] b) w = _
@@ -379,14 +379,14 @@ noncomputable def localTensorUnitsEquivCompletionProduct
     [FiniteDimensional K L] [Algebra.IsSeparable K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) :
     letI : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     (vK.Completion ⊗[K] L)ˣ ≃*
       (∀ w' : AbsoluteValueExtension vK L,
-        w'.1.Completionˣ) := by
+        w'.val.Completionˣ) := by
   letI : ∀ w' : AbsoluteValueExtension vK L,
-      Algebra vK.Completion w'.1.Completion :=
-    fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+      Algebra vK.Completion w'.val.Completion :=
+    fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
   exact
     (Units.mapEquiv
       (completionTensorDecomposition_left
@@ -403,10 +403,10 @@ theorem localTensorUnitsEquivCompletionProduct_apply_coe
     (z : (vK.Completion ⊗[K] L)ˣ)
     (w' : AbsoluteValueExtension vK L) :
     letI : ∀ u : AbsoluteValueExtension vK L,
-        Algebra vK.Completion u.1.Completion :=
-      fun u ↦ AbsoluteValue.completionAlgebra vK u.1 u.2
+        Algebra vK.Completion u.val.Completion :=
+      fun u ↦ AbsoluteValue.completionAlgebra vK u.val u.property
     (((localTensorUnitsEquivCompletionProduct vK hvK z) w' :
-        w'.1.Completionˣ) : w'.1.Completion) =
+        w'.val.Completionˣ) : w'.val.Completion) =
       completionTensorDecomposition_left (K := K) (L := L) vK hvK
         (z : vK.Completion ⊗[K] L) w' :=
   rfl

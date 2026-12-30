@@ -80,7 +80,7 @@ theorem exists_valuationOne_unit_of_ringEquiv
   have huM :
       (uM : M) = ((piOM : 𝒪[M]) : M) := rfl
   have hpM : pM = uM⁻¹ := by
-    simp [pM, pL, uM]
+    simp only [map_inv, RingEquiv.toMulEquiv_eq_coe, pM, uM, pL]
   have hpLvalue :
       IsNonarchimedeanLocalField.valuationMap L
         (Additive.ofMul pL) = 1 := by
@@ -300,7 +300,7 @@ theorem
         extensionSubgroup
           (intrinsicAbstractBase F) S' hS'B) :=
     inferInstance
-  have hpiCoe : pi'.1 = pi.1 := by
+  have hpiCoe : pi'.val = pi.val := by
     rfl
   have htransportCoe :=
     relativeNorm_coe_eq_of_closedSubgroup_eq

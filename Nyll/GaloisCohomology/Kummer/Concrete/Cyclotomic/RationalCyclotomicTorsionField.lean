@@ -75,7 +75,7 @@ noncomputable instance
         ⟨σ⁻¹ * τ * σ,
           Subgroup.Normal.conj_mem'
             (H := rationalCyclotomicTorsionClosure.toSubgroup)
-            inferInstance τ.1 τ.2 σ⟩)
+            inferInstance τ.val τ.property σ⟩)
 
 /-- The torsion-fixed cyclotomic field is Galois over `ℚ`. -/
 noncomputable instance

@@ -50,7 +50,7 @@ noncomputable def absoluteUnramifiedH2InflationToLocalizationKernel :
 theorem absoluteUnramifiedH2InflationToLocalizationKernel_apply
     (x : continuousCohomologyZModPLifted p
       (MaxEverywhereUnramifiedProPGaloisGroup F p) 2) :
-    (absoluteUnramifiedH2InflationToLocalizationKernel F p x).1 =
+    (absoluteUnramifiedH2InflationToLocalizationKernel F p x).val =
       absoluteUnramifiedH2Inflation F p x :=
   rfl
 
@@ -60,6 +60,6 @@ theorem absoluteUnramifiedH2Inflation_range_le_localization_ker :
     LinearMap.range (absoluteUnramifiedH2Inflation F p) ≤
       LinearMap.ker (finitePlaceH2LocalizationFamily F p) := by
   rintro y ⟨x, rfl⟩
-  exact (absoluteUnramifiedH2InflationToLocalizationKernel F p x).2
+  exact (absoluteUnramifiedH2InflationToLocalizationKernel F p x).property
 
 end ClassFieldTower.Martinet.Shafarevich

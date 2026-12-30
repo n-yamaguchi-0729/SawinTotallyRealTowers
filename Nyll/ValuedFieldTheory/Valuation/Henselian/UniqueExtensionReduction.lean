@@ -113,17 +113,17 @@ theorem monic_eq_prod_monic_irreducible_map_factors
     exact ⟨Q, hQmonic, hQmap⟩
   choose lift hlift_monic hlift_map using hlift
   let factors : Multiset (Polynomial V) :=
-    S.attach.map (fun q => lift q.1 q.2)
+    S.attach.map (fun q => lift q.val q.property)
   have hfactors : ∀ Q ∈ factors,
       Q.Monic ∧ Irreducible (Q.map V.subtype) := by
     intro Q hQ
     rcases Multiset.mem_map.mp hQ with ⟨q, hq, rfl⟩
-    have hqmem : q.1 ∈ S := q.2
-    refine ⟨hlift_monic q.1 hqmem, ?_⟩
-    rw [hlift_map q.1 hqmem]
+    have hqmem : q.val ∈ S := q.property
+    refine ⟨hlift_monic q.val hqmem, ?_⟩
+    rw [hlift_map q.val hqmem]
     exact (Polynomial.mem_normalizedFactors_iff hfk.ne_zero).1 hqmem |>.1
   have hmapFactors : factors.map (Polynomial.map V.subtype) = S := by
-    simp [factors, hlift_map]
+    simp only [Multiset.map_map, Function.comp_apply, hlift_map, Multiset.attach_map_val, factors]
   have hSprod : S.prod = fk := by
     have hprod := Polynomial.leadingCoeff_mul_prod_normalizedFactors fk
     simpa [S, hfk.leadingCoeff] using hprod
@@ -297,10 +297,10 @@ theorem irreducible_monic_reduction_coprime_factor_degree_zero
   have hh0 : hbar.map φ ≠ 0 := right_ne_zero_of_mul hprod0
   have hγF : γ ∈ (Fbar.map φ).roots := by
     rw [hfactorMap, Polynomial.roots_mul hprod0]
-    simp [hγg]
+    exact Multiset.mem_add.mpr (Or.inl hγg)
   have hδF : δ ∈ (Fbar.map φ).roots := by
     rw [hfactorMap, Polynomial.roots_mul hprod0]
-    simp [hδh]
+    exact Multiset.mem_add.mpr (Or.inr hδh)
   have hγFW : γ ∈ (FW.map (IsLocalRing.residue W)).roots := by
     rwa [← hpolyResidue]
   have hδFW : δ ∈ (FW.map (IsLocalRing.residue W)).roots := by
@@ -347,7 +347,8 @@ theorem irreducible_monic_reduction_coprime_factor_degree_zero
     simpa using hcoprime.map (Polynomial.mapRingHom φ)
   rcases hcoprimeMap with ⟨A, B, hbez⟩
   have hbezEval := congrArg (Polynomial.eval δ) hbez
-  simp [hδg, hδeval] at hbezEval
+  simp only [eval_add, eval_mul, hδg, mul_zero, hδeval, add_zero, eval_one,
+    zero_ne_one] at hbezEval
 
 /-- A reduced monic irreducible factor divides exactly one side of any
 coprime residual product that it divides. -/
@@ -450,7 +451,7 @@ theorem partition_monic_irreducible_factors_along_coprime_reduction
       have htail : ∀ R ∈ factors,
           R.Monic ∧ Irreducible (R.map V.subtype) := by
         intro R hR
-        exact hfactors R (by simp [hR])
+        exact hfactors R (by simp only [Multiset.mem_cons, hR, or_true])
       let qbar : Polynomial (IsLocalRing.ResidueField V) :=
         Q.map (IsLocalRing.residue V)
       have hQbarMonic : qbar.Monic := hQdata.1.map (IsLocalRing.residue V)

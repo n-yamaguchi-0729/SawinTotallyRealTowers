@@ -88,7 +88,7 @@ theorem abstractReciprocity_cyclicTotallyRamified_exponent_eq_zero
     ∀ (w : v.unitAddSubgroup L)
       (_hpiL : v.IsPrimeElement L piL)
       (_hnorm :
-        relativeNorm A K.field E.field E.below (k • piL + w.1) =
+        relativeNorm A K.field E.field E.below (k • piL + w.val) =
           relativeNorm A K.field Sigma hSigmaK (k • piSigma)),
       k = 0 := by
   dsimp only
@@ -226,7 +226,7 @@ theorem abstractReciprocity_cyclicTotallyRamified_finiteReciprocityHom_injective
   rw [injective_iff_map_eq_zero]
   intro x hx
   obtain ⟨i, hi, _⟩ :=
-    IsCyclic.unique_zpow_zmod (a := qRaw) hg x.toMul
+    IsCyclic.unique_npow_zmod (a := qRaw) hg x.toMul
   let k : ℕ := i.val
   have hcard : Fintype.card Q = (EF.degree : ℕ) := by
     calc

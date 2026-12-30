@@ -54,14 +54,14 @@ abbrev ChosenFinitePlaceBaseCompletion
 noncomputable instance chosenFinitePlaceExtensionCompletionAlgebra
     (w₀ : HeightOneSpectrum (𝓞 K)) :
     Algebra K
-      (chosenFinitePlaceExtension (L := L) w₀).1.Completion :=
+      (chosenFinitePlaceExtension (L := L) w₀).val.Completion :=
   AbsoluteValue.extensionCompletionAlgebra
-    (K := K) (chosenFinitePlaceExtension (L := L) w₀).1
+    (K := K) (chosenFinitePlaceExtension (L := L) w₀).val
 
 noncomputable instance chosenFinitePlaceExtensionCompletionSMul
     (w₀ : HeightOneSpectrum (𝓞 K)) :
     SMul K
-      (chosenFinitePlaceExtension (L := L) w₀).1.Completion :=
+      (chosenFinitePlaceExtension (L := L) w₀).val.Completion :=
   (chosenFinitePlaceExtensionCompletionAlgebra
     (K := K) (L := L) w₀).toSMul
 
@@ -69,11 +69,11 @@ noncomputable instance chosenFinitePlaceCompletionAlgebra
     (w₀ : HeightOneSpectrum (𝓞 K)) :
     Algebra
       (ChosenFinitePlaceBaseCompletion (K := K) w₀)
-      (chosenFinitePlaceExtension (L := L) w₀).1.Completion :=
+      (chosenFinitePlaceExtension (L := L) w₀).val.Completion :=
   AbsoluteValue.completionAlgebra
     (HeightOneSpectrum.adicAbv K w₀)
-    (chosenFinitePlaceExtension (L := L) w₀).1
-    (chosenFinitePlaceExtension (L := L) w₀).2
+    (chosenFinitePlaceExtension (L := L) w₀).val
+    (chosenFinitePlaceExtension (L := L) w₀).property
 
 noncomputable instance chosenFinitePlaceBaseValued
     (w₀ : HeightOneSpectrum (𝓞 K)) :
@@ -222,7 +222,7 @@ noncomputable instance chosenFinitePlaceCompletionFiniteDimensional
     (w₀ : HeightOneSpectrum (𝓞 K)) :
     FiniteDimensional
       (ChosenFinitePlaceBaseCompletion (K := K) w₀)
-      (chosenFinitePlaceExtension (L := L) w₀).1.Completion :=
+      (chosenFinitePlaceExtension (L := L) w₀).val.Completion :=
   completionModuleFinite
     (HeightOneSpectrum.adicAbv K w₀)
     (RayClass.adicAbv_isNontrivial w₀)
@@ -232,20 +232,20 @@ noncomputable instance chosenFinitePlaceCompletionContinuousSMul
     (w₀ : HeightOneSpectrum (𝓞 K)) :
     ContinuousSMul
       (ChosenFinitePlaceBaseCompletion (K := K) w₀)
-      (chosenFinitePlaceExtension (L := L) w₀).1.Completion :=
+      (chosenFinitePlaceExtension (L := L) w₀).val.Completion :=
   continuousSMul_of_algebraMap _ _
     (AbsoluteValue.completionMap_isometry
       (HeightOneSpectrum.adicAbv K w₀)
-      (chosenFinitePlaceExtension (L := L) w₀).1
-      (chosenFinitePlaceExtension (L := L) w₀).2).continuous
+      (chosenFinitePlaceExtension (L := L) w₀).val
+      (chosenFinitePlaceExtension (L := L) w₀).property).continuous
 
 noncomputable instance chosenFinitePlaceCompletionLocallyCompactSpace
     (w₀ : HeightOneSpectrum (𝓞 K)) :
     LocallyCompactSpace
-      (chosenFinitePlaceExtension (L := L) w₀).1.Completion :=
+      (chosenFinitePlaceExtension (L := L) w₀).val.Completion :=
   LocallyCompactSpace.of_finiteDimensional_of_complete
     (ChosenFinitePlaceBaseCompletion (K := K) w₀)
-    (chosenFinitePlaceExtension (L := L) w₀).1.Completion
+    (chosenFinitePlaceExtension (L := L) w₀).val.Completion
 
 noncomputable instance chosenFinitePlaceLocalizedFiniteDimensional
     (w₀ : HeightOneSpectrum (𝓞 K)) :
@@ -277,7 +277,7 @@ noncomputable instance
   let e :
       ChosenFinitePlaceLocalizedCompletion
           (K := K) (L := L) w₀ ≃ᵢ
-        (chosenFinitePlaceExtension (L := L) w₀).1.Completion :=
+        (chosenFinitePlaceExtension (L := L) w₀).val.Completion :=
     { toEquiv :=
         (AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
           (HeightOneSpectrum.adicAbv K w₀)

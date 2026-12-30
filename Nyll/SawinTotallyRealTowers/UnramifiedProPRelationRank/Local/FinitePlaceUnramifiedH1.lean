@@ -45,7 +45,7 @@ attribute [local instance] ClassFieldTower.ProP.continuousH1ZModModule
 theorem finitePlaceAbsoluteValueExtension_nonarchimedean
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F)) :
     LubinTate.Valuations.NonarchimedeanAbsoluteValue
-      (finitePlaceAbsoluteValueExtension F v).1 :=
+      (finitePlaceAbsoluteValueExtension F v).val :=
   finitePlaceExtension_nonarchimedean v (finitePlaceAbsoluteValueExtension F v)
 
 /-- The valuation subring of the algebraic closure selected by the chosen finite place. -/
@@ -53,7 +53,7 @@ noncomputable abbrev finitePlaceAbsoluteValuationSubring
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F)) :
     ValuationSubring (AlgebraicClosure F) :=
   absoluteValueValuationSubring
-    (finitePlaceAbsoluteValueExtension F v).1
+    (finitePlaceAbsoluteValueExtension F v).val
     (finitePlaceAbsoluteValueExtension_nonarchimedean F v)
 
 /-- The canonical comparison from the absolute decomposition group to its valuation-subring
@@ -88,7 +88,7 @@ def finitePlaceAbsoluteInertiaInclusion
 theorem finitePlaceAbsoluteInertiaInclusion_apply
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F))
     (sigma : finitePlaceAbsoluteInertiaSubgroup F v) :
-    finitePlaceAbsoluteInertiaInclusion F v sigma = sigma.1 :=
+    finitePlaceAbsoluteInertiaInclusion F v sigma = sigma.val :=
   rfl
 
 /-- Restriction of continuous mod-`p` characters from decomposition to inertia. -/
@@ -97,11 +97,11 @@ def finitePlaceH1InertiaRestrictionAddHom
     ContinuousH1ZMod (p := p) (G := finitePlaceAbsoluteDecompositionGroup F v) →+
       ContinuousH1ZMod (p := p) (G := finitePlaceAbsoluteInertiaSubgroup F v) where
   toFun chi :=
-    { toFun := fun sigma ↦ chi (Additive.ofMul sigma.toMul.1)
+    { toFun := fun sigma ↦ chi (Additive.ofMul sigma.toMul.val)
       map_zero' := chi.map_zero
       map_add' := fun sigma tau ↦ chi.map_add
-        (Additive.ofMul sigma.toMul.1) (Additive.ofMul tau.toMul.1)
-      continuous_toFun := chi.continuous_toFun.comp continuous_subtype_val }
+        (Additive.ofMul sigma.toMul.val) (Additive.ofMul tau.toMul.val)
+      continuous_toFun := chi.continuous_toFun.comp continuous_subtypeVal }
   map_zero' := by
     ext sigma
     rfl
@@ -123,7 +123,7 @@ theorem finitePlaceH1InertiaRestriction_apply
     (chi : ContinuousH1ZMod (p := p) (G := finitePlaceAbsoluteDecompositionGroup F v))
     (sigma : finitePlaceAbsoluteInertiaSubgroup F v) :
     finitePlaceH1InertiaRestriction F p v chi (Additive.ofMul sigma) =
-      chi (Additive.ofMul sigma.1) :=
+      chi (Additive.ofMul sigma.val) :=
   rfl
 
 /-- Continuous degree-one characters unramified at `v`: those trivial on absolute inertia. -/
@@ -138,7 +138,7 @@ theorem mem_finitePlaceUnramifiedH1_iff
     (chi : ContinuousH1ZMod (p := p) (G := finitePlaceAbsoluteDecompositionGroup F v)) :
     chi ∈ finitePlaceUnramifiedH1 F p v ↔
       ∀ sigma : finitePlaceAbsoluteInertiaSubgroup F v,
-        chi (Additive.ofMul sigma.1) = 0 := by
+        chi (Additive.ofMul sigma.val) = 0 := by
   rw [LinearMap.mem_ker]
   constructor
   · intro h sigma

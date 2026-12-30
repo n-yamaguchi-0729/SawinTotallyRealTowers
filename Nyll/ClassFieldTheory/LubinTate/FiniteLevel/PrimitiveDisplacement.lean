@@ -57,9 +57,14 @@ private theorem coeff_subst_X_zero
         (MvPowerSeries.subst
           ![(PowerSeries.X : PowerSeries R), 0] f) =
       MvPowerSeries.coeff d f := by
-  rw [PowerSeries.coeff, MvPowerSeries.coeff_subst,
-    finsum_eq_single _ d]
-  · simp [hd, PowerSeries.coeff_X_pow]
+  have hprod (e : Fin 2 →₀ ℕ) :
+      (e.prod fun i n => ![(PowerSeries.X : PowerSeries R), 0] i ^ n) =
+        (PowerSeries.X : PowerSeries R) ^ e 0 * 0 ^ e 1 :=
+    (Finsupp.prod_pow e ![(PowerSeries.X : PowerSeries R), 0]).trans
+      (Fin.prod_univ_two _)
+  rw [PowerSeries.coeff, MvPowerSeries.coeff_subst, finsum_eq_single _ d]
+  · simp only [hprod, hd, pow_zero, mul_one, PowerSeries.coeff_coeToMvPowerSeries,
+      PowerSeries.coeff_X_pow_self, smul_eq_mul]
   · intro e hed
     by_cases he : e 1 = 0
     · have he0 : e 0 ≠ d 0 := by
@@ -69,8 +74,9 @@ private theorem coeff_subst_X_zero
         fin_cases i
         · exact he0
         · exact he.trans hd.symm
-      simp [he, PowerSeries.coeff_X_pow, he0.symm]
-    · simp [he]
+      simp only [hprod, he, pow_zero, mul_one, PowerSeries.coeff_coeToMvPowerSeries,
+        PowerSeries.coeff_X_pow, ite_eq_right he0.symm, smul_zero]
+    · simp only [hprod, zero_pow he, mul_zero, MvPowerSeries.coeff_zero, smul_zero]
   · exact MvPowerSeries.HasSubst.X_zero
 
 /-- The standard formal-group difference `F(X,Y) - X` is divisible by
@@ -155,7 +161,7 @@ private theorem
     rw [map_sub,
       (SameUniformizer.standardFormalGroupPowerSeries_hasLinearTerm
         hπ).coeff_single]
-    simp [MvPowerSeries.coeff_index_single_X]
+    simp only [Fin.isValue, MvPowerSeries.coeff_index_single_X, one_ne_zero, ↓reduceIte, sub_zero]
   have hright :
       MvPowerSeries.coeff (Finsupp.single (1 : Fin 2) 1)
           (MvPowerSeries.X (1 : Fin 2) * H) =
@@ -253,7 +259,7 @@ private theorem hasEval_fin_two
     fin_cases i
     · exact hx
     · exact hy
-  · simp [Filter.cofinite_eq_bot]
+  · simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Filter.cofinite_eq_bot, Filter.tendsto_bot]
 
 
 /-- Ordinary subtraction after standard formal-group addition has the same
@@ -285,28 +291,10 @@ theorem standardLubinTateFormalAdd_sub_left_addVal
     (standardLubinTateFormalGroup_rightDisplacement_factor hπ)
   have hdisplacement :
       standardLubinTateFormalAdd hπ n x z - x = z * e := by
-    calc
-      standardLubinTateFormalAdd hπ n x z - x =
-          ev (SameUniformizer.standardFormalGroupPowerSeries hπ) -
-            ev (MvPowerSeries.X (0 : Fin 2)) := by
-        simp [standardLubinTateFormalAdd, ev,
-          MvPowerSeries.coe_eval₂Hom]
-      _ =
-          ev
-            (SameUniformizer.standardFormalGroupPowerSeries hπ -
-              MvPowerSeries.X (0 : Fin 2)) :=
-        (map_sub ev _ _).symm
-      _ =
-          ev
-            (MvPowerSeries.X (1 : Fin 2) *
-              standardLubinTateFormalGroupRightDisplacementFactor hπ) :=
-        hfactor
-      _ =
-          ev (MvPowerSeries.X (1 : Fin 2)) *
-            ev (standardLubinTateFormalGroupRightDisplacementFactor hπ) :=
-        map_mul ev _ _
-      _ = z * e := by
-        simp [ev, e, MvPowerSeries.coe_eval₂Hom]
+    rw [map_sub, map_mul] at hfactor
+    dsimp only [standardLubinTateFormalAdd, e]
+    simp only [ev, MvPowerSeries.coe_eval₂Hom, MvPowerSeries.eval₂_X] at hfactor ⊢
+    exact hfactor
   rw [hdisplacement, IsDiscreteValuationRing.addVal_mul,
     (IsDiscreteValuationRing.addVal_eq_zero_iff).2 he, add_zero]
 

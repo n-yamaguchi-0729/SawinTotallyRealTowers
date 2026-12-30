@@ -59,7 +59,7 @@ def baseUnitsEquivGaloisAmbientFixed :
 @[simp]
 theorem baseUnitsEquivGaloisAmbientFixed_val (x : Kˣ) :
     ((Additive.toMul
-      ((baseUnitsEquivGaloisAmbientFixed K Ω (Additive.ofMul x)).1 :
+      ((baseUnitsEquivGaloisAmbientFixed K Ω (Additive.ofMul x)).val :
         Additive Ωˣ) : Ωˣ) : Ω) = algebraMap K Ω (x : K) := by
   rfl
 
@@ -84,29 +84,29 @@ theorem relativeCosetAction_intermediateFieldUnit_val
         (intermediateFieldUnitsEquivGaloisFixed K Ω E
           (Additive.ofMul x)) q) : Ωˣ) : Ω) =
       E.val ((baseFixingExtensionQuotientEquivGaloisGroup K Ω E q) (x : E)) := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   rw [relativeCosetAction_mk]
-  change σ.1 (E.val (x : E)) =
+  change σ.val (E.val (x : E)) =
     E.val ((baseFixingExtensionQuotientEquivGaloisGroup K Ω E
       (QuotientGroup.mk' _ σ)) (x : E))
   have hq :
       baseFixingExtensionQuotientEquivAmbient K Ω E
           (QuotientGroup.mk' _ σ) =
-        QuotientGroup.mk' (closedFixingSubgroup K Ω E).toSubgroup σ.1 := by
+        QuotientGroup.mk' (closedFixingSubgroup K Ω E).toSubgroup σ.val := by
     rfl
   have hn := InfiniteGalois.normalAutEquivQuotient_apply
-    (closedFixingSubgroup K Ω E) σ.1
+    (closedFixingSubgroup K Ω E) σ.val
   change InfiniteGalois.normalAutEquivQuotient (closedFixingSubgroup K Ω E)
-      (QuotientGroup.mk' _ σ.1) = _ at hn
+      (QuotientGroup.mk' _ σ.val) = _ at hn
   rw [baseFixingExtensionQuotientEquivGaloisGroup, MulEquiv.trans_apply, hq,
     MulEquiv.trans_apply, hn, AlgEquiv.autCongr_apply]
   simp only [AlgEquiv.trans_apply, IntermediateField.equivOfEq_symm,
     IntermediateField.equivOfEq_apply]
-  change σ.1 (E.val (x : E)) =
+  change σ.val (E.val (x : E)) =
     (((AlgEquiv.restrictNormalHom
       (IntermediateField.fixedField
-        (closedFixingSubgroup K Ω E).toSubgroup) σ.1)
+        (closedFixingSubgroup K Ω E).toSubgroup) σ.val)
       ⟨E.val (x : E), _⟩ : IntermediateField.fixedField
         (closedFixingSubgroup K Ω E).toSubgroup) : Ω)
   rw [AlgEquiv.restrictNormalHom_apply]
@@ -119,7 +119,7 @@ theorem relativeNorm_intermediateFieldUnit_val (x : Eˣ) :
         (closedFixingSubgroup K Ω (⊥ : IntermediateField K Ω))
         (closedFixingSubgroup K Ω E) (fixingSubgroupLeBase K Ω E)
         (intermediateFieldUnitsEquivGaloisFixed K Ω E
-          (Additive.ofMul x))).1 : Additive Ωˣ) : Ωˣ) : Ω) =
+          (Additive.ofMul x))).val : Additive Ωˣ) : Ωˣ) : Ω) =
       algebraMap K Ω (Algebra.norm K (x : E)) := by
   let Q := (closedFixingSubgroup K Ω
       (⊥ : IntermediateField K Ω)).toSubgroup ⧸

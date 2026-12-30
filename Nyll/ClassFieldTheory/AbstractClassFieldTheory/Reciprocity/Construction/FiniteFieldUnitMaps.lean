@@ -68,7 +68,7 @@ variable {D : DegreeData G} {A : Rep.{v} ℤ G}
 private theorem ambientFixedAddSubgroup_transport_coe
     (K L : FiniteAbstractField G) (h : K = L)
     (a : ambientFixedAddSubgroup A K.field) :
-    (((h ▸ a : ambientFixedAddSubgroup A L.field) : A.V)) = a.1 := by
+    (((h ▸ a : ambientFixedAddSubgroup A L.field) : A.V)) = a.val := by
   cases h
   rfl
 
@@ -90,7 +90,7 @@ theorem valuationAt_frobeniusFixedFieldAction
     [hLnormal : (extensionSubgroup K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK)
     (q : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hq : q * σ.1 = σ.1 * q)
+    (hq : q * σ.val = σ.val * q)
     [Finite ((baseField G).toSubgroup ⧸
       extensionSubgroup (baseField G)
         (D.frobeniusFixedField K L hLK σ)
@@ -102,31 +102,31 @@ theorem valuationAt_frobeniusFixedFieldAction
       v.valuationAt (D.frobeniusFixedAbstractField K L hLK σ) a := by
   let TF := D.frobeniusFixedAbstractField K L hLK σ
   let k : K.field.toSubgroup := Quotient.out q
-  let hstable : conjugateClosedSubgroup TF.field k.1⁻¹ = TF.field :=
+  let hstable : conjugateClosedSubgroup TF.field k.val⁻¹ = TF.field :=
     D.conjugate_frobeniusFixedField_eq_of_commutes K L hLK σ q hq
-  let CF := TF.conjugate k.1⁻¹
+  let CF := TF.conjugate k.val⁻¹
   let C := CF.field
-  have hconj := v.normalizedValuation_conjugate TF k.1⁻¹ a
+  have hconj := v.normalizedValuation_conjugate TF k.val⁻¹ a
   let bC : ambientFixedAddSubgroup A C :=
-    conjugateFixedElement A TF.field k.1⁻¹ a
+    conjugateFixedElement A TF.field k.val⁻¹ a
   have hCFTF : CF = TF := by
     exact FiniteAbstractField.eq_of_field_eq CF TF hstable
   let bT : ambientFixedAddSubgroup A TF.field := hCFTF ▸ bC
-  have hbTcoe : bT.1 = bC.1 := by
+  have hbTcoe : bT.val = bC.val := by
     exact ambientFixedAddSubgroup_transport_coe CF TF hCFTF bC
   have hvaluationTransport : v.valuationAt TF bT = v.valuationAt CF bC := by
     exact v.valuationAt_transport CF TF hCFTF bC
   have hbT : bT = D.frobeniusFixedFieldAction
       A K L hLK σ q hq a := by
     apply Subtype.ext
-    change bT.1 =
-      (D.frobeniusFixedFieldAction A K L hLK σ q hq a).1
+    change bT.val =
+      (D.frobeniusFixedFieldAction A K L hLK σ q hq a).val
     calc
-      bT.1 = bC.1 := hbTcoe
-      _ = A.ρ k.1 a.1 :=
-        (conjugateFixedElement_coe A TF.field k.1⁻¹ a).trans
-          (congrArg (fun s : G => A.ρ s a.1) (inv_inv k.1))
-      _ = (D.frobeniusFixedFieldAction A K L hLK σ q hq a).1 := by rfl
+      bT.val = bC.val := hbTcoe
+      _ = A.ρ k.val a.val :=
+        (conjugateFixedElement_coe A TF.field k.val⁻¹ a).trans
+          (congrArg (fun s : G => A.ρ s a.val) (inv_inv k.val))
+      _ = (D.frobeniusFixedFieldAction A K L hLK σ q hq a).val := by rfl
   calc
     v.valuationAt TF (D.frobeniusFixedFieldAction A K L hLK σ q hq a) =
         v.valuationAt TF bT := congrArg (v.valuationAt TF) hbT.symm
@@ -144,18 +144,18 @@ noncomputable def frobeniusFixedFieldUnitAction
     [hLnormal : (extensionSubgroup K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK)
     (q : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hq : q * σ.1 = σ.1 * q)
+    (hq : q * σ.val = σ.val * q)
     [Finite ((baseField G).toSubgroup ⧸
       extensionSubgroup (baseField G)
         (D.frobeniusFixedField K L hLK σ)
         (le_baseField (D.frobeniusFixedField K L hLK σ)))] :
     v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σ) →+
       v.unitAddSubgroup (D.frobeniusFixedAbstractField K L hLK σ) where
-  toFun u := ⟨D.frobeniusFixedFieldAction A K L hLK σ q hq u.1, by
+  toFun u := ⟨D.frobeniusFixedFieldAction A K L hLK σ q hq u.val, by
     exact (v.mem_unitAddSubgroup_iff
       (D.frobeniusFixedAbstractField K L hLK σ)
-      (D.frobeniusFixedFieldAction A K L hLK σ q hq u.1)).2
-        ((v.valuationAt_frobeniusFixedFieldAction K L hLK σ q hq u.1).trans u.2)⟩
+      (D.frobeniusFixedFieldAction A K L hLK σ q hq u.val)).2
+        ((v.valuationAt_frobeniusFixedFieldAction K L hLK σ q hq u.val).trans u.property)⟩
   map_zero' := by apply Subtype.ext; exact map_zero _
   map_add' _ _ := by apply Subtype.ext; exact map_add _ _ _
 
@@ -165,7 +165,7 @@ finite Galois field. -/
 theorem fixedFieldInclusion_mem_unitAddSubgroup
     (v : ValuationData D A) (E : FiniteAbstractFieldExtension G)
     (u : v.unitAddSubgroup E.base) :
-    fixedFieldInclusion A E.base.field E.field.field E.below u.1 ∈
+    fixedFieldInclusion A E.base.field E.field.field E.below u.val ∈
       v.unitAddSubgroup E.field := by
   rw [v.mem_unitAddSubgroup_iff]
   apply Subtype.ext
@@ -173,36 +173,36 @@ theorem fixedFieldInclusion_mem_unitAddSubgroup
   apply zHatMulNat_injective ER.residueDegree.property
   change (ER.residueDegree : ℕ) •
       ((v.valuationAt E.field
-        (fixedFieldInclusion A E.base.field E.field.field E.below u.1) :
+        (fixedFieldInclusion A E.base.field E.field.field E.below u.val) :
         v.valueGroup) : ZHat) =
     (ER.residueDegree : ℕ) • ((0 : v.valueGroup) : ZHat)
   have htower :=
     v.normalizedValuation_tower E
-      (fixedFieldInclusion A E.base.field E.field.field E.below u.1)
+      (fixedFieldInclusion A E.base.field E.field.field E.below u.val)
   have htower' :
       (ER.residueDegree : ℕ) •
           ((v.valuationAt E.field
-            (fixedFieldInclusion A E.base.field E.field.field E.below u.1) :
+            (fixedFieldInclusion A E.base.field E.field.field E.below u.val) :
             v.valueGroup) : ZHat) =
         ((v.valuationAt E.base
           (relativeNorm A E.base.field E.field.field E.below
-            (fixedFieldInclusion A E.base.field E.field.field E.below u.1)) :
+            (fixedFieldInclusion A E.base.field E.field.field E.below u.val)) :
               v.valueGroup) : ZHat) := by
     simpa [ER] using htower
   rw [htower']
   rw [show relativeNorm A E.base.field E.field.field E.below
-      (fixedFieldInclusion A E.base.field E.field.field E.below u.1) =
-        (E.degree : ℕ) • u.1 by
-    exact relativeNorm_fixedFieldInclusion A E.toFiniteAbstractExtension u.1]
+      (fixedFieldInclusion A E.base.field E.field.field E.below u.val) =
+        (E.degree : ℕ) • u.val by
+    exact relativeNorm_fixedFieldInclusion A E.toFiniteAbstractExtension u.val]
   rw [map_nsmul]
-  have hu : v.valuationAt E.base u.1 = 0 := u.2
-  simp [hu]
+  have hu : v.valuationAt E.base u.val = 0 := u.property
+  simp only [hu, nsmul_zero, ZeroMemClass.coe_zero]
 
 /-- Inclusion of units along an arbitrary finite extension. -/
 def finiteUnitInclusion
     (v : ValuationData D A) (E : FiniteAbstractFieldExtension G) :
     v.unitAddSubgroup E.base →+ v.unitAddSubgroup E.field where
-  toFun u := ⟨fixedFieldInclusion A E.base.field E.field.field E.below u.1,
+  toFun u := ⟨fixedFieldInclusion A E.base.field E.field.field E.below u.val,
     v.fixedFieldInclusion_mem_unitAddSubgroup E u⟩
   map_zero' := by apply Subtype.ext; rfl
   map_add' _ _ := by apply Subtype.ext; rfl
@@ -213,8 +213,8 @@ theorem finiteUnitInclusion_transport_coe
     (v : ValuationData D A) (E : FiniteAbstractFieldExtension G)
     (F : FiniteAbstractField G) (h : E.field = F)
     (u : v.unitAddSubgroup E.base) :
-    (((h ▸ v.finiteUnitInclusion E u : v.unitAddSubgroup F).1 :
-        ambientFixedAddSubgroup A F.field) : A.V) = u.1.1 := by
+    (((h ▸ v.finiteUnitInclusion E u : v.unitAddSubgroup F).val :
+        ambientFixedAddSubgroup A F.field) : A.V) = u.val.val := by
   cases h
   rfl
 
@@ -224,25 +224,25 @@ is pushed back down to the originally prescribed intermediate field. -/
 theorem relativeNorm_mem_unitAddSubgroup
     (v : ValuationData D A) (E : FiniteAbstractFieldExtension G)
     (u : v.unitAddSubgroup E.field) :
-    relativeNorm A E.base.field E.field.field E.below u.1 ∈
+    relativeNorm A E.base.field E.field.field E.below u.val ∈
       v.unitAddSubgroup E.base := by
   rw [v.mem_unitAddSubgroup_iff]
   apply Subtype.ext
-  have h := v.normalizedValuation_tower E u.1
+  have h := v.normalizedValuation_tower E u.val
   let ER := E.toFiniteResidueAbstractExtension D
   change (ER.residueDegree : ℕ) •
-      ((v.valuationAt E.field u.1 : v.valueGroup) : ZHat) =
+      ((v.valuationAt E.field u.val : v.valueGroup) : ZHat) =
     ((v.valuationAt E.base
-      (relativeNorm A E.base.field E.field.field E.below u.1) :
+      (relativeNorm A E.base.field E.field.field E.below u.val) :
         v.valueGroup) : ZHat) at h
-  have hu : v.valuationAt E.field u.1 = 0 := u.2
+  have hu : v.valuationAt E.field u.val = 0 := u.property
   simpa [hu] using h.symm
 
 /-- Relative norm restricted to the finite unit groups. -/
 def finiteUnitNorm
     (v : ValuationData D A) (E : FiniteAbstractFieldExtension G) :
     v.unitAddSubgroup E.field →+ v.unitAddSubgroup E.base where
-  toFun u := ⟨relativeNorm A E.base.field E.field.field E.below u.1,
+  toFun u := ⟨relativeNorm A E.base.field E.field.field E.below u.val,
     v.relativeNorm_mem_unitAddSubgroup E u⟩
   map_zero' := by apply Subtype.ext; exact map_zero _
   map_add' _ _ := by apply Subtype.ext; exact map_add _ _ _

@@ -48,7 +48,8 @@ interpretation requires `n ≠ 0`. -/
 theorem one_div_normalizedLocalNatAbs (d n : ℕ) :
     1 / normalizedLocalNatAbs p d n =
       (p ^ (d * padicValNat p n) : ℕ) := by
-  simp [normalizedLocalNatAbs, div_eq_mul_inv]
+  simp only [normalizedLocalNatAbs, Nat.cast_mul, zpow_neg, div_eq_mul_inv, inv_inv, one_mul,
+    Nat.cast_pow]
   norm_cast
 
 /-- Additive `n`-fold multiples in `Z_p` are the principal ideal generated
@@ -572,7 +573,7 @@ theorem card_fieldUnits_nthPowerQuotient_of_equalPrincipalUnitStructure_rational
         normalizedLocalNatAbs p 0 n := by
   rw [card_fieldUnits_nthPowerQuotient_of_equalPrincipalUnitStructure
     (p := p) (F := F) hπ T e]
-  simp [normalizedLocalNatAbs]
+  rw [normalizedLocalNatAbs, zero_mul, Nat.cast_zero, neg_zero, zpow_zero, div_one]
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   higherPrincipalUnitGroup
@@ -645,7 +646,7 @@ theorem card_units_nthPowerQuotient_of_equalPrincipalUnitStructure_rationalFormu
         normalizedLocalNatAbs p 0 n := by
   rw [card_units_nthPowerQuotient_of_equalPrincipalUnitStructure_fieldKernel
     (p := p) (F := F) hπ T e]
-  simp [normalizedLocalNatAbs]
+  rw [normalizedLocalNatAbs, zero_mul, Nat.cast_zero, neg_zero, zpow_zero, div_one]
 
 /-! The exact equal-characteristic specialization, with no artificial finite
 factor in the principal-unit product. -/
@@ -730,7 +731,7 @@ theorem card_fieldUnits_nthPowerQuotient_of_equalPrincipalUnitProduct_rationalFo
         normalizedLocalNatAbs p 0 n := by
   rw [card_fieldUnits_nthPowerQuotient_of_equalPrincipalUnitProduct
     (p := p) (F := F) hπ e]
-  simp [normalizedLocalNatAbs]
+  rw [normalizedLocalNatAbs, zero_mul, Nat.cast_zero, neg_zero, zpow_zero, div_one]
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   higherPrincipalUnitGroup
@@ -752,7 +753,7 @@ theorem card_units_nthPowerQuotient_of_equalPrincipalUnitProduct_rationalFormula
         normalizedLocalNatAbs p 0 n := by
   rw [card_units_nthPowerQuotient_of_equalPrincipalUnitProduct
     (p := p) (F := F) hπ e]
-  simp [normalizedLocalNatAbs]
+  rw [normalizedLocalNatAbs, zero_mul, Nat.cast_zero, neg_zero, zpow_zero, div_one]
 
 end LocalFieldIndex
 

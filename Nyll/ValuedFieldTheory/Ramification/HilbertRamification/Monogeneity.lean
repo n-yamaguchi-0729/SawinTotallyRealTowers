@@ -12,6 +12,7 @@ public import Nyll.ValuedFieldTheory.Ramification.HilbertRamification.Polynomial
 public import Mathlib.NumberTheory.RamificationInertia.Inertia
 public import Mathlib.NumberTheory.RamificationInertia.Ramification
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.ChevalleyExtension
+import StacksFrontier.RingTheory.DiscreteValuationRing.RamificationIndex
 
 /-!
 # Monogeneity over a noncomplete discretely valued field
@@ -50,36 +51,17 @@ theorem map_maximalIdeal_eq_pow_ramificationIdx_dvf :
     Ideal.map (algebraMap base.valuationSubring target.valuationSubring)
         base.maximalIdeal =
       target.maximalIdeal ^
-        Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal := by
-  let i := algebraMap base.valuationSubring target.valuationSubring
-  let p := base.maximalIdeal
-  let P := target.maximalIdeal
-  have hi : Function.Injective i := by
+        target.maximalIdeal.ramificationIdx base.valuationSubring := by
+  have hi : Function.Injective (algebraMap base.valuationSubring target.valuationSubring) := by
     intro a b hab
     apply Subtype.ext
     apply (algebraMap K L).injective
     exact congrArg Subtype.val hab
-  have hp0 : p ≠ ⊥ :=
-    IsDiscreteValuationRing.not_a_field base.valuationSubring
-  have hmap0 : Ideal.map i p ≠ ⊥ :=
-    (Ideal.map_eq_bot_iff_of_injective hi).not.mpr hp0
-  obtain ⟨pi, hpi⟩ :=
-    IsDiscreteValuationRing.exists_irreducible target.valuationSubring
-  obtain ⟨m, hm⟩ :=
-    IsDiscreteValuationRing.ideal_eq_span_pow_irreducible hmap0 hpi
-  have hmapPow : Ideal.map i p = P ^ m := by
-    rw [hm, show P = IsLocalRing.maximalIdeal target.valuationSubring from rfl,
-      hpi.maximalIdeal_eq, Ideal.span_singleton_pow]
-  have hnot : ¬ Ideal.map i p ≤ P ^ (m + 1) := by
-    rw [hmapPow]
-    exact not_le_of_gt
-      (Ideal.pow_succ_lt_pow
-        (IsDiscreteValuationRing.not_a_field target.valuationSubring) m)
-  have he : Ideal.ramificationIdx' p P = m :=
-    Ideal.ramificationIdx'_spec (by rw [hmapPow]) hnot
-  change Ideal.map i p = P ^ Ideal.ramificationIdx' p P
-  rw [he]
-  exact hmapPow
+  have : FaithfulSMul base.valuationSubring target.valuationSubring :=
+    (faithfulSMul_iff_algebraMap_injective base.valuationSubring target.valuationSubring).mpr hi
+  exact
+    Stacks.DiscreteValuationRing.Ramification.map_maximalIdeal_eq_maximalIdeal_pow_ramificationIdx
+      base.valuationSubring target.valuationSubring
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 /-- Module finiteness of the valuation-ring extension implies finiteness of
@@ -191,7 +173,8 @@ theorem polynomial_eval_add_uniformizer_isUniformizer_dvf
   have hEval :
       P.eval (a + pi) = P.eval a + pi * q.eval (a + pi) := by
     rw [hdecomp]
-    simp [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub]
+    simp only [Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_sub,
+      Polynomial.eval_X, add_sub_cancel_left, sub_self, zero_mul, add_zero]
   have hqEval : q.eval a = P.derivative.eval a := by
     simpa [q] using
       ValuationTheory.DiscreteValuationField.divByMonic_X_sub_C_eval_eq_derivative_eval
@@ -318,7 +301,7 @@ theorem exists_mem_adjoin_residue_eq_dvf
   have hz :
       zbar ∈ Algebra.adjoin base.residueField
           ({target.residueMap a} : Set target.residueField) := by
-    simp [htop]
+    simp only [htop, Algebra.mem_top]
   rcases Algebra.adjoin_mem_exists_aeval
       base.residueField (target.residueMap a) hz with
     ⟨fbar, hfbar⟩
@@ -530,7 +513,7 @@ theorem exists_valuationSubring_generator_data_of_uniqueExtension
   let A : Subalgebra base.valuationSubring target.valuationSubring :=
     Algebra.adjoin base.valuationSubring ({a} : Set target.valuationSubring)
   let e : ℕ :=
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal
+    target.maximalIdeal.ramificationIdx base.valuationSubring
   have hmap :
       Ideal.map (algebraMap base.valuationSubring target.valuationSubring)
           base.maximalIdeal =

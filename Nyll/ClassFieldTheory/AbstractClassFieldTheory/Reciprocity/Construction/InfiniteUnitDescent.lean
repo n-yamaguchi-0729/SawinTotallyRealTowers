@@ -76,34 +76,34 @@ theorem descend_maximalUnramified_fixed_unit_of_finiteSupport
     (aI : ambientFixedAddSubgroup A (D.maximalUnramifiedField K.field))
     (aP : v.unitAddSubgroup (P.toFiniteAbstractField K))
     (hsupport :
-      fixedFieldInclusion A P.field (D.maximalUnramifiedField L) P.above aP.1 =
+      fixedFieldInclusion A P.field (D.maximalUnramifiedField L) P.above aP.val =
         fixedFieldInclusion A (D.maximalUnramifiedField K.field)
           (D.maximalUnramifiedField L) (D.maximalUnramifiedField_mono hLK) aI)
     (hfixed :
-      D.frobeniusQuotientAction A K.field L hLK φ.1
+      D.frobeniusQuotientAction A K.field L hLK φ.val
           (fixedFieldInclusion A (D.maximalUnramifiedField K.field)
             (D.maximalUnramifiedField L) (D.maximalUnramifiedField_mono hLK) aI) =
         fixedFieldInclusion A (D.maximalUnramifiedField K.field)
           (D.maximalUnramifiedField L) (D.maximalUnramifiedField_mono hLK) aI) :
     ∃ aK : v.unitAddSubgroup K,
       fixedFieldInclusion A K.field (D.maximalUnramifiedField K.field)
-        (D.maximalUnramifiedField_le K.field) aK.1 = aI := by
+        (D.maximalUnramifiedField_le K.field) aK.val = aI := by
   obtain ⟨bK, hbK⟩ :=
     D.descend_maximalUnramified_fixed_of_finiteSupport
       A (K.toFiniteResidueAbstractField D) L hLK φ hφ
-        P aI aP.1 hsupport hfixed
+        P aI aP.val hsupport hfixed
   let : Finite
       (K.field.toSubgroup ⧸ extensionSubgroup K.field P.field P.below) :=
     P.finite
   let EP := P.toFiniteAbstractFieldExtension K
   have hKP :
-      fixedFieldInclusion A K.field P.field P.below bK = aP.1 := by
+      fixedFieldInclusion A K.field P.field P.below bK = aP.val := by
     apply Subtype.ext
     have hsupportVal := congrArg
-      (fun z : ambientFixedAddSubgroup A (D.maximalUnramifiedField L) => z.1)
+      (fun z : ambientFixedAddSubgroup A (D.maximalUnramifiedField L) => z.val)
       hsupport
     have hbKVal := congrArg
-      (fun z : ambientFixedAddSubgroup A (D.maximalUnramifiedField K.field) => z.1)
+      (fun z : ambientFixedAddSubgroup A (D.maximalUnramifiedField K.field) => z.val)
       hbK
     exact hbKVal.trans hsupportVal.symm
   have htower := v.normalizedValuation_tower EP
@@ -112,7 +112,7 @@ theorem descend_maximalUnramified_fixed_unit_of_finiteSupport
       v.valuationAt EP.field
         (fixedFieldInclusion A K.field P.field P.below bK) = 0 := by
     rw [hKP]
-    exact aP.2
+    exact aP.property
   have hmul :
       (EP.degree : ℕ) •
         ((v.valuationAt K bK : v.valueGroup) : ZHat) = 0 := by
@@ -151,7 +151,7 @@ def IsFiniteStageUnit
     (a : ambientFixedAddSubgroup A E) : Prop :=
   ∃ M : FiniteIntermediateField E K.field,
     ∃ u : v.unitAddSubgroup (M.toFiniteAbstractField K),
-      fixedFieldInclusion A M.field E M.above u.1 = a
+      fixedFieldInclusion A M.field E M.above u.val = a
 
 /-- The actual finite-stage unit group `U_E` inside `A_E`. -/
 noncomputable def infiniteUnitAddSubgroup
@@ -210,15 +210,15 @@ noncomputable def infiniteUnitAddSubgroup
       hENPfield ▸ v.finiteUnitInclusion ENP w
     refine ⟨P, uP + wP, ?_⟩
     apply Subtype.ext
-    have huval : u.1.1 = a.1 :=
-      congrArg (fun x : ambientFixedAddSubgroup A E => x.1) hu
-    have hwval : w.1.1 = b.1 :=
-      congrArg (fun x : ambientFixedAddSubgroup A E => x.1) hw
-    change uP.1.1 + wP.1.1 = a.1 + b.1
-    have huP : uP.1.1 = u.1.1 :=
+    have huval : u.val.val = a.val :=
+      congrArg (fun x : ambientFixedAddSubgroup A E => x.val) hu
+    have hwval : w.val.val = b.val :=
+      congrArg (fun x : ambientFixedAddSubgroup A E => x.val) hw
+    change uP.val.val + wP.val.val = a.val + b.val
+    have huP : uP.val.val = u.val.val :=
       v.finiteUnitInclusion_transport_coe EMP
         (P.toFiniteAbstractField K) hEMPfield u
-    have hwP : wP.1.1 = w.1.1 :=
+    have hwP : wP.val.val = w.val.val :=
       v.finiteUnitInclusion_transport_coe ENP
         (P.toFiniteAbstractField K) hENPfield w
     rw [huP, hwP, huval, hwval]
@@ -298,10 +298,10 @@ theorem frobeniusQuotientAction_mem_infiniteUnitAddSubgroup
   refine ⟨R, uR', ?_⟩
   rw [← hkq]
   apply Subtype.ext
-  have huval : u.1.1 = a.1 :=
-    congrArg (fun z : ambientFixedAddSubgroup A E => z.1) hu
-  change A.ρ k.1 uR.1.1 = A.ρ k.1 a.1
-  have huR : uR.1.1 = u.1.1 :=
+  have huval : u.val.val = a.val :=
+    congrArg (fun z : ambientFixedAddSubgroup A E => z.val) hu
+  change A.ρ k.val uR.val.val = A.ρ k.val a.val
+  have huR : uR.val.val = u.val.val :=
     v.finiteUnitInclusion_transport_coe EMR
       (R.toFiniteAbstractField K) hEMRfield u
   rw [huR, huval]
@@ -326,7 +326,7 @@ theorem frobeniusPowerSum_mem_infiniteUnit_universalNormDescent
   apply AddSubgroup.sum_mem
   intro i _
   exact v.frobeniusQuotientAction_mem_infiniteUnitAddSubgroup
-    K L hLK (φ ^ i.1) x hx
+    K L hLK (φ ^ i.val) x hx
 
 /-- The relative norm from `\widetilde L` to `\widetilde K`, included back
 in `A_{\widetilde L}`, preserves finite-stage units. -/
@@ -364,7 +364,7 @@ theorem maximalUnramifiedNorm_mem_infiniteUnitAddSubgroup
       K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK :=
     let r : I.toSubgroup := Quotient.out q
     let k : K.field.toSubgroup :=
-      ⟨r.1, (D.maximalUnramifiedField_le K.field) r.2⟩
+      ⟨r.val, (D.maximalUnramifiedField_le K.field) r.property⟩
     QuotientGroup.mk k
   let f (q : I.toSubgroup ⧸ extensionSubgroup I E hEI) :
       ambientFixedAddSubgroup A E :=
@@ -398,13 +398,13 @@ theorem maximalUnramifiedNorm_mem_infiniteUnitAddSubgroup
     have hrq : (QuotientGroup.mk r :
         I.toSubgroup ⧸ extensionSubgroup I E hEI) = q :=
       Quotient.out_eq' q
-    change relativeCosetAction A I E hEI a q = (f q).1
+    change relativeCosetAction A I E hEI a q = (f q).val
     calc
       relativeCosetAction A I E hEI a q =
           relativeCosetAction A I E hEI a (QuotientGroup.mk r) :=
         congrArg (relativeCosetAction A I E hEI a) hrq.symm
-      _ = A.ρ r.1 a.1 := relativeCosetAction_mk A I E hEI a r
-      _ = (f q).1 := by rfl
+      _ = A.ρ r.val a.val := relativeCosetAction_mk A I E hEI a r
+      _ = (f q).val := by rfl
   rw [heq]
   exact hsum
 
@@ -434,7 +434,7 @@ theorem descend_maximalUnramifiedNorm_unit
         (D.maximalUnramifiedField L) (D.maximalUnramifiedField_mono hLK)
       let J := fixedFieldInclusion A (D.maximalUnramifiedField K.field)
         (D.maximalUnramifiedField L) (D.maximalUnramifiedField_mono hLK)
-      D.frobeniusQuotientAction A K.field L hLK φ.1 (J (N a)) = J (N a)) :
+      D.frobeniusQuotientAction A K.field L hLK φ.val (J (N a)) = J (N a)) :
     let : Finite
         ((D.maximalUnramifiedField K.field).toSubgroup ⧸
           extensionSubgroup (D.maximalUnramifiedField K.field)
@@ -443,7 +443,7 @@ theorem descend_maximalUnramifiedNorm_unit
       D.maximalUnramifiedExtension_finite K.field L hLK
     ∃ aK : v.unitAddSubgroup K,
       fixedFieldInclusion A K.field (D.maximalUnramifiedField K.field)
-        (D.maximalUnramifiedField_le K.field) aK.1 =
+        (D.maximalUnramifiedField_le K.field) aK.val =
         relativeNorm A (D.maximalUnramifiedField K.field)
           (D.maximalUnramifiedField L) (D.maximalUnramifiedField_mono hLK) a := by
   intro sharedOwner1
@@ -486,10 +486,10 @@ theorem descend_maximalUnramifiedNorm_unit
     FiniteAbstractField.eq_of_field_eq _ _ rfl
   let aR : v.unitAddSubgroup (R.toFiniteAbstractField K) :=
     hEQRfield ▸ v.finiteUnitInclusion EQR aQ
-  have haR : fixedFieldInclusion A R.field E R.above aR.1 = J (N a) := by
+  have haR : fixedFieldInclusion A R.field E R.above aR.val = J (N a) := by
     apply Subtype.ext
-    change aR.1.1 = (J (N a)).1
-    have haRcoe : aR.1.1 = aQ.1.1 :=
+    change aR.val.val = (J (N a)).val
+    have haRcoe : aR.val.val = aQ.val.val :=
       v.finiteUnitInclusion_transport_coe EQR
         (R.toFiniteAbstractField K) hEQRfield aQ
     rw [haRcoe]

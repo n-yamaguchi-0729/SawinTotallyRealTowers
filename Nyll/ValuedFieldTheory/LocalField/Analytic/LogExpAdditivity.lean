@@ -144,8 +144,9 @@ theorem hasSum_formalLogOnePlusLeftVariableLogSubst_monomialValue_pair_ofWithZer
       (hasSum_powerSeries_log_eval_nat_logOnePlusSeriesField_ofWithZeroValuation_scaled
         (v := v) (p := p) e x hnK hnval hvx hcomplete).congr_fun ?_
     intro n
-    simp [term, axis, formalLogOnePlusLeftVariableLogSubst_coeff_single,
-      mvPowerSeriesMonomialValue]
+    dsimp only [Function.comp_apply, term, axis]
+    rw [formalLogOnePlusLeftVariableLogSubst_coeff_single, mvPowerSeriesMonomialValue,
+      Finsupp.prod_single_index (by exact pow_zero _), ite_eq_left rfl]
   have hout : ∀ d, d ∉ Set.range axis → term d = 0 := by
     intro d hd
     have hne : ∀ n : ℕ, d ≠ Finsupp.single (0 : Fin 2) n := by
@@ -193,8 +194,9 @@ theorem hasSum_formalLogOnePlusRightVariableLogSubst_monomialValue_pair_ofWithZe
       (hasSum_powerSeries_log_eval_nat_logOnePlusSeriesField_ofWithZeroValuation_scaled
         (v := v) (p := p) e y hnK hnval hvy hcomplete).congr_fun ?_
     intro n
-    simp [term, axis, formalLogOnePlusRightVariableLogSubst_coeff_single,
-      mvPowerSeriesMonomialValue]
+    dsimp only [Function.comp_apply, term, axis]
+    rw [formalLogOnePlusRightVariableLogSubst_coeff_single, mvPowerSeriesMonomialValue,
+      Finsupp.prod_single_index (by exact pow_zero _), ite_eq_right (one_ne_zero : (1 : Fin 2) ≠ 0)]
   have hout : ∀ d, d ∉ Set.range axis → term d = 0 := by
     intro d hd
     have hne : ∀ n : ℕ, d ≠ Finsupp.single (1 : Fin 2) n := by
@@ -312,7 +314,7 @@ theorem valuation_mvPowerSeriesMonomialValue_pair_le_max_pow
   have hprod : v x ^ d 0 * v y ^ d 1 ≤ r ^ (d 0 + d 1) := by
     calc
       v x ^ d 0 * v y ^ d 1 ≤ r ^ d 0 * r ^ d 1 :=
-        mul_le_mul (pow_le_pow_left' hxr _) (pow_le_pow_left' hyr _)
+        mul_le_mul (pow_le_pow_left hxr _) (pow_le_pow_left hyr _)
           bot_le bot_le
       _ = r ^ (d 0 + d 1) := by rw [pow_add]
   have hpow : r ^ (d 0 + d 1) ≤ r ^ q :=
@@ -322,9 +324,9 @@ theorem valuation_mvPowerSeriesMonomialValue_pair_le_max_pow
     _ ≤ r ^ q := hpow
     _ = max (v x ^ q) (v y ^ q) := by
       by_cases hxy : v x ≤ v y
-      · simp [r, max_eq_right hxy, pow_le_pow_left' hxy]
+      · simp only [max_eq_right hxy, pow_le_pow_left hxy, sup_of_le_right, r]
       · have hyx : v y ≤ v x := le_of_not_ge hxy
-        simp [r, max_eq_left hyx, pow_le_pow_left' hyx]
+        simp only [max_eq_left hyx, pow_le_pow_left hyx, sup_of_le_left, r]
 
 /-- Each nonzero term in the substituted logarithm Sigma-family is bounded by
 the larger of the corresponding one-variable logarithm terms. -/
@@ -417,15 +419,14 @@ theorem
   rw [tendsto_def]
   intro s hs
   have hrepr := Valued.mem_nhds_zero.mp hs
-  let γ := Classical.choose hrepr
-  have hγ := Classical.choose_spec hrepr
+  obtain ⟨γ, hγ⟩ := hrepr
   have hball :
       {z : K |
-        v z < MonoidWithZeroHom.ValueGroup₀.embedding γ.1} ∈ nhds (0 : K) := by
+        v z < MonoidWithZeroHom.ValueGroup₀.embedding γ.val} ∈ nhds (0 : K) := by
     apply Valued.mem_nhds_zero.mpr
     exact ⟨γ, by
       intro z hz
-      change Valued.v.restrict z < γ.1 at hz
+      change Valued.v.restrict z < γ.val at hz
       rw [Valuation.restrict_lt_iff_lt_embedding] at hz
       exact hz⟩
   have hxsum :=
@@ -450,13 +451,12 @@ theorem
     simpa [Nat.cofinite_eq_atTop] using h
   have hevent : ∀ᶠ q : ℕ in atTop,
       v (PowerSeries.coeff q (PowerSeries.log K) * x ^ q) <
-          MonoidWithZeroHom.ValueGroup₀.embedding γ.1 ∧
+          MonoidWithZeroHom.ValueGroup₀.embedding γ.val ∧
       v (PowerSeries.coeff q (PowerSeries.log K) * y ^ q) <
-          MonoidWithZeroHom.ValueGroup₀.embedding γ.1 :=
+          MonoidWithZeroHom.ValueGroup₀.embedding γ.val :=
     (hxzero.eventually hball).and (hyzero.eventually hball)
   have hexN := Filter.eventually_atTop.mp hevent
-  let N := Classical.choose hexN
-  have hN := Classical.choose_spec hexN
+  obtain ⟨N, hN⟩ := hexN
   let P : MvPolynomial (Fin 2) K :=
     formalLogOnePlusProductArgumentPolynomial K
   let E : Finset (Sigma fun _ : ℕ => Fin 2 →₀ ℕ) :=
@@ -487,7 +487,7 @@ theorem
     · have hqN : N ≤ qd.1 := Nat.le_of_not_gt hqsmall
       have hcomp := hN qd.1 hqN
       apply hγ
-      change Valued.v.restrict (term qd) < γ.1
+      change Valued.v.restrict (term qd) < γ.val
       rw [Valuation.restrict_lt_iff_lt_embedding]
       have hbound :=
         valuation_formalLogOnePlusProductArgument_sigmaTerm_le_max

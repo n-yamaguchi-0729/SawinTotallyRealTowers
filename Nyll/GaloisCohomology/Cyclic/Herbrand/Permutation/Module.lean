@@ -64,7 +64,7 @@ theorem trivialInt_tateNorm_toAdd
       (Fintype.card G : ℤ) * Multiplicative.toAdd a := by
   intro sharedOwner1
   have hsmul (g : G) : g • a = a := rfl
-  simp [tateNorm, hsmul]
+  simp only [tateNorm, hsmul, Finset.prod_const, Finset.card_univ, toAdd_pow, Int.nsmul_eq_mul]
 
 /-- Reduction modulo `|G|` on the fixed subgroup of the trivial integer
 module. -/
@@ -81,7 +81,7 @@ def trivialIntFixedToZModHom :
       map_one' := congrArg Multiplicative.ofAdd (Int.cast_zero (R := ZMod (Fintype.card G)))
       map_mul' := by
         intro x y
-        exact congrArg Multiplicative.ofAdd (Int.cast_add x.1.toAdd y.1.toAdd) }
+        exact congrArg Multiplicative.ofAdd (Int.cast_add x.val.toAdd y.val.toAdd) }
 
 theorem trivialIntFixedToZModHom_surjective :
     let := trivialIntMulDistribMulAction G
@@ -634,7 +634,7 @@ noncomputable def permutationFunctionOrbitEquiv :
     { toFun := fun f ω =>
         ⟨fun x => f (x⁻¹ • ω.out), ?_⟩
       invFun := fun F i =>
-        (F (Quotient.mk'' i)).1
+        (F (Quotient.mk'' i)).val
           ((chosenPermutationOrbitTransport
             (G := G) i)⁻¹)
       left_inv := ?_
@@ -642,15 +642,15 @@ noncomputable def permutationFunctionOrbitEquiv :
       map_mul' := ?_ }
   · intro h x
     change
-      f ((h.1 * x)⁻¹ • ω.out) =
+      f ((h.val * x)⁻¹ • ω.out) =
         f (x⁻¹ • ω.out)
     have hhInv :
-        h.1⁻¹ • ω.out = ω.out := by
+        h.val⁻¹ • ω.out = ω.out := by
       calc
-        h.1⁻¹ • ω.out =
-            h.1⁻¹ • (h.1 • ω.out) :=
-          congrArg (fun y => h.1⁻¹ • y) h.2.symm
-        _ = ω.out := inv_smul_smul h.1 ω.out
+        h.val⁻¹ • ω.out =
+            h.val⁻¹ • (h.val • ω.out) :=
+          congrArg (fun y => h.val⁻¹ • y) h.property.symm
+        _ = ω.out := inv_smul_smul h.val ω.out
     rw [mul_inv_rev, mul_smul, hhInv]
   · intro f
     funext i
@@ -690,14 +690,14 @@ noncomputable def permutationFunctionOrbitEquiv :
         change (t⁻¹ * x⁻¹) • ω.out = ω.out
         rw [mul_smul, ← ht, inv_smul_smul]⟩
     change
-      (F (Quotient.mk'' (x⁻¹ • ω.out))).1
+      (F (Quotient.mk'' (x⁻¹ • ω.out))).val
           ((chosenPermutationOrbitTransport
             (G := G) (x⁻¹ • ω.out))⁻¹) =
-        (F ω).1 x
+        (F ω).val x
     rw [hω]
-    change (F ω).1 t⁻¹ = (F ω).1 x
-    have hcov := (F ω).2 h x
-    change (F ω).1 (h.1 * x) = (F ω).1 x at hcov
+    change (F ω).val t⁻¹ = (F ω).val x
+    have hcov := (F ω).property h x
+    change (F ω).val (h.val * x) = (F ω).val x at hcov
     simpa [h, mul_assoc] using hcov
   · intro f k
     funext ω
@@ -1062,20 +1062,20 @@ def stableSubgroupMulDistribMulAction
     (hstable : ∀ (g : G) (x : A),
       x ∈ B → g • x ∈ B) :
     MulDistribMulAction G B where
-  smul g x := ⟨g • x.1, hstable g x.1 x.2⟩
+  smul g x := ⟨g • x.val, hstable g x.val x.property⟩
   one_smul x := by
     apply Subtype.ext
-    exact one_smul G x.1
+    exact one_smul G x.val
   mul_smul g h x := by
     apply Subtype.ext
-    exact mul_smul g h x.1
+    exact mul_smul g h x.val
   smul_one g := by
     apply Subtype.ext
     exact MulDistribMulAction.smul_one g
   smul_mul g x y := by
     apply Subtype.ext
     exact MulDistribMulAction.smul_mul
-      g x.1 y.1
+      g x.val y.val
 
 @[simp]
 theorem stableSubgroup_smul_coe
@@ -1181,8 +1181,8 @@ theorem stableSubgroup_quotientMap_exact
     exact ⟨⟨x, hxB⟩, rfl⟩
   · rintro ⟨b, rfl⟩
     exact
-      (QuotientGroup.eq_one_iff b.1).mpr
-        b.2
+      (QuotientGroup.eq_one_iff b.val).mpr
+        b.property
 
 end FiniteIndexStableSubgroup
 

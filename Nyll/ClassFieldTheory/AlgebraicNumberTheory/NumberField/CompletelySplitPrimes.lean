@@ -35,7 +35,7 @@ theorem rationalPrimePlace_asIdeal (q : Nat.Primes) :
     ((Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm q).asIdeal =
       Ideal.span ({(q.val : 𝓞 ℚ)} : Set (𝓞 ℚ)) := by
   change (Ideal.span ({(q.val : ℤ)} : Set ℤ)).map
-    (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm = _
+    (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm.toRingHom = _
   simp only [Ideal.map_span, Set.image_singleton, map_natCast]
 
 private theorem under_rational_prime_eq_span

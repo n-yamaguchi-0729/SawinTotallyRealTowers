@@ -214,7 +214,7 @@ theorem relativeAdeleOfLocalData_finiteComponent
         (K := K) (L := L) a) i
   exact congrArg
     (fun q : NumberField.AdeleRing (𝓞 K) K =>
-      q.2.1 w) h
+      q.2.val w) h
 
 /-- Extract every local tensor component of a relative adele, together
 with the restrictedness supplied by its base-adele coefficients. -/
@@ -227,11 +227,11 @@ noncomputable def relativeAdeleToLocalData
     (fun i => by
       filter_upwards [
         (relativeAdeleCoefficient
-          (K := K) (L := L) z i).2.2] with w hw
+          (K := K) (L := L) z i).2.property] with w hw
       rw [relativeAdeleFiniteComponent_basis_repr]
       change
         (relativeAdeleCoefficient
-          (K := K) (L := L) z i).2.1 w ∈
+          (K := K) (L := L) z i).2.val w ∈
             w.adicCompletionIntegers K at hw ⊢
       exact hw)
 

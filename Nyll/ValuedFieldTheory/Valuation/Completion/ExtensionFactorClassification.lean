@@ -200,7 +200,7 @@ theorem completionExtensionFactor_extension_eq_pullback_embeddingOfExtension
     [Algebra.IsAlgebraic K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    w.1 = absoluteValueExtension_pullback vK hvK
+    w.val = absoluteValueExtension_pullback vK hvK
       (absoluteValueExtension_embeddingOfExtension vK w) := by
   exact absoluteValueExtension_extension_eq_pullback_embeddingOfExtension vK hvK w
 
@@ -286,11 +286,11 @@ noncomputable def completionExtensionFactor_extensionFactor
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (α : L)
     (w : AbsoluteValueExtension vK L) : vK.Completion[X] := by
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  letI : SMul K w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  letI : SMul K w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
   exact minpoly vK.Completion
-    (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α)
+    (AbsoluteValue.toCompletionAlgHom (K := K) w.val α)
 
 /-- The directly attached factor is one of the distinct normalized factors
 of the chosen irreducible polynomial over the completion. -/
@@ -303,14 +303,14 @@ theorem completionExtensionFactor_extensionFactor_mem
       polynomialDistinctNormalizedFactors
         (completionExtensionFactor_completionPolynomial vK f) := by
   classical
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let hKv := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
-  let ι : L →ₐ[K] w.1.Completion :=
-    AbsoluteValue.toCompletionAlgHom (K := K) w.1
-  let a : w.1.Completion := ι α
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let hKv := AbsoluteValue.completionAlgebra vK w.val w.property
+  let : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
+  let ι : L →ₐ[K] w.val.Completion :=
+    AbsoluteValue.toCompletionAlgHom (K := K) w.val
+  let a : w.val.Completion := ι α
   have hαalg : IsAlgebraic K α := ⟨f, hf.ne_zero, hroot⟩
   have hα : IsIntegral K α := hαalg.isIntegral
   have haK : IsIntegral K a :=
@@ -353,10 +353,10 @@ theorem completionExtensionFactor_embeddingOfExtension_minpoly
     minpoly vK.Completion
         (absoluteValueExtension_embeddingOfExtension vK w α) =
       completionExtensionFactor_extensionFactor vK α w := by
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let a := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 α
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
+  let a := AbsoluteValue.toAlgebraicLocalization vK w.val w.property α
   calc
     minpoly vK.Completion
         (absoluteValueExtension_embeddingOfExtension vK w α) =
@@ -365,10 +365,10 @@ theorem completionExtensionFactor_embeddingOfExtension_minpoly
         (absoluteValueExtension_localizationEmbedding vK w)
         (absoluteValueExtension_localizationEmbedding vK w).injective a
     _ = minpoly vK.Completion
-        (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) := by
+        (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) := by
       rw [← minpoly.algHom_eq
-        (AbsoluteValue.algebraicLocalization vK w.1 w.2).val
-        (AbsoluteValue.algebraicLocalization vK w.1 w.2).val.injective a]
+        (AbsoluteValue.algebraicLocalization vK w.val w.property).val
+        (AbsoluteValue.algebraicLocalization vK w.val w.property).val.injective a]
       rfl
     _ = completionExtensionFactor_extensionFactor vK α w := rfl
 
@@ -381,29 +381,29 @@ theorem completionExtensionFactor_completion_adjoin_eq_top
     (α : L) (hα : IsIntegral K α)
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     Algebra.adjoin vK.Completion
-        ({AbsoluteValue.toCompletionAlgHom (K := K) w.1 α} :
-          Set w.1.Completion) = ⊤ := by
+        ({AbsoluteValue.toCompletionAlgHom (K := K) w.val α} :
+          Set w.val.Completion) = ⊤ := by
   intro hK hSmul hKv
   let pb : PowerBasis K L := PowerBasis.ofAdjoinEqTop hα hgen
   let : FiniteDimensional K L := pb.finite
   let : Algebra.IsAlgebraic K L := inferInstance
-  let : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
-  let ι : L →ₐ[K] w.1.Completion :=
-    AbsoluteValue.toCompletionAlgHom (K := K) w.1
-  let a : w.1.Completion := ι α
+  let : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
+  let ι : L →ₐ[K] w.val.Completion :=
+    AbsoluteValue.toCompletionAlgHom (K := K) w.val
+  let a : w.val.Completion := ι α
   have haK : IsIntegral K a :=
     (isIntegral_algHom_iff ι ι.injective).2 hα
   have haKv : IsIntegral vK.Completion a :=
     IsIntegral.tower_top haK
   have hrange : Set.range
-      (AbsoluteValue.toCompletion w.1) ⊆
-      (IntermediateField.adjoin vK.Completion ({a} : Set w.1.Completion) :
-        Set w.1.Completion) := by
+      (AbsoluteValue.toCompletion w.val) ⊆
+      (IntermediateField.adjoin vK.Completion ({a} : Set w.val.Completion) :
+        Set w.val.Completion) := by
     rintro _ ⟨x, rfl⟩
     change ι x ∈ IntermediateField.adjoin vK.Completion ({a} : Set _)
     have hx : x ∈ Algebra.adjoin K ({α} : Set L) := by
@@ -415,7 +415,7 @@ theorem completionExtensionFactor_completion_adjoin_eq_top
         exact IntermediateField.mem_adjoin_simple_self vK.Completion a
     | algebraMap x =>
         rw [ι.commutes,
-          IsScalarTower.algebraMap_apply K vK.Completion w.1.Completion]
+          IsScalarTower.algebraMap_apply K vK.Completion w.val.Completion]
         exact (IntermediateField.adjoin vK.Completion ({a} : Set _)).algebraMap_mem _
     | add x y _ _ hx hy =>
         simpa only [map_add] using
@@ -423,7 +423,7 @@ theorem completionExtensionFactor_completion_adjoin_eq_top
     | mul x y _ _ hx hy =>
         simpa only [map_mul] using
           (IntermediateField.adjoin vK.Completion ({a} : Set _)).mul_mem hx hy
-  have hloc_le : AbsoluteValue.algebraicLocalization vK w.1 w.2 ≤
+  have hloc_le : AbsoluteValue.algebraicLocalization vK w.val w.property ≤
       IntermediateField.adjoin vK.Completion ({a} : Set _) := by
     exact IntermediateField.adjoin_le_iff.mpr hrange
   have hsimple : IntermediateField.adjoin vK.Completion ({a} : Set _) = ⊤ := by
@@ -442,29 +442,29 @@ noncomputable def completionExtensionFactor_adjoinRootEquivCompletion
     (α : L) (hα : IsIntegral K α)
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     AdjoinRoot (completionExtensionFactor_extensionFactor vK α w) ≃ₐ[vK.Completion]
-      w.1.Completion := by
+      w.val.Completion := by
   intro hK sharedOwner1 sharedOwner4
-  letI : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
-  let ι : L →ₐ[K] w.1.Completion :=
-    AbsoluteValue.toCompletionAlgHom (K := K) w.1
-  let a : w.1.Completion := ι α
+  letI : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
+  let ι : L →ₐ[K] w.val.Completion :=
+    AbsoluteValue.toCompletionAlgHom (K := K) w.val
+  let a : w.val.Completion := ι α
   have haK : IsIntegral K a :=
     (isIntegral_algHom_iff ι ι.injective).2 hα
   have haKv : IsIntegral vK.Completion a :=
     IsIntegral.tower_top haK
-  have htop : Algebra.adjoin vK.Completion ({a} : Set w.1.Completion) = ⊤ :=
+  have htop : Algebra.adjoin vK.Completion ({a} : Set w.val.Completion) = ⊤ :=
     completionExtensionFactor_completion_adjoin_eq_top
       vK hvK α hα hgen w
   change AdjoinRoot (minpoly vK.Completion a) ≃ₐ[vK.Completion]
-    w.1.Completion
-  exact (@minpoly.equivAdjoin vK.Completion w.1.Completion _ _ _ _ _ _
+    w.val.Completion
+  exact (@minpoly.equivAdjoin vK.Completion w.val.Completion _ _ _ _ _ _
     (Module.isTorsionFree_iff_algebraMap_injective.mpr
-      (algebraMap vK.Completion w.1.Completion).injective) a haKv).trans
+      (algebraMap vK.Completion w.val.Completion).injective) a haKv).trans
     ((Subalgebra.equivOfEq _ _ htop).trans Subalgebra.topEquiv)
 
 /-- The preceding equivalence sends the residue class of `X` to the
@@ -476,20 +476,20 @@ theorem completionExtensionFactor_adjoinRootEquivCompletion_root
     (α : L) (hα : IsIntegral K α)
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     completionExtensionFactor_adjoinRootEquivCompletion vK hvK α hα hgen w
         (AdjoinRoot.root (completionExtensionFactor_extensionFactor vK α w)) =
-      AbsoluteValue.toCompletionAlgHom (K := K) w.1 α := by
+      AbsoluteValue.toCompletionAlgHom (K := K) w.val α := by
   intro hK sharedOwner2 sharedOwner3
-  let : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
-  let ι : L →ₐ[K] w.1.Completion :=
-    AbsoluteValue.toCompletionAlgHom (K := K) w.1
-  let a : w.1.Completion := ι α
+  let : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
+  let ι : L →ₐ[K] w.val.Completion :=
+    AbsoluteValue.toCompletionAlgHom (K := K) w.val
+  let a : w.val.Completion := ι α
   change ((AdjoinRoot.Minpoly.toAdjoin vK.Completion a)
-      (AdjoinRoot.root (minpoly vK.Completion a)) : w.1.Completion) = a
+      (AdjoinRoot.root (minpoly vK.Completion a)) : w.val.Completion) = a
   exact AdjoinRoot.Minpoly.coe_toAdjoin_mk_X
     (R := vK.Completion) (x := a)
 
@@ -502,7 +502,7 @@ theorem completionExtensionFactor_extensionFactor_eq_minpoly_of_pullback
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (w : AbsoluteValueExtension vK L)
     (τ : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (hτ : w.1 = absoluteValueExtension_pullback vK hvK τ) :
+    (hτ : w.val = absoluteValueExtension_pullback vK hvK τ) :
     completionExtensionFactor_extensionFactor vK α w =
       minpoly vK.Completion (τ α) := by
   let pb : PowerBasis K L := PowerBasis.ofAdjoinEqTop hα hgen
@@ -516,14 +516,14 @@ theorem completionExtensionFactor_extensionFactor_eq_minpoly_of_pullback
   have hrel : (CompletionExtensionFactorEmbeddingSetoid vK α hα hgen).r τw τ :=
     (completionExtensionFactor_pullback_eq_iff_embeddingSetoid_rel
       vK hvK α hα hgen τw τ).1 hpull
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
   change minpoly vK.Completion
-      (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) = _
+      (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) = _
   calc
     minpoly vK.Completion
-        (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) =
+        (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) =
         minpoly vK.Completion (τw α) :=
       (completionExtensionFactor_embeddingOfExtension_minpoly vK α w).symm
     _ = minpoly vK.Completion (τ α) := hrel
@@ -538,16 +538,16 @@ noncomputable def completionExtensionFactor_completionEquivSimpleRoot
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (w : AbsoluteValueExtension vK L)
     (τ : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (hτ : w.1 = absoluteValueExtension_pullback vK hvK τ) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    w.1.Completion ≃ₐ[vK.Completion]
+    (hτ : w.val = absoluteValueExtension_pullback vK hvK τ) :
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    w.val.Completion ≃ₐ[vK.Completion]
       IntermediateField.adjoin vK.Completion
         ({τ α} : Set (absoluteValueExtension_algebraicCompletionClosure vK)) := by
   intro hK sharedOwner1 sharedOwner4
-  letI : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
+  letI : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
   have hfactor : completionExtensionFactor_extensionFactor vK α w =
       minpoly vK.Completion (τ α) :=
     completionExtensionFactor_extensionFactor_eq_minpoly_of_pullback
@@ -569,17 +569,17 @@ theorem completionExtensionFactor_completionEquivSimpleRoot_gen
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (w : AbsoluteValueExtension vK L)
     (τ : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (hτ : w.1 = absoluteValueExtension_pullback vK hvK τ) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    (hτ : w.val = absoluteValueExtension_pullback vK hvK τ) :
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     completionExtensionFactor_completionEquivSimpleRoot
         vK hvK α hα hgen w τ hτ
-        (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) =
+        (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) =
       IntermediateField.AdjoinSimple.gen vK.Completion (τ α) := by
   intro hK sharedOwner2 sharedOwner3
-  let : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
+  let : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
   let e0 := completionExtensionFactor_adjoinRootEquivCompletion
     vK hvK α hα hgen w
   let hfactor : completionExtensionFactor_extensionFactor vK α w =
@@ -591,13 +591,13 @@ theorem completionExtensionFactor_completionEquivSimpleRoot_gen
     (Algebra.IsAlgebraic.isAlgebraic (τ α)).isIntegral
   let e2 := IntermediateField.adjoinRootEquivAdjoin vK.Completion hτα
   have hinv : e0.symm
-      (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) =
+      (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) =
       AdjoinRoot.root (completionExtensionFactor_extensionFactor vK α w) := by
     apply e0.injective
     rw [e0.apply_symm_apply,
       completionExtensionFactor_adjoinRootEquivCompletion_root]
   change (e0.symm.trans (e1.trans e2))
-      (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) = _
+      (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) = _
   rw [AlgEquiv.trans_apply, hinv, AlgEquiv.trans_apply,
     AdjoinRoot.algEquivOfEq_root,
     IntermediateField.adjoinRootEquivAdjoin_apply_root]
@@ -611,14 +611,14 @@ theorem completionExtensionFactor_completionEquivSimpleRoot_coe
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (w : AbsoluteValueExtension vK L)
     (τ : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (hτ : w.1 = absoluteValueExtension_pullback vK hvK τ)
+    (hτ : w.val = absoluteValueExtension_pullback vK hvK τ)
     (x : L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     ((completionExtensionFactor_completionEquivSimpleRoot
         vK hvK α hα hgen w τ hτ
-        (AbsoluteValue.toCompletionAlgHom (K := K) w.1 x) :
+        (AbsoluteValue.toCompletionAlgHom (K := K) w.val x) :
       IntermediateField.adjoin vK.Completion
         ({τ α} : Set (absoluteValueExtension_algebraicCompletionClosure vK))) :
       absoluteValueExtension_algebraicCompletionClosure vK) = τ x := by
@@ -626,15 +626,15 @@ theorem completionExtensionFactor_completionEquivSimpleRoot_coe
   let pb : PowerBasis K L := PowerBasis.ofAdjoinEqTop hα hgen
   let : FiniteDimensional K L := pb.finite
   let : Algebra.IsAlgebraic K L := inferInstance
-  let : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
+  let : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
   let E := IntermediateField.adjoin vK.Completion
     ({τ α} : Set (absoluteValueExtension_algebraicCompletionClosure vK))
-  let e : w.1.Completion ≃ₐ[vK.Completion] E :=
+  let e : w.val.Completion ≃ₐ[vK.Completion] E :=
     completionExtensionFactor_completionEquivSimpleRoot
       vK hvK α hα hgen w τ hτ
-  let ι : L →ₐ[K] w.1.Completion :=
-    AbsoluteValue.toCompletionAlgHom (K := K) w.1
+  let ι : L →ₐ[K] w.val.Completion :=
+    AbsoluteValue.toCompletionAlgHom (K := K) w.val
   let φ : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK :=
     ((E.val.comp e.toAlgHom).restrictScalars K).comp ι
   have hpbgen : pb.gen = α := PowerBasis.ofAdjoinEqTop_gen hα hgen
@@ -657,7 +657,7 @@ theorem completionExtensionFactor_extensionsEquivCompletionFactorsAux_apply
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (w : AbsoluteValueExtension vK L) :
     (completionExtensionFactor_extensionsEquivCompletionFactorsAux
-        vK hvK hf hroot hgen w).1 =
+        vK hvK hf hroot hgen w).val =
       completionExtensionFactor_extensionFactor vK α w := by
   let hα := completionExtensionFactor_root_isIntegral hf hroot
   let pb : PowerBasis K L := PowerBasis.ofAdjoinEqTop hα hgen
@@ -699,18 +699,18 @@ theorem completionExtensionFactor_factor_irreducible_monic_dvd_minpoly
     (vK : AbsoluteValue K ℝ) {α : L} {f : K[X]}
     (hf : Irreducible f) (hroot : Polynomial.aeval α f = 0)
     (g : CompletionExtensionFactorCompletionFactors vK f) :
-    Irreducible g.1 ∧ g.1.Monic ∧
-      g.1 ∣ (minpoly K α).map (algebraMap K vK.Completion) := by
+    Irreducible g.val ∧ g.val.Monic ∧
+      g.val ∣ (minpoly K α).map (algebraMap K vK.Completion) := by
   classical
   let p := (minpoly K α).map (algebraMap K vK.Completion)
   have hp0 : p ≠ 0 :=
     (Polynomial.map_ne_zero_iff
       (algebraMap K vK.Completion).injective).2
       (minpoly.ne_zero (completionExtensionFactor_root_isIntegral hf hroot))
-  have hg : g.1 ∈ polynomialDistinctNormalizedFactors p := by
+  have hg : g.val ∈ polynomialDistinctNormalizedFactors p := by
     rw [← completionExtensionFactor_completionFactors_eq_minpolyFactors
       vK hf hroot]
-    exact g.2
+    exact g.property
   dsimp [polynomialDistinctNormalizedFactors,
     polynomialNormalizedFactors] at hg
   rw [Multiset.mem_toFinset,
@@ -725,7 +725,7 @@ theorem completionExtensionFactor_factorRoot_mem_mappedMinpoly
     (hf : Irreducible f) (hroot : Polynomial.aeval α f = 0)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     β ∈ ((minpoly K α).map (algebraMap K vK.Completion)).rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK) := by
@@ -747,7 +747,7 @@ noncomputable def completionExtensionFactor_embeddingOfFactorRoot
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK :=
   let hα := completionExtensionFactor_root_isIntegral hf hroot
@@ -766,7 +766,7 @@ theorem completionExtensionFactor_embeddingOfFactorRoot_apply
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     completionExtensionFactor_embeddingOfFactorRoot
       vK hf hroot hgen g β hβ α = β := by
@@ -793,7 +793,7 @@ noncomputable def completionExtensionFactor_extensionOfFactorRoot
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     AbsoluteValueExtension vK L :=
   pullbackAbsoluteValueExtension vK hvK
@@ -808,10 +808,10 @@ theorem completionExtensionFactor_extensionOfFactorRoot_eq_pullback
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     (completionExtensionFactor_extensionOfFactorRoot
-        vK hvK hf hroot hgen g β hβ).1 =
+        vK hvK hf hroot hgen g β hβ).val =
       absoluteValueExtension_pullback vK hvK
         (completionExtensionFactor_embeddingOfFactorRoot
           vK hf hroot hgen g β hβ) :=
@@ -827,11 +827,11 @@ theorem completionExtensionFactor_extensionOfFactorRoot_factor
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     completionExtensionFactor_extensionFactor vK α
         (completionExtensionFactor_extensionOfFactorRoot
-          vK hvK hf hroot hgen g β hβ) = g.1 := by
+          vK hvK hf hroot hgen g β hβ) = g.val := by
   let hα := completionExtensionFactor_root_isIntegral hf hroot
   let τ := completionExtensionFactor_embeddingOfFactorRoot
     vK hf hroot hgen g β hβ
@@ -839,9 +839,9 @@ theorem completionExtensionFactor_extensionOfFactorRoot_factor
     vK hvK hf hroot hgen g β hβ
   rcases completionExtensionFactor_factor_irreducible_monic_dvd_minpoly
     vK hf hroot g with ⟨hgirr, hgmonic, _⟩
-  have hβeval : Polynomial.aeval β g.1 = 0 :=
+  have hβeval : Polynomial.aeval β g.val = 0 :=
     (Polynomial.mem_rootSet.mp hβ).2
-  have hmp : g.1 = minpoly vK.Completion β :=
+  have hmp : g.val = minpoly vK.Completion β :=
     minpoly.eq_of_irreducible_of_monic hgirr hβeval hgmonic
   calc
     completionExtensionFactor_extensionFactor vK α w =
@@ -850,7 +850,7 @@ theorem completionExtensionFactor_extensionOfFactorRoot_factor
         vK hvK α hα hgen w τ rfl
     _ = minpoly vK.Completion β := by
       rw [completionExtensionFactor_embeddingOfFactorRoot_apply]
-    _ = g.1 := hmp.symm
+    _ = g.val := hmp.symm
 
 /-- Thus the explicitly constructed pullback is the inverse image of `g`
 under the canonical correspondence. -/
@@ -862,7 +862,7 @@ theorem completionExtensionFactor_extensionOfFactorRoot_eq_equiv_symm
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     completionExtensionFactor_extensionOfFactorRoot
         vK hvK hf hroot hgen g β hβ =
@@ -884,9 +884,9 @@ theorem completionExtensionFactor_factor_eq_minpoly_root
     (hf : Irreducible f) (hroot : Polynomial.aeval α f = 0)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
-    g.1 = minpoly vK.Completion β := by
+    g.val = minpoly vK.Completion β := by
   rcases completionExtensionFactor_factor_irreducible_monic_dvd_minpoly
     vK hf hroot g with ⟨hgirr, hgmonic, _⟩
   exact minpoly.eq_of_irreducible_of_monic hgirr
@@ -902,22 +902,22 @@ noncomputable def completionExtensionFactor_factorRootCompletionEquiv
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     let w := completionExtensionFactor_extensionOfFactorRoot
       vK hvK hf hroot hgen g β hβ
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    w.1.Completion ≃ₐ[vK.Completion]
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    w.val.Completion ≃ₐ[vK.Completion]
       IntermediateField.adjoin vK.Completion
         ({β} : Set (absoluteValueExtension_algebraicCompletionClosure vK)) := by
   let hα := completionExtensionFactor_root_isIntegral hf hroot
   intro w hK sharedOwner5 sharedOwner6
-  have hfactor : completionExtensionFactor_extensionFactor vK α w = g.1 :=
+  have hfactor : completionExtensionFactor_extensionFactor vK α w = g.val :=
     completionExtensionFactor_extensionOfFactorRoot_factor
       vK hvK hf hroot hgen g β hβ
-  have hmp : g.1 = minpoly vK.Completion β :=
+  have hmp : g.val = minpoly vK.Completion β :=
     completionExtensionFactor_factor_eq_minpoly_root vK hf hroot g β hβ
   have hβint : IsIntegral vK.Completion β :=
     (Algebra.IsAlgebraic.isAlgebraic β).isIntegral
@@ -936,16 +936,16 @@ theorem completionExtensionFactor_factorRootCompletionEquiv_gen
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK)) :
     let w := completionExtensionFactor_extensionOfFactorRoot
       vK hvK hf hroot hgen g β hβ
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     completionExtensionFactor_factorRootCompletionEquiv
         vK hvK hf hroot hgen g β hβ
-        (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) =
+        (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) =
       IntermediateField.AdjoinSimple.gen vK.Completion β := by
   intro w hK completionScalar completionAlgebra
   let hα := completionExtensionFactor_root_isIntegral hf hroot
@@ -961,13 +961,13 @@ theorem completionExtensionFactor_factorRootCompletionEquiv_gen
     (Algebra.IsAlgebraic.isAlgebraic β).isIntegral
   let e2 := IntermediateField.adjoinRootEquivAdjoin vK.Completion hβint
   have hinv : e0.symm
-      (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) =
+      (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) =
       AdjoinRoot.root (completionExtensionFactor_extensionFactor vK α w) := by
     apply e0.injective
     rw [e0.apply_symm_apply,
       completionExtensionFactor_adjoinRootEquivCompletion_root]
   change (e0.symm.trans (e1.trans e2))
-      (AbsoluteValue.toCompletionAlgHom (K := K) w.1 α) = _
+      (AbsoluteValue.toCompletionAlgHom (K := K) w.val α) = _
   rw [AlgEquiv.trans_apply, hinv, AlgEquiv.trans_apply,
     AdjoinRoot.algEquivOfEq_root,
     IntermediateField.adjoinRootEquivAdjoin_apply_root]
@@ -982,19 +982,19 @@ theorem completionExtensionFactor_factorRootCompletionEquiv_coe
     (hgen : Algebra.adjoin K ({α} : Set L) = ⊤)
     (g : CompletionExtensionFactorCompletionFactors vK f)
     (β : absoluteValueExtension_algebraicCompletionClosure vK)
-    (hβ : β ∈ g.1.rootSet
+    (hβ : β ∈ g.val.rootSet
       (absoluteValueExtension_algebraicCompletionClosure vK))
     (x : L) :
     let τ := completionExtensionFactor_embeddingOfFactorRoot
       vK hf hroot hgen g β hβ
     let w := completionExtensionFactor_extensionOfFactorRoot
       vK hvK hf hroot hgen g β hβ
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     ((completionExtensionFactor_factorRootCompletionEquiv
         vK hvK hf hroot hgen g β hβ
-        (AbsoluteValue.toCompletionAlgHom (K := K) w.1 x) :
+        (AbsoluteValue.toCompletionAlgHom (K := K) w.val x) :
       IntermediateField.adjoin vK.Completion
         ({β} : Set (absoluteValueExtension_algebraicCompletionClosure vK))) :
       absoluteValueExtension_algebraicCompletionClosure vK) = τ x := by
@@ -1003,15 +1003,15 @@ theorem completionExtensionFactor_factorRootCompletionEquiv_coe
   let pb : PowerBasis K L := PowerBasis.ofAdjoinEqTop hα hgen
   let : FiniteDimensional K L := pb.finite
   let : Algebra.IsAlgebraic K L := inferInstance
-  let : IsScalarTower K vK.Completion w.1.Completion :=
-    AbsoluteValue.completion_isScalarTower vK w.1 w.2
+  let : IsScalarTower K vK.Completion w.val.Completion :=
+    AbsoluteValue.completion_isScalarTower vK w.val w.property
   let E := IntermediateField.adjoin vK.Completion
     ({β} : Set (absoluteValueExtension_algebraicCompletionClosure vK))
-  let e : w.1.Completion ≃ₐ[vK.Completion] E :=
+  let e : w.val.Completion ≃ₐ[vK.Completion] E :=
     completionExtensionFactor_factorRootCompletionEquiv
       vK hvK hf hroot hgen g β hβ
-  let ι : L →ₐ[K] w.1.Completion :=
-    AbsoluteValue.toCompletionAlgHom (K := K) w.1
+  let ι : L →ₐ[K] w.val.Completion :=
+    AbsoluteValue.toCompletionAlgHom (K := K) w.val
   let φ : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK :=
     ((E.val.comp e.toAlgHom).restrictScalars K).comp ι
   have hpbgen : pb.gen = α := PowerBasis.ofAdjoinEqTop_gen hα hgen
@@ -1042,24 +1042,24 @@ theorem completionExtensionFactor_classification
     Function.Bijective (completionExtensionFactor_extensionToFactor vK hf hroot) ∧
       ∀ (g : CompletionExtensionFactorCompletionFactors vK f)
         (β : absoluteValueExtension_algebraicCompletionClosure vK)
-        (hβ : β ∈ g.1.rootSet
+        (hβ : β ∈ g.val.rootSet
           (absoluteValueExtension_algebraicCompletionClosure vK)),
         let τ := completionExtensionFactor_embeddingOfFactorRoot
           vK hf hroot hgen g β hβ
         let w := completionExtensionFactor_extensionOfFactorRoot
           vK hvK hf hroot hgen g β hβ
-        letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-        letI : SMul K w.1.Completion := hK.toSMul
-        letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+        letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+        letI : SMul K w.val.Completion := hK.toSMul
+        letI := AbsoluteValue.completionAlgebra vK w.val w.property
         let e := completionExtensionFactor_factorRootCompletionEquiv
           vK hvK hf hroot hgen g β hβ
         τ α = β ∧
-          w.1 = absoluteValueExtension_pullback vK hvK τ ∧
+          w.val = absoluteValueExtension_pullback vK hvK τ ∧
           w = (completionExtensionFactor_extensionEquivFactors
             vK hvK hf hroot hgen).symm g ∧
-          completionExtensionFactor_extensionFactor vK α w = g.1 ∧
+          completionExtensionFactor_extensionFactor vK α w = g.val ∧
           ∀ x : L,
-            ((e (AbsoluteValue.toCompletionAlgHom (K := K) w.1 x) :
+            ((e (AbsoluteValue.toCompletionAlgHom (K := K) w.val x) :
               IntermediateField.adjoin vK.Completion
                 ({β} : Set
                   (absoluteValueExtension_algebraicCompletionClosure vK))) :

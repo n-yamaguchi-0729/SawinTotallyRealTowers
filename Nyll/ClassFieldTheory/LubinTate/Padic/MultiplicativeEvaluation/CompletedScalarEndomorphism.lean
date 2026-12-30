@@ -63,8 +63,7 @@ theorem padicCompletedStandardToMultiplicativeIntertwiner_frobenius
       padicCompletedStandardToMultiplicativeIntertwiner p := by
   apply PowerSeries.ext
   intro m
-  simp [padicCompletedStandardToMultiplicativeIntertwiner,
-    PowerSeries.coeff_map,
+  simp only [padicCompletedStandardToMultiplicativeIntertwiner, PowerSeries.coeff_map,
     padicValuationSubringToCompletedUnramifiedWittRing_frobenius]
 
 /-- The completed standard-to-multiplicative intertwiner has zero constant

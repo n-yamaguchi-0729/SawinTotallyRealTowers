@@ -67,10 +67,10 @@ theorem everywhereUnramifiedEmptySPlaceFactorsH2_subsingleton
     unramifiedInfinitePlaceBlockH2_subsingleton K L v (hinf v)
   let _ (v : {v : V // v ∈ S}) :
       Subsingleton (groupCohomology (Rep.ofMulDistribMulAction Gal(L / K) (Ain v)) 2) :=
-    (Finset.notMem_empty v.1 v.2).elim
+    (Finset.notMem_empty v.val v.property).elim
   let _ (v : {v : V // v ∉ S}) :
       Subsingleton (groupCohomology (Rep.ofMulDistribMulAction Gal(L / K) (Aout v)) 2) :=
-    unramifiedFinitePlaceIntegralBlockH2_subsingleton K L v.1 (hfin v.1)
+    unramifiedFinitePlaceIntegralBlockH2_subsingleton K L v.val (hfin v.val)
   let _ := piMultiplicativeH2_subsingleton (G := Gal(L / K)) A∞
   let _ := piMultiplicativeH2_subsingleton (G := Gal(L / K)) Ain
   let _ := piMultiplicativeH2_subsingleton (G := Gal(L / K)) Aout

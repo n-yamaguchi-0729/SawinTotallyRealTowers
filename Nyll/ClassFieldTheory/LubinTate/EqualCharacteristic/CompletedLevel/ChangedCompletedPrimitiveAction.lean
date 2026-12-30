@@ -134,8 +134,8 @@ theorem equalCharacteristicChangedCompletedIntegralPrimitivePolynomial_coeff_zer
   rw [equalCharacteristicChangedCompletedIntegralPrimitivePolynomial,
     Polynomial.coeff_map,
     equalCharacteristicChangedIntegralPrimitivePolynomial_coeff_zero]
-  simp [equalCharacteristicChangedIntegralUniformizer,
-    equalCharacteristicChangedCompletedSourceUnit]
+  simp only [equalCharacteristicChangedIntegralUniformizer, map_mul, PowerSeries.map_X,
+    equalCharacteristicChangedCompletedSourceUnit, Units.coe_map, MonoidHom.coe_ofClass]
 
 private theorem equalCharacteristicChangedCompletedIntegralUniformizer_notMem_span_X_sq
     (F : LocalField.{u, v} K) (u : F.residueField⟦X⟧ˣ) :
@@ -190,10 +190,9 @@ theorem equalCharacteristicChangedCompletedIntegralPrimitivePolynomial_isEisenst
           (equalCharacteristicChangedCompletedIntegralPrimitivePolynomial_map_constantCoeff
             F u n)
     have hid : i < d := by
-      simpa [Q, d,
-        equalCharacteristicChangedCompletedIntegralPrimitivePolynomial_natDegree]
-        using hi
-    simpa [d, Polynomial.coeff_X_pow, ne_of_lt hid] using hcoeff
+      simpa only [Q, d,
+        equalCharacteristicChangedCompletedIntegralPrimitivePolynomial_natDegree] using hi
+    rwa [Polynomial.coeff_X_pow, ite_eq_right hid.ne] at hcoeff
   · rw [equalCharacteristicChangedCompletedIntegralPrimitivePolynomial_coeff_zero]
     exact equalCharacteristicChangedCompletedIntegralUniformizer_notMem_span_X_sq F u
 
@@ -300,7 +299,8 @@ private theorem equalCharacteristicChangedActionPiPolynomial_eval₂
         (f (equalCharacteristicChangedLaurentUniformizer F
           (equalCharacteristicThetaSourceUnit u))) x := by
   rw [equalCharacteristicChangedPiPolynomial_eq]
-  simp [equalCharacteristicLubinTateAmbientPiEnd_apply]
+  simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_mul,
+    Polynomial.eval₂_C, Polynomial.eval₂_X, equalCharacteristicLubinTateAmbientPiEnd_apply]
 
 private theorem equalCharacteristicChangedActionPiPolynomialIterate_eval₂
     (F : LocalField.{u, v} K)
@@ -387,7 +387,8 @@ theorem equalCharacteristicChangedCompletedUnitRoot_isRoot
   have hziterate :
       equalCharacteristicLubinTateAmbientPiIterate F t n z =
         ι c * equalCharacteristicLubinTateAmbientPiIterate F t n x := by
-    simpa [z, x, t, ι, c, equalCharacteristicChangedCompletedUnitRoot] using
+    simpa only [z, x, t, ι, c, equalCharacteristicChangedCompletedUnitRoot,
+      PowerSeries.coeff_zero_eq_constantCoeff] using
       equalCharacteristicLubinTateAmbientPrimitive_iterate_bracket F
         (equalCharacteristicChangedCompletedLevelResidueHom F u n)
         (equalCharacteristicChangedCompletedLevelUniformizer F u n) n
@@ -452,7 +453,7 @@ theorem equalCharacteristicChangedCompletedAmbientBracket_mem_adjoin
       equalCharacteristicLubinTateAmbientPiIterate F t i z ∈ S := by
     induction i with
     | zero =>
-        simpa [equalCharacteristicLubinTateAmbientPiIterate_zero] using hz
+        simpa only [equalCharacteristicLubinTateAmbientPiIterate_zero] using hz
     | succ i ih =>
         rw [equalCharacteristicLubinTateAmbientPiIterate_succ,
           ← equalCharacteristicLubinTateAmbientPiEnd_iterate,
@@ -499,7 +500,8 @@ theorem equalCharacteristicChangedCompletedUnitParameterRoot_isRoot
       (algebraMap (equalCharacteristicCompletedUnramifiedField F.residueField)
         (equalCharacteristicChangedCompletedLevelField F u n))).IsRoot
       (equalCharacteristicChangedCompletedUnitParameterRoot F u n a) := by
-  simpa [equalCharacteristicChangedCompletedUnitParameterRoot] using
+  simpa only [equalCharacteristicChangedCompletedUnitParameterRoot,
+    Polynomial.IsRoot.def, Polynomial.eval_map_algebraMap] using
     equalCharacteristicChangedCompletedUnitRoot_isRoot F u n
       (equalCharacteristicLubinTateUnitParameterUnit F n a)
 
@@ -596,7 +598,7 @@ theorem equalCharacteristicChangedCompletedUnitParameterRoot_mem_adjoin
       equalCharacteristicLubinTateAmbientPiIterate F t i x ∈ S := by
     induction i with
     | zero =>
-        simpa [equalCharacteristicLubinTateAmbientPiIterate_zero] using hx
+        simpa only [equalCharacteristicLubinTateAmbientPiIterate_zero] using hx
     | succ i ih =>
         rw [equalCharacteristicLubinTateAmbientPiIterate_succ,
           ← equalCharacteristicLubinTateAmbientPiEnd_iterate,
@@ -685,12 +687,9 @@ theorem equalCharacteristicChangedCompletedUnitRoot_adjoin_eq_top
       ((a⁻¹ : F.residueField⟦X⟧ˣ) : F.residueField⟦X⟧)
       (a : F.residueField⟦X⟧) x
       (equalCharacteristicChangedCompletedPrimitiveRoot_torsion F u n)]
-    have hmul :
-        ((a⁻¹ : F.residueField⟦X⟧ˣ) : F.residueField⟦X⟧) *
-            (a : F.residueField⟦X⟧) = 1 := by
-      exact Units.inv_mul a
-    rw [hmul]
-    simp [equalCharacteristicLubinTateAmbientBracket_apply]
+    rw [Units.inv_mul]
+    exact equalCharacteristicLubinTateAmbientBracket_one_apply_of_torsion F ι t (n + 1) x
+      (equalCharacteristicChangedCompletedPrimitiveRoot_torsion F u n)
   have hxmem :
       x ∈ Algebra.adjoin
         (equalCharacteristicCompletedUnramifiedField F.residueField)
@@ -711,9 +710,8 @@ theorem equalCharacteristicChangedCompletedUnitRoot_adjoin_eq_top
     simpa only [Set.mem_singleton_iff] using hz ▸ hxmem
   rw [show Algebra.adjoin
       (equalCharacteristicCompletedUnramifiedField F.residueField)
-      ({x} : Set (equalCharacteristicChangedCompletedLevelField F u n)) = ⊤ by
-        simpa [x] using
-          equalCharacteristicChangedCompletedPrimitiveRoot_adjoin_eq_top F u n]
+      ({x} : Set (equalCharacteristicChangedCompletedLevelField F u n)) = ⊤ from
+        equalCharacteristicChangedCompletedPrimitiveRoot_adjoin_eq_top F u n]
       at hle
   exact top_unique hle
 

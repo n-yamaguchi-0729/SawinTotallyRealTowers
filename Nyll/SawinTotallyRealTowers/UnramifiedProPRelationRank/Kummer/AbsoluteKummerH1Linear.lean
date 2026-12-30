@@ -47,8 +47,8 @@ theorem absoluteContinuousZModCharacter_pow_eq_one
     x ^ p = 1 := by
   apply ContinuousMonoidHom.ext
   intro σ
-  rw [ContinuousMonoidHom.pow_apply,
-    ContinuousMonoidHom.one_toFun]
+  rw [pow_apply]
+  change (x σ) ^ p = 1
   apply Multiplicative.ofAdd.injective
   change p • (x σ).toAdd = 0
   rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]

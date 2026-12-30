@@ -80,17 +80,17 @@ noncomputable def fixedSubgroupEquivariantMulEquiv
       e (g • a) = g • e a) :
     fixedSubgroup G A ≃* fixedSubgroup G B where
   toFun a :=
-    ⟨e a.1, fun g ↦ by
-      rw [← he g a.1, a.2 g]⟩
+    ⟨e a.val, fun g ↦ by
+      rw [← he g a.val, a.property g]⟩
   invFun b :=
-    ⟨e.symm b.1, fun g ↦ by
-      rw [← mulEquiv_symm_commutes_smul e he, b.2 g]⟩
+    ⟨e.symm b.val, fun g ↦ by
+      rw [← mulEquiv_symm_commutes_smul e he, b.property g]⟩
   left_inv a := by
     apply Subtype.ext
-    exact e.symm_apply_apply a.1
+    exact e.symm_apply_apply a.val
   right_inv b := by
     apply Subtype.ext
-    exact e.apply_symm_apply b.1
+    exact e.apply_symm_apply b.val
   map_mul' _ _ := by
     apply Subtype.ext
     exact e.map_mul _ _
@@ -104,34 +104,34 @@ noncomputable def normKernelEquivariantMulEquiv
     normKernelSubgroup G A ≃*
       normKernelSubgroup G B where
   toFun a :=
-    ⟨e a.1, by
-      change tateNorm G B (e a.1) = 1
+    ⟨e a.val, by
+      change tateNorm G B (e a.val) = 1
       calc
-        tateNorm G B (e a.1) =
-            e (tateNorm G A a.1) :=
+        tateNorm G B (e a.val) =
+            e (tateNorm G A a.val) :=
           (equivariantMulEquiv_map_tateNorm
-            e he a.1).symm
-        _ = e 1 := congrArg e a.2
+            e he a.val).symm
+        _ = e 1 := congrArg e a.property
         _ = 1 := e.map_one⟩
   invFun b :=
-    ⟨e.symm b.1, by
-      change tateNorm G A (e.symm b.1) = 1
+    ⟨e.symm b.val, by
+      change tateNorm G A (e.symm b.val) = 1
       apply e.injective
       calc
-        e (tateNorm G A (e.symm b.1)) =
-            tateNorm G B (e (e.symm b.1)) :=
+        e (tateNorm G A (e.symm b.val)) =
+            tateNorm G B (e (e.symm b.val)) :=
           equivariantMulEquiv_map_tateNorm
-            e he (e.symm b.1)
-        _ = tateNorm G B b.1 := by
+            e he (e.symm b.val)
+        _ = tateNorm G B b.val := by
           rw [e.apply_symm_apply]
-        _ = 1 := b.2
+        _ = 1 := b.property
         _ = e 1 := e.map_one.symm⟩
   left_inv a := by
     apply Subtype.ext
-    exact e.symm_apply_apply a.1
+    exact e.symm_apply_apply a.val
   right_inv b := by
     apply Subtype.ext
-    exact e.apply_symm_apply b.1
+    exact e.apply_symm_apply b.val
   map_mul' _ _ := by
     apply Subtype.ext
     exact e.map_mul _ _
@@ -157,13 +157,13 @@ noncomputable def herbrandH0EquivariantMulEquiv
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       rcases hx with ⟨a, ha⟩
       refine ⟨e a, ?_⟩
-      change tateNorm G B (e a) = e x.1
+      change tateNorm G B (e a) = e x.val
       calc
         tateNorm G B (e a) =
             e (tateNorm G A a) :=
           (equivariantMulEquiv_map_tateNorm
             e he a).symm
-        _ = e x.1 := congrArg e ha)
+        _ = e x.val := congrArg e ha)
     (fun y hy ↦ by
       rw [Subgroup.mem_subgroupOf] at hy ⊢
       rcases hy with ⟨b, hb⟩
@@ -171,7 +171,7 @@ noncomputable def herbrandH0EquivariantMulEquiv
       apply e.injective
       change
         e (tateNorm G A (e.symm b)) =
-          e (e.symm y.1)
+          e (e.symm y.val)
       calc
         e (tateNorm G A (e.symm b)) =
             tateNorm G B (e (e.symm b)) :=
@@ -179,9 +179,9 @@ noncomputable def herbrandH0EquivariantMulEquiv
             e he (e.symm b)
         _ = tateNorm G B b := by
           rw [e.apply_symm_apply]
-        _ = y.1 := hb
-        _ = e (e.symm y.1) :=
-          (e.apply_symm_apply y.1).symm)
+        _ = y.val := hb
+        _ = e (e.symm y.val) :=
+          (e.apply_symm_apply y.val).symm)
     (fun x hx ↦ by
       have hx1 : x = 1 := by
         apply f.injective
@@ -222,13 +222,13 @@ noncomputable def herbrandHMinusOneEquivariantMulEquiv
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       rcases hx with ⟨a, ha⟩
       refine ⟨e a, ?_⟩
-      change sigmaMinusOne G B σ (e a) = e x.1
+      change sigmaMinusOne G B σ (e a) = e x.val
       calc
         sigmaMinusOne G B σ (e a) =
             e (sigmaMinusOne G A σ a) :=
           (equivariantMulEquiv_map_sigmaMinusOne
             e he σ a).symm
-        _ = e x.1 := congrArg e ha)
+        _ = e x.val := congrArg e ha)
     (fun y hy ↦ by
       rw [Subgroup.mem_subgroupOf] at hy ⊢
       rcases hy with ⟨b, hb⟩
@@ -236,7 +236,7 @@ noncomputable def herbrandHMinusOneEquivariantMulEquiv
       apply e.injective
       change
         e (sigmaMinusOne G A σ (e.symm b)) =
-          e (e.symm y.1)
+          e (e.symm y.val)
       calc
         e (sigmaMinusOne G A σ (e.symm b)) =
             sigmaMinusOne G B σ (e (e.symm b)) :=
@@ -244,9 +244,9 @@ noncomputable def herbrandHMinusOneEquivariantMulEquiv
             e he σ (e.symm b)
         _ = sigmaMinusOne G B σ b := by
           rw [e.apply_symm_apply]
-        _ = y.1 := hb
-        _ = e (e.symm y.1) :=
-          (e.apply_symm_apply y.1).symm)
+        _ = y.val := hb
+        _ = e (e.symm y.val) :=
+          (e.apply_symm_apply y.val).symm)
     (fun x hx ↦ by
       have hx1 : x = 1 := by
         apply f.injective

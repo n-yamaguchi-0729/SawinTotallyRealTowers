@@ -98,7 +98,7 @@ theorem finiteResidueFrobeniusExponentHom_surjective :
   obtain ⟨m, hm⟩ :=
     (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow k L).2 sigma
   refine ⟨Multiplicative.ofAdd
-    ((m.1 : ℤ) : ZMod (Module.finrank k L)), ?_⟩
+    ((m.val : ℤ) : ZMod (Module.finrank k L)), ?_⟩
   rw [finiteResidueFrobeniusExponentHom_intCast]
   simpa [zpow_natCast] using hm
 

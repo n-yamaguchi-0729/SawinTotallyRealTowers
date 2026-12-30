@@ -478,7 +478,8 @@ vG.zeroSubgroup x) = QuotientGroup.mk' (integerMultipleSubgroup (N.residueDegree
         (QuotientGroup.mk' vG.zeroSubgroup x) =
       QuotientGroup.mk' (integerMultipleSubgroup (N.residueDegree : ℤ))
         (vG.valuationHom x) := by
-  simp [zeroSubgroupQuotientToValueModResidueDegree]
+  simp only [zeroSubgroupQuotientToValueModResidueDegree, QuotientGroup.mk'_apply,
+    QuotientGroup.map_mk]
 
 /--
 Establishes the identity `N.zeroSubgroupQuotientToValueModResidueDegree (QuotientGroup.mk'
@@ -2811,7 +2812,7 @@ theorem normSubgroup_quotient_iff_targetSubgroup_of_equal_valuation
       U P ϖ γ hdecomp hU hϖ hP hγ hxyN hvxy
   · rintro ⟨p, hp, hxy⟩
     exact N.mem_normSubgroup_of_targetSubgroup_mul_generator_zpow
-      U P ϖ γ hU hϖ hp (n := 0) (by simp [hxy])
+      U P ϖ γ hU hϖ hp (n := 0) (by simp only [hxy, zpow_ofNat, pow_zero, mul_one])
 
 /-- The source-uniformizer/residue-degree version of
 `targetSubgroup_quotient_of_mem_normSubgroup_of_equal_valuation`. -/

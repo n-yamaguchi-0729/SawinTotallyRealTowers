@@ -47,12 +47,12 @@ private theorem finiteBoundary_power_isMulCocycle
     (c : Gal(E/K) → Gal(E/K) → nthRootsSubgroup E p)
     (b : Gal(E/K) → Eˣ)
     (hb : ∀ s t : Gal(E/K),
-      Units.map s (b t) * b s / b (s * t) = (c s t).1) :
+      Units.map s (b t) * b s / b (s * t) = (c s t).val) :
     IsMulCocycle₁ (fun s => b s ^ p) := by
   intro s t
   have h := congrArg (fun x : Eˣ => x ^ p) (hb s t)
   rw [div_pow, mul_pow,
-    (mem_nthRootsSubgroup_iff E).mp (c s t).2] at h
+    (mem_nthRootsSubgroup_iff E).mp (c s t).property] at h
   rw [smul_pow', AlgEquiv.smul_units_def]
   exact (div_eq_one.mp h).symm
 
@@ -89,17 +89,17 @@ theorem exists_absoluteMuP_primitive_of_finiteUnit_boundary
     (c : Gal(E/K) → Gal(E/K) → nthRootsSubgroup E p)
     (b : Gal(E/K) → Eˣ)
     (hb : ∀ s t : Gal(E/K),
-      Units.map s (b t) * b s / b (s * t) = (c s t).1) :
+      Units.map s (b t) * b s / b (s * t) = (c s t).val) :
     ∃ a : C(Field.absoluteGaloisGroup K, AbsoluteMuP K p),
       ∀ s t : Field.absoluteGaloisGroup K,
-        ((absoluteGaloisGroupContinuousMulEquiv K s) • (a t).toMul.1 :
+        ((absoluteGaloisGroupContinuousMulEquiv K s) • (a t).toMul.val :
             (AlgebraicClosure K)ˣ) *
-            (a s).toMul.1 / (a (s * t)).toMul.1 =
+            (a s).toMul.val / (a (s * t)).toMul.val =
           Units.map E.val.toMonoidHom
             (c (AlgEquiv.restrictNormalHom E.toIntermediateField
                 (absoluteGaloisGroupContinuousMulEquiv K s))
               (AlgEquiv.restrictNormalHom E.toIntermediateField
-                (absoluteGaloisGroupContinuousMulEquiv K t))).1 := by
+                (absoluteGaloisGroupContinuousMulEquiv K t))).val := by
   obtain ⟨u, hu⟩ := isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units
     (fun s => b s ^ p) (finiteBoundary_power_isMulCocycle K p E c b hb)
   obtain ⟨v, hv⟩ := exists_absoluteUnit_root K p E u
@@ -125,7 +125,7 @@ theorem exists_absoluteMuP_primitive_of_finiteUnit_boundary
     hbLC.div ((GaloisCohomology.isLocallyConstant_galois_units (K := K) v).div
       (IsLocallyConstant.const v))
   have haLC : IsLocallyConstant a :=
-    IsLocallyConstant.desc a (fun x : AbsoluteMuP K p => x.toMul.1)
+    IsLocallyConstant.desc a (fun x : AbsoluteMuP K p => x.toMul.val)
       (hqLC.comp_continuous (absoluteGaloisGroupContinuousMulEquiv K).continuous)
       (fun x y h => Additive.toMul.injective (Subtype.ext h))
   refine ⟨⟨a, haLC.continuous⟩, ?_⟩
@@ -136,7 +136,7 @@ theorem exists_absoluteMuP_primitive_of_finiteUnit_boundary
           q (absoluteGaloisGroupContinuousMulEquiv K (s * t)) = _
   let s' : Gal(AlgebraicClosure K/K) := absoluteGaloisGroupContinuousMulEquiv K s
   let t' : Gal(AlgebraicClosure K/K) := absoluteGaloisGroupContinuousMulEquiv K t
-  change s' • q t' * q s' / q (s' * t') = i (c (r s') (r t')).1
+  change s' • q t' * q s' / q (s' * t') = i (c (r s') (r t')).val
   dsimp only [q]
   rw [smul_div', ← finiteUnitInclusion_restriction_smul K E, map_mul r,
     rootQuotient_mul, divCochain_mulDiv, ← map_mul i, ← map_div i, hb]

@@ -36,15 +36,15 @@ omit [DiscreteTopology Q] in
 theorem homogeneousOneCochainLifted_leftInvariant
     (c : (trivialZModPCochainsLifted p Q).X 1)
     (a x₀ x₁ : Q) :
-    c.1 (a * x₀) (a * x₁) = c.1 x₀ x₁ := by
-  have h := congrArg (fun τ ↦ τ (a * x₀) (a * x₁)) (c.2 a)
+    c.val (a * x₀) (a * x₁) = c.val x₀ x₁ := by
+  have h := congrArg (fun τ ↦ τ (a * x₀) (a * x₁)) (c.property a)
   have h' : ((TopRep.resolutionX (trivialZModPLifted p Q) 0).ρ a)
-      (c.1 x₀ x₁) = c.1 (a * x₀) (a * x₁) := by
+      (c.val x₀ x₁) = c.val (a * x₀) (a * x₁) := by
     simpa only [ContRepresentation.coind₁_apply_apply, ← mul_assoc, inv_mul_cancel,
       one_mul] using h
   have htriv : ((TopRep.resolutionX (trivialZModPLifted p Q) 0).ρ a)
-      (c.1 x₀ x₁) = c.1 x₀ x₁ := by
-    change (trivialZModPLifted p Q).ρ a (c.1 x₀ x₁) = c.1 x₀ x₁
+      (c.val x₀ x₁) = c.val x₀ x₁ := by
+    change (trivialZModPLifted p Q).ρ a (c.val x₀ x₁) = c.val x₀ x₁
     exact trivialZModPLifted_action p Q a _
   exact h'.symm.trans htriv
 
@@ -52,15 +52,15 @@ omit [DiscreteTopology Q] in
 theorem homogeneousTwoCochainLifted_leftInvariant
     (c : (trivialZModPCochainsLifted p Q).X 2)
     (a x₀ x₁ x₂ : Q) :
-    c.1 (a * x₀) (a * x₁) (a * x₂) = c.1 x₀ x₁ x₂ := by
-  have h := congrArg (fun τ ↦ τ (a * x₀) (a * x₁) (a * x₂)) (c.2 a)
+    c.val (a * x₀) (a * x₁) (a * x₂) = c.val x₀ x₁ x₂ := by
+  have h := congrArg (fun τ ↦ τ (a * x₀) (a * x₁) (a * x₂)) (c.property a)
   have h' : ((TopRep.resolutionX (trivialZModPLifted p Q) 0).ρ a)
-      (c.1 x₀ x₁ x₂) = c.1 (a * x₀) (a * x₁) (a * x₂) := by
+      (c.val x₀ x₁ x₂) = c.val (a * x₀) (a * x₁) (a * x₂) := by
     simpa only [ContRepresentation.coind₁_apply_apply, ← mul_assoc, inv_mul_cancel,
       one_mul] using h
   have htriv : ((TopRep.resolutionX (trivialZModPLifted p Q) 0).ρ a)
-      (c.1 x₀ x₁ x₂) = c.1 x₀ x₁ x₂ := by
-    change (trivialZModPLifted p Q).ρ a (c.1 x₀ x₁ x₂) = c.1 x₀ x₁ x₂
+      (c.val x₀ x₁ x₂) = c.val x₀ x₁ x₂ := by
+    change (trivialZModPLifted p Q).ρ a (c.val x₀ x₁ x₂) = c.val x₀ x₁ x₂
     exact trivialZModPLifted_action p Q a _
   exact h'.symm.trans htriv
 
@@ -68,26 +68,26 @@ omit [DiscreteTopology Q] in
 theorem homogeneousThreeCochainLifted_leftInvariant
     (c : (trivialZModPCochainsLifted p Q).X 3)
     (a x₀ x₁ x₂ x₃ : Q) :
-    c.1 (a * x₀) (a * x₁) (a * x₂) (a * x₃) =
-      c.1 x₀ x₁ x₂ x₃ := by
+    c.val (a * x₀) (a * x₁) (a * x₂) (a * x₃) =
+      c.val x₀ x₁ x₂ x₃ := by
   have h :=
-    congrArg (fun τ ↦ τ (a * x₀) (a * x₁) (a * x₂) (a * x₃)) (c.2 a)
+    congrArg (fun τ ↦ τ (a * x₀) (a * x₁) (a * x₂) (a * x₃)) (c.property a)
   have h' : ((TopRep.resolutionX (trivialZModPLifted p Q) 0).ρ a)
-      (c.1 x₀ x₁ x₂ x₃) =
-        c.1 (a * x₀) (a * x₁) (a * x₂) (a * x₃) := by
+      (c.val x₀ x₁ x₂ x₃) =
+        c.val (a * x₀) (a * x₁) (a * x₂) (a * x₃) := by
     simpa only [ContRepresentation.coind₁_apply_apply, ← mul_assoc, inv_mul_cancel,
       one_mul] using h
   have htriv : ((TopRep.resolutionX (trivialZModPLifted p Q) 0).ρ a)
-      (c.1 x₀ x₁ x₂ x₃) = c.1 x₀ x₁ x₂ x₃ := by
-    change (trivialZModPLifted p Q).ρ a (c.1 x₀ x₁ x₂ x₃) =
-      c.1 x₀ x₁ x₂ x₃
+      (c.val x₀ x₁ x₂ x₃) = c.val x₀ x₁ x₂ x₃ := by
+    change (trivialZModPLifted p Q).ρ a (c.val x₀ x₁ x₂ x₃) =
+      c.val x₀ x₁ x₂ x₃
     exact trivialZModPLifted_action p Q a _
   exact h'.symm.trans htriv
 
 /-- Dehomogenize a homogeneous degree-one cochain. -/
 def dehomogenizeOne
     (c : (trivialZModPCochainsLifted p Q).X 1) (g : Q) : ULift.{u} (ZMod p) :=
-  c.1 1 g
+  c.val 1 g
 
 /-- Homogenize an inhomogeneous degree-one cochain. -/
 def homogenizeOne (f : Q → ULift.{u} (ZMod p)) :
@@ -108,7 +108,7 @@ def homogenizeOne (f : Q → ULift.{u} (ZMod p)) :
 
 @[simp]
 theorem homogenizeOne_apply (f : Q → ULift.{u} (ZMod p)) (g h : Q) :
-    (homogenizeOne f).1 g h = f (g⁻¹ * h) :=
+    (homogenizeOne f).val g h = f (g⁻¹ * h) :=
   rfl
 
 /-- Additive equivalence between homogeneous and inhomogeneous degree-one
@@ -121,10 +121,10 @@ noncomputable def homogeneousOneCochainAddEquiv :
     intro c
     apply Subtype.ext
     ext g h
-    change c.1 1 (g⁻¹ * h) = c.1 g h
+    change c.val 1 (g⁻¹ * h) = c.val g h
     have hinv := homogeneousOneCochainLifted_leftInvariant c g⁻¹ g h
     simp only [inv_mul_cancel] at hinv
-    change c.1 1 (g⁻¹ * h) = c.1 g h at hinv
+    change c.val 1 (g⁻¹ * h) = c.val g h at hinv
     exact hinv
   right_inv := by
     intro f
@@ -140,7 +140,7 @@ noncomputable def homogeneousOneCochainAddEquiv :
 def dehomogenizeTwo
     (c : (trivialZModPCochainsLifted p Q).X 2)
     (gh : Q × Q) : ULift.{u} (ZMod p) :=
-  c.1 1 gh.1 (gh.1 * gh.2)
+  c.val 1 gh.1 (gh.1 * gh.2)
 
 /-- Homogenize an inhomogeneous degree-two cochain. -/
 def homogenizeTwo (f : Q × Q → ULift.{u} (ZMod p)) :
@@ -169,7 +169,7 @@ def homogenizeTwo (f : Q × Q → ULift.{u} (ZMod p)) :
 @[simp]
 theorem homogenizeTwo_apply
     (f : Q × Q → ULift.{u} (ZMod p)) (g h k : Q) :
-    (homogenizeTwo f).1 g h k = f (g⁻¹ * h, h⁻¹ * k) :=
+    (homogenizeTwo f).val g h k = f (g⁻¹ * h, h⁻¹ * k) :=
   rfl
 
 /-- Additive equivalence between homogeneous and inhomogeneous degree-two
@@ -183,13 +183,13 @@ noncomputable def homogeneousTwoCochainAddEquiv :
     apply Subtype.ext
     ext g h k
     change
-      c.1 1 (g⁻¹ * h)
+      c.val 1 (g⁻¹ * h)
             ((g⁻¹ * h) * (h⁻¹ * k)) =
-        c.1 g h k
+        c.val g h k
     rw [show (g⁻¹ * h) * (h⁻¹ * k) = g⁻¹ * k by group]
     have hinv := homogeneousTwoCochainLifted_leftInvariant c g⁻¹ g h k
     simp only [inv_mul_cancel] at hinv
-    change c.1 1 (g⁻¹ * h) (g⁻¹ * k) = c.1 g h k at hinv
+    change c.val 1 (g⁻¹ * h) (g⁻¹ * k) = c.val g h k at hinv
     exact hinv
   right_inv := by
     intro f
@@ -206,7 +206,7 @@ noncomputable def homogeneousTwoCochainAddEquiv :
 def dehomogenizeThree
     (c : (trivialZModPCochainsLifted p Q).X 3)
     (ghk : Q × Q × Q) : ULift.{u} (ZMod p) :=
-  (c.1 1 ghk.1 (ghk.1 * ghk.2.1)
+  (c.val 1 ghk.1 (ghk.1 * ghk.2.1)
     (ghk.1 * ghk.2.1 * ghk.2.2))
 
 /-- Homogenize an inhomogeneous degree-three cochain. -/
@@ -245,7 +245,7 @@ def homogenizeThree (f : Q × Q × Q → ULift.{u} (ZMod p)) :
 @[simp]
 theorem homogenizeThree_apply
     (f : Q × Q × Q → ULift.{u} (ZMod p)) (g h k l : Q) :
-    (homogenizeThree f).1 g h k l =
+    (homogenizeThree f).val g h k l =
       f (g⁻¹ * h, h⁻¹ * k, k⁻¹ * l) :=
   rfl
 
@@ -261,17 +261,17 @@ noncomputable def homogeneousThreeCochainAddEquiv :
     apply Subtype.ext
     ext g h k l
     change
-      c.1 1 (g⁻¹ * h)
+      c.val 1 (g⁻¹ * h)
             ((g⁻¹ * h) * (h⁻¹ * k))
             ((g⁻¹ * h) * (h⁻¹ * k) * (k⁻¹ * l)) =
-        c.1 g h k l
+        c.val g h k l
     rw [show (g⁻¹ * h) * (h⁻¹ * k) = g⁻¹ * k by group]
     rw [show g⁻¹ * k * (k⁻¹ * l) = g⁻¹ * l by group]
     have hinv := homogeneousThreeCochainLifted_leftInvariant c g⁻¹ g h k l
     simp only [inv_mul_cancel] at hinv
     change
-      c.1 1 (g⁻¹ * h) (g⁻¹ * k) (g⁻¹ * l) =
-        c.1 g h k l at hinv
+      c.val 1 (g⁻¹ * h) (g⁻¹ * k) (g⁻¹ * l) =
+        c.val g h k l at hinv
     exact hinv
   right_inv := by
     intro f

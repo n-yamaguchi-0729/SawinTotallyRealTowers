@@ -163,7 +163,8 @@ theorem mem_integralTensorComparisonBadPlaces_iff
       w ∈ integralTensorBadPlaces (K := K) (L := L) ∨
         w ∈ scaledRelativeBasisDiscriminantBadPlaces
           (K := K) (L := L) := by
-  simp [integralTensorComparisonBadPlaces]
+  classical
+  rw [integralTensorComparisonBadPlaces, Finset.mem_union]
 
 omit [NumberField L] [FiniteDimensional K L] in
 /-- A coefficient in the concrete base valuation ring maps to the
@@ -175,10 +176,10 @@ theorem finitePlaceLocalTensorDecomposition_coefficient_mem_integers
     (c : w.adicCompletionIntegers K) :
     AbsoluteValue.completionMap
         (NumberField.HeightOneSpectrum.adicAbv K w)
-        wL.1 wL.2
+        wL.val wL.property
         ((finitePlaceCompletionAlgEquiv w).symm
           (c : w.adicCompletion K)) ∈
-      absoluteValueCompletionIntegers wL.1
+      absoluteValueCompletionIntegers wL.val
         (absoluteValueExtension_isNonarchimedean
           (NumberField.HeightOneSpectrum.adicAbv K w)
           (NumberField.HeightOneSpectrum.isNonarchimedean_adicAbv
@@ -187,18 +188,18 @@ theorem finitePlaceLocalTensorDecomposition_coefficient_mem_integers
   calc
     ‖AbsoluteValue.completionMap
         (NumberField.HeightOneSpectrum.adicAbv K w)
-        wL.1 wL.2
+        wL.val wL.property
         ((finitePlaceCompletionAlgEquiv w).symm
           (c : w.adicCompletion K))‖ =
       ‖(finitePlaceCompletionAlgEquiv w).symm
           (c : w.adicCompletion K)‖ :=
         (AbsoluteValue.completionMap_isometry
           (NumberField.HeightOneSpectrum.adicAbv K w)
-          wL.1 wL.2).norm_map_of_map_zero
+          wL.val wL.property).norm_map_of_map_zero
             (map_zero
               (AbsoluteValue.completionMap
                 (NumberField.HeightOneSpectrum.adicAbv K w)
-                wL.1 wL.2)) _
+                wL.val wL.property)) _
     _ = ‖(c : w.adicCompletion K)‖ :=
       finitePlaceCompletionAlgEquiv_symm_norm
         (K := K) w (c : w.adicCompletion K)
@@ -215,10 +216,10 @@ theorem finitePlaceLocalTensorDecomposition_basis_mem_integers_of_notMem
     (wL : AbsoluteValueExtension
       (NumberField.HeightOneSpectrum.adicAbv K w) L)
     (i : RelativeAdeleBasisIndex (K := K) (L := L)) :
-    AbsoluteValue.toCompletion wL.1
+    AbsoluteValue.toCompletion wL.val
         (relativeExtensionBasis
           (K := K) (L := L) i) ∈
-      absoluteValueCompletionIntegers wL.1
+      absoluteValueCompletionIntegers wL.val
         (absoluteValueExtension_isNonarchimedean
           (NumberField.HeightOneSpectrum.adicAbv K w)
           (NumberField.HeightOneSpectrum.isNonarchimedean_adicAbv
@@ -260,13 +261,13 @@ theorem relativeBasisIntegralAt_imp_localTensorDecompositionIntegral_of_notMem
                 w.adicCompletion K) ⊗ₜ[K]
               relativeExtensionBasis
                 (K := K) (L := L) i) := by
-    simp [finitePlaceLocalTensorDecompositionComponent]
+    simp only [finitePlaceLocalTensorDecompositionComponent, map_sum, Finset.sum_apply]
   rw [hsum]
   apply Subring.sum_mem
   intro i hi
   rw [finitePlaceLocalTensorDecompositionComponent_tmul]
   apply
-    (absoluteValueCompletionIntegers wL.1
+    (absoluteValueCompletionIntegers wL.val
       (absoluteValueExtension_isNonarchimedean
         (NumberField.HeightOneSpectrum.adicAbv K w)
         (NumberField.HeightOneSpectrum.isNonarchimedean_adicAbv
@@ -324,15 +325,15 @@ theorem scaledRelativeTensorCoordinates_isIntegral_of_localTensorDecompositionIn
     completionTensorDecomposition_extensionFintype
       (K := K) (L := L) vK hvK0
   let : ∀ wL : AbsoluteValueExtension vK L,
-      Algebra vK.Completion wL.1.Completion :=
-    fun wL => AbsoluteValue.completionAlgebra vK wL.1 wL.2
+      Algebra vK.Completion wL.val.Completion :=
+    fun wL => AbsoluteValue.completionAlgebra vK wL.val wL.property
   let : ∀ wL : AbsoluteValueExtension vK L,
-      Module.Finite vK.Completion wL.1.Completion :=
+      Module.Finite vK.Completion wL.val.Completion :=
     fun wL => completionModuleFinite vK hvK0 wL
   let : ∀ wL : AbsoluteValueExtension vK L,
-      Module.Free vK.Completion wL.1.Completion :=
+      Module.Free vK.Completion wL.val.Completion :=
     fun wL => Module.Free.of_divisionRing
-      vK.Completion wL.1.Completion
+      vK.Completion wL.val.Completion
   let xA : vK.Completion ⊗[K] L :=
     (finitePlaceLocalTensorAlgEquiv
       (K := K) (L := L) w).symm x
@@ -343,7 +344,7 @@ theorem scaledRelativeTensorCoordinates_isIntegral_of_localTensorDecompositionIn
       ∀ wL : AbsoluteValueExtension vK L,
         completionTensorDecomposition_left
             (K := K) (L := L) vK hvK0 xA wL ∈
-          absoluteValueCompletionIntegers wL.1
+          absoluteValueCompletionIntegers wL.val
             (absoluteValueExtension_isNonarchimedean vK hvK wL) := by
     intro wL
     simpa [xA, vK, hvK, hvK0,
@@ -353,14 +354,15 @@ theorem scaledRelativeTensorCoordinates_isIntegral_of_localTensorDecompositionIn
         (wL : AbsoluteValueExtension vK L),
         completionTensorDecomposition_left
             (K := K) (L := L) vK hvK0 (bA i) wL ∈
-          absoluteValueCompletionIntegers wL.1
+          absoluteValueCompletionIntegers wL.val
             (absoluteValueExtension_isNonarchimedean vK hvK wL) := by
     intro i wL
     have hbAi :
         bA i =
           1 ⊗ₜ[K]
             scaledRelativeExtensionBasis (K := K) (L := L) i := by
-      simp [bA, Algebra.TensorProduct.basis_apply]
+      simp only [Algebra.TensorProduct.basis_apply, scaledRelativeExtensionBasis_apply,
+        TensorProduct.tmul_smul, bA]
     rw [hbAi]
     rw [completionTensorDecomposition_left_tmul_apply]
     simp only [map_one, one_mul]
@@ -381,11 +383,11 @@ theorem scaledRelativeTensorCoordinates_isIntegral_of_localTensorDecompositionIn
     intro wL
     rw [map_mul, Pi.mul_apply]
     change _ ∈
-      (absoluteValueCompletionIntegers wL.1
+      (absoluteValueCompletionIntegers wL.val
         (absoluteValueExtension_isNonarchimedean
           vK hvK wL)).toSubring
     exact
-      (absoluteValueCompletionIntegers wL.1
+      (absoluteValueCompletionIntegers wL.val
         (absoluteValueExtension_isNonarchimedean
           vK hvK wL)).toSubring.mul_mem (hbA i wL) (hbA j wL)
   have ht :
@@ -399,11 +401,11 @@ theorem scaledRelativeTensorCoordinates_isIntegral_of_localTensorDecompositionIn
     intro wL
     rw [map_mul, Pi.mul_apply]
     change _ ∈
-      (absoluteValueCompletionIntegers wL.1
+      (absoluteValueCompletionIntegers wL.val
         (absoluteValueExtension_isNonarchimedean
           vK hvK wL)).toSubring
     exact
-      (absoluteValueCompletionIntegers wL.1
+      (absoluteValueCompletionIntegers wL.val
         (absoluteValueExtension_isNonarchimedean
           vK hvK wL)).toSubring.mul_mem (hxA wL) (hbA i wL)
   have hdiscInv :
@@ -494,7 +496,8 @@ theorem localTensorDecompositionIntegral_imp_relativeBasisIntegralAt_of_notMem
         (K := K) (L := L) := by
     intro hw'
     exact hw (by
-      simp [integralTensorComparisonBadPlaces, hw'])
+      simp only [integralTensorComparisonBadPlaces, Finset.mem_union,
+        mem_integralTensorBadPlaces_iff, hw', or_true])
   let vK := NumberField.HeightOneSpectrum.adicAbv K w
   let hvK : IsNonarchimedean (vK : K → ℝ) :=
     NumberField.HeightOneSpectrum.isNonarchimedean_adicAbv K w
@@ -629,7 +632,8 @@ theorem relativeBasisIntegralAt_iff_localTensorDecompositionIntegral_of_notMem
   have hwold : w ∉ integralTensorBadPlaces (K := K) (L := L) := by
     intro hw'
     exact hw (by
-      simp [integralTensorComparisonBadPlaces, hw'])
+      simp only [integralTensorComparisonBadPlaces, Finset.mem_union, hw',
+        mem_scaledRelativeBasisDiscriminantBadPlaces_iff, true_or])
   exact
     ⟨relativeBasisIntegralAt_imp_localTensorDecompositionIntegral_of_notMem
         (K := K) (L := L) w hwold,
@@ -647,7 +651,8 @@ theorem relativeBasisIntegralUnitAt_iff_localTensorDecompositionIntegralUnit_of_
   have hwold : w ∉ integralTensorBadPlaces (K := K) (L := L) := by
     intro hw'
     exact hw (by
-      simp [integralTensorComparisonBadPlaces, hw'])
+      simp only [integralTensorComparisonBadPlaces, Finset.mem_union, hw',
+        mem_scaledRelativeBasisDiscriminantBadPlaces_iff, true_or])
   exact
     ⟨relativeBasisIntegralUnitAt_imp_localTensorDecompositionIntegralUnit_of_notMem
         (K := K) (L := L) w hwold,
@@ -664,7 +669,7 @@ theorem RelativeFiniteIdeleData.eventually_basisIntegralUnit
     ∀ᶠ w : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
       RelativeBasisIntegralUnitAt (K := K) (L := L) w (a.finite w) := by
   let : NumberField L := NumberField.of_module_finite K L
-  filter_upwards [a.2,
+  filter_upwards [a.property,
     (integralTensorComparisonBadPlaces (K := K) (L := L)).eventually_cofinite_notMem]
     with w hw hbad
   exact (relativeBasisIntegralUnitAt_iff_localTensorDecompositionIntegralUnit_of_notMem

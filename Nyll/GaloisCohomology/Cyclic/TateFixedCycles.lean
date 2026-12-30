@@ -218,8 +218,8 @@ theorem isoZeroBoundary_fixedCycle (M : Rep R G) (a : M.ρ.invariants) :
 /-- Equivariant maps carry fixed Tate cycles to the cycles of their actual images. -/
 theorem fixedCycle_map {M N : Rep R G} (f : M ⟶ N) (a : M.ρ.invariants) :
     HomologicalComplex.cyclesMap (tateComplex.map f) 0 (fixedCycle M a) =
-      fixedCycle N ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.2 g]⟩ := by
-  let b : N.ρ.invariants := ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.2 g]⟩
+      fixedCycle N ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.property g]⟩ := by
+  let b : N.ρ.invariants := ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.property g]⟩
   apply (ModuleCat.mono_iff_injective ((tateComplex N).iCycles 0)).1 inferInstance
   change (((HomologicalComplex.cyclesMap (tateComplex.map f) 0 ≫
     (tateComplex N).iCycles 0).hom (fixedCycle M a))) =
@@ -243,7 +243,7 @@ def fixedClass (M : Rep R G) (a : M.ρ.invariants) : tateCohomology M 0 :=
 /-- Naturality of the actual degree-zero Tate class on fixed representatives. -/
 theorem fixedClass_map {M N : Rep R G} (f : M ⟶ N) (a : M.ρ.invariants) :
     (tateCohomologyFunctor 0).map f (fixedClass M a) =
-      fixedClass N ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.2 g]⟩ := by
+      fixedClass N ⟨f a, fun g => by rw [← Rep.hom_comm_apply, a.property g]⟩ := by
   change (((tateComplex M).homologyπ 0 ≫
     HomologicalComplex.homologyMap (tateComplex.map f) 0).hom (fixedCycle M a)) = _
   rw [HomologicalComplex.homologyπ_naturality]

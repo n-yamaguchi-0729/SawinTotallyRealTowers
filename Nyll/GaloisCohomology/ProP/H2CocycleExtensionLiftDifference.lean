@@ -111,8 +111,8 @@ theorem liftDifference_restrict_eq_one_iff (N : Subgroup H)
   · intro hs
     apply ContinuousMonoidHom.ext
     intro h
-    exact (liftDifference_apply_eq_one_iff z s t hst h.1).mpr
-      ((hs h.2).trans (ht h.2).symm)
+    exact (liftDifference_apply_eq_one_iff z s t hst h.val).mpr
+      ((hs h.property).trans (ht h.property).symm)
 
 end
 

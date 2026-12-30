@@ -49,10 +49,10 @@ abbrev ambientEmbeddedSeparableClosureEquiv
       (ValuativeRel.valuation K) (ValuativeRel.valuation F)]
     [FiniteDimensional F E] [IsGalois F E]
     (j : E →ₐ[K] SeparableClosure K) :=
-  @AlgEquiv F (SeparableClosure F) (SeparableClosure K)
-    _ _ _
-    (separableClosure F (AlgebraicClosure F)).algebra
+  letI : Algebra F (SeparableClosure F) := (separableClosure F (AlgebraicClosure F)).algebra
+  letI : Algebra F (SeparableClosure K) :=
     (j.comp (IsScalarTower.toAlgHom K F E)).toRingHom.toAlgebra
+  SeparableClosure F ≃ₐ[F] SeparableClosure K
 
 /-- A finite fixed-field presentation of an embedded finite Galois extension.
 
@@ -107,7 +107,7 @@ structure AmbientEmbeddedFixedFieldPresentation
   quotientEquiv_mk_apply
       (sigma : base.field.toSubgroup) (x : E) :
     j (quotientEquiv (extension.extensionQuotientMk sigma) x) =
-      sigma.1 (j x)
+      sigma.val (j x)
 
 namespace AmbientEmbeddedFixedFieldPresentation
 
@@ -340,7 +340,7 @@ noncomputable def ambientEmbeddedFixedFieldPresentation
       j (qE
         (T.extensionQuotientMulEquiv
           (T.extensionQuotientMk sigma)) x) =
-        sigma.1 (j x)
+        sigma.val (j x)
     rw [T.extensionQuotientMk_apply]
     exact
       ambientEmbeddedExtensionQuotientEquivGaloisGroup_mk_apply

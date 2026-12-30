@@ -70,19 +70,19 @@ at a rational height-one prime. -/
 noncomputable def rationalCyclotomicPrincipalHeightOneCharacter
     (p : Nat.Primes) (k : ℕ) (x : ℚˣ)
     (v : HeightOneSpectrum (𝓞 ℚ)) :
-    (ZMod (p.1 ^ k))ˣ :=
+    (ZMod (p.val ^ k))ˣ :=
   IsCyclotomicExtension.Rat.galEquivZMod
-    (p.1 ^ k)
+    (p.val ^ k)
     (KummerTheory.rationalCyclotomicLevel
-      ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+      ⟨p.val ^ k, pow_pos p.property.pos k⟩)
     (hK :=
       KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-        ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+        ⟨p.val ^ k, pow_pos p.property.pos k⟩)
     (chosenFinitePlaceArtinMonoidHom
       (K := ℚ)
       (L :=
         KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
       v
       (IdeleGroup.finiteComponent v
         (IdeleGroup.principalIdele ℚ x)))
@@ -94,17 +94,17 @@ theorem rationalCyclotomicPrincipalHeightOneCharacter_spec
     (v : HeightOneSpectrum (𝓞 ℚ)) :
     rationalCyclotomicPrincipalHeightOneCharacter p k x v =
       IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (chosenFinitePlaceArtinMonoidHom
           (K := ℚ)
           (L :=
             KummerTheory.rationalCyclotomicLevel
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           v
           (IdeleGroup.finiteComponent v
             (IdeleGroup.principalIdele ℚ x))) := by
@@ -116,7 +116,7 @@ principal idele at the prime `q`, evaluated in the `p ^ k` cyclotomic
 coordinate. -/
 noncomputable def rationalCyclotomicPrincipalFinitePlaceCharacter
     (p : Nat.Primes) (k : ℕ) (x : ℚˣ) (q : Nat.Primes) :
-    (ZMod (p.1 ^ k))ˣ :=
+    (ZMod (p.val ^ k))ˣ :=
   rationalCyclotomicPrincipalHeightOneCharacter p k x
     ((Rat.HeightOneSpectrum.primesEquiv
       (R := 𝓞 ℚ)).symm q)
@@ -136,17 +136,17 @@ theorem
     (p : Nat.Primes) (k : ℕ) (x : ℚˣ) (q : Nat.Primes) :
     rationalCyclotomicPrincipalFinitePlaceCharacter p k x q =
       IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (chosenFinitePlaceArtinMonoidHom
           (K := ℚ)
           (L :=
             KummerTheory.rationalCyclotomicLevel
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           ((Rat.HeightOneSpectrum.primesEquiv
             (R := 𝓞 ℚ)).symm q)
           (IdeleGroup.finiteComponent
@@ -165,7 +165,7 @@ theorem rationalCyclotomicPrincipalFinitePlaceCharacter_at_prime_succ_formula
     (p : Nat.Primes) (n : ℕ) (x : ℚˣ) :
     rationalCyclotomicPrincipalFinitePlaceCharacter p (n + 1) x p =
       Units.map
-        (PadicInt.toZModPow (p := p.1) (n + 1)).toMonoidHom
+        (PadicInt.toZModPow (p := p.val) (n + 1)).toMonoidHom
         (padicIntUnitOfRat p
           (rationalPrimeUnit x p : ℚ)
           (rationalPrimeUnit x p).ne_zero
@@ -183,11 +183,11 @@ theorem rationalCyclotomicPrincipalFinitePlaceCharacter_at_prime_succ_formula
 `p ^ k`.  This includes the level-one case `k = 0`. -/
 theorem rationalPrime_not_dvd_pow_of_ne
     (q p : Nat.Primes) (hqp : q ≠ p) (k : ℕ) :
-    ¬ q.1 ∣ p.1 ^ k := by
+    ¬ q.val ∣ p.val ^ k := by
   intro hdiv
   apply hqp
   apply Subtype.ext
-  exact Nat.prime_eq_prime_of_dvd_pow q.2 p.2 hdiv
+  exact Nat.prime_eq_prime_of_dvd_pow q.property p.property hdiv
 
 /-- Away from `p`, the chosen finite-place character is the inverse
 Frobenius power determined by the rational `q`-adic valuation. -/
@@ -195,10 +195,10 @@ theorem rationalCyclotomicPrincipalFinitePlaceCharacter_of_ne
     (p q : Nat.Primes) (hqp : q ≠ p)
     (k : ℕ) (x : ℚˣ) :
     rationalCyclotomicPrincipalFinitePlaceCharacter p k x q =
-      (ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr
+      (ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr
           (rationalPrime_not_dvd_pow_of_ne q p hqp k))) ^
-        (-padicValRat q.1 (x : ℚ)) := by
+        (-padicValRat q.val (x : ℚ)) := by
   have hprime :
       RayClass.rationalPrime q =
         ((Rat.HeightOneSpectrum.primesEquiv
@@ -213,7 +213,7 @@ theorem rationalCyclotomicPrincipalFinitePlaceCharacter_of_ne
     rationalCyclotomicPrincipalHeightOneCharacter_spec, ← hprime]
   exact
     galEquivZMod_chosenFinitePlaceArtinMonoidHom_principal_of_not_dvd
-      ⟨p.1 ^ k, pow_pos p.2.pos k⟩ q
+      ⟨p.val ^ k, pow_pos p.property.pos k⟩ q
       (rationalPrime_not_dvd_pow_of_ne q p hqp k) x
 
 /-- Outside the finite rational prime-factorization support, the
@@ -223,43 +223,43 @@ theorem
     (x : ℚˣ) (p q : Nat.Primes)
     (hq :
       q ∉ rationalPrimeFactorizationPrimeSupport x p) :
-    padicValRat q.1 (x : ℚ) = 0 := by
+    padicValRat q.val (x : ℚ) = 0 := by
   have hqNat :
-      q.1 ∉ rationalPrimeFactorizationSupport x p := by
+      q.val ∉ rationalPrimeFactorizationSupport x p := by
     intro hmem
     exact hq
       ((mem_rationalPrimeFactorizationPrimeSupport_iff
         x p q).2 hmem)
   have hqNotLt :
-      ¬ q.1 <
-        max (max (x : ℚ).num.natAbs (x : ℚ).den) p.1 + 1 := by
+      ¬ q.val <
+        max (max (x : ℚ).num.natAbs (x : ℚ).den) p.val + 1 := by
     intro hlt
     apply hqNat
     rw [rationalPrimeFactorizationSupport,
       Finset.mem_filter, Finset.mem_range]
-    exact ⟨hlt, q.2⟩
+    exact ⟨hlt, q.property⟩
   have hbound :
-      max (max (x : ℚ).num.natAbs (x : ℚ).den) p.1 + 1 ≤
-        q.1 :=
+      max (max (x : ℚ).num.natAbs (x : ℚ).den) p.val + 1 ≤
+        q.val :=
     Nat.le_of_not_gt hqNotLt
   have hnumLt :
-      (x : ℚ).num.natAbs < q.1 := by
+      (x : ℚ).num.natAbs < q.val := by
     apply lt_of_lt_of_le _ hbound
     exact
       Nat.lt_succ_of_le
         (le_trans
           (le_max_left (x : ℚ).num.natAbs (x : ℚ).den)
           (le_max_left
-            (max (x : ℚ).num.natAbs (x : ℚ).den) p.1))
+            (max (x : ℚ).num.natAbs (x : ℚ).den) p.val))
   have hdenLt :
-      (x : ℚ).den < q.1 := by
+      (x : ℚ).den < q.val := by
     apply lt_of_lt_of_le _ hbound
     exact
       Nat.lt_succ_of_le
         (le_trans
           (le_max_right (x : ℚ).num.natAbs (x : ℚ).den)
           (le_max_left
-            (max (x : ℚ).num.natAbs (x : ℚ).den) p.1))
+            (max (x : ℚ).num.natAbs (x : ℚ).den) p.val))
   have hnumPos :
       0 < (x : ℚ).num.natAbs :=
     Nat.pos_of_ne_zero
@@ -269,10 +269,10 @@ theorem
       0 < (x : ℚ).den :=
     Nat.pos_of_ne_zero (x : ℚ).den_ne_zero
   have hqNum :
-      ¬ q.1 ∣ (x : ℚ).num.natAbs :=
+      ¬ q.val ∣ (x : ℚ).num.natAbs :=
     Nat.not_dvd_of_pos_of_lt hnumPos hnumLt
   have hqDen :
-      ¬ q.1 ∣ (x : ℚ).den :=
+      ¬ q.val ∣ (x : ℚ).den :=
     Nat.not_dvd_of_pos_of_lt hdenPos hdenLt
   rw [padicValRat_def, padicValInt,
     multiplicity_eq_zero_of_not_dvd hqNum,
@@ -326,12 +326,12 @@ theorem
       rationalCyclotomicPrincipalFinitePlaceCharacter p k x q) =
       ∏ q :
           ↥((rationalPrimeFactorizationPrimeSupport x p).erase p),
-        (ZMod.unitOfCoprime q.1.1
-          (q.1.2.coprime_iff_not_dvd.mpr
+        (ZMod.unitOfCoprime q.val.val
+          (q.val.property.coprime_iff_not_dvd.mpr
             (rationalPrime_not_dvd_pow_of_ne
-              q.1 p (Finset.ne_of_mem_erase q.2) k))) ^
-          (-padicValRat q.1.1 (x : ℚ)) := by
-  let f : Nat.Primes → (ZMod (p.1 ^ k))ˣ :=
+              q.val p (Finset.ne_of_mem_erase q.property) k))) ^
+          (-padicValRat q.val.val (x : ℚ)) := by
+  let f : Nat.Primes → (ZMod (p.val ^ k))ˣ :=
     rationalCyclotomicPrincipalFinitePlaceCharacter p k x
   have hfinprod :
       (∏ᶠ (q : Nat.Primes) (_ : q ≠ p), f q) =
@@ -359,7 +359,7 @@ theorem
     _ =
         ∏ q :
             ↥((rationalPrimeFactorizationPrimeSupport x p).erase p),
-          f q.1 := by
+          f q.val := by
       exact
         (Finset.prod_coe_sort
           ((rationalPrimeFactorizationPrimeSupport x p).erase p)
@@ -367,16 +367,16 @@ theorem
     _ =
         ∏ q :
             ↥((rationalPrimeFactorizationPrimeSupport x p).erase p),
-          (ZMod.unitOfCoprime q.1.1
-            (q.1.2.coprime_iff_not_dvd.mpr
+          (ZMod.unitOfCoprime q.val.val
+            (q.val.property.coprime_iff_not_dvd.mpr
               (rationalPrime_not_dvd_pow_of_ne
-                q.1 p (Finset.ne_of_mem_erase q.2) k))) ^
-            (-padicValRat q.1.1 (x : ℚ)) := by
+                q.val p (Finset.ne_of_mem_erase q.property) k))) ^
+            (-padicValRat q.val.val (x : ℚ)) := by
       apply Finset.prod_congr rfl
       intro q _
-      change rationalCyclotomicPrincipalFinitePlaceCharacter p k x q.1 = _
+      change rationalCyclotomicPrincipalFinitePlaceCharacter p k x q.val = _
       exact rationalCyclotomicPrincipalFinitePlaceCharacter_of_ne
-        p q.1 (Finset.ne_of_mem_erase q.2) k x
+        p q.val (Finset.ne_of_mem_erase q.property) k x
 
 /-- The direct rational `p`-unit character times the explicit inverse
 away-from-`p` factorization product is the reduced rational sign. -/
@@ -389,11 +389,11 @@ theorem
             (padicValRat_rationalPrimeUnit x p)) *
         ∏ q :
             ↥((rationalPrimeFactorizationPrimeSupport x p).erase p),
-          (ZMod.unitOfCoprime q.1.1
-            (q.1.2.coprime_iff_not_dvd.mpr
+          (ZMod.unitOfCoprime q.val.val
+            (q.val.property.coprime_iff_not_dvd.mpr
               (rationalPrime_not_dvd_pow_of_ne
-                q.1 p (Finset.ne_of_mem_erase q.2) k))) ^
-            (-padicValRat q.1.1 (x : ℚ)) =
+                q.val p (Finset.ne_of_mem_erase q.property) k))) ^
+            (-padicValRat q.val.val (x : ℚ)) =
       Units.map (PadicInt.toZModPow k).toMonoidHom
         (rationalSignPadicUnit x p) := by
   exact
@@ -402,7 +402,7 @@ theorem
 
 private noncomputable def rationalCyclotomicPrincipalHeightOneCharacterFinprod
     (p : Nat.Primes) (k : ℕ) (x : ℚˣ) :
-    (ZMod (p.1 ^ k))ˣ :=
+    (ZMod (p.val ^ k))ˣ :=
   ∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
     rationalCyclotomicPrincipalHeightOneCharacter p k x v
 
@@ -419,17 +419,17 @@ private theorem rationalCyclotomicPrincipalHeightOneCharacterFinprod_spec
     rationalCyclotomicPrincipalHeightOneCharacterFinprod p k x =
       ∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (chosenFinitePlaceArtinMonoidHom
             (K := ℚ)
             (L :=
               KummerTheory.rationalCyclotomicLevel
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v
               (IdeleGroup.principalIdele ℚ x))) := by
@@ -483,17 +483,17 @@ theorem
           rationalCyclotomicPrincipalFinitePlaceCharacter p k x q) =
       ∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (chosenFinitePlaceArtinMonoidHom
             (K := ℚ)
             (L :=
               KummerTheory.rationalCyclotomicLevel
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v
               (IdeleGroup.principalIdele ℚ x))) := by
@@ -511,24 +511,24 @@ theorem
     rationalCyclotomicPrincipalFinitePlaceCharacter p k x p *
         (∏ q :
             ↥((rationalPrimeFactorizationPrimeSupport x p).erase p),
-          (ZMod.unitOfCoprime q.1.1
-            (q.1.2.coprime_iff_not_dvd.mpr
+          (ZMod.unitOfCoprime q.val.val
+            (q.val.property.coprime_iff_not_dvd.mpr
               (rationalPrime_not_dvd_pow_of_ne
-                q.1 p (Finset.ne_of_mem_erase q.2) k))) ^
-            (-padicValRat q.1.1 (x : ℚ))) =
+                q.val p (Finset.ne_of_mem_erase q.property) k))) ^
+            (-padicValRat q.val.val (x : ℚ))) =
       ∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (chosenFinitePlaceArtinMonoidHom
             (K := ℚ)
             (L :=
               KummerTheory.rationalCyclotomicLevel
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v
               (IdeleGroup.principalIdele ℚ x))) := by

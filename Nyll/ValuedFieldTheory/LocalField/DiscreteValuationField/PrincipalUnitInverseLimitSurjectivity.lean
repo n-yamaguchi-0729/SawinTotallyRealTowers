@@ -51,34 +51,34 @@ theorem Internal.surjective_principalUnitInverseLimitCarrier_of_surjective_coord
     let : (n : ℕ) → TopologicalSpace (Internal.principalUnitQuotientCarrier F n) :=
       fun _ => ⊥
     Continuous g →
-      (∀ n, Function.Surjective (fun a : A => (g a).1 n)) →
+      (∀ n, Function.Surjective (fun a : A => (g a).val n)) →
         Function.Surjective g := by
   intro sharedOwner1
   let : (n : ℕ) → DiscreteTopology (Internal.principalUnitQuotientCarrier F n) :=
     fun _ => ⟨rfl⟩
   intro hg hsur y
-  let C : ℕ → Set A := fun n => {a | (g a).1 n = y.1 n}
-  have hcoord : ∀ n, Continuous (fun a : A => (g a).1 n) := by
+  let C : ℕ → Set A := fun n => {a | (g a).val n = y.val n}
+  have hcoord : ∀ n, Continuous (fun a : A => (g a).val n) := by
     intro n
-    exact ((continuous_apply n).comp continuous_subtype_val).comp hg
+    exact ((continuous_apply n).comp continuous_subtypeVal).comp hg
   have hclosed : ∀ n, IsClosed (C n) := by
     intro n
     exact isClosed_eq (hcoord n) continuous_const
   have hnonempty : ∀ n, (C n).Nonempty := by
     intro n
-    obtain ⟨a, ha⟩ := hsur n (y.1 n)
+    obtain ⟨a, ha⟩ := hsur n (y.val n)
     exact ⟨a, ha⟩
   have hdecreasing : ∀ n, C (n + 1) ⊆ C n := by
     intro n a ha
-    change (g a).1 n = y.1 n
+    change (g a).val n = y.val n
     calc
-      (g a).1 n =
+      (g a).val n =
           principalUnitQuotientCarrierTransition F (Nat.le_succ n)
-            ((g a).1 (n + 1)) := ((g a).2 (Nat.le_succ n)).symm
+            ((g a).val (n + 1)) := ((g a).property (Nat.le_succ n)).symm
       _ = principalUnitQuotientCarrierTransition F (Nat.le_succ n)
-            (y.1 (n + 1)) := congrArg
+            (y.val (n + 1)) := congrArg
               (principalUnitQuotientCarrierTransition F (Nat.le_succ n)) ha
-      _ = y.1 n := y.2 (Nat.le_succ n)
+      _ = y.val n := y.property (Nat.le_succ n)
   have hintersection : (⋂ n, C n).Nonempty :=
     IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
       C hdecreasing hnonempty (hclosed 0).isCompact hclosed
@@ -100,13 +100,13 @@ theorem Internal.surjective_additive_principalUnitInverseLimitCarrier_of_surject
       fun _ => ⊥
     Continuous g →
       (∀ n, Function.Surjective (fun a : A =>
-        Additive.ofMul ((Additive.toMul (g a)).1 n))) →
+        Additive.ofMul ((Additive.toMul (g a)).val n))) →
         Function.Surjective g := by
   intro sharedOwner1 hg hsur
   let gm : A → Internal.principalUnitInverseLimitCarrier F := fun a =>
     Additive.toMul (g a)
   have hgm : Continuous gm := hg
-  have hsurm : ∀ n, Function.Surjective (fun a : A => (gm a).1 n) := by
+  have hsurm : ∀ n, Function.Surjective (fun a : A => (gm a).val n) := by
     intro n y
     obtain ⟨a, ha⟩ := hsur n (Additive.ofMul y)
     exact ⟨a, Additive.ofMul.injective ha⟩
@@ -135,7 +135,7 @@ theorem Internal.surjective_principalUnitProdiscreteLimit_of_surjective_coordina
     e (g a)
   have hgCarrier : Continuous gCarrier := e.continuous.comp hg
   have hsurCarrier : ∀ n, Function.Surjective fun a : A =>
-      Additive.ofMul ((Additive.toMul (gCarrier a)).1 n) := by
+      Additive.ofMul ((Additive.toMul (gCarrier a)).val n) := by
     intro n y
     obtain ⟨a, ha⟩ := hsur n
       (DiscretePrincipalUnitQuotient.of F n y)

@@ -103,28 +103,28 @@ namespace ConductorialSubgroup
 positivity at every real place, is a defining modulus. -/
 theorem narrowFiniteConductor_isDefiningModulus
     (H : ConductorialSubgroup K) :
-    IsDefiningModulus H.1
+    IsDefiningModulus H.val
       (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) := by
   classical
   obtain ⟨m, hm, hfinite⟩ :=
     H.exists_definingModulus_finitePart_eq_narrowFiniteConductor
-  apply isDefiningModulus_mono H.1 hm
+  apply isDefiningModulus_mono H.val hm
   exact ⟨hfinite.le, Finset.subset_univ _⟩
 
 /-- The join of the narrow finite conductors defines the intersection of
 the two underlying subgroups. -/
 theorem inf_narrowFiniteConductor_isDefiningModulus
     (H J : ConductorialSubgroup K) :
-    IsDefiningModulus (H.1 ⊓ J.1)
+    IsDefiningModulus (H.val ⊓ J.val)
       (RayClass.Modulus.narrowOfFinite
         (H.narrowFiniteConductor ⊔ J.narrowFiniteConductor)) := by
   classical
   apply le_inf
   · exact
-      isDefiningModulus_mono H.1 H.narrowFiniteConductor_isDefiningModulus
+      isDefiningModulus_mono H.val H.narrowFiniteConductor_isDefiningModulus
         ⟨le_sup_left, Finset.subset_univ _⟩
   · exact
-      isDefiningModulus_mono J.1 J.narrowFiniteConductor_isDefiningModulus
+      isDefiningModulus_mono J.val J.narrowFiniteConductor_isDefiningModulus
         ⟨le_sup_right, Finset.subset_univ _⟩
 
 /-- The intersection of two conductorial subgroups, with its defining
@@ -132,7 +132,7 @@ modulus obtained from the two actual narrow finite conductors. -/
 noncomputable def inf
   (H J : ConductorialSubgroup K) :
     ConductorialSubgroup K :=
-  ⟨H.1 ⊓ J.1,
+  ⟨H.val ⊓ J.val,
     ⟨RayClass.Modulus.narrowOfFinite
         (H.narrowFiniteConductor ⊔ J.narrowFiniteConductor),
       H.inf_narrowFiniteConductor_isDefiningModulus J⟩⟩
@@ -141,7 +141,7 @@ noncomputable def inf
 noncomputable def sup
   (H J : ConductorialSubgroup K) :
     ConductorialSubgroup K :=
-  ⟨H.1 ⊔ J.1,
+  ⟨H.val ⊔ J.val,
     ⟨RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor,
       H.narrowFiniteConductor_isDefiningModulus.trans le_sup_left⟩⟩
 
@@ -158,11 +158,11 @@ theorem narrowFiniteConductor_inf
   · apply sup_le
     · exact
         (H.inf J).narrowFiniteConductor_antitone H (by
-          change H.1 ⊓ J.1 ≤ H.1
+          change H.val ⊓ J.val ≤ H.val
           exact inf_le_left)
     · exact
         (H.inf J).narrowFiniteConductor_antitone J (by
-          change H.1 ⊓ J.1 ≤ J.1
+          change H.val ⊓ J.val ≤ J.val
           exact inf_le_right)
 
 open scoped Classical in
@@ -184,11 +184,11 @@ theorem narrowFiniteConductor_sup_le_inf
   apply le_inf
   · exact
       H.narrowFiniteConductor_antitone (H.sup J) (by
-        change H.1 ≤ H.1 ⊔ J.1
+        change H.val ≤ H.val ⊔ J.val
         exact le_sup_left)
   · exact
       J.narrowFiniteConductor_antitone (H.sup J) (by
-        change J.1 ≤ H.1 ⊔ J.1
+        change J.val ≤ H.val ⊔ J.val
         exact le_sup_right)
 
 /-- The full conductor of an intersection is the least common multiple,
@@ -204,18 +204,18 @@ theorem fullConductor_inf (H J : ConductorialSubgroup K) :
       v ∈ H.fullConductorInfinitePart ∪ J.fullConductorInfinitePart
     rw [Finset.mem_union, mem_fullConductorInfinitePart_iff,
       mem_fullConductorInfinitePart_iff, mem_fullConductorInfinitePart_iff]
-    change ¬ (IdeleGroup.infinitePlaceIdeleClass v.1).range ≤ H.1 ⊓ J.1 ↔ _
+    change ¬ (IdeleGroup.infinitePlaceIdeleClass v.val).range ≤ H.val ⊓ J.val ↔ _
     rw [le_inf_iff, not_and_or]
 
 /-- A finite intersection of actual conductorial subgroups has full conductor
 equal to the finite least common multiple of their full conductors. -/
 theorem fullConductor_eq_finset_sup
     {ι : Type*} (H : ConductorialSubgroup K) (J : ι → ConductorialSubgroup K)
-    (s : Finset ι) (hH : H.1 = ⨅ i ∈ s, (J i).1) :
+    (s : Finset ι) (hH : H.val = ⨅ i ∈ s, (J i).val) :
     H.fullConductor = s.sup (fun i => (J i).fullConductor) := by
   apply le_antisymm
   · apply (H.isDefiningModulus_iff_fullConductor_le _).mp
-    change (s.sup fun i => (J i).fullConductor).congruenceSubgroup ≤ H.1
+    change (s.sup fun i => (J i).fullConductor).congruenceSubgroup ≤ H.val
     rw [hH]
     apply le_iInf
     intro i

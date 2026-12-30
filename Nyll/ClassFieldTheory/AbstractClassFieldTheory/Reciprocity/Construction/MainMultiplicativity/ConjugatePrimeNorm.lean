@@ -101,15 +101,14 @@ theorem exists_primeElement_frobeniusActionConjugate_norm_eq
     D.frobeniusFixedField_absoluteFinite K L hLK σ'
   let Sigma : FiniteAbstractField G := ⟨S, hSabsolute⟩
   let Sigma' : FiniteAbstractField G := ⟨S', hS'absolute⟩
-  let q := φ.1 ^ m
+  let q := φ.val ^ m
   let k : K.field.toSubgroup := Quotient.out q
-  let s : G := k.1⁻¹
+  let s : G := k.val⁻¹
   let C := conjugateClosedSubgroup S s
   let Kc := conjugateClosedSubgroup K.field s
   let hCS := conjugateClosedSubgroup_mono hSK s
-  have hC : C = S' := by
-    simpa [C, S, S', σ', q, k, s] using
-      D.conjugate_frobeniusFixedField_actionConjugate KR L hLK φ σ m
+  have hC : C = S' :=
+    D.conjugate_frobeniusFixedField_actionConjugate KR L hLK φ σ m
   have hKc : Kc = K.field := by
     ext x
     change x ∈ conjugateClosedSubgroup K.field s ↔ x ∈ K.field
@@ -117,31 +116,31 @@ theorem exists_primeElement_frobeniusActionConjugate_norm_eq
     constructor
     · intro hx
       change x ∈ K.field.toSubgroup
-      simpa [s, mul_assoc] using K.field.toSubgroup.mul_mem
-        (K.field.toSubgroup.mul_mem k.2 hx) (K.field.toSubgroup.inv_mem k.2)
+      simpa only [s, inv_inv, mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one] using
+        K.field.toSubgroup.mul_mem
+        (K.field.toSubgroup.mul_mem k.property hx) (K.field.toSubgroup.inv_mem k.property)
     · intro hx
       change s * x * s⁻¹ ∈ K.field.toSubgroup
-      simpa [s] using K.field.toSubgroup.mul_mem
-        (K.field.toSubgroup.mul_mem (K.field.toSubgroup.inv_mem k.2) hx) k.2
+      simpa only [s, inv_inv] using K.field.toSubgroup.mul_mem
+        (K.field.toSubgroup.mul_mem (K.field.toSubgroup.inv_mem k.property) hx) k.property
   let hCabsolute : Finite ((baseField G).toSubgroup ⧸
       extensionSubgroup (baseField G) C (le_baseField C)) :=
     Finite.of_equiv
       ((baseField G).toSubgroup ⧸
         extensionSubgroup (baseField G) S (le_baseField S))
       (by
-        simpa [C, baseField] using
+        simpa only [baseField, C] using
           (absoluteConjugateCosetEquiv S s).symm)
   let SigmaC : FiniteAbstractField G := Sigma.conjugate s
   let πC : ambientFixedAddSubgroup A C :=
     conjugateFixedElement A S s π
   let π' : ambientFixedAddSubgroup A S' :=
-    ⟨πC.1, by rw [← hC]; exact πC.2⟩
+    ⟨πC.val, by rw [← hC]; exact πC.property⟩
   have hπC : v.IsPrimeElement SigmaC πC := by
     change v.valuationAt Sigma π = v.oneValue at hπ
     change v.valuationAt SigmaC πC = v.oneValue
-    have hconj : v.valuationAt SigmaC πC = v.valuationAt Sigma π := by
-      simpa [C, SigmaC, Sigma, πC] using
-        v.normalizedValuation_conjugate Sigma s π
+    have hconj : v.valuationAt SigmaC πC = v.valuationAt Sigma π :=
+      v.normalizedValuation_conjugate Sigma s π
     exact hconj.trans hπ
   have hπ' : v.IsPrimeElement Sigma' π' := by
     change v.valuationAt SigmaC πC = v.oneValue at hπC
@@ -151,7 +150,7 @@ theorem exists_primeElement_frobeniusActionConjugate_norm_eq
         (h : C₀.field = S₀.field)
         (aC : ambientFixedAddSubgroup A C₀.field)
         (aS : ambientFixedAddSubgroup A S₀.field)
-        (ha : aC.1 = aS.1) :
+        (ha : aC.val = aS.val) :
         v.valuationAt S₀ aS = v.valuationAt C₀ aC := by
       cases C₀ with
       | mk C₀ hC₀ =>
@@ -182,7 +181,7 @@ theorem exists_primeElement_frobeniusActionConjugate_norm_eq
       (hK₀ : K₀ = K₁) (hL₀ : L₀ = L₁)
       (a₀ : ambientFixedAddSubgroup A L₀)
       (a₁ : ambientFixedAddSubgroup A L₁)
-      (ha : a₀.1 = a₁.1) :
+      (ha : a₀.val = a₁.val) :
       ((relativeNorm A K₀ L₀ h₀ a₀ :
         ambientFixedAddSubgroup A K₀) : A.V) =
       ((relativeNorm A K₁ L₁ h₁ a₁ :
@@ -211,11 +210,11 @@ theorem exists_primeElement_frobeniusActionConjugate_norm_eq
     _ = ((relativeNorm A K.field S hSK π :
         ambientFixedAddSubgroup A K.field) : A.V) := by
       rw [conjugateFixedElement_coe]
-      have hs : s⁻¹ = k.1 := by simp [s]
+      have hs : s⁻¹ = k.val := by simp only [inv_inv, s]
       rw [hs]
-      change A.ρ k.1 (relativeNorm A K.field S hSK π).1 =
-        (relativeNorm A K.field S hSK π).1
-      exact (relativeNorm A K.field S hSK π).2 k
+      change A.ρ k.val (relativeNorm A K.field S hSK π).val =
+        (relativeNorm A K.field S hSK π).val
+      exact (relativeNorm A K.field S hSK π).property k
 
 end DegreeData
 

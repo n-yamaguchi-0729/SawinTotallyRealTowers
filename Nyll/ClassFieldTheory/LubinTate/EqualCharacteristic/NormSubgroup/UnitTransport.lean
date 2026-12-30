@@ -164,26 +164,11 @@ theorem equalCharacteristicChangedLaurentUniformizerUnit_mem_normSubgroup_iff
         equalCharacteristicLubinTateNormSubgroup F n ↔
       equalCharacteristicChangedLaurentUnit F a ∈
         equalCharacteristicLubinTateNormSubgroup F n := by
-  let N := equalCharacteristicLubinTateNormSubgroup F n
-  let T := equalCharacteristicLaurentUniformizerUnit F
-  have hTinv : T⁻¹ ∈ N :=
-    equalCharacteristicLubinTate_normalizedUniformizer_mem_normSubgroup F n
-  have hT : T ∈ N := by
-    simpa using N.inv_mem hTinv
-  constructor
-  · intro hprod
-    rw [equalCharacteristicChangedLaurentUniformizerUnit_eq_unit_mul] at hprod
-    have h := N.mul_mem hprod hTinv
-    change equalCharacteristicChangedLaurentUnit F a ∈ N
-    simpa [T, mul_assoc] using h
-  · intro hu
-    rw [equalCharacteristicChangedLaurentUniformizerUnit_eq_unit_mul]
-    change
-      equalCharacteristicChangedLaurentUnit F a * T ∈ N
-    exact N.mul_mem hu hT
+  rw [equalCharacteristicChangedLaurentUniformizerUnit_eq_unit_mul]
+  exact mul_mem_cancel_right (inv_mem_iff.mp
+    (equalCharacteristicLubinTate_normalizedUniformizer_mem_normSubgroup F n))
 
-/-- The positive-valuation inverse prime norm used by the normalized
-normalized additive valuation has the same norm-membership test. -/
+/-- Inverting the changed uniformizer preserves the norm-membership test. -/
 theorem equalCharacteristicChangedLaurentUniformizerUnit_inv_mem_normSubgroup_iff
     {K₀ : Type u} [Field K₀]
     (F : LocalField.{u, v} K₀)
@@ -193,17 +178,8 @@ theorem equalCharacteristicChangedLaurentUniformizerUnit_inv_mem_normSubgroup_if
         equalCharacteristicLubinTateNormSubgroup F n ↔
       equalCharacteristicChangedLaurentUnit F a ∈
         equalCharacteristicLubinTateNormSubgroup F n := by
-  let N := equalCharacteristicLubinTateNormSubgroup F n
-  constructor
-  · intro hinv
-    apply
-      (equalCharacteristicChangedLaurentUniformizerUnit_mem_normSubgroup_iff
-        F n a).1
-    simpa using N.inv_mem hinv
-  · intro hu
-    exact N.inv_mem
-      ((equalCharacteristicChangedLaurentUniformizerUnit_mem_normSubgroup_iff
-        F n a).2 hu)
+  rw [inv_mem_iff]
+  exact equalCharacteristicChangedLaurentUniformizerUnit_mem_normSubgroup_iff F n a
 
 /-- Every valuation-zero Laurent field unit, and only such a unit, comes
 from a power-series unit under the canonical inclusion. -/

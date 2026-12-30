@@ -50,7 +50,7 @@ theorem exists_coprime_factor_lift
   let h₀ : MonicDegreeEq (R ⧸ I) hbar.natDegree := MonicDegreeEq.mk hbar hhbar rfl
   let c : { q : MonicDegreeEq (R ⧸ I) gbar.natDegree ×
       MonicDegreeEq (R ⧸ I) hbar.natDegree //
-      q.1.1 * q.2.1 = p.1.map (algebraMap R (R ⧸ I)) ∧ IsCoprime q.1.1 q.2.1 } :=
+      q.1.val * q.2.val = p.val.map (algebraMap R (R ⧸ I)) ∧ IsCoprime q.1.val q.2.val } :=
     ⟨(g₀, h₀), hfac.symm, hcop⟩
   let σ : UniversalCoprimeFactorizationRing gbar.natDegree hbar.natDegree hn p →ₐ[R]
       R ⧸ I :=
@@ -60,30 +60,30 @@ theorem exists_coprime_factor_lift
   let factors := UniversalCoprimeFactorizationRing.homEquiv R
     gbar.natDegree hbar.natDegree hn p τ
   have hres : (UniversalCoprimeFactorizationRing.homEquiv (R ⧸ I)
-      gbar.natDegree hbar.natDegree hn p ((Ideal.Quotient.mkₐ R I).comp τ)).1 = c.1 := by
+      gbar.natDegree hbar.natDegree hn p ((Ideal.Quotient.mkₐ R I).comp τ)).val = c.val := by
     rw [hτ]
     exact congrArg Subtype.val
       ((UniversalCoprimeFactorizationRing.homEquiv (R ⧸ I)
         gbar.natDegree hbar.natDegree hn p).apply_symm_apply c)
-  have hg : factors.1.1.1.map (Ideal.Quotient.mk I) = gbar := by
+  have hg : factors.val.1.val.map (Ideal.Quotient.mk I) = gbar := by
     have heq := UniversalCoprimeFactorizationRing.homEquiv_comp_fst R
       gbar.natDegree hbar.natDegree hn p τ (Ideal.Quotient.mkₐ R I)
-    have hfst := congrArg (fun q => q.1.1) hres
+    have hfst := congrArg (fun q => q.1.val) hres
     rw [heq] at hfst
     exact hfst
-  have hh : factors.1.2.1.map (Ideal.Quotient.mk I) = hbar := by
+  have hh : factors.val.2.val.map (Ideal.Quotient.mk I) = hbar := by
     have heq := UniversalCoprimeFactorizationRing.homEquiv_comp_snd R
       gbar.natDegree hbar.natDegree hn p τ (Ideal.Quotient.mkₐ R I)
-    have hsnd := congrArg (fun q => q.2.1) hres
+    have hsnd := congrArg (fun q => q.2.val) hres
     rw [heq] at hsnd
     exact hsnd
-  refine ⟨factors.1.1.1, factors.1.2.1, factors.1.1.monic, factors.1.2.monic,
-    ?_, ?_, ?_, hg, hh, factors.2.2⟩
+  refine ⟨factors.val.1.val, factors.val.2.val, factors.val.1.monic, factors.val.2.monic,
+    ?_, ?_, ?_, hg, hh, factors.property.2⟩
   · simpa only [Algebra.algebraMap_self, Polynomial.map_id, p, MonicDegreeEq.mk_coe]
-      using factors.2.1.symm
-  · exact ((factors.1.1.monic.natDegree_map (Ideal.Quotient.mk I)).symm).trans
+      using factors.property.1.symm
+  · exact ((factors.val.1.monic.natDegree_map (Ideal.Quotient.mk I)).symm).trans
       (congrArg Polynomial.natDegree hg)
-  · exact ((factors.1.2.monic.natDegree_map (Ideal.Quotient.mk I)).symm).trans
+  · exact ((factors.val.2.monic.natDegree_map (Ideal.Quotient.mk I)).symm).trans
       (congrArg Polynomial.natDegree hh)
 
 end ValuationTheory.Henselian

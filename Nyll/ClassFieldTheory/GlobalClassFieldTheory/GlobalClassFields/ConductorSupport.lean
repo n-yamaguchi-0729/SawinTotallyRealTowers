@@ -70,7 +70,7 @@ theorem
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K)) :
     v ∈ H.narrowFiniteConductor.support ↔
-      ¬ RayClass.localHigherUnitClassSubgroup v 0 ≤ H.1 := by
+      ¬ RayClass.localHigherUnitClassSubgroup v 0 ≤ H.val := by
   rw [H.mem_narrowFiniteConductor_support_iff_narrowFiniteLocalConductorExponent_ne_zero
       v,
     ne_eq,

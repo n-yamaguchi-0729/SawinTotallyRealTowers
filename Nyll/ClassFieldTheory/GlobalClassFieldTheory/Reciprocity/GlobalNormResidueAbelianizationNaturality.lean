@@ -47,9 +47,9 @@ private theorem rationalIdeleClassEquivFixed_transport_commonTop_val
     (h : A = B) (e : T ≃ₐ[ℚ] B) (c : IdeleClassGroup T) :
     ((rationalIdeleClassEquivFixed A)
         (Additive.ofMul (ideleClassCongr (K := T) (M := A)
-          (e.trans (IntermediateField.equivOfEq h).symm) c))).1 =
+          (e.trans (IntermediateField.equivOfEq h).symm) c))).val =
       ((rationalIdeleClassEquivFixed B)
-        (Additive.ofMul (ideleClassCongr (K := T) (M := B) e c))).1 := by
+        (Additive.ofMul (ideleClassCongr (K := T) (M := B) e c))).val := by
   cases h
   have he : e.trans (IntermediateField.equivOfEq (rfl : A = A)).symm = e := by
     ext x
@@ -98,14 +98,11 @@ theorem
     Finite
       (H.toSubgroup ⧸
         extensionSubgroup H H' hH'H) := by
-  dsimp only
-  let H := numberFieldEmbeddedBaseSubgroup K N j
-  let H' := numberFieldEmbeddedBaseSubgroup M N j
+  intro H H' hH'H
   let J := numberFieldEmbeddedTopSubgroup K N j
   let hJH := numberFieldEmbeddedTopSubgroup_le_baseSubgroup K N j
   let hJH' : J.toSubgroup ≤ H'.toSubgroup :=
     numberFieldEmbeddedTopSubgroup_le_baseSubgroup M N j
-  let hH'H := numberFieldEmbeddedBaseSubgroup_le_of_commonTop K M N j
   let lower := extensionSubgroup H J hJH
   let intermediate := extensionSubgroup H H' hH'H
   have hle : lower ≤ intermediate := by
@@ -402,10 +399,9 @@ theorem
       numberFieldEmbeddedIdeleClassEquivAmbientFixed
         K N j
         (Additive.ofMul (_root_.ideleClassNorm K M c)) := by
-  intro H H'
-  let hH'H := numberFieldEmbeddedBaseSubgroup_le_of_commonTop K M N j
-  let hHfinite : Finite (rationalFixedFieldAbsoluteQuotient H) := by
-    exact (numberFieldEmbeddedFiniteAbstractField K N j).finite
+  intro H H' hH'H
+  let hHfinite : Finite (rationalFixedFieldAbsoluteQuotient H) :=
+    (numberFieldEmbeddedFiniteAbstractField K N j).finite
   let hHH'finite : Finite
       (rationalFixedFieldRelativeQuotient H H' hH'H) :=
     numberFieldEmbeddedBaseChangeExtensionQuotient_finite_of_commonTop
@@ -526,14 +522,7 @@ theorem
             (normResidueNaturalityAbelianizedRestriction
               H H' J J hJH hJH' hH'H le_rfl)
             (Additive.ofMul z))) := by
-  intro reusedStructure1 reusedStructure2 reusedStructure3 z
-  let H := numberFieldEmbeddedBaseSubgroup K N j
-  let H' := numberFieldEmbeddedBaseSubgroup M N j
-  let J := numberFieldEmbeddedTopSubgroup K N j
-  let hJH := numberFieldEmbeddedTopSubgroup_le_baseSubgroup K N j
-  let hJH' : J.toSubgroup ≤ H'.toSubgroup :=
-    numberFieldEmbeddedTopSubgroup_le_baseSubgroup M N j
-  let hH'H := numberFieldEmbeddedBaseSubgroup_le_of_commonTop K M N j
+  intro hKM hMN hGal z H H' J hJH hJH' hH'H
   let hLowerNormal : (extensionSubgroup H J hJH).Normal :=
     numberFieldEmbeddedExtensionSubgroup_normal K N j
   let hUpperNormal : (extensionSubgroup H' J hJH').Normal :=
@@ -575,11 +564,11 @@ theorem
     let eLower := numberFieldEmbeddedSeparableClosureEquiv K N j
     calc
       j (restrictActual (qUpperRaw (QuotientGroup.mk sigma)) x) =
-          sigma.1.1 (j x) := by
+          sigma.val.toEquiv (j x) := by
         exact
           ambientEmbeddedExtensionQuotientEquivGaloisGroup_mk_apply
             ℚ M N j eUpper sigma x
-      _ = (Subgroup.inclusion hH'H sigma).1.1 (j x) := rfl
+      _ = (Subgroup.inclusion hH'H sigma).val.toEquiv (j x) := rfl
       _ = j
           (qLowerRaw
             (QuotientGroup.mk (Subgroup.inclusion hH'H sigma)) x) := by

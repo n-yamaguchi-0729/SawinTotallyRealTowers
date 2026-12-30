@@ -52,7 +52,7 @@ def maximalUnramifiedExtensionRestriction
       (MonoidHom.id K.field.toSubgroup) (by
         intro k hk
         apply (mem_extensionSubgroup_iff K.field L.field L.below k).2
-        exact (L.isUnramified_iff_inertia_le D).1 hUnramified ⟨k.2, hk⟩))
+        exact (L.isUnramified_iff_inertia_le D).1 hUnramified ⟨k.property, hk⟩))
 
 /--
 Establishes the identity `maximalUnramifiedExtensionRestriction D K L hUnramified
@@ -170,10 +170,10 @@ theorem finiteUnramifiedDegreeHom_killsExtension
     FiniteResidueAbstractExtension.ofInclusion D L.field K L.below
   let n := (E.degree : ℕ)
   let hn : 0 < n := E.degree.property
-  have hkL : k.1 ∈ L.field.toSubgroup :=
+  have hkL : k.val ∈ L.field.toSubgroup :=
     (mem_extensionSubgroup_iff K.field L.field L.below k).1 hk
   let l : ER.field.field.toSubgroup :=
-    ⟨k.1, by
+    ⟨k.val, by
       simpa [ER, FiniteResidueAbstractExtension.ofInclusion] using hkL⟩
   have hkl : Subgroup.inclusion ER.below l = k := Subtype.ext rfl
   have hd := D.frobeniusRestrictionNaturality_normalizedDegree ER l
@@ -325,7 +325,7 @@ theorem finiteUnramifiedDegreeEquiv_restriction
         (L.toFiniteAbstractExtension.degree : ℕ)
         L.toFiniteAbstractExtension.degree.property
         (D.maximalUnramifiedDegreeEquiv K x) := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro k
   change finiteUnramifiedDegreeHom D K L hUnramified
       (L.extensionQuotientMk k) = _

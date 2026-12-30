@@ -94,19 +94,20 @@ last coordinate wrapping to the full-period power. -/
 theorem pow_mul_eq_pow_finRotate
     {X : Type*} [Monoid X] {n : ℕ} [NeZero n]
     (a : X) (i : Fin n) :
-    a ^ i.1 * a =
+    a ^ i.val * a =
       if finRotate n i = 0 then a ^ n
-      else a ^ (finRotate n i).1 := by
+      else a ^ (finRotate n i).val := by
   cases n with
   | zero => exact Fin.elim0 i
   | succ n =>
       by_cases hi : i = Fin.last n
       · subst i
-        simp [pow_succ]
-      · have hil : i.1 < n :=
+        simp only [Fin.val_last, finRotate_apply, Fin.last_add_one, ↓reduceIte, pow_succ]
+      · have hil : i.val < n :=
           Fin.val_lt_last hi
         rw [finRotate_of_lt hil]
-        simp [pow_succ]
+        simp only [Fin.mk_eq_zero, Nat.add_eq_zero_iff, Fin.val_eq_zero_iff, one_ne_zero,
+          and_false, ↓reduceIte, pow_succ]
 
 /-- Partial product of a finite vector. -/
 def finPartialProduct {C : Type*} [CommMonoid C]
@@ -124,9 +125,9 @@ theorem finPartialProduct_zero
 theorem finPartialProduct_succ
     {C : Type*} [CommMonoid C] {n : ℕ}
     (v : Fin n → C) (i : Fin n) :
-    finPartialProduct v (i.1 + 1) =
-      finPartialProduct v i.1 * v i := by
-  simp only [finPartialProduct, Finset.prod_range_succ, dite_eq_left i.2]
+    finPartialProduct v (i.val + 1) =
+      finPartialProduct v i.val * v i := by
+  simp only [finPartialProduct, Finset.prod_range_succ, dite_eq_left i.isLt]
 
 theorem finPartialProduct_full
     {C : Type*} [CommMonoid C] {n : ℕ}
@@ -156,11 +157,11 @@ noncomputable def quotientMulEquivOfSplit
     ext x
     apply QuotientGroup.eq_iff_div_mem.mpr
     apply hker
-    simp [hfs]
+    simp only [map_div, hfs, div_self']
   · apply QuotientGroup.monoidHom_ext
     ext y
     apply QuotientGroup.eq_iff_div_mem.mpr
-    simp [hfs]
+    simp only [hfs, div_self', one_mem]
 
 export ProCGroups.InducedFunctions
   (inducedSubgroup InducedModule inducedEvaluation inducedEvaluation_apply)
@@ -178,21 +179,21 @@ noncomputable def inducedFixedEquiv [Group G] (H : Subgroup G)
     [CommGroup B] [MulDistribMulAction H B] :
     fixedSubgroup G (InducedModule (B := B) H) ≃*
       fixedSubgroup H B where
-  toFun f := ⟨f.1.1 1, by
+  toFun f := ⟨f.val.val 1, by
     intro h
-    have hcov := f.1.2 h 1
+    have hcov := f.val.property h 1
     have hfix := congrArg
-      (fun q : InducedModule (B := B) H ↦ q.1 1) (f.2 h.1)
-    change f.1.1 (h.1 * 1) = h • f.1.1 1 at hcov
-    change f.1.1 (1 * h.1) = f.1.1 1 at hfix
-    have hcov' : h • f.1.1 1 = f.1.1 h.1 := by
+      (fun q : InducedModule (B := B) H ↦ q.val 1) (f.property h.val)
+    change f.val.val (h.val * 1) = h • f.val.val 1 at hcov
+    change f.val.val (1 * h.val) = f.val.val 1 at hfix
+    have hcov' : h • f.val.val 1 = f.val.val h.val := by
       simpa using hcov.symm
-    have hfix' : f.1.1 h.1 = f.1.1 1 := by
+    have hfix' : f.val.val h.val = f.val.val 1 := by
       simpa using hfix
     exact hcov'.trans hfix'⟩
-  invFun b := ⟨⟨fun _ ↦ b.1, by
+  invFun b := ⟨⟨fun _ ↦ b.val, by
       intro h x
-      exact (b.2 h).symm⟩,
+      exact (b.property h).symm⟩,
     by
       intro g
       apply Subtype.ext
@@ -203,8 +204,8 @@ noncomputable def inducedFixedEquiv [Group G] (H : Subgroup G)
     apply Subtype.ext
     funext x
     have hx := congrArg
-      (fun q : InducedModule (B := B) H ↦ q.1 1) (f.2 x)
-    change f.1.1 (1 * x) = f.1.1 1 at hx
+      (fun q : InducedModule (B := B) H ↦ q.val 1) (f.property x)
+    change f.val.val (1 * x) = f.val.val 1 at hx
     simpa using hx.symm
   right_inv b := by
     apply Subtype.ext
@@ -215,7 +216,7 @@ noncomputable def inducedFixedEquiv [Group G] (H : Subgroup G)
 theorem inducedFixedEquiv_apply_coe [Group G] (H : Subgroup G)
     [CommGroup B] [MulDistribMulAction H B]
     (f : fixedSubgroup G (InducedModule (B := B) H)) :
-    (inducedFixedEquiv H f : B) = f.1.1 1 :=
+    (inducedFixedEquiv H f : B) = f.val.val 1 :=
   rfl
 
 section CyclicCoordinates
@@ -253,30 +254,30 @@ noncomputable def cyclicCosetEquiv (H : Subgroup G) (σ : G)
   classical
   letI : Fintype (G ⧸ H) := Fintype.ofFinite (G ⧸ H)
   refine Equiv.ofBijective
-    (fun p : H × Fin H.index ↦ p.1.1 * σ ^ p.2.1) ⟨?_, ?_⟩
+    (fun p : H × Fin H.index ↦ p.1.val * σ ^ p.2.val) ⟨?_, ?_⟩
   · intro p q hpq
     have hquot :
-        (QuotientGroup.mk' H σ) ^ p.2.1 =
-          (QuotientGroup.mk' H σ) ^ q.2.1 := by
-      have hpone : QuotientGroup.mk' H p.1.1 = 1 :=
-        (QuotientGroup.eq_one_iff p.1.1).mpr p.1.2
-      have hqone : QuotientGroup.mk' H q.1.1 = 1 :=
-        (QuotientGroup.eq_one_iff q.1.1).mpr q.1.2
+        (QuotientGroup.mk' H σ) ^ p.2.val =
+          (QuotientGroup.mk' H σ) ^ q.2.val := by
+      have hpone : QuotientGroup.mk' H p.1.val = 1 :=
+        (QuotientGroup.eq_one_iff p.1.val).mpr p.1.property
+      have hqone : QuotientGroup.mk' H q.1.val = 1 :=
+        (QuotientGroup.eq_one_iff q.1.val).mpr q.1.property
       calc
-        (QuotientGroup.mk' H σ) ^ p.2.1 =
-            QuotientGroup.mk' H (p.1.1 * σ ^ p.2.1) := by
+        (QuotientGroup.mk' H σ) ^ p.2.val =
+            QuotientGroup.mk' H (p.1.val * σ ^ p.2.val) := by
           rw [map_mul, map_pow, hpone, one_mul]
-        _ = QuotientGroup.mk' H (q.1.1 * σ ^ q.2.1) :=
+        _ = QuotientGroup.mk' H (q.1.val * σ ^ q.2.val) :=
           congrArg (QuotientGroup.mk' H) hpq
-        _ = (QuotientGroup.mk' H σ) ^ q.2.1 := by
+        _ = (QuotientGroup.mk' H σ) ^ q.2.val := by
           rw [map_mul, map_pow, hqone, one_mul]
-    have hmod : p.2.1 ≡ q.2.1 [MOD H.index] := by
+    have hmod : p.2.val ≡ q.2.val [MOD H.index] := by
       have hm := (pow_eq_pow_iff_modEq
         (x := QuotientGroup.mk' H σ)).mp hquot
       rw [quotientGenerator_order H σ hgen] at hm
       exact hm
-    have hij : p.2.1 = q.2.1 :=
-      Nat.ModEq.eq_of_lt_of_lt hmod p.2.2 q.2.2
+    have hij : p.2.val = q.2.val :=
+      Nat.ModEq.eq_of_lt_of_lt hmod p.2.isLt q.2.isLt
     have hfin : p.2 = q.2 := Fin.ext hij
     cases p with
     | mk ph pi =>
@@ -312,10 +313,10 @@ theorem cyclicCosetEquiv_apply (H : Subgroup G) (σ : G)
     (hgen : ∀ x : G, x ∈ Subgroup.zpowers σ)
     (h : H) (i : Fin H.index) :
     cyclicCosetEquiv H σ hgen (h, i) =
-      h.1 * σ ^ i.1 := by
+      h.val * σ ^ i.val := by
   exact congrFun
     (Equiv.coe_ofBijective
-      (fun p : H × Fin H.index => p.1.1 * σ ^ p.2.1)
+      (fun p : H × Fin H.index => p.1.val * σ ^ p.2.val)
       (cyclicCosetEquiv H σ hgen).bijective) (h, i)
 
 omit [Fintype G] in
@@ -369,10 +370,10 @@ theorem subgroupGenerator_generates [Finite G] (H : Subgroup G) (σ : G)
     (hgen : ∀ x : G, x ∈ Subgroup.zpowers σ) :
     ∀ h : H, h ∈ Subgroup.zpowers (subgroupGenerator H σ) := by
   intro h
-  have hh : h.1 ∈
+  have hh : h.val ∈
       Subgroup.zpowers (σ ^ H.index) := by
     rw [zpowers_pow_index_eq H σ hgen]
-    exact h.2
+    exact h.property
   obtain ⟨k, hk⟩ :=
     Subgroup.mem_zpowers_iff.mp hh
   refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
@@ -392,7 +393,7 @@ noncomputable def inducedCoordinates (σ : G)
     (hgen : ∀ x : G, x ∈ Subgroup.zpowers σ) :
     InducedModule (B := B) H ≃*
       (Fin H.index → B) where
-  toFun f i := f.1 (σ ^ i.1)
+  toFun f i := f.val (σ ^ i.val)
   invFun v := ⟨fun x ↦
       let p := (cyclicCosetEquiv H σ hgen).symm x
       p.1 • v p.2,
@@ -400,23 +401,23 @@ noncomputable def inducedCoordinates (σ : G)
       intro h x
       let e := cyclicCosetEquiv H σ hgen
       let p := e.symm x
-      have hp : p.1.1 * σ ^ p.2.1 = x := by
+      have hp : p.1.val * σ ^ p.2.val = x := by
         have hx := e.apply_symm_apply x
-        change p.1.1 * σ ^ p.2.1 = x at hx
+        change p.1.val * σ ^ p.2.val = x at hx
         exact hx
       have hsymm :
-          e.symm (h.1 * x) = (h * p.1, p.2) := by
+          e.symm (h.val * x) = (h * p.1, p.2) := by
         apply e.injective
         rw [e.apply_symm_apply]
-        change h.1 * x =
-          (h * p.1).1 * σ ^ p.2.1
+        change h.val * x =
+          (h * p.1).val * σ ^ p.2.val
         rw [← hp]
         simp only [Subgroup.coe_mul]
-        exact (mul_assoc h.1 p.1.1
-          (σ ^ p.2.1)).symm
+        exact (mul_assoc h.val p.1.val
+          (σ ^ p.2.val)).symm
       change
-        (e.symm (h.1 * x)).1 •
-            v (e.symm (h.1 * x)).2 =
+        (e.symm (h.val * x)).1 •
+            v (e.symm (h.val * x)).2 =
           h • p.1 • v p.2
       rw [hsymm]
       exact mul_smul h p.1 (v p.2)⟩
@@ -425,23 +426,23 @@ noncomputable def inducedCoordinates (σ : G)
     funext x
     let e := cyclicCosetEquiv H σ hgen
     let p := e.symm x
-    have hp : p.1.1 * σ ^ p.2.1 = x := by
+    have hp : p.1.val * σ ^ p.2.val = x := by
       have hx := e.apply_symm_apply x
-      change p.1.1 * σ ^ p.2.1 = x at hx
+      change p.1.val * σ ^ p.2.val = x at hx
       exact hx
-    change p.1 • f.1 (σ ^ p.2.1) = f.1 x
+    change p.1 • f.val (σ ^ p.2.val) = f.val x
     rw [← hp]
-    exact (f.2 p.1 (σ ^ p.2.1)).symm
+    exact (f.property p.1 (σ ^ p.2.val)).symm
   right_inv v := by
     funext i
     let e := cyclicCosetEquiv H σ hgen
-    have hsymm : e.symm (σ ^ i.1) = (1, i) := by
+    have hsymm : e.symm (σ ^ i.val) = (1, i) := by
       apply e.injective
       exact (e.apply_symm_apply _).trans
         ((cyclicCosetEquiv_apply H σ hgen 1 i).trans (one_mul _)).symm
     change
-      (e.symm (σ ^ i.1)).1 •
-          v (e.symm (σ ^ i.1)).2 = v i
+      (e.symm (σ ^ i.val)).1 •
+          v (e.symm (σ ^ i.val)).2 = v i
     rw [hsymm]
     exact one_smul H (v i)
   map_mul' f k := by
@@ -454,20 +455,23 @@ theorem inducedCoordinates_apply (σ : G)
     (f : InducedModule (B := B) H)
     (i : Fin H.index) :
     inducedCoordinates H σ hgen f i =
-      f.1 (σ ^ i.1) :=
+      f.val (σ ^ i.val) :=
   rfl
 
 /-- The multiplicative section supported on the first transversal
 coordinate. -/
 def inducedFirstCoordinateHom :
     B →* (Fin H.index → B) where
-  toFun b i := if i.1 = 0 then b else 1
+  toFun b i := if i.val = 0 then b else 1
   map_one' := by
     funext i
     split <;> rfl
   map_mul' b c := by
     funext i
-    by_cases hi : i.1 = 0 <;> simp [hi]
+    rw [Pi.mul_apply]
+    split
+    · rfl
+    · exact (one_mul _).symm
 
 /-- The canonical multiplicative section from the inducing group. -/
 noncomputable def inducedSection (σ : G)
@@ -479,7 +483,7 @@ noncomputable def inducedSection (σ : G)
 @[simp]
 theorem inducedSection_apply_one (σ : G)
     (hgen : ∀ x : G, x ∈ Subgroup.zpowers σ) (b : B) :
-    (inducedSection H σ hgen b).1 1 = b := by
+    (inducedSection H σ hgen b).val 1 = b := by
   have hn : 0 < H.index := by
     rw [H.index_eq_card]
     exact Nat.card_pos
@@ -491,7 +495,7 @@ theorem inducedSection_apply_one (σ : G)
       (congrFun
         ((inducedCoordinates H σ hgen).apply_symm_apply
           (inducedFirstCoordinateHom H b)) i0)
-  change (inducedSection H σ hgen b).1 (σ ^ (0 : ℕ)) = b at h
+  change (inducedSection H σ hgen b).val (σ ^ (0 : ℕ)) = b at h
   simpa only [pow_zero] using h
 
 /-- Product over the canonical transversal. -/
@@ -511,7 +515,7 @@ theorem inducedCoordinateProduct_apply (σ : G)
     (hgen : ∀ x : G, x ∈ Subgroup.zpowers σ)
     (f : InducedModule (B := B) H) :
     inducedCoordinateProduct H σ hgen f =
-      ∏ i : Fin H.index, f.1 (σ ^ i.1) :=
+      ∏ i : Fin H.index, f.val (σ ^ i.val) :=
   rfl
 
 /-- The first-coordinate section is a right inverse to the transversal
@@ -534,7 +538,7 @@ theorem inducedCoordinateProduct_section (σ : G)
     (inducedFirstCoordinateHom H b)]
   refine Finset.prod_eq_single i0 ?_ ?_
   · intro i _hi hne
-    have hi0 : i.1 ≠ 0 := by
+    have hi0 : i.val ≠ 0 := by
       intro hi
       apply hne
       exact Fin.ext hi
@@ -567,44 +571,44 @@ theorem inducedEvaluation_tateNorm (σ : G)
   calc
     inducedEvaluation H
           (tateNorm G (InducedModule (B := B) H) f) =
-        ∏ g : G, f.1 g := by
+        ∏ g : G, f.val g := by
       calc
         inducedEvaluation H
               (tateNorm G
                 (InducedModule (B := B) H) f) =
             ∏ g : G, ev (g • f) := by
           simp only [tateNorm, ev, map_prod]
-        _ = ∏ g : G, f.1 g := by
+        _ = ∏ g : G, f.val g := by
           apply Finset.prod_congr rfl
           intro g _hg
-          change f.1 (1 * g) = f.1 g
+          change f.val (1 * g) = f.val g
           rw [one_mul]
-    _ = ∏ p : H × Fin H.index, f.1 (e p) := by
+    _ = ∏ p : H × Fin H.index, f.val (e p) := by
       exact Fintype.prod_equiv e.symm
-        (fun g : G ↦ f.1 g)
-        (fun p : H × Fin H.index ↦ f.1 (e p))
+        (fun g : G ↦ f.val g)
+        (fun p : H × Fin H.index ↦ f.val (e p))
         (fun g ↦ by
           rw [e.apply_symm_apply])
     _ = ∏ h : H, ∏ i : Fin H.index,
-          h • f.1 (σ ^ i.1) := by
+          h • f.val (σ ^ i.val) := by
       rw [Fintype.prod_prod_type]
       apply Finset.prod_congr rfl
       intro h _hh
       apply Finset.prod_congr rfl
       intro i _hi
       change
-        f.1 (h.1 * σ ^ i.1) =
-          h • f.1 (σ ^ i.1)
-      exact f.2 h (σ ^ i.1)
+        f.val (h.val * σ ^ i.val) =
+          h • f.val (σ ^ i.val)
+      exact f.property h (σ ^ i.val)
     _ = ∏ h : H,
           h • (∏ i : Fin H.index,
-            f.1 (σ ^ i.1)) := by
+            f.val (σ ^ i.val)) := by
       apply Finset.prod_congr rfl
       intro h _hh
       exact
         (map_prod
           (MulDistribMulAction.toMonoidHom B h)
-          (fun i : Fin H.index ↦ f.1 (σ ^ i.1))
+          (fun i : Fin H.index ↦ f.val (σ ^ i.val))
           Finset.univ).symm
     _ = tateNorm H B
           (inducedCoordinateProduct H σ hgen f) := by
@@ -618,9 +622,9 @@ theorem inducedFixedEquiv_mem_tateNormSubgroup_iff
     (hgen : ∀ x : G, x ∈ Subgroup.zpowers σ)
     (x : fixedSubgroup G
       (InducedModule (B := B) H)) :
-    x.1 ∈ tateNormSubgroup G
+    x.val ∈ tateNormSubgroup G
         (InducedModule (B := B) H) ↔
-      (inducedFixedEquiv H x).1 ∈
+      (inducedFixedEquiv H x).val ∈
         tateNormSubgroup H B := by
   constructor
   · rintro ⟨f, hf⟩
@@ -634,9 +638,9 @@ theorem inducedFixedEquiv_mem_tateNormSubgroup_iff
               (InducedModule (B := B) H) f) :=
         (inducedEvaluation_tateNorm
           H σ hgen f).symm
-      _ = inducedEvaluation H x.1 :=
+      _ = inducedEvaluation H x.val :=
         congrArg (inducedEvaluation H) hf
-      _ = (inducedFixedEquiv H x).1 := rfl
+      _ = (inducedFixedEquiv H x).val := rfl
   · rintro ⟨b, hb⟩
     refine ⟨inducedSection H σ hgen b, ?_⟩
     let y : fixedSubgroup G
@@ -651,10 +655,10 @@ theorem inducedFixedEquiv_mem_tateNormSubgroup_iff
           inducedFixedEquiv H x := by
       apply Subtype.ext
       change
-        inducedEvaluation H y.1 =
-          (inducedFixedEquiv H x).1
+        inducedEvaluation H y.val =
+          (inducedFixedEquiv H x).val
       calc
-        inducedEvaluation H y.1 =
+        inducedEvaluation H y.val =
             tateNorm H B
               (inducedCoordinateProduct H σ hgen
                 (inducedSection H σ hgen b)) :=
@@ -663,7 +667,7 @@ theorem inducedFixedEquiv_mem_tateNormSubgroup_iff
         _ = tateNorm H B b := by
           rw [inducedCoordinateProduct_section
             H σ hgen b]
-        _ = (inducedFixedEquiv H x).1 := hb
+        _ = (inducedFixedEquiv H x).val := hb
     exact congrArg Subtype.val
       ((inducedFixedEquiv H).injective hy)
 
@@ -722,19 +726,19 @@ theorem inducedCoordinates_smul_generator (σ : G)
         (inducedCoordinates H σ hgen f) i := by
   unfold twistedFinRotate
   change
-    f.1 (σ ^ i.1 * σ) =
+    f.val (σ ^ i.val * σ) =
       if finRotate H.index i = 0 then
         subgroupGenerator H σ •
-          f.1 (σ ^ (0 : Fin H.index).1)
+          f.val (σ ^ (0 : Fin H.index).val)
       else
-        f.1 (σ ^ (finRotate H.index i).1)
+        f.val (σ ^ (finRotate H.index i).val)
   rw [pow_mul_eq_pow_finRotate]
   split_ifs with hi
   · have hcov :=
-      f.2 (subgroupGenerator H σ) 1
+      f.property (subgroupGenerator H σ) 1
     change
-      f.1 (σ ^ H.index * 1) =
-        subgroupGenerator H σ • f.1 1 at hcov
+      f.val (σ ^ H.index * 1) =
+        subgroupGenerator H σ • f.val 1 at hcov
     simpa using hcov
   · rfl
 
@@ -748,7 +752,7 @@ theorem inducedCoordinateProduct_sigmaMinusOne
         (sigmaMinusOne G
           (InducedModule (B := B) H) σ f) =
       sigmaMinusOne H B
-        (subgroupGenerator H σ) (f.1 1) := by
+        (subgroupGenerator H σ) (f.val 1) := by
   let v : Fin H.index → B :=
     inducedCoordinates H σ hgen f
   rw [show
@@ -761,7 +765,7 @@ theorem inducedCoordinateProduct_sigmaMinusOne
         inducedCoordinates H σ hgen (σ • f) i) *
         (∏ i : Fin H.index, v i)⁻¹ =
       sigmaMinusOne H B
-        (subgroupGenerator H σ) (f.1 1)
+        (subgroupGenerator H σ) (f.val 1)
   calc
     (∏ i : Fin H.index,
           inducedCoordinates H σ hgen (σ • f) i) *
@@ -779,8 +783,8 @@ theorem inducedCoordinateProduct_sigmaMinusOne
       prod_twistedFinRotate_div
         (subgroupGenerator H σ) v
     _ = sigmaMinusOne H B
-          (subgroupGenerator H σ) (f.1 1) := by
-      have hv0 : v 0 = f.1 1 := by
+          (subgroupGenerator H σ) (f.val 1) := by
+      have hv0 : v 0 = f.val 1 := by
         simpa only [Fin.val_zero, pow_zero] using
           (inducedCoordinates_apply H σ hgen f (0 : Fin H.index))
       simpa only [sigmaMinusOne] using
@@ -801,7 +805,7 @@ theorem inducedCoordinateProduct_eq_one_mem_augmentation
     inducedCoordinates H σ hgen
   let v : Fin H.index → B := e f
   let p : Fin H.index → B :=
-    fun i ↦ finPartialProduct v i.1
+    fun i ↦ finPartialProduct v i.val
   let c : InducedModule (B := B) H :=
     e.symm p
   have hc : e c = p := e.apply_symm_apply p
@@ -818,57 +822,57 @@ theorem inducedCoordinateProduct_eq_one_mem_augmentation
   apply e.injective
   funext i
   change
-    c.1 (σ ^ i.1 * σ) *
-        (c.1 (σ ^ i.1))⁻¹ = v i
+    c.val (σ ^ i.val * σ) *
+        (c.val (σ ^ i.val))⁻¹ = v i
   have hci :
-      c.1 (σ ^ i.1) = p i :=
+      c.val (σ ^ i.val) = p i :=
     congrFun hc i
-  by_cases hi : i.1 + 1 < H.index
-  · let j : Fin H.index := ⟨i.1 + 1, hi⟩
+  by_cases hi : i.val + 1 < H.index
+  · let j : Fin H.index := ⟨i.val + 1, hi⟩
     have hcj :
-        c.1 (σ ^ j.1) = p j :=
+        c.val (σ ^ j.val) = p j :=
       congrFun hc j
     have hpow :
-        σ ^ i.1 * σ = σ ^ j.1 :=
-      (pow_succ σ i.1).symm
+        σ ^ i.val * σ = σ ^ j.val :=
+      (pow_succ σ i.val).symm
     rw [hpow, hcj, hci]
     change
-      finPartialProduct v (i.1 + 1) *
-          (finPartialProduct v i.1)⁻¹ = v i
+      finPartialProduct v (i.val + 1) *
+          (finPartialProduct v i.val)⁻¹ = v i
     rw [finPartialProduct_succ v i]
     exact mul_inv_cancel_comm _ _
-  · have hle : i.1 + 1 ≤ H.index :=
-      Nat.succ_le_iff.mpr i.2
-    have heq : i.1 + 1 = H.index :=
+  · have hle : i.val + 1 ≤ H.index :=
+      Nat.succ_le_iff.mpr i.isLt
+    have heq : i.val + 1 = H.index :=
       le_antisymm hle (Nat.le_of_not_gt hi)
-    have hc0 : c.1 1 = 1 := by
+    have hc0 : c.val 1 = 1 := by
       have h := congrFun hc (0 : Fin H.index)
       change
-        c.1 (σ ^ (0 : Fin H.index).1) =
+        c.val (σ ^ (0 : Fin H.index).val) =
           p 0 at h
       simpa [p] using h
     have hcwrap :
-        c.1 (σ ^ i.1 * σ) = 1 := by
+        c.val (σ ^ i.val * σ) = 1 := by
       calc
-        c.1 (σ ^ i.1 * σ) =
-            c.1 (σ ^ (i.1 + 1)) := by
+        c.val (σ ^ i.val * σ) =
+            c.val (σ ^ (i.val + 1)) := by
           rw [pow_succ]
-        _ = c.1 (σ ^ H.index) := by
+        _ = c.val (σ ^ H.index) := by
           rw [heq]
-        _ = subgroupGenerator H σ • c.1 1 := by
+        _ = subgroupGenerator H σ • c.val 1 := by
           simpa only [subgroupGenerator_coe, mul_one] using
-            c.2 (subgroupGenerator H σ) 1
+            c.property (subgroupGenerator H σ) 1
         _ = 1 := by
           rw [hc0, MulDistribMulAction.smul_one]
     have hsucc :=
       finPartialProduct_succ v i
     rw [heq] at hsucc
     have hmul :
-        finPartialProduct v i.1 * v i = 1 :=
+        finPartialProduct v i.val * v i = 1 :=
       hsucc.symm.trans hfull
     rw [hcwrap, hci, one_mul]
     change
-      (finPartialProduct v i.1)⁻¹ = v i
+      (finPartialProduct v i.val)⁻¹ = v i
     exact (mul_eq_one_iff_inv_eq).mp hmul
 
 /-- The transversal product carries the ambient norm kernel into the
@@ -916,9 +920,9 @@ theorem inducedSection_mem_normKernel (σ : G)
         (A := InducedModule (B := B) H) g _⟩
   have hey : inducedFixedEquiv H y = 1 := by
     apply Subtype.ext
-    change inducedEvaluation H y.1 = 1
+    change inducedEvaluation H y.val = 1
     calc
-      inducedEvaluation H y.1 =
+      inducedEvaluation H y.val =
           tateNorm H B
             (inducedCoordinateProduct H σ hgen
               (inducedSection H σ hgen b)) :=
@@ -943,7 +947,7 @@ theorem inducedCoordinateProduct_mem_augmentation
       augmentationSubgroup H B
         (subgroupGenerator H σ) := by
   obtain ⟨c, rfl⟩ := hf
-  refine ⟨c.1 1, ?_⟩
+  refine ⟨c.val 1, ?_⟩
   exact
     (inducedCoordinateProduct_sigmaMinusOne
       H σ hgen c).symm
@@ -980,7 +984,7 @@ theorem inducedSection_mem_augmentation (σ : G)
       inducedCoordinateProduct H σ hgen a₂ =
           sigmaMinusOne H B
             (subgroupGenerator H σ)
-            ((inducedSection H σ hgen c).1 1) :=
+            ((inducedSection H σ hgen c).val 1) :=
         inducedCoordinateProduct_sigmaMinusOne
           H σ hgen
             (inducedSection H σ hgen c)
@@ -1024,9 +1028,9 @@ noncomputable def inducedNormKernelProductHom (σ : G)
         (InducedModule (B := B) H) →*
       normKernelSubgroup H B where
   toFun f :=
-    ⟨inducedCoordinateProduct H σ hgen f.1,
+    ⟨inducedCoordinateProduct H σ hgen f.val,
       inducedCoordinateProduct_mem_normKernel
-        H σ hgen f.2⟩
+        H σ hgen f.property⟩
   map_one' := by
     apply Subtype.ext
     exact map_one
@@ -1035,7 +1039,7 @@ noncomputable def inducedNormKernelProductHom (σ : G)
     apply Subtype.ext
     exact map_mul
       (inducedCoordinateProduct H σ hgen)
-        x.1 y.1
+        x.val y.val
 
 /-- Restriction of the canonical section to norm kernels. -/
 noncomputable def inducedNormKernelSectionHom (σ : G)
@@ -1044,16 +1048,16 @@ noncomputable def inducedNormKernelSectionHom (σ : G)
       normKernelSubgroup G
         (InducedModule (B := B) H) where
   toFun b :=
-    ⟨inducedSection H σ hgen b.1,
+    ⟨inducedSection H σ hgen b.val,
       inducedSection_mem_normKernel
-        H σ hgen b.2⟩
+        H σ hgen b.property⟩
   map_one' := by
     apply Subtype.ext
     exact map_one (inducedSection H σ hgen)
   map_mul' x y := by
     apply Subtype.ext
     exact map_mul (inducedSection H σ hgen)
-      x.1 y.1
+      x.val y.val
 
 /-- Multiplicative Shapiro lemma in Tate degree minus one. -/
 noncomputable def inducedHerbrandHMinusOneEquiv
@@ -1087,7 +1091,7 @@ noncomputable def inducedHerbrandHMinusOneEquiv
     (fun y ↦ by
       apply Subtype.ext
       exact inducedCoordinateProduct_section
-        H σ hgen y.1)
+        H σ hgen y.val)
     (fun x hx ↦ by
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       exact inducedCoordinateProduct_mem_augmentation
@@ -1100,7 +1104,7 @@ noncomputable def inducedHerbrandHMinusOneEquiv
       rw [Subgroup.mem_subgroupOf]
       apply
         inducedCoordinateProduct_eq_one_mem_augmentation
-          H σ hgen x.1
+          H σ hgen x.val
       exact congrArg Subtype.val hx)
 
 end InducedHerbrand

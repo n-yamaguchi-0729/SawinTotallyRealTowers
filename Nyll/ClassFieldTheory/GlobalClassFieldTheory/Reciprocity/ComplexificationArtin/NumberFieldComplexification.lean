@@ -233,27 +233,10 @@ private noncomputable def numberFieldComplexificationChangeBase :
       Gal(numberFieldComplexification F /
         numberFieldComplexificationBaseLayer F) where
   toFun σ :=
-    { σ.toRingEquiv with
-      commutes' := by
-        intro y
-        have hy :
-            algebraMap F (numberFieldComplexification F)
-                ((numberFieldComplexificationBaseEquiv F).symm y) =
-              algebraMap (numberFieldComplexificationBaseLayer F)
-                (numberFieldComplexification F) y := by
-          have hy' :=
-            numberFieldComplexificationBaseEquiv_algebraMap F
-              ((numberFieldComplexificationBaseEquiv F).symm y)
-          rw [(numberFieldComplexificationBaseEquiv F).apply_symm_apply]
-            at hy'
-          exact hy'
-        rw [← hy]
-        change
-          σ (algebraMap F (numberFieldComplexification F)
-              ((numberFieldComplexificationBaseEquiv F).symm y)) =
-            algebraMap F (numberFieldComplexification F)
-              ((numberFieldComplexificationBaseEquiv F).symm y)
-        exact σ.commutes _ }
+    AlgEquiv.ofCommutes σ.toRingEquiv fun y => by
+      obtain ⟨x, rfl⟩ := (numberFieldComplexificationBaseEquiv F).surjective y
+      rw [← numberFieldComplexificationBaseEquiv_algebraMap]
+      exact σ.commutes x
   map_one' := rfl
   map_mul' _ _ := rfl
 

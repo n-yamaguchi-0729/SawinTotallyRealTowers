@@ -94,8 +94,8 @@ theorem standardNumberFieldArtin_comp_toStandardClass_eq_globalArtin :
         change globalNormResidueMonoidHom K L (p _) = globalArtinMonoidHom (K := K) (L := L) _
         rw [globalArtinMonoidHom_finitePlaceIdele]
         exact DFunLike.congr_fun
-          (globalNormResidueMonoidHom_comp_finitePlaceIdeleClass (K := K) (L := L) v.1)
-          (IdeleGroup.finiteComponent v.1 a)
+          (globalNormResidueMonoidHom_comp_finitePlaceIdeleClass (K := K) (L := L) v.val)
+          (IdeleGroup.finiteComponent v.val a)
     _ = _ := (globalArtinMonoidHom_eq_artinFiniteSupportApproximation
       (K := K) (L := L) a).symm
 

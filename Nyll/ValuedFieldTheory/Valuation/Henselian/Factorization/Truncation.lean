@@ -205,7 +205,7 @@ theorem henselFactorization_natDegree_right_le_tsub_of_unit_leading_mul_natDegre
     (hprod : (g * Q).natDegree ≤ d) :
     Q.natDegree ≤ d - m := by
   by_cases hQ : Q = 0
-  · simp [hQ]
+  · simp only [hQ, Polynomial.natDegree_zero, zero_le]
   rcases henselFactorization_monic_normalization_of_unit_leadingCoeff
       (g := g) hgunit with
     ⟨u, _hu, hmonic, _hdegree, hnatDegree⟩

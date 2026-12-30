@@ -327,7 +327,7 @@ theorem exists_finite_separable_intermediate_pow_mem
       (Algebra.IsIntegral.isIntegral (R := K) (z ^ (q ^ m)))
   · have hmem : z ^ (q ^ m) ∈ separableClosure K Ω := by
       have hmem' : algebraMap S Ω y ∈ separableClosure K Ω := by
-        simp [S, y.2]
+        simp only [IntermediateField.algebraMap_apply, y.property, S]
       simpa [hy] using hmem'
     exact (IntermediateField.isSeparable_adjoin_simple_iff_isSeparable
       (F := K) (E := Ω)).2 (mem_separableClosure_iff.1 hmem)

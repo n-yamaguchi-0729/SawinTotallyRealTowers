@@ -391,7 +391,7 @@ private theorem ideleClassNorm_index_le_prime_of_finrank_eq_native
             (K := M) (E := N) n
             (KummerTheory.primeCyclotomicBase_primitiveRoots_nonempty
               (K := K) p hp)
-            p 1 hp (by omega) (by simp [n])
+            p 1 hp (by omega) (by simp only [PNat.mk_coe, pow_one, n])
             (KummerTheory.primeCyclotomicPushoutGalEquivPiZMod
               K L p hp hdegree))
       _ = p :=

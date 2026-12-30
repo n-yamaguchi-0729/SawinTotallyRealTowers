@@ -337,7 +337,7 @@ theorem enlargedSUnitKummerEmbeddedExtension_le_cyclicFixedField
     ← enlargedSUnitKummerRestrictionHom_ker_eq_fixingSubgroup
       (K := K) (Omega := Omega) E n hmu
       hexponent S]
-  exact Subgroup.zpowers_le.mpr sigma.2
+  exact Subgroup.zpowers_le.mpr sigma.property
 
 /-- The top Kummer field is Galois over each cyclic fixed field. -/
 theorem enlargedSUnitKummerCyclicFixedField_isGalois

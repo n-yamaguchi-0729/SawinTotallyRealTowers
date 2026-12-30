@@ -65,7 +65,7 @@ open scoped Classical in
 noncomputable def narrowFiniteLocalConductorExponent
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K)) : ℕ :=
-  Nat.find (exists_localDefiningExponent H.1 H.2 v)
+  Nat.find (exists_localDefiningExponent H.val H.property v)
 
 /-- The finite local conductor exponent has its defining higher-unit
 inclusion. -/
@@ -73,20 +73,20 @@ theorem narrowFiniteLocalConductorExponent_spec
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K)) :
     RayClass.localHigherUnitClassSubgroup v
-        (H.narrowFiniteLocalConductorExponent v) ≤ H.1 := by
+        (H.narrowFiniteLocalConductorExponent v) ≤ H.val := by
   classical
-  exact Nat.find_spec (exists_localDefiningExponent H.1 H.2 v)
+  exact Nat.find_spec (exists_localDefiningExponent H.val H.property v)
 
 /-- Minimality of the finite local conductor exponent. -/
 theorem narrowFiniteLocalConductorExponent_le
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K))
     {n : ℕ}
-    (hn : RayClass.localHigherUnitClassSubgroup v n ≤ H.1) :
+    (hn : RayClass.localHigherUnitClassSubgroup v n ≤ H.val) :
     H.narrowFiniteLocalConductorExponent v ≤ n := by
   classical
   exact Nat.find_min'
-    (exists_localDefiningExponent H.1 H.2 v) hn
+    (exists_localDefiningExponent H.val H.property v) hn
 
 /-- The finite local conductor exponent vanishes exactly when the full
 finite-place integral-unit class subgroup lies in the subgroup. -/
@@ -94,7 +94,7 @@ theorem narrowFiniteLocalConductorExponent_eq_zero_iff
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K)) :
     H.narrowFiniteLocalConductorExponent v = 0 ↔
-      RayClass.localHigherUnitClassSubgroup v 0 ≤ H.1 := by
+      RayClass.localHigherUnitClassSubgroup v 0 ≤ H.val := by
   constructor
   · intro hzero
     simpa only [hzero] using
@@ -132,7 +132,11 @@ theorem replaceFiniteExponent_definingModulus
     let b : IdeleGroup K := a * s⁻¹
     have hav :
         IdeleGroup.finiteCoordinates a v ∈ ClassFieldTheory.rayLocalHigherUnitGroup v n := by
-      simpa [m', RayClass.Modulus.replaceFinitePart] using ha'.2 v
+      have hv : m'.finitePart v = n := by
+        change (m.finitePart.update v n) v = n
+        rw [Finsupp.coe_update, Function.update_self]
+      rw [← hv]
+      exact ha'.2 v
     have hsH : q s ∈ H := by
       apply hn
       exact ⟨IdeleGroup.finiteCoordinates a v, hav, rfl⟩
@@ -144,11 +148,6 @@ theorem replaceFiniteExponent_definingModulus
         have haw :=
           (RayClass.Modulus.mem_infiniteCongruenceSubgroup_iff_local
             m' (IdeleGroup.infinitePart a)).1 ha'.1 w
-        have hlocal :
-            m'.localInfiniteCongruenceSubgroup w =
-              m.localInfiniteCongruenceSubgroup w := by
-          simp [m']
-        rw [hlocal] at haw
         change IdeleGroup.infiniteComponent w b ∈
           m.localInfiniteCongruenceSubgroup w
         dsimp only [b]
@@ -172,7 +171,8 @@ theorem replaceFiniteExponent_definingModulus
           exact Subgroup.one_mem _
         · have haw := ha'.2 w
           have hupdate : (m'.finitePart w) = m.finitePart w := by
-            simp [m', RayClass.Modulus.replaceFinitePart, hw]
+            change (m.finitePart.update v n) w = _
+            rw [Finsupp.update_apply, ite_eq_right hw]
           rw [hupdate] at haw
           change IdeleGroup.finiteComponent w b ∈
             ClassFieldTheory.rayLocalHigherUnitGroup w (m.finitePart w)
@@ -188,9 +188,7 @@ theorem replaceFiniteExponent_definingModulus
       apply hm
       rw [RayClass.Modulus.congruenceSubgroup]
       exact ⟨b, Subgroup.mem_sup_left hbCong, rfl⟩
-    have hab : a = b * s := by
-      dsimp [b]
-      group
+    have hab : a = b * s := (inv_mul_cancel_right a s).symm
     change q a ∈ H
     rw [hab, map_mul]
     exact H.mul_mem hbH hsH
@@ -212,27 +210,15 @@ theorem narrowFiniteConductorExponent_eq_narrowFiniteLocalConductorExponent
       H.narrowFiniteLocalConductorExponent v := by
   classical
   apply le_antisymm
-  · let m := H.chosenDefiningModulus
-    have hm : IsDefiningModulus H.1 m :=
-      H.chosenDefiningModulus_spec
-    have hlocal :
-        RayClass.localHigherUnitClassSubgroup v
-            (H.narrowFiniteLocalConductorExponent v) ≤ H.1 :=
-      H.narrowFiniteLocalConductorExponent_spec v
-    have hupdate :
-        IsDefiningModulus H.1
-          (m.replaceFinitePart
-            (m.finitePart.update v
-              (H.narrowFiniteLocalConductorExponent v))) :=
-      replaceFiniteExponent_definingModulus H.1 m hm v
-        (H.narrowFiniteLocalConductorExponent v) hlocal
-    have hle :=
-      H.narrowFiniteConductorExponent_le hupdate v
-    simpa [m, RayClass.Modulus.replaceFinitePart] using hle
+  · have hupdate := replaceFiniteExponent_definingModulus H.val H.chosenDefiningModulus
+      H.chosenDefiningModulus_spec v _ (H.narrowFiniteLocalConductorExponent_spec v)
+    have hle := H.narrowFiniteConductorExponent_le hupdate v
+    rwa [RayClass.Modulus.finitePart_replaceFinitePart, Finsupp.coe_update,
+      Function.update_self] at hle
   · obtain ⟨m, hm, hmv⟩ :=
       H.narrowFiniteConductorExponent_spec v
     have hlocal :
-        RayClass.localHigherUnitClassSubgroup v (m.finitePart v) ≤ H.1 :=
+        RayClass.localHigherUnitClassSubgroup v (m.finitePart v) ≤ H.val :=
       (RayClass.localHigherUnitClassSubgroup_le_congruenceSubgroup
         m v).trans hm
     exact (H.narrowFiniteLocalConductorExponent_le v hlocal).trans_eq hmv
@@ -254,7 +240,7 @@ theorem exists_definingModulus_finitePart_agrees_on_finset
     (H : ConductorialSubgroup K)
     (s : Finset (HeightOneSpectrum (𝓞 K))) :
     ∃ m : RayClass.Modulus K,
-      IsDefiningModulus H.1 m ∧
+      IsDefiningModulus H.val m ∧
         (∀ v ∈ s, m.finitePart v = H.narrowFiniteConductor v) ∧
         (∀ v ∉ s, m.finitePart v = H.narrowFiniteConductorBoundingModulus v) := by
   classical
@@ -274,37 +260,32 @@ theorem exists_definingModulus_finitePart_agrees_on_finset
           (m.finitePart.update v (H.narrowFiniteConductor v))
       have hlocal :
           RayClass.localHigherUnitClassSubgroup v
-              (H.narrowFiniteConductor v) ≤ H.1 := by
-        rw [H.narrowFiniteConductor_apply,
-          H.narrowFiniteConductorExponent_eq_narrowFiniteLocalConductorExponent v]
+              (H.narrowFiniteConductor v) ≤ H.val := by
+        rw [H.narrowFiniteConductor_apply_eq_narrowFiniteLocalConductorExponent v]
         exact H.narrowFiniteLocalConductorExponent_spec v
-      have hm' : IsDefiningModulus H.1 m' :=
-        replaceFiniteExponent_definingModulus H.1 m hm v
+      have hm' : IsDefiningModulus H.val m' :=
+        replaceFiniteExponent_definingModulus H.val m hm v
           (H.narrowFiniteConductor v) hlocal
       refine ⟨m', hm', ?_, ?_⟩
       · intro w hw
-        rcases Finset.mem_insert.mp hw with rfl | hws
-        · simp [m', RayClass.Modulus.replaceFinitePart]
-        · by_cases hwv : w = v
-          · subst w
-            simp [m', RayClass.Modulus.replaceFinitePart]
-          · simpa [m', RayClass.Modulus.replaceFinitePart, hwv] using hmOn w hws
+        change (m.finitePart.update v (H.narrowFiniteConductor v)) w = _
+        rw [Finsupp.update_apply]
+        by_cases hwv : w = v
+        · rw [ite_eq_left hwv, hwv]
+        · rw [ite_eq_right hwv]
+          exact hmOn w ((Finset.mem_insert.mp hw).resolve_left hwv)
       · intro w hw
-        have hwv : w ≠ v := by
-          intro hwv
-          subst w
-          exact hw (Finset.mem_insert_self v s)
-        have hws : w ∉ s := by
-          intro hws
-          exact hw (Finset.mem_insert_of_mem hws)
-        simpa [m', RayClass.Modulus.replaceFinitePart, hwv] using hmOff w hws
+        have hwv : w ≠ v := fun h => hw (Finset.mem_insert.mpr (.inl h))
+        change (m.finitePart.update v (H.narrowFiniteConductor v)) w = _
+        rw [Finsupp.update_apply, ite_eq_right hwv]
+        exact hmOff w fun h => hw (Finset.mem_insert_of_mem h)
 
 /-- A defining full modulus can be chosen whose finite part is exactly the
 narrow finite conductor. -/
 theorem exists_definingModulus_finitePart_eq_narrowFiniteConductor
     (H : ConductorialSubgroup K) :
     ∃ m : RayClass.Modulus K,
-      IsDefiningModulus H.1 m ∧
+      IsDefiningModulus H.val m ∧
         m.finitePart = H.narrowFiniteConductor := by
   classical
   obtain ⟨m, hm, hmOn, hmOff⟩ :=
@@ -314,25 +295,17 @@ theorem exists_definingModulus_finitePart_eq_narrowFiniteConductor
   ext v
   by_cases hv : v ∈ H.narrowFiniteConductorBoundingModulus.support
   · exact hmOn v hv
-  · have hbound : H.narrowFiniteConductorBoundingModulus v = 0 := by
-      exact Finsupp.notMem_support_iff.mp hv
-    have hmzero : m.finitePart v = 0 :=
-      (hmOff v hv).trans hbound
-    have hfinite_le :
-        H.narrowFiniteConductor v ≤
-          H.narrowFiniteConductorBoundingModulus v := by
-      simpa only [ConductorialSubgroup.narrowFiniteConductorBoundingModulus] using
-        H.narrowFiniteConductor_le H.chosenDefiningModulus_spec v
-    rw [hbound] at hfinite_le
-    have hfinite_zero : H.narrowFiniteConductor v = 0 :=
-      Nat.eq_zero_of_le_zero hfinite_le
-    exact hmzero.trans hfinite_zero.symm
+  · have hzero := Finsupp.notMem_support_iff.mp hv
+    have hle : H.narrowFiniteConductor v ≤ H.narrowFiniteConductorBoundingModulus v :=
+      H.narrowFiniteConductor_le H.chosenDefiningModulus_spec v
+    rw [hmOff v hv, hzero]
+    exact (Nat.eq_zero_of_le_zero (hle.trans_eq hzero)).symm
 
 /-- The narrow finite conductor reverses inclusions of conductorial
 subgroups. -/
 theorem narrowFiniteConductor_antitone
     (H J : ConductorialSubgroup K)
-    (hHJ : H.1 ≤ J.1) :
+    (hHJ : H.val ≤ J.val) :
     J.narrowFiniteConductor ≤ H.narrowFiniteConductor := by
   intro v
   rw [J.narrowFiniteConductor_apply_eq_narrowFiniteLocalConductorExponent v,

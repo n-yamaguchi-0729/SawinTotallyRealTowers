@@ -65,16 +65,16 @@ theorem absoluteValueConjugate_extends
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (w : AbsoluteValueExtension vK L)
     (σ : L ≃ₐ[K] L) :
-    AbsoluteValue.Extends vK (absoluteValueConjugate w.1 σ) := by
+    AbsoluteValue.Extends vK (absoluteValueConjugate w.val σ) := by
   intro x
-  rw [absoluteValueConjugate_apply, σ.commutes, w.2 x]
+  rw [absoluteValueConjugate_apply, σ.commutes, w.property x]
 
 /-- The conjugated extension as an element of the exact-extension type. -/
 def absoluteValueExtensionConjugate
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (w : AbsoluteValueExtension vK L)
     (σ : L ≃ₐ[K] L) : AbsoluteValueExtension vK L :=
-  ⟨absoluteValueConjugate w.1 σ,
+  ⟨absoluteValueConjugate w.val σ,
     absoluteValueConjugate_extends vK w σ⟩
 
 /-- Equivalent exact extensions of a nontrivial base absolute value are equal.
@@ -84,14 +84,14 @@ theorem equivalent_exactExtensions_eq
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w w' : AbsoluteValueExtension vK L)
-    (h : LubinTate.Valuations.EquivalentAbsoluteValues w.1 w'.1) :
+    (h : LubinTate.Valuations.EquivalentAbsoluteValues w.val w'.val) :
     w = w' := by
-  rcases (LubinTate.Valuations.equivalentAbsoluteValues_iff_exists_rpow_eq w.1 w'.1).mp h with
+  rcases (LubinTate.Valuations.equivalentAbsoluteValues_iff_exists_rpow_eq w.val w'.val).mp h with
     ⟨s, hs, hpow⟩
   rcases hvK with ⟨a, ha, hva⟩
   have hbase : vK a ^ s = vK a := by
     have hpoint := congrFun hpow (algebraMap K L a)
-    simpa [w.2 a, w'.2 a] using hpoint
+    simpa [w.property a, w'.property a] using hpoint
   have hs_one : s = 1 :=
     (Real.rpow_right_inj (vK.pos ha) hva).mp (by simpa using hbase)
   apply Subtype.ext
@@ -107,7 +107,7 @@ theorem absoluteValueConjugacy_exists_conjugatingAlgEquiv
     [IsGalois K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w w' : AbsoluteValueExtension vK L) :
-    ∃ σ : L ≃ₐ[K] L, w'.1 = absoluteValueConjugate w.1 σ := by
+    ∃ σ : L ≃ₐ[K] L, w'.val = absoluteValueConjugate w.val σ := by
   let A := absoluteValueExtension_algebraicCompletionClosure vK
   let τ : L →ₐ[K] A := absoluteValueExtension_embeddingOfExtension vK w
   let τ' : L →ₐ[K] A := absoluteValueExtension_embeddingOfExtension vK w'
@@ -150,12 +150,12 @@ theorem absoluteValueConjugacy_valuationClass
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w w' : AbsoluteValueExtension vK L) :
     ∃ σ : L ≃ₐ[K] L,
-      LubinTate.Valuations.EquivalentAbsoluteValues w'.1
-        (absoluteValueExtensionConjugate vK w σ).1 := by
+      LubinTate.Valuations.EquivalentAbsoluteValues w'.val
+        (absoluteValueExtensionConjugate vK w σ).val := by
   rcases absoluteValueConjugacy vK hvK w w' with ⟨σ, hσ⟩
   refine ⟨σ, ?_⟩
   rw [← hσ]
-  exact LubinTate.Valuations.equivalentAbsoluteValues_refl w'.1
+  exact LubinTate.Valuations.equivalentAbsoluteValues_refl w'.val
 
 end Valuations
 end AlgebraicNumberTheory

@@ -81,40 +81,20 @@ theorem comap_maximalIdeal_eq :
 
 /-- A local homomorphism induces an injective map on residue fields. -/
 theorem map_injective :
-    Function.Injective (IsLocalRing.ResidueField.map f) := by
-  intro x y hxy
-  obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective x
-  obtain ⟨s, rfl⟩ := IsLocalRing.residue_surjective y
-  rw [IsLocalRing.ResidueField.map_residue,
-    IsLocalRing.ResidueField.map_residue] at hxy
-  rw [residue_eq_residue_iff_sub_mem_maximalIdeal]
-  have hsubS : f (r - s) ∈ IsLocalRing.maximalIdeal S := by
-    rw [map_sub]
-    exact
-      (residue_eq_residue_iff_sub_mem_maximalIdeal
-        (R := S) (f r) (f s)).1 hxy
-  have hpre : r - s ∈ (IsLocalRing.maximalIdeal S).comap f := hsubS
-  rwa [comap_maximalIdeal_eq f] at hpre
+    Function.Injective (IsLocalRing.ResidueField.map f) :=
+  (IsLocalRing.ResidueField.map f).injective
 
 /-- A residue-field map induced by a local homomorphism has trivial kernel. -/
 theorem map_eq_zero_iff (x : IsLocalRing.ResidueField R) :
-    IsLocalRing.ResidueField.map f x = 0 ↔ x = 0 := by
-  constructor
-  · intro hx
-    exact map_injective f (hx.trans (map_zero _).symm)
-  · intro hx
-    rw [hx, map_zero]
+    IsLocalRing.ResidueField.map f x = 0 ↔ x = 0 :=
+  _root_.map_eq_zero_iff (IsLocalRing.ResidueField.map f) (map_injective f)
 
 /-- Equality can be checked after applying the residue-field map induced by a
 local homomorphism. -/
 theorem map_eq_map_iff (x y : IsLocalRing.ResidueField R) :
     IsLocalRing.ResidueField.map f x = IsLocalRing.ResidueField.map f y ↔
-      x = y := by
-  constructor
-  · intro hxy
-    exact map_injective f hxy
-  · intro h
-    rw [h]
+      x = y :=
+  (map_injective f).eq_iff
 
 /-- The residue-field isomorphism induced by a surjective residue-field map
 coming from a local homomorphism. -/
@@ -237,14 +217,10 @@ noncomputable def algEquivOfAlgEquiv
     IsLocalHom.of_surjective (e.toRingEquiv : R →+* S) e.surjective
   letI : IsLocalHom (e.symm.toRingEquiv : S →+* R) :=
     IsLocalHom.of_surjective (e.symm.toRingEquiv : S →+* R) e.symm.surjective
-  exact
-    { IsLocalRing.ResidueField.mapEquiv e.toRingEquiv with
-      commutes' := by
-        intro x
-        obtain ⟨t, rfl⟩ := IsLocalRing.residue_surjective x
-        change IsLocalRing.residue S (e (algebraMap T R t)) =
-          IsLocalRing.residue S (algebraMap T S t)
-        exact congrArg (IsLocalRing.residue S) (e.commutes t) }
+  refine AlgEquiv.ofCommutes (IsLocalRing.ResidueField.mapEquiv e.toRingEquiv) ?_
+  intro x
+  obtain ⟨t, rfl⟩ := IsLocalRing.residue_surjective x
+  exact congrArg (IsLocalRing.residue S) (e.commutes t)
 
 /-- The residue-field equivalence induced by an algebra equivalence acts through
 residue representatives. -/

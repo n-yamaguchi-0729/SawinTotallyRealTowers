@@ -49,8 +49,7 @@ variable
     [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L] [IsAbelianGalois K L]
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+attribute [local instance] rationalCyclotomicPrimeFact
 
 /-- Evaluation of the compatible finite quotient on an arbitrary
 ambient representative is the action of that representative on the
@@ -62,7 +61,7 @@ theorem numberFieldTowerExtensionQuotientEquivGaloisGroup_mk_apply
         (numberFieldTowerExtensionQuotientEquivGaloisGroup K L
           ((numberFieldTowerFiniteGaloisSubextension K L).extensionQuotientMk
             τ) x) =
-      τ.1 (numberFieldSeparableClosureEmbedding L x) := by
+      τ.val (numberFieldSeparableClosureEmbedding L x) := by
   let : Algebra K (SeparableClosure ℚ) :=
     numberFieldTowerSeparableClosureBaseAlgebra K L
   let : Algebra L (SeparableClosure ℚ) :=
@@ -306,55 +305,55 @@ theorem automorphismOverCyclicFixedField_mem_chosenFinitePlaceDecompositionGroup
     (v : HeightOneSpectrum (𝓞 K))
     (σ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1) :
-    let M := automorphismCyclicFixedField σ.1
-    automorphismOverCyclicFixedField σ.1 ∈
+        (chosenFinitePlaceExtension (L := L) v).val) :
+    let M := automorphismCyclicFixedField σ.val
+    automorphismOverCyclicFixedField σ.val ∈
       absoluteValueDecompositionGroup M
         (chosenFinitePlaceExtension
-          (L := L) (automorphismCyclicFixedPlace v σ.1)).1 := by
+          (L := L) (automorphismCyclicFixedPlace v σ.val)).val := by
   intro M
   let W :=
-    automorphismCyclicFixedPlace v σ.1
+    automorphismCyclicFixedPlace v σ.val
   let wK :=
     chosenFinitePlaceExtension (L := L) v
   let wM :=
-    automorphismCyclicFixedTopExtension v σ.1
+    automorphismCyclicFixedTopExtension v σ.val
   let σM : Gal(L / M) :=
-    automorphismOverCyclicFixedField σ.1
+    automorphismOverCyclicFixedField σ.val
   have hrestrict :
       RamificationTheory.HilbertRamification.ValuationSubring.restrictAutomorphismScalars
           (K := K) (M := M) σM =
-        σ.1 := by
+        σ.val := by
     apply AlgEquiv.ext
     intro x
     rfl
   have hσM_wK :
       σM ∈
-        absoluteValueDecompositionGroup M wK.1 := by
+        absoluteValueDecompositionGroup M wK.val := by
     apply
       (decompositionGroupRestriction_mem_absoluteValueDecompositionGroup_restrictScalars_iff
-        (K := K) (M := M) wK.1 σM).mp
-    simpa only [hrestrict] using σ.2
+        (K := K) (M := M) wK.val σM).mp
+    simpa only [hrestrict] using σ.property
   have hequiv :
-      wK.1.IsEquiv wM.1 := by
+      wK.val.IsEquiv wM.val := by
     apply
       finitePlaceExtensions_isEquiv_of_centres_eq
         (F := K) (M := M) v W wK wM
     exact
       (automorphismCyclicFixedTopExtension_centre
-        (K := K) (L := L) v σ.1).symm
+        (K := K) (L := L) v σ.val).symm
   have hσM_wM :
       σM ∈
-        absoluteValueDecompositionGroup M wM.1 := by
+        absoluteValueDecompositionGroup M wM.val := by
     rw [
       ←
         absoluteValueDecompositionGroup_eq_of_absoluteValue_isEquiv
-          (F := M) wK.1 wM.1 hequiv]
+          (F := M) wK.val wM.val hequiv]
     exact hσM_wK
   have hσM_chosen :
       σM ∈
         absoluteValueDecompositionGroup M
-          (chosenFinitePlaceExtension (L := L) W).1 := by
+          (chosenFinitePlaceExtension (L := L) W).val := by
     rw [
       ←
         absoluteValueDecompositionGroup_eq_of_exactExtensions_of_isMulCommutative
@@ -373,17 +372,17 @@ theorem automorphismOverCyclicFixedField_mem_chosenFinitePlaceArtin_range
     (v : HeightOneSpectrum (𝓞 K))
     (σ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1) :
-    let M := automorphismCyclicFixedField σ.1
-    automorphismOverCyclicFixedField σ.1 ∈
+        (chosenFinitePlaceExtension (L := L) v).val) :
+    let M := automorphismCyclicFixedField σ.val
+    automorphismOverCyclicFixedField σ.val ∈
       (chosenFinitePlaceArtinMonoidHom
         (K := M) (L := L)
-        (automorphismCyclicFixedPlace v σ.1)).range := by
+        (automorphismCyclicFixedPlace v σ.val)).range := by
   dsimp only
   rw [
     chosenFinitePlaceArtinMonoidHom_range
-      (K := automorphismCyclicFixedField σ.1) (L := L)
-      (automorphismCyclicFixedPlace v σ.1)]
+      (K := automorphismCyclicFixedField σ.val) (L := L)
+      (automorphismCyclicFixedPlace v σ.val)]
   exact
     automorphismOverCyclicFixedField_mem_chosenFinitePlaceDecompositionGroup
       (K := K) (L := L) v σ
@@ -407,23 +406,23 @@ theorem absoluteValueDecompositionGroupRestrictionTo_coe (wΩ : AbsoluteValue Ω
     (wE : AbsoluteValue E ℝ)
     (hw : wΩ.comp (f := algebraMap E Ω) (algebraMap E Ω).injective = wE)
     (τ : absoluteValueDecompositionGroup F wΩ) :
-    (absoluteValueDecompositionGroupRestrictionTo (F := F) wΩ wE hw τ).1 =
-      AlgEquiv.restrictNormalHom E τ.1 :=
+    (absoluteValueDecompositionGroupRestrictionTo (F := F) wΩ wE hw τ).val =
+      AlgEquiv.restrictNormalHom E τ.val :=
   rfl
 
 /-- The map to the chosen lower decomposition group is surjective in a Galois tower. -/
 theorem absoluteValueDecompositionGroupRestrictionTo_surjective [IsGalois F Ω]
     (v : AbsoluteValue F ℝ) (hv : v.IsNontrivial) (wΩ : AbsoluteValueExtension v Ω)
     (wE : AbsoluteValue E ℝ)
-    (hw : wΩ.1.comp (f := algebraMap E Ω) (algebraMap E Ω).injective = wE) :
-    Function.Surjective (absoluteValueDecompositionGroupRestrictionTo (F := F) wΩ.1 wE hw) := by
+    (hw : wΩ.val.comp (f := algebraMap E Ω) (algebraMap E Ω).injective = wE) :
+    Function.Surjective (absoluteValueDecompositionGroupRestrictionTo (F := F) wΩ.val wE hw) := by
   subst wE
   intro σ
   obtain ⟨τ, hτ⟩ := absoluteValueDecompositionGroupRestrictionHom_surjective
     (L := E) v hv wΩ σ
   refine ⟨τ, Subtype.ext ?_⟩
   exact congrArg (fun s : absoluteValueDecompositionGroup F
-    (wΩ.1.comp (f := algebraMap E Ω) (algebraMap E Ω).injective) => s.val) hτ
+    (wΩ.val.comp (f := algebraMap E Ω) (algebraMap E Ω).injective) => s.val) hτ
 
 variable {Ω' : Type x} [Field Ω'] [Algebra F Ω']
 
@@ -434,18 +433,18 @@ def absoluteValueDecompositionGroupEquivPullback
     absoluteValueDecompositionGroup F
         (w.comp (f := e.toRingEquiv.toRingHom) e.injective) ≃*
       absoluteValueDecompositionGroup F w where
-  toFun σ := ⟨AlgEquiv.autCongr e σ.1, fun x => by
-    change w (e (σ.1 (e.symm x))) < 1 ↔ w x < 1
-    have h := σ.2 (e.symm x)
-    change w (e (σ.1 (e.symm x))) < 1 ↔ w (e (e.symm x)) < 1 at h
+  toFun σ := ⟨AlgEquiv.autCongr e σ.val, fun x => by
+    change w (e (σ.val (e.symm x))) < 1 ↔ w x < 1
+    have h := σ.property (e.symm x)
+    change w (e (σ.val (e.symm x))) < 1 ↔ w (e (e.symm x)) < 1 at h
     simpa only [e.apply_symm_apply] using h⟩
-  invFun τ := ⟨(AlgEquiv.autCongr e).symm τ.1, fun x => by
-    change w (e (e.symm (τ.1 (e x)))) < 1 ↔ w (e x) < 1
+  invFun τ := ⟨(AlgEquiv.autCongr e).symm τ.val, fun x => by
+    change w (e (e.symm (τ.val (e x)))) < 1 ↔ w (e x) < 1
     rw [e.apply_symm_apply]
-    exact τ.2 (e x)⟩
-  left_inv σ := Subtype.ext ((AlgEquiv.autCongr e).symm_apply_apply σ.1)
-  right_inv τ := Subtype.ext ((AlgEquiv.autCongr e).apply_symm_apply τ.1)
-  map_mul' σ τ := Subtype.ext (map_mul (AlgEquiv.autCongr e) σ.1 τ.1)
+    exact τ.property (e x)⟩
+  left_inv σ := Subtype.ext ((AlgEquiv.autCongr e).symm_apply_apply σ.val)
+  right_inv τ := Subtype.ext ((AlgEquiv.autCongr e).apply_symm_apply τ.val)
+  map_mul' σ τ := Subtype.ext (map_mul (AlgEquiv.autCongr e) σ.val τ.val)
 
 /-- Pulling back the chosen place along a compatible closure equivalence retains the exact
 action on the original finite upper field. -/
@@ -495,10 +494,10 @@ theorem exists_intrinsicFinitePlaceDecompositionRestriction_surjective
     let wL := chosenFinitePlaceExtension (L := L) v
     ∃ wΩ : AbsoluteValueExtension (NumberField.HeightOneSpectrum.adicAbv K v)
         (SeparableClosure K),
-      ∃ hw : wΩ.1.comp (f := algebraMap L (SeparableClosure K))
-          (algebraMap L (SeparableClosure K)).injective = wL.1,
+      ∃ hw : wΩ.val.comp (f := algebraMap L (SeparableClosure K))
+          (algebraMap L (SeparableClosure K)).injective = wL.val,
         Function.Surjective
-          (absoluteValueDecompositionGroupRestrictionTo (F := K) wΩ.1 wL.1 hw) := by
+          (absoluteValueDecompositionGroupRestrictionTo (F := K) wΩ.val wL.val hw) := by
   intro i hAlg hTower wL
   let : Algebra.IsAlgebraic L (SeparableClosure K) :=
     Algebra.IsAlgebraic.tower_top (K := K) L
@@ -506,11 +505,11 @@ theorem exists_intrinsicFinitePlaceDecompositionRestriction_surjective
   have ha : a.IsNontrivial := RayClass.adicAbv_isNontrivial v
   let wΩ : AbsoluteValueExtension a (SeparableClosure K) :=
     wL.extendToAlgebraicallyClosed a ha
-  have hw : wΩ.1.comp (f := algebraMap L (SeparableClosure K))
-      (algebraMap L (SeparableClosure K)).injective = wL.1 := by
+  have hw : wΩ.val.comp (f := algebraMap L (SeparableClosure K))
+      (algebraMap L (SeparableClosure K)).injective = wL.val := by
     ext x
     exact AbsoluteValueExtension.extendToAlgebraicallyClosed_algebraMap a ha wL x
-  exact ⟨wΩ, hw, absoluteValueDecompositionGroupRestrictionTo_surjective a ha wΩ wL.1 hw⟩
+  exact ⟨wΩ, hw, absoluteValueDecompositionGroupRestrictionTo_surjective a ha wΩ wL.val hw⟩
 
 /-- Restriction from the decomposition group in the common compatible
 rational separable closure to the decomposition group at the chosen
@@ -531,10 +530,10 @@ noncomputable def finitePlaceSeparableClosureDecompositionRestriction
     let wΩ :=
       numberFieldTowerFinitePlaceExtensionToSeparableClosure
         K L v wL
-    absoluteValueDecompositionGroup K wΩ.1 →*
-      absoluteValueDecompositionGroup K wL.1 := by
+    absoluteValueDecompositionGroup K wΩ.val →*
+      absoluteValueDecompositionGroup K wL.val := by
   intro baseAlgebra topAlgebra scalarTower wL wΩ
-  exact absoluteValueDecompositionGroupRestrictionTo wΩ.1 wL.1
+  exact absoluteValueDecompositionGroupRestrictionTo wΩ.val wL.val
     (numberFieldTowerFinitePlaceExtensionToSeparableClosure_restrict K L v wL)
 
 omit [FiniteDimensional K L] in
@@ -553,15 +552,15 @@ theorem finitePlaceSeparableClosureDecompositionRestriction_coe
       let wΩ :=
         numberFieldTowerFinitePlaceExtensionToSeparableClosure
           K L v (chosenFinitePlaceExtension (L := L) v)
-      absoluteValueDecompositionGroup K wΩ.1),
+      absoluteValueDecompositionGroup K wΩ.val),
     ((finitePlaceSeparableClosureDecompositionRestriction
         (K := K) (L := L) v) τ :
       Gal(L / K)) =
-      AlgEquiv.restrictNormalHom L τ.1 := by
+      AlgEquiv.restrictNormalHom L τ.val := by
   intro baseAlgebra topAlgebra scalarTower τ
   let wL := chosenFinitePlaceExtension (L := L) v
   let wΩ := numberFieldTowerFinitePlaceExtensionToSeparableClosure K L v wL
-  exact absoluteValueDecompositionGroupRestrictionTo_coe wΩ.1 wL.1
+  exact absoluteValueDecompositionGroupRestrictionTo_coe wΩ.val wL.val
     (numberFieldTowerFinitePlaceExtensionToSeparableClosure_restrict K L v wL) τ
 
 omit [FiniteDimensional K L] in
@@ -588,7 +587,7 @@ theorem finitePlaceSeparableClosureDecompositionRestriction_surjective
     numberFieldTowerFinitePlaceExtensionToSeparableClosure
       K L v wL
   exact absoluteValueDecompositionGroupRestrictionTo_surjective
-    (NumberField.HeightOneSpectrum.adicAbv K v) (RayClass.adicAbv_isNontrivial v) wΩ wL.1
+    (NumberField.HeightOneSpectrum.adicAbv K v) (RayClass.adicAbv_isNontrivial v) wΩ wL.val
     (numberFieldTowerFinitePlaceExtensionToSeparableClosure_restrict K L v wL)
 
 /-- Scalar restriction embeds the decomposition group over `L` into
@@ -605,15 +604,15 @@ noncomputable def
     let wΩ :=
       numberFieldTowerFinitePlaceExtensionToSeparableClosure
         K L v (chosenFinitePlaceExtension (L := L) v)
-    absoluteValueDecompositionGroup L wΩ.1 →*
-      absoluteValueDecompositionGroup K wΩ.1 := by
+    absoluteValueDecompositionGroup L wΩ.val →*
+      absoluteValueDecompositionGroup K wΩ.val := by
   intro sharedOwner1 sharedOwner2 sharedOwner3 wΩ
   exact
     { toFun := fun τ =>
         ⟨RamificationTheory.HilbertRamification.ValuationSubring.restrictAutomorphismScalars
-              (K := K) (M := L) τ.1,
+              (K := K) (M := L) τ.val,
           (decompositionGroupRestriction_mem_absoluteValueDecompositionGroup_restrictScalars_iff
-            (K := K) (M := L) wΩ.1 τ.1).2 τ.2⟩
+            (K := K) (M := L) wΩ.val τ.val).2 τ.property⟩
       map_one' := by
         apply Subtype.ext
         rfl
@@ -659,49 +658,38 @@ theorem
       algebraMap L (SeparableClosure ℚ)
             ((AlgEquiv.restrictNormalHom L
               ((finitePlaceSeparableClosureTopDecompositionInclusion
-                (K := K) (L := L) v) η).1) x) =
+                (K := K) (L := L) v) η).val) x) =
           ((finitePlaceSeparableClosureTopDecompositionInclusion
-              (K := K) (L := L) v) η).1
+              (K := K) (L := L) v) η).val
             (algebraMap L (SeparableClosure ℚ) x) :=
         AlgEquiv.restrictNormal_commutes
           ((finitePlaceSeparableClosureTopDecompositionInclusion
-            (K := K) (L := L) v) η).1 L x
-      _ = η.1 (algebraMap L (SeparableClosure ℚ) x) := rfl
-      _ = algebraMap L (SeparableClosure ℚ) x := η.1.commutes x
+            (K := K) (L := L) v) η).val L x
+      _ = η.val (algebraMap L (SeparableClosure ℚ) x) := rfl
+      _ = algebraMap L (SeparableClosure ℚ) x := η.val.commutes x
       _ = algebraMap L (SeparableClosure ℚ)
             ((1 : Gal(L / K)) x) := rfl
   · intro hτ
     have hrestriction :
-        AlgEquiv.restrictNormalHom L τ.1 = 1 := by
+        AlgEquiv.restrictNormalHom L τ.val = 1 := by
       have hτOne := MonoidHom.mem_ker.mp hτ
       have hτVal := congrArg Subtype.val hτOne
       calc
-        AlgEquiv.restrictNormalHom L τ.1 =
-            ((1 : absoluteValueDecompositionGroup K wL.1).1 :
+        AlgEquiv.restrictNormalHom L τ.val =
+            ((1 : absoluteValueDecompositionGroup K wL.val).val :
               Gal(L / K)) := by
           simpa only [
             finitePlaceSeparableClosureDecompositionRestriction_coe] using
               hτVal
         _ = 1 := rfl
     let η : SeparableClosure ℚ ≃ₐ[L] SeparableClosure ℚ :=
-      { τ.1.toRingEquiv with
-        commutes' := by
-          intro x
-          have hcomm :=
-            AlgEquiv.restrictNormal_commutes τ.1 L x
-          have hx :=
-            congrArg (fun ρ : Gal(L / K) => ρ x) hrestriction
-          change (τ.1.restrictNormal L) x = x at hx
-          calc
-            τ.1 (algebraMap L (SeparableClosure ℚ) x) =
-                algebraMap L (SeparableClosure ℚ)
-                  ((τ.1.restrictNormal L) x) := hcomm.symm
-            _ = algebraMap L (SeparableClosure ℚ) x :=
-              congrArg (algebraMap L (SeparableClosure ℚ)) hx }
+      AlgEquiv.ofCommutes τ.val.toRingEquiv fun x =>
+        (AlgEquiv.restrictNormal_commutes τ.val L x).symm.trans
+          (congrArg (algebraMap L (SeparableClosure ℚ)) (DFunLike.congr_fun hrestriction x))
     have hη :
-        η ∈ absoluteValueDecompositionGroup L wΩ.1 := by
+        η ∈ absoluteValueDecompositionGroup L wΩ.val := by
       intro x
-      exact τ.2 x
+      exact τ.property x
     refine ⟨⟨η, hη⟩, ?_⟩
     apply Subtype.ext
     apply AlgEquiv.ext
@@ -721,12 +709,12 @@ noncomputable def finitePlaceSeparableClosureTopExtension
       numberFieldTowerSeparableClosureScalarTower K L
     let wL :=
       chosenFinitePlaceExtension (L := L) v
-    AbsoluteValueExtension wL.1 (SeparableClosure ℚ) := by
+    AbsoluteValueExtension wL.val (SeparableClosure ℚ) := by
   intro sharedOwner1 sharedOwner2 sharedOwner3 wL
   let wΩ :=
     numberFieldTowerFinitePlaceExtensionToSeparableClosure
       K L v wL
-  refine ⟨wΩ.1, ?_⟩
+  refine ⟨wΩ.val, ?_⟩
   intro x
   exact
     numberFieldTowerFinitePlaceExtensionToSeparableClosure_algebraMap
@@ -738,7 +726,7 @@ noncomputable def finitePlaceCyclotomicCompositumExtension
     (v : HeightOneSpectrum (𝓞 K)) :
     let wL :=
       chosenFinitePlaceExtension (L := L) v
-    AbsoluteValueExtension wL.1
+    AbsoluteValueExtension wL.val
       (numberFieldCyclotomicZHatCompositum L) := by
   letI : Algebra K (SeparableClosure ℚ) :=
     numberFieldTowerSeparableClosureBaseAlgebra K L
@@ -757,18 +745,18 @@ noncomputable def finitePlaceCyclotomicCompositumExtension
     finitePlaceSeparableClosureTopExtension
       (K := K) (L := L) v
   refine
-    ⟨wΩL.1.comp
+    ⟨wΩL.val.comp
         (f := algebraMap C (SeparableClosure ℚ))
         (algebraMap C (SeparableClosure ℚ)).injective,
       ?_⟩
   intro x
   change
-    wΩL.1
+    wΩL.val
         (algebraMap C (SeparableClosure ℚ)
           (algebraMap L C x)) =
-      wL.1 x
+      wL.val x
   rw [← IsScalarTower.algebraMap_apply L C (SeparableClosure ℚ)]
-  exact wΩL.2 x
+  exact wΩL.property x
 
 omit [FiniteDimensional K L] in
 /-- The restricted cyclotomic-compositum valuation has the same
@@ -781,7 +769,7 @@ theorem finitePlaceCyclotomicCompositumExtension_base_isEquiv
     let wC :=
       finitePlaceCyclotomicCompositumExtension
         (K := K) (L := L) v
-    (wC.1.comp
+    (wC.val.comp
         (f := algebraMap L
           (numberFieldCyclotomicZHatCompositum L))
         (algebraMap L
@@ -793,14 +781,14 @@ theorem finitePlaceCyclotomicCompositumExtension_base_isEquiv
   let C :=
     numberFieldCyclotomicZHatCompositum L
   have hrestrict :
-      wC.1.comp
+      wC.val.comp
           (f := algebraMap L C)
           (algebraMap L C).injective =
-        wL.1 := by
+        wL.val := by
     ext x
-    exact wC.2 x
+    exact wC.property x
   change
-    (wC.1.comp
+    (wC.val.comp
         (f := algebraMap L C)
         (algebraMap L C).injective).IsEquiv
       (NumberField.HeightOneSpectrum.adicAbv L
@@ -829,25 +817,25 @@ noncomputable def
     let wC :=
       finitePlaceCyclotomicCompositumExtension
         (K := K) (L := L) v
-    absoluteValueDecompositionGroup L wΩL.1 →*
-      absoluteValueDecompositionGroup L wC.1 := by
+    absoluteValueDecompositionGroup L wΩL.val →*
+      absoluteValueDecompositionGroup L wC.val := by
   intro sharedOwner1 sharedOwner2 wΩL wC
   let C :=
     numberFieldCyclotomicZHatCompositum L
   have hwC :
-      wΩL.1.comp
+      wΩL.val.comp
           (f := algebraMap C (SeparableClosure ℚ))
           (algebraMap C (SeparableClosure ℚ)).injective =
-        wC.1 := by
+        wC.val := by
     rfl
   let raw :=
     absoluteValueDecompositionGroupRestrictionHom
       (K := L) (L := C) (Ω := SeparableClosure ℚ)
-      wΩL.1
+      wΩL.val
   exact
     { toFun := fun τ =>
-        ⟨(raw τ).1, by
-          simpa only [hwC] using (raw τ).2⟩
+        ⟨(raw τ).val, by
+          simpa only [hwC] using (raw τ).property⟩
       map_one' := by
         apply Subtype.ext
         exact congrArg Subtype.val (map_one raw)
@@ -888,39 +876,39 @@ theorem
       (K := K) (L := L) v
   let raw :=
     absoluteValueDecompositionGroupRestrictionHom
-      (K := L) (L := C) (Ω := SeparableClosure ℚ) wΩL.1
+      (K := L) (L := C) (Ω := SeparableClosure ℚ) wΩL.val
   have hraw : Function.Surjective raw :=
     absoluteValueDecompositionGroupRestrictionHom_surjective
       (K := L) (L := C) (Ω := SeparableClosure ℚ)
-      wL.1
+      wL.val
       (wL.isNontrivial
         (RayClass.adicAbv_isNontrivial v))
       wΩL
   have hwC :
-      wΩL.1.comp
+      wΩL.val.comp
           (f := algebraMap C (SeparableClosure ℚ))
           (algebraMap C (SeparableClosure ℚ)).injective =
-        wC.1 := by
+        wC.val := by
     rfl
   intro σ
   let σRaw :
       absoluteValueDecompositionGroup L
-        (wΩL.1.comp
+        (wΩL.val.comp
           (f := algebraMap C (SeparableClosure ℚ))
           (algebraMap C (SeparableClosure ℚ)).injective) :=
-    ⟨σ.1, by
+    ⟨σ.val, by
       rw [hwC]
-      exact σ.2⟩
+      exact σ.property⟩
   obtain ⟨τ, hτ⟩ := hraw σRaw
   refine ⟨τ, ?_⟩
   apply Subtype.ext
-  change (raw τ).1 = σRaw.1
+  change (raw τ).val = σRaw.val
   exact congrArg
     (fun ρ :
       absoluteValueDecompositionGroup L
-        (wΩL.1.comp
+        (wΩL.val.comp
           (f := algebraMap C (SeparableClosure ℚ))
-          (algebraMap C (SeparableClosure ℚ)).injective) => ρ.1)
+          (algebraMap C (SeparableClosure ℚ)).injective) => ρ.val)
     hτ
 
 /-- Restriction of the compatible separable-closure decomposition
@@ -938,7 +926,7 @@ noncomputable def finitePlaceSeparableClosureCyclotomicRestriction
     let wΩ :=
       numberFieldTowerFinitePlaceExtensionToSeparableClosure
         K L v (chosenFinitePlaceExtension (L := L) v)
-    absoluteValueDecompositionGroup K wΩ.1 →*
+    absoluteValueDecompositionGroup K wΩ.val →*
       Gal(rationalCyclotomicZHatField / ℚ) :=
   by
     intro reusedStructure1 reusedStructure2 reusedStructure3 reusedStructure4
@@ -951,7 +939,7 @@ noncomputable def finitePlaceSeparableClosureCyclotomicRestriction
           (absoluteValueDecompositionGroup K
             (numberFieldTowerFinitePlaceExtensionToSeparableClosure
               K L v
-                (chosenFinitePlaceExtension (L := L) v)).1).subtype)
+                (chosenFinitePlaceExtension (L := L) v)).val).subtype)
 
 /-- The genuine `p`-adic cyclotomic degree on the compatible
 separable-closure decomposition group. -/
@@ -969,8 +957,8 @@ noncomputable def finitePlaceSeparableClosurePadicCyclotomicDegree
     let wΩ :=
       numberFieldTowerFinitePlaceExtensionToSeparableClosure
         K L v (chosenFinitePlaceExtension (L := L) v)
-    absoluteValueDecompositionGroup K wΩ.1 →*
-      Multiplicative ℤ_[p.1] :=
+    absoluteValueDecompositionGroup K wΩ.val →*
+      Multiplicative ℤ_[p.val] :=
   by
     intro reusedStructure1 reusedStructure2 reusedStructure3 reusedStructure4
     exact
@@ -1004,7 +992,7 @@ theorem
           (K := K) (L := L) v) =
       (numberFieldCyclotomicPadicDecompositionCoordinate L
         (finitePlaceCyclotomicCompositumExtension
-          (K := K) (L := L) v).1 p).toMonoidHom.comp
+          (K := K) (L := L) v).val p).toMonoidHom.comp
         (finitePlaceSeparableClosureTopCyclotomicRestriction
           (K := K) (L := L) v) := by
   intro sharedOwner1 sharedOwner2 sharedOwner3 sharedOwner4 sharedOwner5
@@ -1027,11 +1015,11 @@ theorem
   intro x
   let τK : SeparableClosure ℚ ≃ₐ[K] SeparableClosure ℚ :=
     RamificationTheory.HilbertRamification.ValuationSubring.restrictAutomorphismScalars
-      (K := K) (M := L) τ.1
+      (K := K) (M := L) τ.val
   let τQ : SeparableClosure ℚ ≃ₐ[ℚ] SeparableClosure ℚ :=
     τK.restrictScalars ℚ
   let τC : C ≃ₐ[L] C :=
-    AlgEquiv.restrictNormalHom C τ.1
+    AlgEquiv.restrictNormalHom C τ.val
   change
     AlgEquiv.restrictNormalHom T τQ x =
       numberFieldCyclotomicZHatCompositumRestriction L τC x
@@ -1054,11 +1042,11 @@ theorem
         (MulSemiringAction.toAlgEquiv ℚ C τC) T x
   have hΩC :
       algebraMap C (SeparableClosure ℚ) (τC (algebraMap T C x)) =
-        τ.1
+        τ.val
           (algebraMap C (SeparableClosure ℚ)
             (algebraMap T C x)) := by
     exact
-      AlgEquiv.restrictNormal_commutes τ.1 C
+      AlgEquiv.restrictNormal_commutes τ.val C
         (algebraMap T C x)
   apply (algebraMap T (SeparableClosure ℚ)).injective
   calc
@@ -1066,11 +1054,11 @@ theorem
           (AlgEquiv.restrictNormalHom T τQ x) =
         τQ (algebraMap T (SeparableClosure ℚ) x) :=
       AlgEquiv.restrictNormal_commutes τQ T x
-    _ = τ.1 (algebraMap T (SeparableClosure ℚ) x) := rfl
-    _ = τ.1
+    _ = τ.val (algebraMap T (SeparableClosure ℚ) x) := rfl
+    _ = τ.val
           (algebraMap C (SeparableClosure ℚ)
             (algebraMap T C x)) :=
-      congrArg τ.1 (hTC x).symm
+      congrArg τ.val (hTC x).symm
     _ = algebraMap C (SeparableClosure ℚ)
           (τC (algebraMap T C x)) := hΩC.symm
     _ = algebraMap C (SeparableClosure ℚ)
@@ -1107,7 +1095,7 @@ theorem
           (K := K) (L := L) v)).range =
       (numberFieldCyclotomicPadicDecompositionCoordinate L
         (finitePlaceCyclotomicCompositumExtension
-          (K := K) (L := L) v).1 p).toMonoidHom.range := by
+          (K := K) (L := L) v).val p).toMonoidHom.range := by
   intro sharedOwner1 sharedOwner2 sharedOwner3 sharedOwner4 sharedOwner5
   rw [
     finitePlaceSeparableClosureTopCyclotomicRestriction_padicDegree
@@ -1126,7 +1114,7 @@ theorem
     exact congrArg
       (numberFieldCyclotomicPadicDecompositionCoordinate L
         (finitePlaceCyclotomicCompositumExtension
-          (K := K) (L := L) v).1 p)
+          (K := K) (L := L) v).val p)
       hτ
 
 omit [FiniteDimensional K L] in
@@ -1196,8 +1184,8 @@ theorem
         (K := K) (L := L) v p
     IsClosed
       ((((restriction.ker.map degree).toAddSubgroup' :
-          AddSubgroup ℤ_[p.1]) :
-        Set ℤ_[p.1])) := by
+          AddSubgroup ℤ_[p.val]) :
+        Set ℤ_[p.val])) := by
   intro sharedOwner1 sharedOwner2 sharedOwner3 sharedOwner4 sharedOwner5 restriction degree
   rw [
     finitePlaceSeparableClosureRestrictionKernel_padicDegree_range
@@ -1206,16 +1194,16 @@ theorem
       (K := K) (L := L) v p]
   change
     IsClosed
-      ((fun z : ℤ_[p.1] => Multiplicative.ofAdd z) ⁻¹'
+      ((fun z : ℤ_[p.val] => Multiplicative.ofAdd z) ⁻¹'
         ((numberFieldCyclotomicPadicDecompositionCoordinate L
           (finitePlaceCyclotomicCompositumExtension
-            (K := K) (L := L) v).1 p).range :
-          Set (Multiplicative ℤ_[p.1])))
+            (K := K) (L := L) v).val p).range :
+          Set (Multiplicative ℤ_[p.val])))
   exact
     (numberFieldCyclotomicPadicDecompositionCoordinate_range_isClosed
       L
       (finitePlaceCyclotomicCompositumExtension
-        (K := K) (L := L) v).1 p).preimage
+        (K := K) (L := L) v).val p).preimage
       continuous_ofAdd
 
 omit [FiniteDimensional K L] in
@@ -1250,14 +1238,14 @@ theorem
         (K := K) (L := L) v p
     IsOpen
       ((((restriction.ker.map degree).toAddSubgroup' :
-          AddSubgroup ℤ_[p.1]) :
-        Set ℤ_[p.1])) := by
+          AddSubgroup ℤ_[p.val]) :
+        Set ℤ_[p.val])) := by
   intro sharedOwner1 sharedOwner2 sharedOwner3 sharedOwner4 sharedOwner5 restriction degree
   have hclosed :
       IsClosed
         ((((restriction.ker.map degree).toAddSubgroup' :
-            AddSubgroup ℤ_[p.1]) :
-          Set ℤ_[p.1])) :=
+            AddSubgroup ℤ_[p.val]) :
+          Set ℤ_[p.val])) :=
     finitePlaceSeparableClosureRestrictionKernel_padicDegree_isClosed
       (K := K) (L := L) v p
   rw [
@@ -1265,11 +1253,11 @@ theorem
       (K := K) (L := L) v p,
     finitePlaceSeparableClosureTop_padicDegree_range
       (K := K) (L := L) v p] at hclosed ⊢
-  let H : AddSubgroup ℤ_[p.1] :=
+  let H : AddSubgroup ℤ_[p.val] :=
     (numberFieldCyclotomicPadicDecompositionCoordinate L
       (finitePlaceCyclotomicCompositumExtension
-        (K := K) (L := L) v).1 p).range.toAddSubgroup'
-  change IsClosed (H : Set ℤ_[p.1]) at hclosed
+        (K := K) (L := L) v).val p).range.toAddSubgroup'
+  change IsClosed (H : Set ℤ_[p.val]) at hclosed
   have hindex : H.index ≠ 0 := by
     exact
       numberFieldCyclotomicPadicDecompositionCoordinate_range_index_ne_zero_of_base_isEquiv
@@ -1278,7 +1266,7 @@ theorem
           (K := K) (L := L) v
           (chosenFinitePlaceExtension (L := L) v))
         (finitePlaceCyclotomicCompositumExtension
-          (K := K) (L := L) v).1
+          (K := K) (L := L) v).val
         (finitePlaceCyclotomicCompositumExtension_base_isEquiv
           (K := K) (L := L) v)
         p
@@ -1359,7 +1347,7 @@ theorem
     (p : Nat.Primes)
     (σ :
       absoluteValueDecompositionGroup K
-        (chosenFinitePlaceExtension (L := L) v).1) :
+        (chosenFinitePlaceExtension (L := L) v).val) :
     let : Algebra K (SeparableClosure ℚ) :=
       numberFieldTowerSeparableClosureBaseAlgebra K L
     let : Algebra L (SeparableClosure ℚ) :=
@@ -1375,14 +1363,14 @@ theorem
     let wΩ :=
       numberFieldTowerFinitePlaceExtensionToSeparableClosure
         K L v (chosenFinitePlaceExtension (L := L) v)
-    ∃ τ : absoluteValueDecompositionGroup K wΩ.1,
+    ∃ τ : absoluteValueDecompositionGroup K wΩ.val,
       finitePlaceSeparableClosureDecompositionRestriction
           (K := K) (L := L) v τ =
         σ ∧
       ∃ n : ℕ, 0 < n ∧
         finitePlaceSeparableClosurePadicCyclotomicDegree
             (K := K) (L := L) v p τ =
-          (Multiplicative.ofAdd (1 : ℤ_[p.1])) ^ n := by
+          (Multiplicative.ofAdd (1 : ℤ_[p.val])) ^ n := by
   intro sharedOwner1 sharedOwner2 sharedOwner3 sharedOwner4 sharedOwner5 wΩ
   let i := separableEmbeddingIntoSeparableClosure K L
   let : Algebra L (SeparableClosure K) := i.toRingHom.toAlgebra
@@ -1392,30 +1380,30 @@ theorem
   let wL := chosenFinitePlaceExtension (L := L) v
   let a := NumberField.HeightOneSpectrum.adicAbv K v
   let w₀ : AbsoluteValueExtension a (SeparableClosure K) :=
-    ⟨wΩ.1.comp (f := e.toRingEquiv.toRingHom) e.injective, fun x => by
-      change wΩ.1 (e (algebraMap K (SeparableClosure K) x)) = a x
+    ⟨wΩ.val.comp (f := e.toRingEquiv.toRingHom) e.injective, fun x => by
+      change wΩ.val (e (algebraMap K (SeparableClosure K) x)) = a x
       rw [e.commutes]
-      exact wΩ.2 x⟩
+      exact wΩ.property x⟩
   have he (x : L) : e (algebraMap L (SeparableClosure K) x) =
       algebraMap L (SeparableClosure ℚ) x :=
     numberFieldTowerCompatibleClosureEquiv_apply_top K L x
   have hw := numberFieldTowerFinitePlaceExtensionToSeparableClosure_restrict K L v wL
-  have hw₀ : w₀.1.comp (f := algebraMap L (SeparableClosure K))
-      (algebraMap L (SeparableClosure K)).injective = wL.1 := by
+  have hw₀ : w₀.val.comp (f := algebraMap L (SeparableClosure K))
+      (algebraMap L (SeparableClosure K)).injective = wL.val := by
     ext x
-    change wΩ.1 (e (algebraMap L (SeparableClosure K) x)) = wL.1 x
+    change wΩ.val (e (algebraMap L (SeparableClosure K) x)) = wL.val x
     rw [he x]
     exact numberFieldTowerFinitePlaceExtensionToSeparableClosure_algebraMap K L v wL x
-  let j := absoluteValueDecompositionGroupEquivPullback e wΩ.1
+  let j := absoluteValueDecompositionGroupEquivPullback e wΩ.val
   let r := finitePlaceSeparableClosureDecompositionRestriction (K := K) (L := L) v
   let d := finitePlaceSeparableClosurePadicCyclotomicDegree (K := K) (L := L) v p
-  let r₀ := absoluteValueDecompositionGroupRestrictionTo (F := K) w₀.1 wL.1 hw₀
+  let r₀ := absoluteValueDecompositionGroupRestrictionTo (F := K) w₀.val wL.val hw₀
   let d₀ := d.comp j.toMonoidHom
   have hr₀ : Function.Surjective r₀ :=
     absoluteValueDecompositionGroupRestrictionTo_surjective a
-      (RayClass.adicAbv_isNontrivial v) w₀ wL.1 hw₀
-  have hcomp (s : absoluteValueDecompositionGroup K w₀.1) : r (j s) = r₀ s :=
-    absoluteValueDecompositionGroupRestrictionTo_pullback e wΩ.1 wL.1 he hw hw₀ s
+      (RayClass.adicAbv_isNontrivial v) w₀ wL.val hw₀
+  have hcomp (s : absoluteValueDecompositionGroup K w₀.val) : r (j s) = r₀ s :=
+    absoluteValueDecompositionGroupRestrictionTo_pullback e wΩ.val wL.val he hw hw₀ s
   have himage : r₀.ker.map d₀ = r.ker.map d := by
     ext z
     constructor
@@ -1425,10 +1413,10 @@ theorem
       obtain ⟨s₀, rfl⟩ := j.surjective s
       exact ⟨s₀, MonoidHom.mem_ker.mpr ((hcomp s₀).symm.trans (MonoidHom.mem_ker.mp hs)), rfl⟩
   have hopen : IsOpen
-      (((r₀.ker.map d₀).toAddSubgroup' : AddSubgroup ℤ_[p.1]) : Set ℤ_[p.1]) := by
+      (((r₀.ker.map d₀).toAddSubgroup' : AddSubgroup ℤ_[p.val]) : Set ℤ_[p.val]) := by
     rw [himage]
     exact finitePlaceSeparableClosureRestrictionKernel_padicDegree_isOpen (K := K) (L := L) v p
-  obtain ⟨s, hs, n, hn, hd⟩ := exists_positivePadicDegree_lift_of_surjective p.1 r₀ hr₀ d₀ hopen σ
+  obtain ⟨s, hs, n, hn, hd⟩ := exists_positivePadicDegree_lift_of_surjective p.val r₀ hr₀ d₀ hopen σ
   exact ⟨j s, (hcomp s).trans hs, n, hn, hd⟩
 
 end Reciprocity

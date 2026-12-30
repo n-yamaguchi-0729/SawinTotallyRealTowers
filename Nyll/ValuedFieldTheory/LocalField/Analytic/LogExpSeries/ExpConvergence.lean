@@ -125,9 +125,9 @@ theorem tendsto_zero_exp_term_ofWithZeroValuation_of_one_lt
     simpa only [neg_neg] using neg_le_neg hn
   have hvle : v (y : K) ≤ WithZero.exp (-(N : ℤ)) :=
     WithZero.le_exp_of_log_le hlog
-  change v.restrict (y : K) < γ.1
+  change v.restrict (y : K) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding]
-  exact lt_of_le_of_lt hvle (by simpa [γ'] using hNγ)
+  exact lt_of_le_of_lt hvle hNγ
 
 /-- In a complete nonarchimedean valuation topology, the exponential-series
 terms are summable on the radius supplied by the preceding valuation estimate. -/
@@ -164,7 +164,7 @@ theorem summable_exp_term_ofWithZeroValuation_of_one_lt
           ((x ^ n /
             Units.mk0 (((n.factorial : ℕ) : K)) (hnK n) : Kˣ) : K))
         cofinite (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -192,7 +192,7 @@ theorem hasSum_expSeriesTerm_expSeries_ofWithZeroValuation_of_one_lt
             Units.mk0 (((n.factorial : ℕ) : K)) (hnK n) : Kˣ) : K)) :=
     summable_exp_term_ofWithZeroValuation_of_one_lt
       (v := v) (p := p) x hnK hnval hxone hcomplete
-  simpa [expSeriesOfWithZeroValuation, expSeriesTerm] using hs.hasSum
+  exact hs.hasSum
 
 /-- The finite exponential polynomials converge to the exponential-series
 value on the same radius. -/
@@ -214,7 +214,7 @@ theorem tendsto_expSeriesPartialSum_ofWithZeroValuation_of_one_lt
   have hsum :=
     hasSum_expSeriesTerm_expSeries_ofWithZeroValuation_of_one_lt
       (v := v) (p := p) x hnK hnval hxone hcomplete
-  simpa [expSeriesPartialSum] using hsum.tendsto_sum_nat
+  exact hsum.tendsto_sum_nat
 
 /-- Sharp ramified version of the exponential-series valuation estimate:
 if `x` has integer valuation strictly bigger than `e/(p-1)`, then the
@@ -312,9 +312,9 @@ theorem tendsto_zero_exp_term_ofWithZeroValuation_scaled_of_threshold
     simpa only [neg_neg] using neg_le_neg hn
   have hvle : v (y : K) ≤ WithZero.exp (-(N : ℤ)) :=
     WithZero.le_exp_of_log_le hlog
-  change v.restrict (y : K) < γ.1
+  change v.restrict (y : K) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding]
-  exact lt_of_le_of_lt hvle (by simpa [γ'] using hNγ)
+  exact lt_of_le_of_lt hvle hNγ
 
 /-- Summability of the exponential series under the sharp ramified threshold. -/
 theorem summable_exp_term_ofWithZeroValuation_scaled_of_threshold
@@ -352,7 +352,7 @@ theorem summable_exp_term_ofWithZeroValuation_scaled_of_threshold
           ((x ^ n /
             Units.mk0 (((n.factorial : ℕ) : K)) (hnK n) : Kˣ) : K))
         cofinite (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -382,7 +382,7 @@ theorem hasSum_expSeriesTerm_expSeries_ofWithZeroValuation_scaled_of_threshold
             Units.mk0 (((n.factorial : ℕ) : K)) (hnK n) : Kˣ) : K)) :=
     summable_exp_term_ofWithZeroValuation_scaled_of_threshold
       (v := v) (p := p) e x hnK hnval hxthreshold hcomplete
-  simpa [expSeriesOfWithZeroValuation, expSeriesTerm] using hs.hasSum
+  exact hs.hasSum
 
 /-- Finite exponential polynomials converge under the sharp ramified
 threshold. -/
@@ -406,7 +406,7 @@ theorem tendsto_expSeriesPartialSum_ofWithZeroValuation_scaled_of_threshold
   have hsum :=
     hasSum_expSeriesTerm_expSeries_ofWithZeroValuation_scaled_of_threshold
       (v := v) (p := p) e x hnK hnval hxthreshold hcomplete
-  simpa [expSeriesPartialSum] using hsum.tendsto_sum_nat
+  exact hsum.tendsto_sum_nat
 
 /-- Establishes the identity `expSeriesTermField x hnK n = 0`. -/
 theorem expSeriesTermField_eq_zero_of_eq_zero_of_ne_zero
@@ -414,9 +414,7 @@ theorem expSeriesTermField_eq_zero_of_eq_zero_of_ne_zero
     (hnK : ∀ n : ℕ, (((n.factorial : ℕ) : K) ≠ 0))
     {n : ℕ} (hn : n ≠ 0) :
     expSeriesTermField x hnK n = 0 := by
-  cases n with
-  | zero => exact False.elim (hn rfl)
-  | succ n => simp [expSeriesTermField, hx]
+  rw [expSeriesTermField, hx, zero_pow hn, zero_div]
 
 /-- The field-element exponential series at zero has value one. -/
 @[simp] theorem expSeriesField_zero_ofWithZeroValuation
@@ -462,7 +460,8 @@ theorem tendsto_zero_expSeriesTermField_ofWithZeroValuation_of_lt_exp_neg_one
     have hunit :=
       tendsto_zero_exp_term_ofWithZeroValuation_of_one_lt
         (v := v) (p := p) (Units.mk0 x hx) hnK hnval hxone
-    simpa [expSeriesTermField, expSeriesTerm] using hunit
+    simpa only [expSeriesTermField, Units.val_mk0, Units.val_div_eq_div_val,
+      Units.val_pow_eq_pow_val] using hunit
 
 /-- In a complete nonarchimedean valuation topology, the field-element
 exponential-series terms are summable under `v x < exp (-1)`. -/
@@ -490,7 +489,7 @@ theorem summable_expSeriesTermField_ofWithZeroValuation_of_lt_exp_neg_one
   have hcofinite :
       Tendsto (fun n : ℕ => expSeriesTermField x hnK n) cofinite
         (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -515,7 +514,7 @@ theorem hasSum_expSeriesTermField_expSeriesField_ofWithZeroValuation_of_lt_exp_n
       Summable (fun n : ℕ => expSeriesTermField x hnK n) :=
     summable_expSeriesTermField_ofWithZeroValuation_of_lt_exp_neg_one
       (v := v) (p := p) x hnK hnval hvx hcomplete
-  simpa [expSeriesFieldOfWithZeroValuation] using hs.hasSum
+  exact hs.hasSum
 
 /-- Field-element exponential-series terms tend to zero under the sharp
 ramified threshold.  This version also covers `x = 0`. -/
@@ -544,7 +543,8 @@ theorem tendsto_zero_expSeriesTermField_ofWithZeroValuation_scaled_of_threshold
   · have hunit :=
       tendsto_zero_exp_term_ofWithZeroValuation_scaled_of_threshold
         (v := v) (p := p) e (Units.mk0 x hx) hnK hnval (hxthreshold hx)
-    simpa [expSeriesTermField, expSeriesTerm] using hunit
+    simpa only [expSeriesTermField, Units.val_mk0, Units.val_div_eq_div_val,
+      Units.val_pow_eq_pow_val] using hunit
 
 /-- Summability of the field-element exponential series under the sharp
 ramified threshold. -/
@@ -574,7 +574,7 @@ theorem summable_expSeriesTermField_ofWithZeroValuation_scaled_of_threshold
   have hcofinite :
       Tendsto (fun n : ℕ => expSeriesTermField x hnK n) cofinite
         (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -601,7 +601,7 @@ theorem hasSum_expSeriesTermField_expSeriesField_ofWithZeroValuation_scaled_of_t
       Summable (fun n : ℕ => expSeriesTermField x hnK n) :=
     summable_expSeriesTermField_ofWithZeroValuation_scaled_of_threshold
       (v := v) (p := p) e x hnK hnval hxthreshold hcomplete
-  simpa [expSeriesFieldOfWithZeroValuation] using hs.hasSum
+  exact hs.hasSum
 
 /-- Field-element exponential partial sums converge under the sharp ramified
 threshold. -/
@@ -625,7 +625,7 @@ theorem tendsto_expSeriesPartialSumField_ofWithZeroValuation_scaled_of_threshold
   have hsum :=
     hasSum_expSeriesTermField_expSeriesField_ofWithZeroValuation_scaled_of_threshold
       (v := v) (p := p) e x hnK hnval hxthreshold hcomplete
-  simpa [expSeriesPartialSumField] using hsum.tendsto_sum_nat
+  exact hsum.tendsto_sum_nat
 
 /-- The local-field exponential series is the convergent evaluation of
 mathlib's formal exponential power series on its normalized radius. -/
@@ -740,7 +740,7 @@ theorem
           ∑ ij ∈ Finset.antidiagonal n,
             expSeriesTermField x hnK ij.1 *
               expSeriesTermField y hnK ij.2 := by
-    simpa [expSeriesFieldOfWithZeroValuation] using
+    exact
       hxsum.tsum_mul_tsum_eq_tsum_sum_antidiagonal hysum hprod
   exact htsum.symm ▸ hcauchy.hasSum
 
@@ -875,7 +875,7 @@ theorem
           ∑ ij ∈ Finset.antidiagonal n,
             expSeriesTermField x hnK ij.1 *
               expSeriesTermField y hnK ij.2 := by
-    simpa [expSeriesFieldOfWithZeroValuation] using
+    exact
       hxsum.tsum_mul_tsum_eq_tsum_sum_antidiagonal hysum hprod
   exact htsum.symm ▸ hcauchy.hasSum
 
@@ -908,10 +908,12 @@ theorem expSeriesField_add_eq_mul_ofWithZeroValuation_scaled_of_threshold
     by_cases hx : x = 0
     · have hy : y ≠ 0 := by
         intro hy
-        exact hxy (by simp [hx, hy])
-      simpa [hx] using hythreshold hy
+        exact hxy (by simp only [hx, hy, add_zero])
+      simpa only [hx, zero_add, ofWithZeroValuation_val, Units.val_mk0, Int.cast_neg,
+        gt_iff_lt] using hythreshold hy
     · by_cases hy : y = 0
-      · simpa [hy] using hxthreshold hx
+      · simpa only [hy, add_zero, ofWithZeroValuation_val, Units.val_mk0, Int.cast_neg] using
+        hxthreshold hx
       · have hmin :
             min ((ofWithZeroValuation v).val (Units.mk0 x hx))
                 ((ofWithZeroValuation v).val (Units.mk0 y hy)) ≤
@@ -968,11 +970,11 @@ theorem expSeriesField_neg_mul_self_eq_one_ofWithZeroValuation_of_lt_exp_neg_one
   let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
   have hneg :
       v (-x) < WithZero.exp (-1 : ℤ) := by
-    simpa using hvx
+    simpa only [Valuation.map_neg, Int.reduceNeg] using hvx
   have hmul :=
     expSeriesField_add_eq_mul_ofWithZeroValuation_of_lt_exp_neg_one
       (v := v) (p := p) (-x) x hnK hnval hneg hvx hcomplete
-  simpa [neg_add_cancel] using hmul.symm
+  simpa only [neg_add_cancel, expSeriesField_zero_ofWithZeroValuation] using hmul.symm
 
 /-- The negative additive parameter gives a right inverse for the local
 exponential series. -/
@@ -993,11 +995,11 @@ theorem expSeriesField_mul_neg_self_eq_one_ofWithZeroValuation_of_lt_exp_neg_one
   let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
   have hneg :
       v (-x) < WithZero.exp (-1 : ℤ) := by
-    simpa using hvx
+    simpa only [Valuation.map_neg, Int.reduceNeg] using hvx
   have hmul :=
     expSeriesField_add_eq_mul_ofWithZeroValuation_of_lt_exp_neg_one
       (v := v) (p := p) x (-x) hnK hnval hvx hneg hcomplete
-  simpa [add_neg_cancel] using hmul.symm
+  simpa only [add_neg_cancel, expSeriesField_zero_ofWithZeroValuation] using hmul.symm
 
 /-- Field-side inverse form of the local exponential identity:
 `exp(-x) = exp(x)⁻¹`. -/
@@ -1061,7 +1063,7 @@ theorem tendsto_expSeriesPartialSumField_ofWithZeroValuation_of_lt_exp_neg_one
   have hsum :=
     hasSum_expSeriesTermField_expSeriesField_ofWithZeroValuation_of_lt_exp_neg_one
       (v := v) (p := p) x hnK hnval hvx hcomplete
-  simpa [expSeriesPartialSumField] using hsum.tendsto_sum_nat
+  exact hsum.tendsto_sum_nat
 
 /-- Zero lies in the normalized exponential convergence ball. -/
 theorem valuation_zero_lt_exp_neg_one
@@ -1081,7 +1083,7 @@ def expConvergenceAddSubgroupOfWithZeroValuation
     exact valuation_add_lt_exp_neg_one_of_lt_exp_neg_one v hx hy
   neg_mem' := by
     intro x hx
-    simpa using hx
+    simpa only [Int.reduceNeg, Set.mem_ofPred_eq, Valuation.map_neg] using hx
 
 /--
 Characterizes `x ∈ expConvergenceAddSubgroupOfWithZeroValuation v` by the equivalent condition `v
@@ -1110,7 +1112,7 @@ theorem valuation_expSeriesTermField_lt_one_of_lt_exp_neg_one
   · have hterm :
         expSeriesTermField x hnK n = 0 :=
       expSeriesTermField_eq_zero_of_eq_zero_of_ne_zero hx hnK hn
-    simp [hterm]
+    simp only [hterm, map_zero, zero_lt_one]
   · let y : Kˣ :=
       (Units.mk0 x hx) ^ n /
         Units.mk0 (((n.factorial : ℕ) : K)) (hnK n)
@@ -1128,7 +1130,8 @@ theorem valuation_expSeriesTermField_lt_one_of_lt_exp_neg_one
     have hlt :
         v (y : K) < (1 : WithZero (Multiplicative ℤ)) :=
       valuation_lt_one_of_ofWithZeroValuation_val_pos v y hpos
-    simpa [y, expSeriesTermField, expSeriesTerm] using hlt
+    simpa only [y, expSeriesTermField, expSeriesTerm, Units.val_mk0, map_div₀, map_pow,
+      Units.val_div_eq_div_val, Units.val_pow_eq_pow_val] using hlt
 
 /-- Exponential partial sums split into the constant term and the positive
 degree tail. -/
@@ -1143,7 +1146,7 @@ theorem expSeriesPartialSumField_succ_eq_one_add_tail
           expSeriesTermField x hnK 0 := by
       rw [expSeriesPartialSumField, Finset.sum_range_succ']
     _ = 1 + ∑ n ∈ Finset.range N, expSeriesTermField x hnK (n + 1) := by
-      simp [add_comm]
+      simp only [expSeriesTermField_zero, add_comm]
 
 /-- Every finite positive-degree tail of the exponential series lies in the
 open unit ball on the normalized exponential convergence radius. -/

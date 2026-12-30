@@ -492,8 +492,7 @@ private theorem exists_valueGroup_generators_scaled_by_ramificationIdx
     let W := LubinTate.Valuations.exponentialValuationSubring w
     let i := exponentialValuationRingMap v w hExt
     letI : Algebra V W := i.toAlgebra
-    let e := Ideal.ramificationIdx'
-      (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W)
+    let e := (IsLocalRing.maximalIdeal W).ramificationIdx V
     ∃ s t : ℝ, t ≠ 0 ∧
       exponentialValueSubgroup v = AddSubgroup.zmultiples s ∧
       exponentialValueSubgroup w = AddSubgroup.zmultiples t ∧
@@ -502,8 +501,7 @@ private theorem exists_valueGroup_generators_scaled_by_ramificationIdx
   let : IsLocalHom i :=
     exponentialValuationRingMap_isLocalHom v w hExt
   let : Algebra V W := i.toAlgebra
-  let e := Ideal.ramificationIdx'
-    (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W)
+  let e := (IsLocalRing.maximalIdeal W).ramificationIdx V
   rcases hv with ⟨s, hs, hvalues, pi, hpival⟩
   rcases hw with ⟨t, ht, hwvalues, Pi, hPival⟩
   let piV := LubinTate.Valuations.discretePrimeElementInValuationSubring v hs.le hpival
@@ -663,14 +661,12 @@ theorem exponentialRamificationIndex_eq_ideal_ramificationIdx
     let i := exponentialValuationRingMap v w hExt
     letI : Algebra V W := i.toAlgebra
     exponentialRamificationIndex v w =
-      Ideal.ramificationIdx'
-        (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W) := by
+      (IsLocalRing.maximalIdeal W).ramificationIdx V := by
   intro V W i
   let : IsLocalHom i :=
     exponentialValuationRingMap_isLocalHom v w hExt
   let : Algebra V W := i.toAlgebra
-  let e := Ideal.ramificationIdx'
-    (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W)
+  let e := (IsLocalRing.maximalIdeal W).ramificationIdx V
   have hw : LubinTate.Valuations.DiscreteExponentialValuation w :=
     discreteExponentialValuation_of_isDiscreteValuationRing w
   obtain ⟨s, t, ht, hvgroup, hwgroup, hscale⟩ :=
@@ -1234,7 +1230,7 @@ theorem ramificationInvariants_valueCosets_mul_residueLifts_linearIndependent_ar
     LinearIndependent K
       (fun p : I × J ↦ (omega p.2 : L) * pi p.1) := by
   classical
-  rw [linearIndependent_iff_finset_linearIndependent]
+  rw [linearIndependent_iff_linearIndepOn_finset]
   intro s
   let sI : Finset I := s.image Prod.fst
   let sJ : Finset J := s.image Prod.snd
@@ -1264,8 +1260,8 @@ theorem ramificationInvariants_valueCosets_mul_residueLifts_linearIndependent_ar
     ramificationInvariants_valueCosets_mul_residueLifts_linearIndependent
       v w hExt piI hpiI omegaJ homegaJ
   let emb : s → sI × sJ := fun p ↦
-    (⟨p.1.1, Finset.mem_image.mpr ⟨p, p.2, rfl⟩⟩,
-      ⟨p.1.2, Finset.mem_image.mpr ⟨p, p.2, rfl⟩⟩)
+    (⟨p.val.1, Finset.mem_image.mpr ⟨p, p.property, rfl⟩⟩,
+      ⟨p.val.2, Finset.mem_image.mpr ⟨p, p.property, rfl⟩⟩)
   have hemb : Function.Injective emb := by
     intro p q hpq
     apply Subtype.ext
@@ -1587,8 +1583,7 @@ theorem ramificationInvariants_fundamental_identity_of_discrete_of_separable
     ((IsDiscreteValuationRing.TFAE W hWnotField).out 3 1).mp
       (show IsDedekindDomain W from inferInstance)
   have hideal :
-      Ideal.ramificationIdx'
-          (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W) *
+      (IsLocalRing.maximalIdeal W).ramificationIdx V *
         (IsLocalRing.maximalIdeal W).inertiaDeg V = Module.finrank K L := by
     classical
     have := FaithfulSMul.of_field_isFractionRing V W K L
@@ -1602,8 +1597,7 @@ theorem ramificationInvariants_fundamental_identity_of_discrete_of_separable
           ⟨IsLocalRing.maximalIdeal W, hprimes ▸ Set.mem_singleton _⟩
         uniq := fun q =>
           Subtype.ext (Set.mem_singleton_iff.mp (hprimes ▸ q.property)) }
-    rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ hp,
-      IsFractionRing.finrank_eq V K W L]
+    rw [IsFractionRing.finrank_eq V K W L]
     simpa only [show algebraMap V W = i from rfl, Fintype.sum_unique, hq] using
       (Ideal.sum_ramification_inertia_eq_finrank
         (IsLocalRing.maximalIdeal V) W)

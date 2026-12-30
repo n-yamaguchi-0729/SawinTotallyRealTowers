@@ -73,11 +73,11 @@ theorem presentation_relationCard_succ_le_finrank_h2
     change P.quotient.toMonoidHom.ker.Normal
     infer_instance
   let chi : Fin (n + 1) → R →ₜ* Multiplicative (ZMod p) := fun i ↦
-    characterOfH1 (eta i).1
+    characterOfH1 (eta i).val
   have hchiInv : ∀ (i : Fin (n + 1)) (f : sourceData.carrier) (r : R),
       chi i (MulAut.conjNormal f r) = chi i r := by
     intro i f r
-    exact congrArg Multiplicative.ofAdd ((eta i).2 f r)
+    exact congrArg Multiplicative.ofAdd ((eta i).property f r)
   have hsource : HasOpenNormalBasisInClass (FiniteGroupClass.pGroup p)
       sourceData.carrier :=
     sourceData.isEpimorphicallyFree.hasOpenNormalBasisInClass
@@ -97,7 +97,7 @@ theorem presentation_relationCard_succ_le_finrank_h2
     intro a ha j
     let etaSum : InvariantKernelH1 P := ∑ i, a i • eta i
     let chiSum : R →ₜ* Multiplicative (ZMod p) :=
-      characterOfH1 etaSum.1
+      characterOfH1 etaSum.val
     let vSum : InvariantFiniteCharacter (p := p) (finiteStageImage R U) :=
       ∑ i, a i • v i
     have hzero : inflatedFiniteTransgressionClass R U
@@ -117,7 +117,7 @@ theorem presentation_relationCard_succ_le_finrank_h2
           map_zero' := rfl
           map_add' := fun _ _ ↦ rfl }
       let evKernel : InvariantKernelH1 P →+ ZMod p :=
-        { toFun := fun theta ↦ theta.1 (Additive.ofMul r)
+        { toFun := fun theta ↦ theta.val (Additive.ofMul r)
           map_zero' := rfl
           map_add' := fun _ _ ↦ rfl }
       let evStageLinear :
@@ -139,7 +139,7 @@ theorem presentation_relationCard_succ_le_finrank_h2
     have hchiSumInv : ∀ (f : sourceData.carrier) (r : R),
         chiSum (MulAut.conjNormal f r) = chiSum r := by
       intro f r
-      exact congrArg Multiplicative.ofAdd (etaSum.2 f r)
+      exact congrArg Multiplicative.ofAdd (etaSum.property f r)
     obtain ⟨psi, hpsi⟩ :=
       exists_continuous_extension_of_inflatedFiniteTransgressionClass_eq_zero
         R U
@@ -154,7 +154,7 @@ theorem presentation_relationCard_succ_le_finrank_h2
       have hres := DFunLike.congr_fun hpsi (Additive.toMul r)
       change psi ((Additive.toMul r : P.quotient.toMonoidHom.ker) :
         sourceData.carrier) = chiSum (Additive.toMul r) at hres
-      change etaSum.1 r = 0
+      change etaSum.val r = 0
       change (psi ((Additive.toMul r : P.quotient.toMonoidHom.ker) :
         sourceData.carrier)).toAdd = 0 at hmin
       rw [hres] at hmin

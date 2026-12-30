@@ -67,11 +67,11 @@ noncomputable def fixedSubgroupCompMulEquiv (e : H ≃* G) :
     fixedSubgroup H A ≃* fixedSubgroup G A := by
   intro hAction
   exact
-    { toFun := fun x ↦ ⟨x.1, fun g ↦ by
-          have hx := x.2 (e.symm g)
-          change e (e.symm g) • x.1 = x.1 at hx
+    { toFun := fun x ↦ ⟨x.val, fun g ↦ by
+          have hx := x.property (e.symm g)
+          change e (e.symm g) • x.val = x.val at hx
           simpa only [e.apply_symm_apply] using hx⟩
-      invFun := fun x ↦ ⟨x.1, fun h ↦ x.2 (e h)⟩
+      invFun := fun x ↦ ⟨x.val, fun h ↦ x.property (e h)⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_mul' := fun _ _ ↦ rfl }
@@ -82,14 +82,14 @@ noncomputable def normKernelCompMulEquiv (e : H ≃* G) :
     normKernelSubgroup H A ≃* normKernelSubgroup G A := by
   intro hAction
   exact
-    { toFun := fun x ↦ ⟨x.1, by
-          change tateNorm G A x.1 = 1
+    { toFun := fun x ↦ ⟨x.val, by
+          change tateNorm G A x.val = 1
           rw [← tateNorm_compMulEquiv e]
-          exact x.2⟩
-      invFun := fun x ↦ ⟨x.1, by
-          change tateNorm H A x.1 = 1
+          exact x.property⟩
+      invFun := fun x ↦ ⟨x.val, by
+          change tateNorm H A x.val = 1
           rw [tateNorm_compMulEquiv e]
-          exact x.2⟩
+          exact x.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_mul' := fun _ _ ↦ rfl }
@@ -112,20 +112,19 @@ noncomputable def herbrandH0CompMulEquiv (e : H ≃* G) :
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       rcases hx with ⟨a, ha⟩
       refine ⟨a, ?_⟩
-      change tateNorm G A a = x.1
+      change tateNorm G A a = x.val
       rw [← tateNorm_compMulEquiv e]
       exact ha)
     (fun y hy ↦ by
       rw [Subgroup.mem_subgroupOf] at hy ⊢
       rcases hy with ⟨a, ha⟩
       refine ⟨a, ?_⟩
-      change tateNorm H A a = y.1
+      change tateNorm H A a = y.val
       rw [tateNorm_compMulEquiv e]
       exact ha)
     (fun x hx ↦ by
       have hx1 : x = 1 := by
-        apply f.injective
-        exact hx.trans (map_one f).symm
+        exact (_root_.map_eq_one_iff f f.injective).mp hx
       rw [hx1]
       exact N.one_mem)
 
@@ -159,8 +158,7 @@ noncomputable def herbrandHMinusOneCompMulEquiv
       exact ha)
     (fun x hx ↦ by
       have hx1 : x = 1 := by
-        apply f.injective
-        exact hx.trans (map_one f).symm
+        exact (_root_.map_eq_one_iff f f.injective).mp hx
       rw [hx1]
       exact N.one_mem)
 

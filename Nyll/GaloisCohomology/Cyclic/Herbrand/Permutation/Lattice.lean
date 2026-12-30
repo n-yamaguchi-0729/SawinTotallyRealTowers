@@ -101,7 +101,7 @@ def latticeApproximation
   let b : Basis ι ℤ L := IsZLattice.basis L
   let bℝ : Basis ι ℝ (ι → ℝ) := b.ofZLatticeBasis ℝ L
   refine ⟨ZSpan.floor bℝ x, ?_⟩
-  let z : ι → ℝ := (ZSpan.floor bℝ x).1
+  let z : ι → ℝ := (ZSpan.floor bℝ x).val
   change z ∈ L
   rw [← b.ofZLatticeBasis_span ℝ]
   exact (ZSpan.floor bℝ x).property
@@ -185,24 +185,24 @@ def permutationLatticeEquiv
       permutationRepresentation ρ g x ∈ L)
     (g : G) : L ≃ₗ[ℤ] L where
   toFun x :=
-    ⟨permutationRepresentation ρ g x.1, hL g x.1 x.2⟩
+    ⟨permutationRepresentation ρ g x.val, hL g x.val x.property⟩
   invFun x :=
-    ⟨permutationRepresentation ρ g⁻¹ x.1,
-      hL g⁻¹ x.1 x.2⟩
+    ⟨permutationRepresentation ρ g⁻¹ x.val,
+      hL g⁻¹ x.val x.property⟩
   left_inv x := by
     apply Subtype.ext
     change LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g⁻¹)
-      (LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g) x.1) = x.1
+      (LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g) x.val) = x.val
     rw [map_inv,
       coordinatePermutation_inv]
-    exact (LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g)).symm_apply_apply x.1
+    exact (LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g)).symm_apply_apply x.val
   right_inv x := by
     apply Subtype.ext
     change LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g)
-      (LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g⁻¹) x.1) = x.1
+      (LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g⁻¹) x.val) = x.val
     rw [map_inv,
       coordinatePermutation_inv]
-    exact (LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g)).apply_symm_apply x.1
+    exact (LinearEquiv.piCongrLeft' ℝ (fun _ : ι => ℝ) (ρ g)).apply_symm_apply x.val
   map_add' x y := by
     apply Subtype.ext
     exact map_add _ _ _
@@ -267,7 +267,8 @@ theorem averagedLatticeVector_apply
         (latticeApproximation L
           (t • Pi.single ((ρ g).symm i) (1 : ℝ)) :
             ι → ℝ) ((ρ g).symm j) := by
-  simp [averagedLatticeVector, permutationRepresentation]
+  simp only [averagedLatticeVector, AddSubmonoidClass.coe_finsetSum, coe_permutationLatticeEquiv,
+    permutationRepresentation, Finset.sum_apply, LinearEquiv.piCongrLeft'_apply]
 
 omit [Fintype G] in
 theorem averagingSummand_diagonal_bound
@@ -434,7 +435,7 @@ theorem averagedLatticeMatrix_sum_col_lt_diag
         Finset.sum_le_sum_of_subset_of_nonneg
           (Finset.erase_subset k Finset.univ)
           (fun _ _ _ ↦ hE)
-      _ = s * E := by simp [s]
+      _ = s * E := by simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, s]
   have hdiag :
       |(averagedLatticeMatrix ρ L hL t k k) -
           n * t| ≤ E := by
@@ -576,10 +577,10 @@ instance permutationSublattice_discreteTopology
       permutationRepresentation ρ g x ∈ L) :
     DiscreteTopology (permutationSublattice ρ L hL) := by
   let f : permutationSublattice ρ L hL → L :=
-    fun x ↦ ⟨x.1, permutationSublattice_le ρ L hL x.2⟩
+    fun x ↦ ⟨x.val, permutationSublattice_le ρ L hL x.property⟩
   refine DiscreteTopology.of_continuous_injective
     (f := f) ?_ ?_
-  · exact Continuous.subtype_mk continuous_subtype_val _
+  · exact Continuous.subtype_mk continuous_subtypeVal _
   · intro x y hxy
     apply Subtype.ext
     exact congrArg (fun z : L ↦ (z : ι → ℝ)) hxy

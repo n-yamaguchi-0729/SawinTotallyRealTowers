@@ -339,7 +339,7 @@ private theorem rationalFiniteTowerCoset_comp_normalInclusion
 
 private theorem rationalFiniteTower_restrictedEmbedding
     (sigma : K.toSubgroup) :
-    (AlgEquiv.restrictNormalHom U₀ sigma.1).toAlgHom.comp
+    (AlgEquiv.restrictNormalHom U₀ sigma.val).toAlgHom.comp
         (rationalFiniteTowerUpperInclusion K L hLK) =
       ((rationalFiniteTowerNormalInclusion K L hLK).comp
         (rationalFiniteTowerCosetEquiv K L hLK
@@ -350,7 +350,7 @@ private theorem rationalFiniteTower_restrictedEmbedding
     (SeparableClosure ℚ)).injective
   change
     algebraMap U₀ (SeparableClosure ℚ)
-        ((AlgEquiv.restrictNormalHom U₀ sigma.1)
+        ((AlgEquiv.restrictNormalHom U₀ sigma.val)
           (rationalFiniteTowerUpperInclusion K L hLK x)) =
       algebraMap U₀ (SeparableClosure ℚ)
         ((rationalFiniteTowerNormalInclusion K L hLK)
@@ -358,14 +358,14 @@ private theorem rationalFiniteTower_restrictedEmbedding
             (QuotientGroup.mk sigma) x))
   calc
     algebraMap U₀ (SeparableClosure ℚ)
-        ((AlgEquiv.restrictNormalHom U₀ sigma.1)
+        ((AlgEquiv.restrictNormalHom U₀ sigma.val)
           (rationalFiniteTowerUpperInclusion K L hLK x)) =
-      sigma.1
+      sigma.val
         (algebraMap U₀ (SeparableClosure ℚ)
           (rationalFiniteTowerUpperInclusion K L hLK x)) :=
-      AlgEquiv.restrictNormal_commutes sigma.1 U₀
+      AlgEquiv.restrictNormal_commutes sigma.val U₀
         (rationalFiniteTowerUpperInclusion K L hLK x)
-    _ = sigma.1 (x : SeparableClosure ℚ) := by rfl
+    _ = sigma.val (x : SeparableClosure ℚ) := by rfl
     _ = (abstractFixedFieldCosetToAlgHom
         ℚ (SeparableClosure ℚ) K L hLK
           (QuotientGroup.mk sigma)) x := by rfl
@@ -381,17 +381,17 @@ private theorem rationalFiniteTower_representativeAction
     (c : IdeleClassGroup E₀) (sigma : K.toSubgroup) :
     Additive.toMul
         (Additive.ofMul
-          (sigma.1 •
+          (sigma.val •
             rationalIntermediateIdeleClassToDirectLimit EQ₀ c)) =
       rationalIntermediateIdeleClassToDirectLimit U₀
         (_root_.relativeIdeleClassBaseChangeMulEquiv
           (K := ℚ) (L := U₀)
           (RelativeIdeleGroup.classEmbedding
-            ((AlgEquiv.restrictNormalHom U₀ sigma.1).toAlgHom.comp
+            ((AlgEquiv.restrictNormalHom U₀ sigma.val).toAlgHom.comp
               (rationalFiniteTowerUpperInclusion K L hLK))
             (rationalFiniteTowerRationalRelativeClass K L hLK c))) := by
   exact rationalClassEmbedding_directLimit_smul EQ₀ U₀
-    (rationalFiniteTower_upper_le_rationalNormalClosure K L hLK) c sigma.1
+    (rationalFiniteTower_upper_le_rationalNormalClosure K L hLK) c sigma.val
 
 private theorem rationalRelativeFixedFieldCosetActionPointwise
     (c : IdeleClassGroup E₀) (q : Q₀) :
@@ -414,7 +414,7 @@ private theorem rationalRelativeFixedFieldCosetActionPointwise
   have hp (σ : K.toSubgroup) : P (QuotientGroup.mk σ) := by
     let f := (rationalFiniteTowerNormalInclusion K L hLK).comp
       (rationalFiniteTowerCosetEquiv K L hLK (QuotientGroup.mk σ))
-    let τ := AlgEquiv.restrictNormalHom U₀ σ.1
+    let τ := AlgEquiv.restrictNormalHom U₀ σ.val
     let embed (j : EQ₀ →ₐ[ℚ] U₀) := g
       (relativeIdeleClassBaseChangeMulEquiv (K := ℚ) (L := U₀)
         (RelativeIdeleGroup.classEmbedding j dℚ))
@@ -424,7 +424,7 @@ private theorem rationalRelativeFixedFieldCosetActionPointwise
       (k := ℚ) (F := F₀) (E := E₀) (U := U₀) f c)
     change (term (QuotientGroup.mk σ)).toMul = _
     have hact : (term (QuotientGroup.mk σ)).toMul =
-        σ.1 • rationalIntermediateIdeleClassToDirectLimit EQ₀ c := by
+        σ.val • rationalIntermediateIdeleClassToDirectLimit EQ₀ c := by
       exact congrArg Additive.toMul
         (relativeCosetAction_mk (ideleClassRepresentation ℚ) K L hLK a σ)
     exact hact.trans (h₀.trans (h₁.trans h₂))
@@ -634,7 +634,7 @@ private theorem rationalAbstractRelativeFixedFieldNorm_val
     (c : IdeleClassGroup E₀) :
     (relativeNorm (ideleClassRepresentation ℚ) K L hLK
         (rationalAbstractRelativeFixedFieldIdeleClassEquivFixedOfFiniteDimensional
-          K L hLK (Additive.ofMul c))).1 =
+          K L hLK (Additive.ofMul c))).val =
       Additive.ofMul (rationalIntermediateIdeleClassToDirectLimit F₀
         (_root_.ideleClassNorm F₀ E₀ c)) := by
   let a := rationalAbstractRelativeFixedFieldIdeleClassEquivFixedOfFiniteDimensional
@@ -659,7 +659,7 @@ private theorem rationalAbstractRelativeFixedFieldNormCore
         (Additive.ofMul (_root_.ideleClassNorm F₀ E₀ c)) := by
   apply Subtype.ext
   let b := Additive.ofMul (_root_.ideleClassNorm F₀ E₀ c)
-  have hb : (rationalAbstractFixedFieldIdeleClassEquivFixed K b).1 =
+  have hb : (rationalAbstractFixedFieldIdeleClassEquivFixed K b).val =
       Additive.ofMul (rationalIntermediateIdeleClassToDirectLimit F₀ b.toMul) := by
     exact rationalAbstractFixedFieldIdeleClassEquivFixed_coe K b
   exact (rationalAbstractRelativeFixedFieldNorm_val K L hLK c).trans hb.symm

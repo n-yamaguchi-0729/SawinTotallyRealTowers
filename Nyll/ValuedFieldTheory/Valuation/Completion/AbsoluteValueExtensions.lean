@@ -68,12 +68,12 @@ theorem AbsoluteValueExtension.isNontrivial
     {vK : AbsoluteValue K ℝ}
     (u : AbsoluteValueExtension vK L)
     (hvK : vK.IsNontrivial) :
-    u.1.IsNontrivial := by
+    u.val.IsNontrivial := by
   rcases hvK with ⟨a, ha, hva⟩
   refine
     ⟨algebraMap K L a,
       (map_ne_zero (algebraMap K L)).2 ha, ?_⟩
-  simpa only [u.2 a] using hva
+  simpa only [u.property a] using hva
 
 /-- The concrete algebraic closure `\bar K_v` used in the valuation-extension theorem. -/
 abbrev absoluteValueExtension_algebraicCompletionClosure
@@ -111,20 +111,20 @@ noncomputable def absoluteValueExtension_localizationEmbedding
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     [Algebra.IsAlgebraic K L]
     (vK : AbsoluteValue K ℝ) (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    AbsoluteValue.algebraicLocalization vK w.1 w.2 →ₐ[vK.Completion]
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    AbsoluteValue.algebraicLocalization vK w.val w.property →ₐ[vK.Completion]
       absoluteValueExtension_algebraicCompletionClosure vK := by
   intro hK sharedOwner1 sharedOwner4
   letI : Algebra.IsAlgebraic vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) :=
-    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) :=
+    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property
   letI : Module.IsTorsionFree vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) :=
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) :=
     Module.isTorsionFree_iff_algebraMap_injective.mpr
       (algebraMap vK.Completion
-        (AbsoluteValue.algebraicLocalization vK w.1 w.2)).injective
+        (AbsoluteValue.algebraicLocalization vK w.val w.property)).injective
   letI : Module.IsTorsionFree vK.Completion
       (absoluteValueExtension_algebraicCompletionClosure vK) :=
     Module.isTorsionFree_iff_algebraMap_injective.mpr
@@ -139,23 +139,23 @@ theorem absoluteValueExtension_localizationAbsoluteValue_eq_pullback
     [Algebra.IsAlgebraic K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2 =
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property =
       (absoluteValueExtension_algebraicClosureAbsoluteValue vK hvK).comp
         (absoluteValueExtension_localizationEmbedding vK w).injective := by
   intro hK sharedOwner2 sharedOwner3
   let : Algebra.IsAlgebraic vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) :=
-    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) :=
+    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property
   let R := AbsoluteValue.uniqueAlgebraicExtension
-    (K := vK.Completion) (L := AbsoluteValue.algebraicLocalization vK w.1 w.2)
+    (K := vK.Completion) (L := AbsoluteValue.algebraicLocalization vK w.val w.property)
     (AbsoluteValue.completionAbsoluteValue vK)
     (AbsoluteValue.completionAbsoluteValue_complete vK)
     (AbsoluteValue.completionAbsoluteValue_isNontrivial vK hvK)
-  have hleft : AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2 = R.extension :=
-    R.unique _ (AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.1 w.2)
+  have hleft : AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property = R.extension :=
+    R.unique _ (AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.val w.property)
   have hright :
       (absoluteValueExtension_algebraicClosureAbsoluteValue vK hvK).comp
           (absoluteValueExtension_localizationEmbedding vK w).injective = R.extension := by
@@ -163,7 +163,7 @@ theorem absoluteValueExtension_localizationAbsoluteValue_eq_pullback
     intro x
     change absoluteValueExtension_algebraicClosureAbsoluteValue vK hvK
       (absoluteValueExtension_localizationEmbedding vK w
-        (algebraMap vK.Completion (AbsoluteValue.algebraicLocalization vK w.1 w.2) x)) = _
+        (algebraMap vK.Completion (AbsoluteValue.algebraicLocalization vK w.val w.property) x)) = _
     rw [(absoluteValueExtension_localizationEmbedding vK w).commutes]
     exact absoluteValueExtension_algebraicClosureAbsoluteValue_algebraMap vK hvK x
   exact hleft.trans hright.symm
@@ -210,21 +210,21 @@ noncomputable def AbsoluteValueExtension.extendToAlgebraicallyClosed
     AbsoluteValueExtension vK Ω := by
   let τ :
       Ω →ₐ[L]
-        absoluteValueExtension_algebraicCompletionClosure u.1 :=
+        absoluteValueExtension_algebraicCompletionClosure u.val :=
     IsAlgClosed.lift
   let wΩ : AbsoluteValue Ω ℝ :=
     absoluteValueExtension_pullback
-      u.1 (u.isNontrivial hvK) τ
+      u.val (u.isNontrivial hvK) τ
   have hwΩ :
-      AbsoluteValue.Extends u.1 wΩ :=
+      AbsoluteValue.Extends u.val wΩ :=
     absoluteValueExtension_pullback_extends
-      u.1 (u.isNontrivial hvK) τ
+      u.val (u.isNontrivial hvK) τ
   exact
     { val := wΩ
       property := by
         intro x
         rw [IsScalarTower.algebraMap_apply K L Ω,
-          hwΩ, u.2] }
+          hwΩ, u.property] }
 
 /-- The extension to an algebraically closed overfield restricts to
 the original exact absolute value on the intermediate field. -/
@@ -240,17 +240,17 @@ theorem AbsoluteValueExtension.extendToAlgebraicallyClosed_algebraMap
     (u : AbsoluteValueExtension vK L)
     (x : L) :
     (u.extendToAlgebraicallyClosed vK hvK :
-        AbsoluteValueExtension vK Ω).1
+        AbsoluteValueExtension vK Ω).val
         (algebraMap L Ω x) =
-      u.1 x := by
+      u.val x := by
   change
     absoluteValueExtension_pullback
-        u.1 (u.isNontrivial hvK) IsAlgClosed.lift
+        u.val (u.isNontrivial hvK) IsAlgClosed.lift
         (algebraMap L Ω x) =
-      u.1 x
+      u.val x
   exact
     absoluteValueExtension_pullback_extends
-      u.1 (u.isNontrivial hvK) IsAlgClosed.lift x
+      u.val (u.isNontrivial hvK) IsAlgClosed.lift x
 
 /-- The `K`-embedding attached to an exact extension `w | v`. -/
 noncomputable def absoluteValueExtension_embeddingOfExtension
@@ -258,15 +258,15 @@ noncomputable def absoluteValueExtension_embeddingOfExtension
     [Algebra.IsAlgebraic K L]
     (vK : AbsoluteValue K ℝ) (w : AbsoluteValueExtension vK L) :
     L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK := by
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  letI : SMul K w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  letI : SMul K w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
   let phi := absoluteValueExtension_localizationEmbedding vK w
   refine
-    { __ := phi.toRingHom.comp (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2)
+    { __ := phi.toRingHom.comp (AbsoluteValue.toAlgebraicLocalization vK w.val w.property)
       commutes' := ?_ }
   intro x
-  change phi (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+  change phi (AbsoluteValue.toAlgebraicLocalization vK w.val w.property
     (algebraMap K L x)) = algebraMap K
       (absoluteValueExtension_algebraicCompletionClosure vK) x
   rw [AbsoluteValue.toAlgebraicLocalization_algebraMap,
@@ -281,7 +281,7 @@ theorem absoluteValueExtension_embeddingOfExtension_apply
     (x : L) :
     absoluteValueExtension_embeddingOfExtension vK w x =
       absoluteValueExtension_localizationEmbedding vK w
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) :=
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) :=
   rfl
 
 /-- The canonical embedding attached to `w` pulls `\bar v` back to `w`.
@@ -291,27 +291,28 @@ theorem absoluteValueExtension_extension_eq_pullback_embeddingOfExtension
     [Algebra.IsAlgebraic K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    w.1 = absoluteValueExtension_pullback vK hvK
+    w.val = absoluteValueExtension_pullback vK hvK
       (absoluteValueExtension_embeddingOfExtension vK w) := by
   ext x
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
   have h := congrArg
-    (fun a : AbsoluteValue (AbsoluteValue.algebraicLocalization vK w.1 w.2) ℝ =>
-      a (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x))
+    (fun a : AbsoluteValue (AbsoluteValue.algebraicLocalization vK w.val w.property) ℝ =>
+      a (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x))
     (absoluteValueExtension_localizationAbsoluteValue_eq_pullback vK hvK w)
   calc
-    w.1 x = AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) :=
-      (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 x).symm
+    w.val x = AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) :=
+      (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization
+        vK w.val w.property x).symm
     _ = absoluteValueExtension_pullback vK hvK
         (absoluteValueExtension_embeddingOfExtension vK w) x := by
-      change AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
-          (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) =
+      change AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
+          (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) =
         (absoluteValueExtension_algebraicClosureAbsoluteValue vK hvK).comp
           (absoluteValueExtension_localizationEmbedding vK w).injective
-          (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x)
+          (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x)
       exact h
 
 /-- Clause (i) of the valuation-extension theorem: every exact extension of `v` to an algebraic
@@ -323,7 +324,7 @@ theorem absoluteValueExtension_extension_exists_embedding
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
     ∃ tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK,
-      w.1 = absoluteValueExtension_pullback vK hvK tau := by
+      w.val = absoluteValueExtension_pullback vK hvK tau := by
   exact ⟨absoluteValueExtension_embeddingOfExtension vK w,
     absoluteValueExtension_extension_eq_pullback_embeddingOfExtension vK hvK w⟩
 
@@ -432,26 +433,26 @@ noncomputable def absoluteValueExtension_embeddingToAlgebraicClosureCompletionRi
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK) :
-    WithAbs w.1 →+*
+    WithAbs w.val →+*
       (absoluteValueExtension_algebraicClosureAbsoluteValue vK hvK).Completion :=
   (absoluteValueExtension_algebraicClosureToCompletionRingHom vK hvK).comp
-    (tau.toRingHom.comp (WithAbs.equiv w.1).toRingHom)
+    (tau.toRingHom.comp (WithAbs.equiv w.val).toRingHom)
 
 theorem absoluteValueExtension_embeddingToAlgebraicClosureCompletion_norm
     {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau)
-    (x : WithAbs w.1) :
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau)
+    (x : WithAbs w.val) :
     ‖absoluteValueExtension_embeddingToAlgebraicClosureCompletionRingHom
         vK hvK w tau x‖ = ‖x‖ := by
   change ‖absoluteValueExtension_algebraicClosureToCompletionRingHom vK hvK
-    (tau (WithAbs.equiv w.1 x))‖ = ‖x‖
+    (tau (WithAbs.equiv w.val x))‖ = ‖x‖
   rw [absoluteValueExtension_algebraicClosureToCompletionRingHom_apply,
     AbsoluteValue.Completion.norm_coe, WithAbs.norm_eq_apply_ofAbs]
   have h := congrArg (fun a : AbsoluteValue L ℝ =>
-    a (WithAbs.equiv w.1 x)) htau
+    a (WithAbs.equiv w.val x)) htau
   exact h.symm
 
 /-- The isometry on the dense field underlying the preceding completion
@@ -461,7 +462,7 @@ theorem absoluteValueExtension_embeddingToAlgebraicClosureCompletion_isometry
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau) :
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau) :
     Isometry (absoluteValueExtension_embeddingToAlgebraicClosureCompletionRingHom
       vK hvK w tau) :=
   AddMonoidHomClass.isometry_of_norm _
@@ -474,8 +475,8 @@ noncomputable def absoluteValueExtension_embeddingCompletionMap
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau) :
-    w.1.Completion →+*
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau) :
+    w.val.Completion →+*
       (absoluteValueExtension_algebraicClosureAbsoluteValue vK hvK).Completion :=
   (UniformSpace.Completion.extensionHom
     (absoluteValueExtension_embeddingToAlgebraicClosureCompletionRingHom
@@ -489,10 +490,10 @@ theorem absoluteValueExtension_embeddingCompletionMap_coe
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau)
-    (x : WithAbs w.1) :
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau)
+    (x : WithAbs w.val) :
     absoluteValueExtension_embeddingCompletionMap vK hvK w tau htau
-        (x : w.1.Completion) =
+        (x : w.val.Completion) =
       absoluteValueExtension_embeddingToAlgebraicClosureCompletionRingHom
         vK hvK w tau x := by
   rw [absoluteValueExtension_embeddingCompletionMap, RingHom.comp_apply,
@@ -509,11 +510,11 @@ theorem absoluteValueExtension_embeddingCompletionMap_isometry
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau) :
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau) :
     Isometry (absoluteValueExtension_embeddingCompletionMap vK hvK w tau htau) :=
   (absoluteValueExtension_embeddingToAlgebraicClosureCompletion_isometry
     vK hvK w tau htau).completion_extension.comp
-    (AbsoluteValue.Completion.isometry_toCompletion w.1)
+    (AbsoluteValue.Completion.isometry_toCompletion w.val)
 
 /-- The map `K_v → \widehat{\bar K_v}` through the dense algebraic closure
 is an isometry. -/
@@ -544,15 +545,15 @@ theorem absoluteValueExtension_embeddingCompletionMap_completionMap
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau)
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau)
     (x : vK.Completion) :
     absoluteValueExtension_embeddingCompletionMap vK hvK w tau htau
-        (AbsoluteValue.completionMap vK w.1 w.2 x) =
+        (AbsoluteValue.completionMap vK w.val w.property x) =
       absoluteValueExtension_algebraicClosureToCompletionRingHom vK hvK
         (algebraMap vK.Completion
           (absoluteValueExtension_algebraicCompletionClosure vK) x) := by
   let f := (absoluteValueExtension_embeddingCompletionMap vK hvK w tau htau).comp
-    (AbsoluteValue.completionMap vK w.1 w.2)
+    (AbsoluteValue.completionMap vK w.val w.property)
   let g := (absoluteValueExtension_algebraicClosureToCompletionRingHom vK hvK).comp
     (algebraMap vK.Completion
       (absoluteValueExtension_algebraicCompletionClosure vK))
@@ -561,7 +562,7 @@ theorem absoluteValueExtension_embeddingCompletionMap_completionMap
   · exact isClosed_eq
       ((absoluteValueExtension_embeddingCompletionMap_isometry
           vK hvK w tau htau).continuous.comp
-        (AbsoluteValue.completionMap_isometry vK w.1 w.2).continuous)
+        (AbsoluteValue.completionMap_isometry vK w.val w.property).continuous)
       (absoluteValueExtension_completionToAlgebraicClosureCompletion_isometry
         vK hvK).continuous
   · intro a
@@ -570,7 +571,7 @@ theorem absoluteValueExtension_embeddingCompletionMap_completionMap
         RingEquiv.symm_apply_apply]
     rw [ha]
     change absoluteValueExtension_embeddingCompletionMap vK hvK w tau htau
-        (AbsoluteValue.completionMap vK w.1 w.2
+        (AbsoluteValue.completionMap vK w.val w.property
           (algebraMap K vK.Completion (WithAbs.equiv vK a))) =
       absoluteValueExtension_algebraicClosureToCompletionRingHom vK hvK
         (algebraMap vK.Completion
@@ -595,12 +596,12 @@ noncomputable def absoluteValueExtension_embeddingCompletionAlgHom
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau) :
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau) :
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     letI := absoluteValueExtension_algebraicClosureCompletionAlgebra vK hvK
-    w.1.Completion →ₐ[vK.Completion]
+    w.val.Completion →ₐ[vK.Completion]
       (absoluteValueExtension_algebraicClosureAbsoluteValue vK hvK).Completion := by
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
   letI := absoluteValueExtension_algebraicClosureCompletionAlgebra vK hvK
   exact
     { __ := absoluteValueExtension_embeddingCompletionMap vK hvK w tau htau
@@ -615,30 +616,30 @@ theorem absoluteValueExtension_embeddingCompletionAlgHom_mem_range
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau)
-    (z : AbsoluteValue.algebraicLocalization vK w.1 w.2) :
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau)
+    (z : AbsoluteValue.algebraicLocalization vK w.val w.property) :
     letI := absoluteValueExtension_algebraicClosureCompletionAlgebra vK hvK
-    absoluteValueExtension_embeddingCompletionAlgHom vK hvK w tau htau (z : w.1.Completion)
+    absoluteValueExtension_embeddingCompletionAlgHom vK hvK w tau htau (z : w.val.Completion)
       ∈ (absoluteValueExtension_algebraicClosureToCompletionAlgHom vK hvK).range := by
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
   let := absoluteValueExtension_algebraicClosureCompletionAlgebra vK hvK
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let F := absoluteValueExtension_embeddingCompletionAlgHom vK hvK w tau htau
   let j := absoluteValueExtension_algebraicClosureToCompletionAlgHom vK hvK
-  change F (z : w.1.Completion) ∈ j.range
+  change F (z : w.val.Completion) ∈ j.range
   refine IntermediateField.adjoin_induction
       (F := vK.Completion)
-      (s := Set.range (AbsoluteValue.toCompletion w.1))
+      (s := Set.range (AbsoluteValue.toCompletion w.val))
       (motive := fun x _ => F x ∈ j.range)
-      (x := (z : w.1.Completion)) ?_ ?_ ?_ ?_ ?_ z.property
+      (x := (z : w.val.Completion)) ?_ ?_ ?_ ?_ ?_ z.property
   · intro x hx
     rcases hx with ⟨y, rfl⟩
     refine ⟨tau y, ?_⟩
     symm
     change absoluteValueExtension_embeddingCompletionMap vK hvK w tau htau
-      (AbsoluteValue.toCompletion w.1 y) =
+      (AbsoluteValue.toCompletion w.val y) =
         absoluteValueExtension_algebraicClosureToCompletionRingHom vK hvK (tau y)
     rw [AbsoluteValue.toCompletion_apply, absoluteValueExtension_embeddingCompletionMap_coe]
     rfl
@@ -665,15 +666,15 @@ noncomputable def absoluteValueExtension_localizationEmbeddingOfPullback
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    AbsoluteValue.algebraicLocalization vK w.1 w.2 →ₐ[vK.Completion]
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau) :
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    AbsoluteValue.algebraicLocalization vK w.val w.property →ₐ[vK.Completion]
       absoluteValueExtension_algebraicCompletionClosure vK := by
   intro hK sharedOwner1 sharedOwner4
   letI := absoluteValueExtension_algebraicClosureCompletionAlgebra vK hvK
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let F := absoluteValueExtension_embeddingCompletionAlgHom vK hvK w tau htau
   let j := absoluteValueExtension_algebraicClosureToCompletionAlgHom vK hvK
   let f : E →ₐ[vK.Completion] j.range :=
@@ -689,32 +690,32 @@ theorem absoluteValueExtension_localizationEmbeddingOfPullback_toLocalization
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK)
-    (htau : w.1 = absoluteValueExtension_pullback vK hvK tau)
+    (htau : w.val = absoluteValueExtension_pullback vK hvK tau)
     (x : L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     absoluteValueExtension_localizationEmbeddingOfPullback vK hvK w tau htau
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) = tau x := by
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) = tau x := by
   intro hK sharedOwner2 sharedOwner3
   let := absoluteValueExtension_algebraicClosureCompletionAlgebra vK hvK
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let F := absoluteValueExtension_embeddingCompletionAlgHom vK hvK w tau htau
   let j := absoluteValueExtension_algebraicClosureToCompletionAlgHom vK hvK
   apply j.injective
   change j ((AlgEquiv.ofInjectiveField j).symm
-      ⟨F (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x),
+      ⟨F (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x),
         absoluteValueExtension_embeddingCompletionAlgHom_mem_range
           vK hvK w tau htau _⟩) = j (tau x)
   rw [show j ((AlgEquiv.ofInjectiveField j).symm
-      ⟨F (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x),
+      ⟨F (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x),
         absoluteValueExtension_embeddingCompletionAlgHom_mem_range
           vK hvK w tau htau _⟩) =
-      F (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) by
+      F (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) by
         exact congrArg Subtype.val
           ((AlgEquiv.ofInjectiveField j).apply_symm_apply _)]
   change absoluteValueExtension_embeddingCompletionMap vK hvK w tau htau
-      (AbsoluteValue.toCompletion w.1 x) =
+      (AbsoluteValue.toCompletion w.val x) =
     absoluteValueExtension_algebraicClosureToCompletionRingHom vK hvK (tau x)
   rw [AbsoluteValue.toCompletion_apply, absoluteValueExtension_embeddingCompletionMap_coe]
   rfl
@@ -763,18 +764,18 @@ theorem absoluteValueExtension_conjugate_of_pullback_eq
   let w : AbsoluteValueExtension vK L :=
     ⟨absoluteValueExtension_pullback vK hvK tau,
       absoluteValueExtension_pullback_extends vK hvK tau⟩
-  have htau : w.1 = absoluteValueExtension_pullback vK hvK tau := rfl
-  have htau' : w.1 = absoluteValueExtension_pullback vK hvK tau' := h
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
+  have htau : w.val = absoluteValueExtension_pullback vK hvK tau := rfl
+  have htau' : w.val = absoluteValueExtension_pullback vK hvK tau' := h
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
   let phi := absoluteValueExtension_localizationEmbeddingOfPullback
     vK hvK w tau htau
   let phi' := absoluteValueExtension_localizationEmbeddingOfPullback
     vK hvK w tau' htau'
   let : Algebra.IsAlgebraic vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) :=
-    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) :=
+    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property
   obtain ⟨sigma, hsigma⟩ :=
     absoluteValueExtension_algHom_conjugate_in_algClosure phi phi'
   refine ⟨sigma, fun x => ?_⟩
@@ -782,7 +783,7 @@ theorem absoluteValueExtension_conjugate_of_pullback_eq
       vK hvK w tau htau x,
     ← absoluteValueExtension_localizationEmbeddingOfPullback_toLocalization
       vK hvK w tau' htau' x]
-  exact (hsigma (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x)).symm
+  exact (hsigma (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x)).symm
 
 /-- Clause (ii) of the valuation-extension theorem: two embeddings induce the same extension
 exactly when
@@ -808,7 +809,7 @@ theorem absoluteValueExtension_extension_theorem
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) :
     (∀ w : AbsoluteValueExtension vK L,
       ∃ tau : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK,
-        w.1 = absoluteValueExtension_pullback vK hvK tau) ∧
+        w.val = absoluteValueExtension_pullback vK hvK tau) ∧
     (∀ tau tau' : L →ₐ[K] absoluteValueExtension_algebraicCompletionClosure vK,
       absoluteValueExtension_pullback vK hvK tau =
           absoluteValueExtension_pullback vK hvK tau' ↔

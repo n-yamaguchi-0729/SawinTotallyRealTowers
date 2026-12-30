@@ -164,7 +164,7 @@ theorem localArtinKummerH1DualEmbedding_unramified_range
       LinearMap.range (localStandardH1ValuationDualEmbedding K n hmu) := by
   apply le_antisymm
   · rintro phi ⟨chi, rfl⟩
-    exact localArtinKummerH1DualEmbedding_mem_valuation_range K n hmu chi.1 chi.property
+    exact localArtinKummerH1DualEmbedding_mem_valuation_range K n hmu chi.val chi.property
   · obtain ⟨chi, hchi, hchi0⟩ := localStandardUnramifiedH1_exists_ne_zero K n
     obtain ⟨c, hc⟩ := localArtinKummerH1DualEmbedding_mem_valuation_range K n hmu chi hchi
     have hc0 : c ≠ 0 := by

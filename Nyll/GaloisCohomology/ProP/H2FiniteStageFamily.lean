@@ -92,9 +92,9 @@ omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 quotient. -/
 private theorem inflation_transition_eq
     {U V : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) G}
-    (hVU : (V.1 : Subgroup G) ≤ (U.1 : Subgroup G))
+    (hVU : (V.val : Subgroup G) ≤ (U.val : Subgroup G))
     (xU : continuousCohomologyZModPLifted p
-      (G ⧸ (U.1 : Subgroup G)) 2) :
+      (G ⧸ (U.val : Subgroup G)) 2) :
     continuousCohomologyZModPMapLifted p
         (OpenNormalSubgroupInClass.quotientProj V) 2
         (continuousCohomologyZModPMapLifted p
@@ -119,7 +119,7 @@ private theorem exists_common_inflation_finset
     ∃ U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) G,
       ∀ i, i ∈ s →
         ∃ xU : continuousCohomologyZModPLifted p
-            (G ⧸ (U.1 : Subgroup G)) 2,
+            (G ⧸ (U.val : Subgroup G)) 2,
           continuousCohomologyZModPMapLifted p
             (OpenNormalSubgroupInClass.quotientProj U) 2 xU = x i := by
   classical
@@ -132,9 +132,9 @@ private theorem exists_common_inflation_finset
         exists_openNormalSubgroupInClass_inflation_eq_degree_two hG (x a)
       let W := OpenNormalSubgroupInClass.inf
         (FiniteGroupClass.pGroup_formation p) U V
-      have hWU : (W.1 : Subgroup G) ≤ (U.1 : Subgroup G) := by
+      have hWU : (W.val : Subgroup G) ≤ (U.val : Subgroup G) := by
         exact inf_le_left
-      have hWV : (W.1 : Subgroup G) ≤ (V.1 : Subgroup G) := by
+      have hWV : (W.val : Subgroup G) ≤ (V.val : Subgroup G) := by
         exact inf_le_right
       refine ⟨W, ?_⟩
       intro i hi
@@ -156,7 +156,7 @@ theorem exists_openNormalSubgroupInClass_inflation_eq_degree_two_family
     (x : ι → continuousCohomologyZModPLifted p G 2) :
     ∃ U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) G,
       ∃ xU : ι → continuousCohomologyZModPLifted p
-          (G ⧸ (U.1 : Subgroup G)) 2,
+          (G ⧸ (U.val : Subgroup G)) 2,
         ∀ i,
           continuousCohomologyZModPMapLifted p
             (OpenNormalSubgroupInClass.quotientProj U) 2 (xU i) = x i := by

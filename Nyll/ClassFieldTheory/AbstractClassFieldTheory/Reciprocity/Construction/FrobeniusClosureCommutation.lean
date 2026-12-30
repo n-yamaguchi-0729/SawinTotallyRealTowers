@@ -48,9 +48,9 @@ theorem frobeniusClosure_commutes_of_commutes_generator (D : DegreeData G)
     [hLnormal : (extensionSubgroup K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK)
     (q : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hq : q * σ.1 = σ.1 * q)
+    (hq : q * σ.val = σ.val * q)
     (c : D.frobeniusClosure K L hLK σ) :
-    q * c.1 = c.1 * q := by
+    q * c.val = c.val * q := by
   let : IsClosed
       (D.extensionInertiaWithin K.field L hLK : Set K.field.toSubgroup) :=
     D.extensionInertiaWithin_isClosed K L hLK
@@ -58,7 +58,7 @@ theorem frobeniusClosure_commutes_of_commutes_generator (D : DegreeData G)
       (K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) := by
     infer_instance
   let Q := K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK
-  let X : Set Q := Set.range (fun _ : Unit => σ.1)
+  let X : Set Q := Set.range (fun _ : Unit => σ.val)
   have hclosure : Subgroup.closure X ≤
       Subgroup.centralizer ({q} : Set Q) := by
     rw [Subgroup.closure_le]
@@ -68,7 +68,7 @@ theorem frobeniusClosure_commutes_of_commutes_generator (D : DegreeData G)
       Subgroup.centralizer ({q} : Set Q) :=
     Subgroup.topologicalClosure_minimal _ hclosure
       (Set.isClosed_centralizer (M := Q) ({q} : Set Q))
-  have hc : c.1 ∈ (Subgroup.closure X).topologicalClosure := c.2
+  have hc : c.val ∈ (Subgroup.closure X).topologicalClosure := c.property
   exact (Subgroup.mem_centralizer_singleton_iff.mp (htop hc)).symm
 
 /-- If a quotient element commutes with the Frobenius lift, its chosen
@@ -81,9 +81,9 @@ theorem conjugate_frobeniusFixedField_eq_of_commutes (D : DegreeData G)
     [hLnormal : (extensionSubgroup K.field L hLK).Normal]
     (σ : D.FrobeniusElements K L hLK)
     (q : K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK)
-    (hq : q * σ.1 = σ.1 * q) :
+    (hq : q * σ.val = σ.val * q) :
     let k : K.field.toSubgroup := Quotient.out q
-    conjugateClosedSubgroup (D.frobeniusFixedField K L hLK σ) k.1⁻¹ =
+    conjugateClosedSubgroup (D.frobeniusFixedField K L hLK σ) k.val⁻¹ =
       D.frobeniusFixedField K L hLK σ := by
   dsimp only
   let T := D.frobeniusFixedField K L hLK σ
@@ -94,23 +94,23 @@ theorem conjugate_frobeniusFixedField_eq_of_commutes (D : DegreeData G)
     Quotient.out_eq' q
   ext x
   change x ∈ conjugateClosedSubgroup
-      (D.frobeniusFixedField K L hLK σ) k.1⁻¹ ↔
+      (D.frobeniusFixedField K L hLK σ) k.val⁻¹ ↔
     x ∈ D.frobeniusFixedField K L hLK σ
   rw [conjugateClosedSubgroup_mem]
   constructor
   · intro hx
     obtain ⟨t, htClosure, htx⟩ := hx
     let xK : K.field.toSubgroup := ⟨x, by
-      have htK : t.1 ∈ K.field.toSubgroup := t.2
-      have htxval : t.1 = k.1⁻¹ * x * k.1 := by simpa using htx
-      have : x = k.1 * t.1 * k.1⁻¹ := by
+      have htK : t.val ∈ K.field.toSubgroup := t.property
+      have htxval : t.val = k.val⁻¹ * x * k.val := by simpa using htx
+      have : x = k.val * t.val * k.val⁻¹ := by
         calc
-          x = k.1 * (k.1⁻¹ * x * k.1) * k.1⁻¹ := by
+          x = k.val * (k.val⁻¹ * x * k.val) * k.val⁻¹ := by
             simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one]
-          _ = k.1 * t.1 * k.1⁻¹ := by rw [htxval]
+          _ = k.val * t.val * k.val⁻¹ := by rw [htxval]
       rw [this]
       exact K.field.toSubgroup.mul_mem
-        (K.field.toSubgroup.mul_mem k.2 htK) (K.field.toSubgroup.inv_mem k.2)⟩
+        (K.field.toSubgroup.mul_mem k.property htK) (K.field.toSubgroup.inv_mem k.property)⟩
     have hcomm := D.frobeniusClosure_commutes_of_commutes_generator
       K L hLK σ q hq ⟨QuotientGroup.mk t, htClosure⟩
     have hcomm' : q * QuotientGroup.mk t = QuotientGroup.mk t * q := hcomm
@@ -126,11 +126,11 @@ theorem conjugate_frobeniusFixedField_eq_of_commutes (D : DegreeData G)
       have hxval : xK = k * t * k⁻¹ := by
         apply Subtype.ext
         dsimp [xK]
-        have htxval : t.1 = k.1⁻¹ * x * k.1 := by simpa using htx
+        have htxval : t.val = k.val⁻¹ * x * k.val := by simpa using htx
         calc
-          x = k.1 * (k.1⁻¹ * x * k.1) * k.1⁻¹ := by
+          x = k.val * (k.val⁻¹ * x * k.val) * k.val⁻¹ := by
             simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one]
-          _ = k.1 * t.1 * k.1⁻¹ := by rw [htxval]
+          _ = k.val * t.val * k.val⁻¹ := by rw [htxval]
       rw [hxval]
       change (QuotientGroup.mk k :
           K.field.toSubgroup ⧸ D.extensionInertiaWithin K.field L hLK) *
@@ -141,11 +141,11 @@ theorem conjugate_frobeniusFixedField_eq_of_commutes (D : DegreeData G)
     exact ⟨xK, hxClosure, rfl⟩
   · intro hx
     obtain ⟨t, htClosure, htx⟩ := hx
-    let yK : K.field.toSubgroup := ⟨k.1⁻¹ * x * k.1, by
-      have htK : t.1 ∈ K.field.toSubgroup := t.2
+    let yK : K.field.toSubgroup := ⟨k.val⁻¹ * x * k.val, by
+      have htK : t.val ∈ K.field.toSubgroup := t.property
       rw [← htx]
       exact K.field.toSubgroup.mul_mem
-        (K.field.toSubgroup.mul_mem (K.field.toSubgroup.inv_mem k.2) htK) k.2⟩
+        (K.field.toSubgroup.mul_mem (K.field.toSubgroup.inv_mem k.property) htK) k.property⟩
     have hcomm := D.frobeniusClosure_commutes_of_commutes_generator
       K L hLK σ q hq ⟨QuotientGroup.mk t, htClosure⟩
     have hcomm' : q * QuotientGroup.mk t = QuotientGroup.mk t * q := hcomm
@@ -160,7 +160,7 @@ theorem conjugate_frobeniusFixedField_eq_of_commutes (D : DegreeData G)
       have hyval : yK = k⁻¹ * t * k := by
         apply Subtype.ext
         dsimp [yK]
-        have htxval : t.1 = x := by simpa using htx
+        have htxval : t.val = x := by simpa using htx
         rw [htxval]
       rw [hyval]
       change (QuotientGroup.mk k :
@@ -170,7 +170,7 @@ theorem conjugate_frobeniusFixedField_eq_of_commutes (D : DegreeData G)
       rw [hkq, hqconj]
       exact htClosure
     refine ⟨yK, hyClosure, ?_⟩
-    simp [yK]
+    simp only [Subgroup.subtype_apply, inv_inv, yK]
 
 end DegreeData
 

@@ -210,7 +210,8 @@ theorem principalPrecomplete_of_complete
       calc
         dist (u m) (u n) =
             v (((f m : V) : K) - ((f n : V) : K)) := by
-          simp [u, dist_eq_norm, WithAbs.norm_eq_apply_ofAbs]
+          simp only [WithAbs.equiv_symm_apply, dist_eq_norm, WithAbs.norm_eq_apply_ofAbs,
+            WithAbs.ofAbs_sub, u]
         _ ≤ v ((π : V) : K) ^ m := hsub_le
         _ ≤ v ((π : V) : K) ^ N := hpow_le
     exact hdist_le.trans_lt hN

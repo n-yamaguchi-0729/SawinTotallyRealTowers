@@ -102,6 +102,18 @@ theorem discreteContinuousH2AddEquiv_π
         (((trivialZModPCochainsLifted p Q).sc 2).homology) :=
     ContinuousCohomology.π (trivialZModPLifted p Q) 2 z₀
   let ordinaryCycle : SO.moduleCatLeftHomologyData.K := dehomogenizedTwoCocycle (R := R) z₀
+  have hπ : groupCohomology.H2π
+      (ordinaryTrivialZModPLifted (R := R) (p := p) (Q := Q))
+      (dehomogenizedTwoCocycle (R := R) z₀) =
+      (groupCohomology.H2Iso
+        (ordinaryTrivialZModPLifted (R := R) (p := p) (Q := Q))).inv
+          (SO.moduleCatLeftHomologyData.π ordinaryCycle) := by
+    apply (ModuleCat.mono_iff_injective (groupCohomology.H2Iso _).hom).mp inferInstance
+    simp only [groupCohomology.H2π, CategoryTheory.comp_apply,
+      Iso.inv_hom_id_apply]
+    erw [groupCohomology.π_comp_H2Iso_hom_apply, Iso.inv_hom_id_apply]
+    rfl
+  rw [hπ]
   change
     (groupCohomology.H2Iso
       (ordinaryTrivialZModPLifted (R := R) (p := p) (Q := Q))).inv
@@ -196,7 +208,7 @@ theorem dehomogenizeTwo_cochainsMapLifted (f : H →ₜ* Q)
     (c : (trivialZModPCochainsLifted p Q).X 2) (g h : H) :
     dehomogenizeTwo ((trivialZModPCochainsMapLifted p f).f 2 c) (g, h) =
       dehomogenizeTwo c (f g, f h) := by
-  change c.1 (f 1) (f g) (f (g * h)) = c.1 1 (f g) (f g * f h)
+  change c.val (f 1) (f g) (f (g * h)) = c.val 1 (f g) (f g * f h)
   rw [map_one, map_mul]
 
 omit [DiscreteTopology Q] [DiscreteTopology H] in

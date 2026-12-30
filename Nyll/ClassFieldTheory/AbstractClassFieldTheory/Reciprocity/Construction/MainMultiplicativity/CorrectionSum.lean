@@ -96,9 +96,10 @@ theorem frobeniusMultiplicativity_actionDifference_eq_correctionSum
   have hmul : B.ρ (τ₄ * τ₁) p₃ = B.ρ τ₄ (B.ρ τ₁ p₃) := by
     rw [map_mul]
     rfl
-  rw [hmul]
-  simp [frobeniusMultiplicativityCorrectionAction,
-    frobeniusMultiplicativityCorrectionTerm, Fin.sum_univ_succ, map_sub]
+  rw [hmul, Fin.sum_univ_three]
+  change _ = (B.ρ τ₄ (p₄ - p₃) - (p₄ - p₃)) + (B.ρ τ₁ (p₁ - p₃) - (p₁ - p₃)) +
+    (B.ρ τ₄ (p₃ - B.ρ τ₁ p₃) - (p₃ - B.ρ τ₁ p₃))
+  simp only [map_sub]
   abel
 
 end

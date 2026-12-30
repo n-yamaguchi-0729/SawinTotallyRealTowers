@@ -57,7 +57,7 @@ theorem relativeNorm_coe_eq_of_closedSubgroup_eq
     (hB : B = B') (hC : C = C')
     (x : ambientFixedAddSubgroup A C)
     (x' : ambientFixedAddSubgroup A C')
-    (hx : x.1 = x'.1) :
+    (hx : x.val = x'.val) :
     ((relativeNorm A B C hCB x : ambientFixedAddSubgroup A B) : A.V) =
       ((relativeNorm A B' C' hC'B' x' :
         ambientFixedAddSubgroup A B') : A.V) := by
@@ -84,14 +84,14 @@ theorem normToBase_abstractFixedFieldUnit_val_of_isSeparable
     ((Additive.toMul
       ((normToBase (galoisAmbientUnitsRep K Ω) H
         (abstractFixedFieldUnitsEquivGaloisFixed K Ω H
-          (Additive.ofMul x))).1 : Additive Ωˣ) : Ωˣ) : Ω) =
+          (Additive.ofMul x))).val : Additive Ωˣ) : Ωˣ) : Ω) =
       algebraMap K Ω (Algebra.norm K
         (x : abstractFixedField K Ω H)) := by
   let E := abstractFixedField K Ω H
   let y : ambientFixedAddSubgroup (galoisAmbientUnitsRep K Ω) H :=
     abstractFixedFieldUnitsEquivGaloisFixed K Ω H (Additive.ofMul x)
   let yE := intermediateFieldUnitsEquivGaloisFixed K Ω E (Additive.ofMul x)
-  have hy : yE.1 = y.1 := by
+  have hy : yE.val = y.val := by
     rw [intermediateFieldUnitsEquivGaloisFixed_coe]
     exact (abstractFixedFieldUnitsEquivGaloisFixed_coe
       K Ω H (Additive.ofMul x)).symm
@@ -110,7 +110,7 @@ theorem normToBase_abstractFixedFieldUnit_val_of_isSeparable
     (fun z : Additive Ωˣ => ((Additive.toMul z : Ωˣ) : Ω)) htransport
   change
     ((Additive.toMul
-      ((normToBase (galoisAmbientUnitsRep K Ω) H y).1 :
+      ((normToBase (galoisAmbientUnitsRep K Ω) H y).val :
         Additive Ωˣ) : Ωˣ) : Ω) = _
   exact htransport'.symm.trans hnorm
 
@@ -152,7 +152,7 @@ theorem localBaseValuation_normToBase_abstractFixedFieldUnit
           ((normToBase
             (galoisAmbientUnitsRep K (SeparableClosure K)) H
             (abstractFixedFieldUnitsEquivGaloisFixed
-              K (SeparableClosure K) H (Additive.ofMul x))).1 :
+              K (SeparableClosure K) H (Additive.ofMul x))).val :
               Additive (SeparableClosure K)ˣ) :
             (SeparableClosure K)ˣ) : SeparableClosure K) =
           algebraMap K (SeparableClosure K)
@@ -165,7 +165,7 @@ theorem localBaseValuation_normToBase_abstractFixedFieldUnit
       _ =
           ((Additive.toMul
             ((baseFieldUnitsEquiv K
-              (Additive.ofMul (normUnits K E x))).1 :
+              (Additive.ofMul (normUnits K E x))).val :
                 Additive (SeparableClosure K)ˣ) :
               (SeparableClosure K)ˣ) : SeparableClosure K) :=
         (baseFieldUnitsEquiv_val K (normUnits K E x)).symm

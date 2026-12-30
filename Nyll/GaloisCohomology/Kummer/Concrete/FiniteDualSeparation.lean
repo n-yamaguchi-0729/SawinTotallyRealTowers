@@ -87,19 +87,19 @@ def nthRootsSubgroupMap
     (K L : Type*) [Field K] [Field L] [Algebra K L] (n : ℕ) :
     nthRootsSubgroup K n →* nthRootsSubgroup L n where
   toFun z :=
-    ⟨Units.map (algebraMap K L).toMonoidHom z.1, by
+    ⟨Units.map (algebraMap K L).toMonoidHom z.val, by
       calc
-        Units.map (algebraMap K L).toMonoidHom z.1 ^ n =
-            Units.map (algebraMap K L).toMonoidHom (z.1 ^ n) :=
-          (map_pow (Units.map (algebraMap K L).toMonoidHom) z.1 n).symm
-        _ = 1 := by rw [z.2, map_one]⟩
+        Units.map (algebraMap K L).toMonoidHom z.val ^ n =
+            Units.map (algebraMap K L).toMonoidHom (z.val ^ n) :=
+          (map_pow (Units.map (algebraMap K L).toMonoidHom) z.val n).symm
+        _ = 1 := by rw [z.property, map_one]⟩
   map_one' := by
     apply Subtype.ext
     exact map_one (Units.map (algebraMap K L).toMonoidHom)
   map_mul' := by
     intro z w
     apply Subtype.ext
-    exact map_mul (Units.map (algebraMap K L).toMonoidHom) z.1 w.1
+    exact map_mul (Units.map (algebraMap K L).toMonoidHom) z.val w.val
 
 /-- The canonical map from roots of unity into the `n`th-roots subgroup is injective. -/
 theorem nthRootsSubgroupMap_injective
@@ -116,8 +116,8 @@ mathlib's `rootsOfUnity`. -/
 def nthRootsSubgroupEquivRootsOfUnity
     (K : Type*) [Field K] (n : ℕ) :
     nthRootsSubgroup K n ≃* rootsOfUnity n K where
-  toFun z := ⟨z.1, z.2⟩
-  invFun z := ⟨z.1, z.2⟩
+  toFun z := ⟨z.val, z.property⟩
+  invFun z := ⟨z.val, z.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -140,7 +140,7 @@ def nthRootsSubgroupEquivOfPrimitiveRoots
       intro u
       obtain ⟨zeta, hzeta⟩ :=
         nthRootsOfUnityInBase_of_primitiveRoots
-          (K := K) (L := L) n hmu u.1 u.2
+          (K := K) (L := L) n hmu u.val u.property
       have hzeta_pow : zeta ^ (n : ℕ) = 1 := by
         apply (Units.map_injective (f := (algebraMap K L).toMonoidHom)
           (algebraMap K L).injective)
@@ -148,8 +148,8 @@ def nthRootsSubgroupEquivOfPrimitiveRoots
           Units.map (algebraMap K L).toMonoidHom (zeta ^ (n : ℕ)) =
               (Units.map (algebraMap K L).toMonoidHom zeta) ^ (n : ℕ) :=
             map_pow (Units.map (algebraMap K L).toMonoidHom) zeta (n : ℕ)
-          _ = u.1 ^ (n : ℕ) := by rw [hzeta]
-          _ = 1 := u.2
+          _ = u.val ^ (n : ℕ) := by rw [hzeta]
+          _ = 1 := u.property
           _ = Units.map (algebraMap K L).toMonoidHom 1 :=
             (map_one (Units.map (algebraMap K L).toMonoidHom)).symm
       exact ⟨⟨zeta, hzeta_pow⟩, Subtype.ext hzeta⟩⟩
@@ -296,7 +296,7 @@ theorem transposeCharacterEquiv_surjective
     apply MonoidHom.ext
     intro g
     apply Subtype.ext
-    exact (e r g).2
+    exact (e r g).property
   obtain ⟨dualR⟩ := finiteNthRootsCharacterDuality
     (G := R) (K := K) (L := L) n hmu hRexponent
   obtain ⟨dualG⟩ := finiteNthRootsCharacterDuality

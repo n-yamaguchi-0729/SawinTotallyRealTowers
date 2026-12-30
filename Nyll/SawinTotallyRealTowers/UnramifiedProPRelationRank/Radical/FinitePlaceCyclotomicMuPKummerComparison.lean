@@ -141,14 +141,11 @@ noncomputable def absoluteGaloisSemilinearCongrContinuousMonoidHom
     IsAlgClosure.equivOfEquiv _ _ c
   let conjugate (sigma : Gal(AlgebraicClosure K / K)) :
       Gal(AlgebraicClosure K' / K') :=
-    { toRingEquiv := e.symm.trans (sigma.toRingEquiv.trans e)
-      commutes' := by
-        intro x
-        change e (sigma (e.symm (algebraMap K' (AlgebraicClosure K') x))) =
-          algebraMap K' (AlgebraicClosure K') x
-        rw [IsAlgClosure.equivOfEquiv_symm_algebraMap]
-        rw [sigma.commutes]
-        rw [IsAlgClosure.equivOfEquiv_algebraMap, c.apply_symm_apply] }
+    AlgEquiv.ofCommutes (e.symm.trans (sigma.toRingEquiv.trans e)) fun x => by
+      change e (sigma (e.symm (algebraMap K' (AlgebraicClosure K') x))) =
+        algebraMap K' (AlgebraicClosure K') x
+      rw [IsAlgClosure.equivOfEquiv_symm_algebraMap, sigma.commutes,
+        IsAlgClosure.equivOfEquiv_algebraMap, c.apply_symm_apply]
   let phi : Gal(AlgebraicClosure K / K) →*
       Gal(AlgebraicClosure K' / K') :=
     { toFun := conjugate
@@ -208,7 +205,7 @@ structure FinitePlaceAlgebraicClosureEmbeddingData
     absoluteGaloisGroupContinuousMulEquiv
         (v.adicCompletion K)
         (finitePlaceDecompositionToAdicAbsoluteGaloisGroup K v sigma)
-        (embedding x) = embedding (sigma.1 x)
+        (embedding x) = embedding (sigma.val x)
   /-- Compatibility with the original number-field inclusion. -/
   algebraMap : ∀ x : K,
     embedding (algebraMap K (AlgebraicClosure K) x) =
@@ -223,9 +220,9 @@ noncomputable def finitePlaceAlgebraicClosureEmbeddingData
     FinitePlaceAlgebraicClosureEmbeddingData K v := by
   let vK := NumberField.HeightOneSpectrum.adicAbv K v
   let w := finitePlaceAbsoluteValueExtension K v
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  letI : SMul K w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  letI : SMul K w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
   let c := finitePlaceCompletionAlgEquiv v
   letI : Module.IsTorsionFree vK.Completion
       (AlgebraicClosure vK.Completion) := by
@@ -239,7 +236,7 @@ noncomputable def finitePlaceAlgebraicClosureEmbeddingData
   let e1 : AlgebraicClosure vK.Completion ≃+*
       AlgebraicClosure (v.adicCompletion K) :=
     IsAlgClosure.equivOfEquiv _ _ c.toRingEquiv
-  let i := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+  let i := AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   refine
     { embedding := e1.toRingHom.comp (e0.toRingHom.comp i)
       action := ?_
@@ -250,14 +247,14 @@ noncomputable def finitePlaceAlgebraicClosureEmbeddingData
         (HilbertRamification.decompositionGroupToLocalization vK
           (RayClass.adicAbv_isNontrivial v) w sigma))
           (e1.symm (e1 (e0 (i x))))) =
-        e1 (e0 (i (sigma.1 x)))
+        e1 (e0 (i (sigma.val x)))
     rw [e1.symm_apply_apply, AlgEquiv.autCongr_apply]
     change
       e1 (e0
         (HilbertRamification.decompositionGroupToLocalization vK
           (RayClass.adicAbv_isNontrivial v) w sigma
           (e0.symm (e0 (i x))))) =
-        e1 (e0 (i (sigma.1 x)))
+        e1 (e0 (i (sigma.val x)))
     rw [e0.symm_apply_apply,
       HilbertRamification.decompositionGroupToLocalization_toLocalization]
   · intro x
@@ -288,7 +285,7 @@ theorem finitePlaceAlgebraicClosureEmbedding_action
         (v.adicCompletion K)
         (finitePlaceDecompositionToAdicAbsoluteGaloisGroup K v sigma)
         (finitePlaceAlgebraicClosureEmbedding K v x) =
-      finitePlaceAlgebraicClosureEmbedding K v (sigma.1 x) := by
+      finitePlaceAlgebraicClosureEmbedding K v (sigma.val x) := by
   exact (finitePlaceAlgebraicClosureEmbeddingData K v).action sigma x
 
 /-- The selected algebraic-closure embedding extends the diagonal embedding
@@ -348,7 +345,7 @@ theorem finitePlaceAbsoluteMuPToAdic_action
     (sigma : finitePlaceAbsoluteDecompositionGroup K v)
     (x : AbsoluteMuP K p) :
     finitePlaceAbsoluteMuPToAdic K p v
-        (absoluteMuPActionContinuousLinearMap K p sigma.1 x) =
+        (absoluteMuPActionContinuousLinearMap K p sigma.val x) =
       absoluteMuPActionContinuousLinearMap (v.adicCompletion K) p
         (finitePlaceDecompositionToAdicAbsoluteGaloisGroup K v sigma)
         (finitePlaceAbsoluteMuPToAdic K p v x) := by
@@ -361,11 +358,11 @@ theorem finitePlaceAbsoluteMuPToAdic_action
     absoluteMuPActionContinuousLinearMap_apply,
     absoluteMuPActionAddHom_apply_coe]
   change
-    finitePlaceAlgebraicClosureEmbedding K v (sigma.1 x.toMul.1) =
+    finitePlaceAlgebraicClosureEmbedding K v (sigma.val x.toMul.val) =
       absoluteGaloisGroupContinuousMulEquiv (v.adicCompletion K)
         (finitePlaceDecompositionToAdicAbsoluteGaloisGroup K v sigma)
-        (finitePlaceAlgebraicClosureEmbedding K v x.toMul.1)
-  exact (finitePlaceAlgebraicClosureEmbedding_action K v sigma x.toMul.1).symm
+        (finitePlaceAlgebraicClosureEmbedding K v x.toMul.val)
+  exact (finitePlaceAlgebraicClosureEmbedding_action K v sigma x.toMul.val).symm
 
 /-- The actual algebraic-localization coefficient transport, followed by the
 chosen local `mu_p ≃ ZMod p` coordinate. -/
@@ -410,7 +407,7 @@ noncomputable def finitePlaceAbsoluteMuPAdicCoordinateHom
         apply ContinuousLinearMap.ext
         intro x
         change finitePlaceAbsoluteMuPAdicCoordinate K p v hmu
-            (absoluteMuPActionContinuousLinearMap K p sigma.1 x) =
+            (absoluteMuPActionContinuousLinearMap K p sigma.val x) =
           finitePlaceAbsoluteMuPAdicCoordinate K p v hmu x
         rw [finitePlaceAbsoluteMuPAdicCoordinate, LinearMap.comp_apply]
         rw [finitePlaceAbsoluteMuPToAdic_action K p v sigma x]
@@ -482,7 +479,7 @@ theorem finitePlaceAbsoluteMuPAdicCoordinate_rootCocycle
     (hmu : (primitiveRoots p (v.adicCompletion K)).Nonempty)
     (a : Kˣ) (sigma : finitePlaceAbsoluteDecompositionGroup K v) :
     finitePlaceAbsoluteMuPAdicCoordinate K p v hmu
-        (absoluteKummerMuPRootCocycle K p a sigma.1) =
+        (absoluteKummerMuPRootCocycle K p a sigma.val) =
       absoluteMuPLinearEquivZMod (v.adicCompletion K) p hmu
         (absoluteKummerMuPRootCocycle (v.adicCompletion K) p
           (Units.map (algebraMap K (v.adicCompletion K)).toMonoidHom a)
@@ -500,7 +497,7 @@ theorem finitePlaceAbsoluteMuPAdicCoordinate_rootCocycle
           (Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom a) =
         Units.map (algebraMap C (AlgebraicClosure C)).toMonoidHom aC := by
     apply Units.ext
-    exact finitePlaceAlgebraicClosureEmbedding_algebraMap K v a.1
+    exact finitePlaceAlgebraicClosureEmbedding_algebraMap K v a.val
   have hbetaCpow :
       betaC ^ p =
         Units.map (algebraMap C (AlgebraicClosure C)).toMonoidHom aC := by
@@ -513,14 +510,14 @@ theorem finitePlaceAbsoluteMuPAdicCoordinate_rootCocycle
       _ = _ := hbase
   have hmap :
       Units.map f.toMonoidHom
-          (rootQuotient (K := K) (L := AlgebraicClosure K) beta sigma.1) =
+          (rootQuotient (K := K) (L := AlgebraicClosure K) beta sigma.val) =
         rootQuotient (K := C) (L := AlgebraicClosure C) betaC tau := by
     apply Units.ext
     simp only [rootQuotient, Units.coe_map, Units.val_div_eq_div_val]
-    change f (sigma.1 beta.1 / beta.1) = tau betaC.1 / betaC.1
+    change f (sigma.val beta.val / beta.val) = tau betaC.val / betaC.val
     rw [map_div₀]
-    exact congrArg (fun z ↦ z / f beta.1)
-      (finitePlaceAlgebraicClosureEmbedding_action K v sigma beta.1).symm
+    exact congrArg (fun z ↦ z / f beta.val)
+      (finitePlaceAlgebraicClosureEmbedding_action K v sigma beta.val).symm
   have hchoice :
       rootQuotient (K := C) (L := AlgebraicClosure C) betaC tau =
         rootQuotient (K := C) (L := AlgebraicClosure C)
@@ -531,13 +528,13 @@ theorem finitePlaceAbsoluteMuPAdicCoordinate_rootCocycle
         (absoluteKummerChosenRoot_pow C p aC) tau
   have hcocycle :
       finitePlaceAbsoluteMuPToAdic K p v
-          (absoluteKummerMuPRootCocycle K p a sigma.1) =
+          (absoluteKummerMuPRootCocycle K p a sigma.val) =
         absoluteKummerMuPRootCocycle C p aC
           (finitePlaceDecompositionToAdicAbsoluteGaloisGroup K v sigma) := by
     apply Additive.toMul.injective
     apply Subtype.ext
     change Units.map f.toMonoidHom
-        (rootQuotient (K := K) (L := AlgebraicClosure K) beta sigma.1) =
+        (rootQuotient (K := K) (L := AlgebraicClosure K) beta sigma.val) =
       rootQuotient (K := C) (L := AlgebraicClosure C)
         (absoluteKummerChosenRoot C p aC) tau
     exact hmap.trans hchoice
@@ -626,20 +623,20 @@ theorem finitePlaceAbsoluteMuPCocyclesMap_kummer_eq_adic
       ext g h
       rw [ClassFieldTower.Cohomology.homogeneousOneCochainOfH1_apply]
       change finitePlaceAbsoluteMuPAdicCoordinate K p v hmu
-          ((absoluteKummerMuPHomogeneousOneCochain K p a).1 g.1 h.1) =
+          ((absoluteKummerMuPHomogeneousOneCochain K p a).val g.val h.val) =
         finitePlaceAdicKummerH1OfGlobalUnit K p v hmu a
           (Additive.ofMul (g⁻¹ * h))
       have hc := absoluteKummerMuPHomogeneousOneCochain_eq_action
-        (K := K) (p := p) a g.1 h.1
+        (K := K) (p := p) a g.val h.val
       rw [hc]
       change finitePlaceAbsoluteMuPAdicCoordinate K p v hmu
-          (absoluteMuPActionContinuousLinearMap K p g.1
-            (absoluteKummerMuPRootCocycle K p a (g⁻¹ * h).1)) =
+          (absoluteMuPActionContinuousLinearMap K p g.val
+            (absoluteKummerMuPRootCocycle K p a (g⁻¹ * h).val)) =
         finitePlaceAdicKummerH1OfGlobalUnit K p v hmu a
           (Additive.ofMul (g⁻¹ * h))
       rw [finitePlaceAbsoluteMuPAdicCoordinate, LinearMap.comp_apply]
       rw [finitePlaceAbsoluteMuPToAdic_action K p v g
-        (absoluteKummerMuPRootCocycle K p a (g⁻¹ * h).1)]
+        (absoluteKummerMuPRootCocycle K p a (g⁻¹ * h).val)]
       rw [absoluteMuPAction_eq_self_of_primitiveRoots
         (v.adicCompletion K) p hmu]
       rw [finitePlaceAdicKummerH1OfGlobalUnit_apply]

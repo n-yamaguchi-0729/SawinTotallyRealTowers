@@ -76,7 +76,7 @@ theorem map_powerRange_unitsEquivAbsoluteRadicalCarrier (n : ℕ+) :
   · intro ha
     obtain ⟨b, hb⟩ :=
       (AbsoluteRadicalDatum K n).mem_ambientNthPowersSubgroup_iff.mp ha
-    let x : Kˣ := a.1
+    let x : Kˣ := a.val
     have hx : x = b ^ (n : ℕ) := hb.symm
     refine ⟨x, ⟨b, hx.symm⟩, ?_⟩
     apply Subtype.ext

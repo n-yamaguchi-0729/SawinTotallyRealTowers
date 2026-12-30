@@ -54,8 +54,8 @@ theorem extensionFixedRepresentation_quotient_mk_apply_val
     (a : (extensionFixedRepresentation A K M hMK hnormal).V)
     (k : K.toSubgroup) :
     ((extensionFixedRepresentation A K M hMK hnormal).ρ
-      ((QuotientGroup.mk' (extensionSubgroup (G := G) K M hMK)) k) a).1 =
-      A.ρ k.1 a.1 := rfl
+      ((QuotientGroup.mk' (extensionSubgroup (G := G) K M hMK)) k) a).val =
+      A.ρ k.val a.val := rfl
 
 /-- If an element of `A_M` has trivial stabilizer under `G_K/G_M`, its
 ambient value is fixed by `k : G_K` exactly when `k` belongs to `G_M`. -/
@@ -67,7 +67,7 @@ theorem extensionFixedRepresentation_val_fixed_iff_mem
     (hstabilizer :
       representationStabilizer (extensionFixedRepresentation A K M hMK hnormal) a = ⊥)
     (k : K.toSubgroup) :
-    A.ρ k.1 a.1 = a.1 ↔
+    A.ρ k.val a.val = a.val ↔
       k ∈ extensionSubgroup (G := G) K M hMK := by
   constructor
   · intro hk
@@ -86,7 +86,7 @@ theorem extensionFixedRepresentation_val_fixed_iff_mem
       rwa [← hstabilizer]
     exact (QuotientGroup.eq_one_iff k).1 hq_one
   · intro hk
-    exact a.2 ⟨k, hk⟩
+    exact a.property ⟨k, hk⟩
 
 /-- Quotient-fixedness of the descended global operator says precisely that
 the ambient value `wp(a)` is fixed by `G_K`. -/
@@ -101,10 +101,10 @@ theorem extensionFixedEndomorphism_fixed_val
           ((extensionFixedEndomorphism A K M hMK wp).hom a) =
         (extensionFixedEndomorphism A K M hMK wp).hom a)
     (k : K.toSubgroup) :
-    A.ρ k.1 (wp.hom a.1) = wp.hom a.1 := by
+    A.ρ k.val (wp.hom a.val) = wp.hom a.val := by
   have h := hfixed
     ((QuotientGroup.mk' (extensionSubgroup (G := G) K M hMK)) k)
-  have hval := congrArg (fun x => x.1) h
+  have hval := congrArg (fun x => x.val) h
   exact hval
 
 /-- A family of faithful cyclic radicals generates `L` once the associated
@@ -126,10 +126,10 @@ theorem closedSetFixingSubgroup_range_extensionFixed_eq
     (hintersect :
       (⨅ i, extensionSubgroup (G := G) K (M i) (hMK i)) =
         extensionSubgroup (G := G) K L hLK) :
-    closedSetFixingSubgroup A hcontinuous K (Set.range fun i => (a i).1) = L := by
+    closedSetFixingSubgroup A hcontinuous K (Set.range fun i => (a i).val) = L := by
   ext sigma
   change sigma ∈
-      closedSetFixingSubgroup A hcontinuous K (Set.range fun i => (a i).1) ↔
+      closedSetFixingSubgroup A hcontinuous K (Set.range fun i => (a i).val) ↔
     sigma ∈ L
   rw [mem_closedSetFixingSubgroup_iff]
   constructor
@@ -140,7 +140,7 @@ theorem closedSetFixingSubgroup_range_extensionFixed_eq
       intro i
       apply (extensionFixedRepresentation_val_fixed_iff_mem
         A K (M i) (hMK i) (a i) (hstabilizer i) k).1
-      exact hfix (a i).1 ⟨i, rfl⟩
+      exact hfix (a i).val ⟨i, rfl⟩
     have hkL : k ∈ extensionSubgroup (G := G) K L hLK := by
       rw [← hintersect]
       exact hk_all
@@ -179,14 +179,14 @@ theorem finiteAbelian_globalOperator_generators
     (wp : A ⟶ A) (n : ℕ+) (xi : A.V)
     (hxi_order : addOrderOf xi = (n : ℕ))
     (hxi_kernel : wp.hom xi = 0)
-    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi)
+    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi)
     (hexponent :
       ∀ q : K.toSubgroup ⧸ extensionSubgroup (G := G) K L hLK,
         q ^ (n : ℕ) = 1) :
     ∃ S : Set A.V,
       S.Finite ∧
       (∀ a, a ∈ S → ∀ k : K.toSubgroup,
-        A.ρ k.1 (wp.hom a) = wp.hom a) ∧
+        A.ρ k.val (wp.hom a) = wp.hom a) ∧
       closedSetFixingSubgroup A hcontinuous K S = L := by
   obtain ⟨iota, hiota, m, _hm, f, hf, hfaithful⟩ :=
     open scoped IsMulCommutative in
@@ -237,7 +237,7 @@ theorem finiteAbelian_globalOperator_generators
       A hAxiom K (M i) (hMK i) g hg wp n xi hxi_order hxi_kernel hxi_fixed
         (hexponentM i)
   choose a hwp_fixed hstabilizer using hexists
-  let S : Set A.V := Set.range fun i => (a i).1
+  let S : Set A.V := Set.range fun i => (a i).val
   have hintersect :
       (⨅ i, extensionSubgroup (G := G) K (M i) (hMK i)) =
         extensionSubgroup (G := G) K L hLK := by

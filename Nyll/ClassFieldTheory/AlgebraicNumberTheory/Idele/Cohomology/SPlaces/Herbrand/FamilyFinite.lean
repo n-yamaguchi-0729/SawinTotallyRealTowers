@@ -48,7 +48,7 @@ theorem relativeUnrestrictedLocalBlockFamilyHerbrandH0Finite
       relativeUnrestrictedSPlaceDatum
         (K := K) (L := L) S
     letI : ∀ i, MulDistribMulAction
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ :=
       fun i =>
@@ -63,7 +63,7 @@ theorem relativeUnrestrictedLocalBlockFamilyHerbrandH0Finite
       fun i =>
         inducedMulDistribMulAction
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
     letI : MulDistribMulAction (L ≃ₐ[K] L)
         (LocalBlockFamily d) :=
       piMulDistribMulAction (L ≃ₐ[K] L)
@@ -85,7 +85,7 @@ theorem relativeUnrestrictedLocalBlockFamilyHerbrandH0Finite
     localBlockFamilyDecompositionFintype d
   let localFinite : ∀ i, Finite
       (HerbrandH0
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ) :=
     fun i =>
@@ -96,7 +96,7 @@ theorem relativeUnrestrictedLocalBlockFamilyHerbrandH0Finite
       (∀ i,
         HerbrandH0
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ)
       (localBlockFamilyHerbrandH0Equiv
@@ -114,7 +114,7 @@ theorem relativeUnrestrictedLocalBlockFamilyHerbrandHMinusOneFinite
       relativeUnrestrictedSPlaceDatum
         (K := K) (L := L) S
     letI : ∀ i, MulDistribMulAction
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ :=
       fun i =>
@@ -129,7 +129,7 @@ theorem relativeUnrestrictedLocalBlockFamilyHerbrandHMinusOneFinite
       fun i =>
         inducedMulDistribMulAction
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
     letI : MulDistribMulAction (L ≃ₐ[K] L)
         (LocalBlockFamily d) :=
       piMulDistribMulAction (L ≃ₐ[K] L)
@@ -151,12 +151,12 @@ theorem relativeUnrestrictedLocalBlockFamilyHerbrandHMinusOneFinite
     localBlockFamilyDecompositionFintype d
   let localFinite : ∀ i, Finite
       (HerbrandHMinusOne
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ
         (subgroupGeneratorOfGenerator
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           σ hgen)) :=
     fun i =>
       relativeUnrestrictedLocalHerbrandHMinusOneFinite
@@ -166,12 +166,12 @@ theorem relativeUnrestrictedLocalBlockFamilyHerbrandHMinusOneFinite
       (∀ i,
         HerbrandHMinusOne
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ
           (subgroupGeneratorOfGenerator
             (absoluteValueDecompositionGroup K
-              (d i).extension.1)
+              (d i).extension.val)
             σ hgen))
       (localBlockFamilyHerbrandHMinusOneEquiv
         d σ hgen).symm.toEquiv

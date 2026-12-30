@@ -6,83 +6,24 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
-public import Nyll.ValuedFieldTheory.Valuation.Henselian.SimpleRootFactorization
-public import Nyll.ValuedFieldTheory.Valuation.Henselian.MonicFactorization
-public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.ChevalleyExtension
-public import Mathlib.Algebra.Polynomial.Lifts
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.DiscreteValuationRing.TFAE
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.RingTheory.Valuation.LocalSubring
+import Mathlib.RingTheory.Algebraic.Integral
+import Nyll.ValuedFieldTheory.Valuation.Subring.Discrete.CenterOverDVR
+import Nyll.ValuedFieldTheory.Valuation.Subring.Discrete.EqValuationSubringAtPrime
+import StacksFrontier.RingTheory.IntegralClosure.DedekindDomain
+import StacksFrontier.RingTheory.Valuation.Extension.HenselianIntegralClosure
 
-/-!
-# Integral closures of Henselian valuation rings
-
-In an algebraic extension, every element or its inverse is integral over a
-Henselian valuation ring. The argument extends the valuation to an algebraic
-closure, uses equality of the values of conjugate roots, and bounds the
-coefficients of the minimal polynomial by the nonarchimedean Vieta bound.
-No restriction on the rank or value group is imposed.
--/
+/-! # Integral closures of Henselian valuation rings -/
 
 @[expose] public section
 
 namespace ValuationTheory.Henselian
-
-private theorem minpoly_coeff_mem_of_mem_extension
-    {K Ω : Type*} [Field K] [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω]
-    (V : ValuationSubring K) [HenselianRing V (IsLocalRing.maximalIdeal V)]
-    (B : ValuationSubring Ω) [V.valuation.HasExtension B.valuation]
-    (α : Ω) (hαB : α ∈ B) :
-    ∀ i : ℕ, (minpoly K α).coeff i ∈ V := by
-  have hα : IsIntegral K α :=
-    (Algebra.IsAlgebraic.isAlgebraic (R := K) α).isIntegral
-  have hmonic : ((minpoly K α).map (algebraMap K Ω)).Monic :=
-    (minpoly.monic hα).map (algebraMap K Ω)
-  have hsplit : ((minpoly K α).map (algebraMap K Ω)).Splits :=
-    (IsAlgClosure.isAlgClosed K).splits ((minpoly K α).map (algebraMap K Ω))
-  have hαroot : α ∈ ((minpoly K α).map (algebraMap K Ω)).roots := by
-    apply (Polynomial.mem_roots hmonic.ne_zero).2
-    rw [Polynomial.IsRoot, Polynomial.eval_map_algebraMap]
-    exact minpoly.aeval K α
-  have hlift : DiscreteValuationField.MonicResidualCoprimeFactorLifting V :=
-    DiscreteValuationField.monicResidualCoprimeFactorLifting_of_henselianRing V
-  have hroots : ∀ β ∈ ((minpoly K α).map (algebraMap K Ω)).roots,
-      B.valuation β ≤ 1 := by
-    intro β hβ
-    rw [hlift.irreducible_roots_same_valuation B
-      (minpoly.irreducible hα) hsplit hβ hαroot]
-    exact (B.valuation_le_one_iff α).2 hαB
-  intro i
-  apply V.mem_of_valuation_le_one
-  apply (Valuation.HasExtension.val_map_le_one_iff V.valuation B.valuation
-    ((minpoly K α).coeff i)).1
-  have hbound := DiscreteValuationField.valuation_coeff_prod_X_sub_C_le_pow_card
-    B.valuation 1 le_rfl ((minpoly K α).map (algebraMap K Ω)).roots hroots i
-  rw [← hsplit.eq_prod_roots_of_monic hmonic, Polynomial.coeff_map, one_pow] at hbound
-  exact hbound
-
-private theorem isIntegral_of_mem_extension
-    {K Ω : Type*} [Field K] [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω]
-    (V : ValuationSubring K) [HenselianRing V (IsLocalRing.maximalIdeal V)]
-    (B : ValuationSubring Ω) [V.valuation.HasExtension B.valuation]
-    (α : Ω) (hαB : α ∈ B) : IsIntegral V α := by
-  have hα : IsIntegral K α :=
-    (Algebra.IsAlgebraic.isAlgebraic (R := K) α).isIntegral
-  have hcoeff : ∀ i : ℕ, (minpoly K α).coeff i ∈ V :=
-    minpoly_coeff_mem_of_mem_extension V B α hαB
-  have hlifts : minpoly K α ∈ Polynomial.lifts (algebraMap V K) := by
-    apply (Polynomial.lifts_iff_coeff_lifts (minpoly K α)).2
-    intro i
-    exact ⟨⟨(minpoly K α).coeff i, hcoeff i⟩, rfl⟩
-  obtain ⟨f, hf⟩ := (Polynomial.mem_lifts (minpoly K α)).1 hlifts
-  have hfmonic : f.Monic := by
-    apply Polynomial.monic_of_injective (show Function.Injective (algebraMap V K) from
-      fun x y hxy => Subtype.ext hxy)
-    rw [hf]
-    exact minpoly.monic hα
-  have hfroot : Polynomial.aeval α f = 0 := by
-    rw [← Polynomial.aeval_map_algebraMap K α f, hf]
-    exact minpoly.aeval K α
-  exact ⟨f, hfmonic, hfroot⟩
 
 /-- For every algebraic extension of a Henselian valued field, an element
 or its inverse lies in the actual integral closure of the valuation ring. -/
@@ -92,21 +33,89 @@ theorem integralClosure_mem_or_inv_of_henselianRing
     (z : L) :
     z ∈ (integralClosure V L).toSubring ∨
       z⁻¹ ∈ (integralClosure V L).toSubring := by
-  let ι : L →ₐ[K] AlgebraicClosure K := IsAlgClosed.lift
-  obtain ⟨B, _hB, _hlocal, _hpullback, hext⟩ :=
-    DiscreteValuationField.Valuation.exists_extension_valuationSubring_with_hasExtension
-      (L := AlgebraicClosure K) V.valuation
-  let : V.valuation.HasExtension B.valuation := hext
-  rcases B.mem_or_inv_mem (ι z) with hz | hzinv
-  · left
-    change IsIntegral V z
-    exact (isIntegral_algHom_iff (ι.restrictScalars V) ι.injective).1
-      (isIntegral_of_mem_extension V B (ι z) hz)
-  · right
-    change IsIntegral V z⁻¹
-    apply (isIntegral_algHom_iff (ι.restrictScalars V) ι.injective).1
-    apply isIntegral_of_mem_extension V B (ι z⁻¹)
-    rw [map_inv₀]
-    exact hzinv
+  let : HenselianLocalRing V :=
+    { toIsLocalRing := ValuationSubring.isLocalRing V
+      is_henselian := fun f hf a ha hunit ↦
+        HenselianRing.is_henselian (I := IsLocalRing.maximalIdeal V) f hf a ha
+          (hunit.map (Ideal.Quotient.mk _)) }
+  let : Algebra.IsAlgebraic V K := IsLocalization.isAlgebraic K (nonZeroDivisors V)
+  let : Algebra.IsAlgebraic V L := Algebra.IsAlgebraic.trans V K L
+  have : FaithfulSMul V L := (faithfulSMul_iff_algebraMap_injective V L).mpr (by
+    rw [IsScalarTower.algebraMap_eq V K L]
+    exact (algebraMap K L).injective.comp V.subtype_injective)
+  exact ValuationRing.mem_or_inv_mem_integralClosure_of_henselian V L z
 
 end ValuationTheory.Henselian
+
+/-- A nonconstant monic polynomial over a valuation subring of an algebraically closed field
+has a root in the valuation subring. -/
+theorem ValuationSubring.exists_root_mem_of_monic {K : Type*} [Field K] [IsAlgClosed K]
+    (A : ValuationSubring K) (f : Polynomial A) (hf : f.Monic) (hd : f.natDegree ≠ 0) :
+    ∃ x : A, Polynomial.aeval (x : K) f = 0 := by
+  have hdeg : (f.map (algebraMap A K)).degree ≠ 0 := by
+    rw [hf.degree_map]
+    intro h
+    exact hd (Polynomial.natDegree_eq_zero_iff_degree_le_zero.mpr h.le)
+  obtain ⟨x, hx⟩ := IsAlgClosed.exists_root (f.map (algebraMap A K)) hdeg
+  have hx' : Polynomial.aeval x f = 0 := by
+    rwa [Polynomial.aeval_def, ← Polynomial.eval_map]
+  obtain ⟨y, hy⟩ :=
+    IsIntegrallyClosed.algebraMap_eq_of_integral (⟨f, hf, hx'⟩ : IsIntegral A x)
+  rw [← hy] at hx'
+  exact ⟨y, hx'⟩
+
+/-- Every element in a proper extension valuation subring is integral over a Henselian
+Noetherian base of dimension at most one. -/
+theorem ValuationSubring.isIntegral_of_mem_of_henselian_noetherian
+    {A : Type*} [CommRing A] [IsDomain A] [IsNoetherianRing A] [Ring.KrullDimLE 1 A]
+    [HenselianLocalRing A]
+    {K : Type*} [Field K] [Algebra A K] [IsFractionRing A K]
+    {L : Type*} [Field L] [Algebra A L] [Algebra K L] [IsScalarTower A K L] [FiniteDimensional K L]
+    (O : ValuationSubring L) (hA : ∀ a : A, algebraMap A L a ∈ O) (hO : O ≠ ⊤)
+    (x : L) (hx : x ∈ O) : IsIntegral A x := by
+  let B := integralClosure A L
+  let : Ring.DimensionLEOne A := ⟨fun {_} h0 hp ↦ hp.isMaximal_of_ne_bot h0⟩
+  let : IsDedekindDomain B :=
+    (IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite A K L B).1
+  let : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension K L
+  have : IsLocalRing B :=
+    Stacks.DiscreteValuationRing.Ramification.isLocalRing_of_isIntegral_of_henselianLocalRing A B
+  have hBO (b : B) : algebraMap B L b ∈ O :=
+    (ValuationSubring.DVR.integralClosureHom O hA b).property
+  obtain ⟨P, hP, _⟩ := O.exists_eq_valuationSubringAtPrime_of_forall_algebraMap_mem hBO hO
+  rw [hP] at hx
+  obtain ⟨b, s, hs, h⟩ := (P.mem_valuationSubringAtPrime_iff x).mp hx
+  -- In a local Dedekind domain, localization at any nonzero prime
+  -- introduces only denominators that were already units.
+  rw [IsLocalRing.eq_maximalIdeal P.isMaximal] at hs
+  obtain ⟨u, rfl⟩ := IsLocalRing.notMem_maximalIdeal.mp hs
+  have he : x = algebraMap B L (b * (↑(u⁻¹) : B)) := by
+    rw [map_mul, ← h, mul_assoc, ← map_mul, Units.mul_inv, map_one, mul_one]
+  rw [he]
+  exact (b * (↑(u⁻¹) : B) : B).property
+
+/-- Over a henselian DVR, the valuation ring in a finite separable extension equals the
+integral closure. That closure is again a DVR and is finite over the base. -/
+theorem
+  ValuationSubring.toSubring_eq_integralClosure_and_finite_and_isDiscreteValuationRing_of_henselian
+    {K F : Type*} [Field K] [Field F] [Algebra K F]
+    [FiniteDimensional K F] [Algebra.IsSeparable K F]
+    (O : ValuationSubring K) [IsDiscreteValuationRing O] [HenselianLocalRing O]
+    [Algebra O F] [IsScalarTower O K F]
+    (O' : ValuationSubring F) (hO' : ∀ x : K, algebraMap K F x ∈ O' ↔ x ∈ O) :
+    O'.toSubring = (integralClosure O F).toSubring ∧ Module.Finite O (integralClosure O F) ∧
+      IsDiscreteValuationRing (integralClosure O F) := by
+  have inside (a : O) : algebraMap O F a ∈ O' := by
+    rw [IsScalarTower.algebraMap_apply O K F]
+    exact (hO' _).mpr a.property
+  have proper : O' ≠ ⊤ := by
+    intro h
+    apply IsDiscreteValuationRing.not_isField O
+    apply (IsFractionRing.surjective_iff_isField (R := O) (K := K)).mp
+    intro x
+    exact ⟨⟨x, (hO' x).mp (by rw [h]; exact ValuationSubring.mem_top _)⟩, rfl⟩
+  refine ⟨?_, Stacks.DiscreteValuationRing.Ramification.module_finite_integralClosure O K F,
+    Stacks.DiscreteValuationRing.Ramification.isDiscreteValuationRing_integralClosure O K F⟩
+  exact le_antisymm
+    (fun x hx ↦ O'.isIntegral_of_mem_of_henselian_noetherian (K := K) inside proper x hx)
+    (fun x hx ↦ (ValuationSubring.DVR.integralClosureHom O' inside ⟨x, hx⟩).property)

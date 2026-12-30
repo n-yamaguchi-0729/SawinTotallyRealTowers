@@ -55,7 +55,7 @@ noncomputable def relativeUnrestrictedSPlaceLocalDegree
     Nat.card
       (absoluteValueDecompositionGroup K
         ((relativeUnrestrictedSPlaceDatum
-          (K := K) (L := L) S i).extension.1))
+          (K := K) (L := L) S i).extension.val))
 
 omit [NumberField K] [NumberField L] in
 /-- The decomposition-group localization equivalence identifies the order of a decomposition group
@@ -66,10 +66,10 @@ theorem absoluteValueDecompositionGroup_card_eq_localizedDegree
     (w : AbsoluteValueExtension vK L) :
     let hK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     let := localizedCompletionGlobalAlgebra vK w
     let := localizedCompletionIsScalarTower vK w
     let : FiniteDimensional vK.Completion
@@ -78,12 +78,12 @@ theorem absoluteValueDecompositionGroup_card_eq_localizedDegree
     let : IsGalois vK.Completion
         (LocalizedCompletion vK w) :=
       HilbertRamification.algebraicLocalization_isGalois vK w
-    Nat.card (absoluteValueDecompositionGroup K w.1) =
+    Nat.card (absoluteValueDecompositionGroup K w.val) =
       Module.finrank vK.Completion
         (LocalizedCompletion vK w) := by
   intro hK sharedOwner2 sharedOwner3 sharedOwner4 sharedOwner5 sharedOwner6 sharedOwner7
   calc
-    Nat.card (absoluteValueDecompositionGroup K w.1) =
+    Nat.card (absoluteValueDecompositionGroup K w.val) =
         Nat.card
           (LocalizedCompletion vK w ≃ₐ[vK.Completion]
             LocalizedCompletion vK w) :=
@@ -108,10 +108,10 @@ theorem relativeUnrestrictedLocalHerbrandH0Finite
       relativeUnrestrictedSPlaceDatum
         (K := K) (L := L) S
     letI : Fintype
-        (absoluteValueDecompositionGroup K (d i).extension.1) :=
+        (absoluteValueDecompositionGroup K (d i).extension.val) :=
       Fintype.ofFinite _
     letI : MulDistribMulAction
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ :=
       decompositionGroupLocalUnitsAction
@@ -119,7 +119,7 @@ theorem relativeUnrestrictedLocalHerbrandH0Finite
         (d i).extension
     Finite
       (HerbrandH0
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ) := by
   cases i with
@@ -130,13 +130,13 @@ theorem relativeUnrestrictedLocalHerbrandH0Finite
           (chosenInfinitePlaceAbove_comap
             (L := L) v)
   | inr v =>
-      let vK := HeightOneSpectrum.adicAbv K v.1
-      let hvK := RayClass.adicAbv_isNontrivial v.1
+      let vK := HeightOneSpectrum.adicAbv K v.val
+      let hvK := RayClass.adicAbv_isNontrivial v.val
       exact
         localHerbrandH0Finite
           vK hvK
           (chosenFinitePlaceExtension
-            (L := L) v.1)
+            (L := L) v.val)
           σ hgen
 
 omit [NumberField L] in
@@ -152,10 +152,10 @@ theorem relativeUnrestrictedLocalHerbrandHMinusOneFinite
       relativeUnrestrictedSPlaceDatum
         (K := K) (L := L) S
     letI : Fintype
-        (absoluteValueDecompositionGroup K (d i).extension.1) :=
+        (absoluteValueDecompositionGroup K (d i).extension.val) :=
       Fintype.ofFinite _
     letI : MulDistribMulAction
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ :=
       decompositionGroupLocalUnitsAction
@@ -163,12 +163,12 @@ theorem relativeUnrestrictedLocalHerbrandHMinusOneFinite
         (d i).extension
     Finite
       (HerbrandHMinusOne
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ
         (subgroupGeneratorOfGenerator
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           σ hgen)) := by
   cases i with
   | inl v =>
@@ -179,13 +179,13 @@ theorem relativeUnrestrictedLocalHerbrandHMinusOneFinite
             (L := L) v)
           σ hgen
   | inr v =>
-      let vK := HeightOneSpectrum.adicAbv K v.1
-      let hvK := RayClass.adicAbv_isNontrivial v.1
+      let vK := HeightOneSpectrum.adicAbv K v.val
+      let hvK := RayClass.adicAbv_isNontrivial v.val
       exact
         localHerbrandHMinusOneFinite
           vK hvK
           (chosenFinitePlaceExtension
-            (L := L) v.1)
+            (L := L) v.val)
           σ hgen
 
 omit [NumberField L] in
@@ -200,10 +200,10 @@ theorem relativeUnrestrictedLocalHerbrandH0_card_eq_localDegree
       relativeUnrestrictedSPlaceDatum
         (K := K) (L := L) S
     letI : Fintype
-        (absoluteValueDecompositionGroup K (d i).extension.1) :=
+        (absoluteValueDecompositionGroup K (d i).extension.val) :=
       Fintype.ofFinite _
     letI : MulDistribMulAction
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ :=
       decompositionGroupLocalUnitsAction
@@ -212,7 +212,7 @@ theorem relativeUnrestrictedLocalHerbrandH0_card_eq_localDegree
     letI : Finite
         (HerbrandH0
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ) :=
       relativeUnrestrictedLocalHerbrandH0Finite
@@ -220,7 +220,7 @@ theorem relativeUnrestrictedLocalHerbrandH0_card_eq_localDegree
     Nat.card
         (HerbrandH0
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ) =
       relativeUnrestrictedSPlaceLocalDegree
@@ -239,27 +239,27 @@ theorem relativeUnrestrictedLocalHerbrandH0_card_eq_localDegree
             (L := L) v)
       classical
       have hgroup :
-          Nat.card (absoluteValueDecompositionGroup K w.1) =
+          Nat.card (absoluteValueDecompositionGroup K w.val) =
             if w.IsUnramified K then 1 else 2 := by
         rw [absoluteValueDecompositionGroup_eq_infinitePlaceStabilizer w,
           InfinitePlace.card_stabilizer]
       exact hcard.trans hgroup.symm
   | inr v =>
-      let vK := HeightOneSpectrum.adicAbv K v.1
-      let hvK := RayClass.adicAbv_isNontrivial v.1
+      let vK := HeightOneSpectrum.adicAbv K v.val
+      let hvK := RayClass.adicAbv_isNontrivial v.val
       dsimp only [relativeUnrestrictedSPlaceDatum,
         relativeUnrestrictedSPlaceLocalDegree]
       exact
         (localHerbrandH0_card_eq_localDegree
           vK hvK
           (chosenFinitePlaceExtension
-            (L := L) v.1)
+            (L := L) v.val)
           σ hgen).trans
         (absoluteValueDecompositionGroup_card_eq_localizedDegree
           (K := K) (L := L)
           vK hvK
           (chosenFinitePlaceExtension
-            (L := L) v.1)).symm
+            (L := L) v.val)).symm
 
 omit [NumberField L] in
 /-- Every local degree-minus-one term has cardinality one. -/
@@ -273,10 +273,10 @@ theorem relativeUnrestrictedLocalHerbrandHMinusOne_card_eq_one
       relativeUnrestrictedSPlaceDatum
         (K := K) (L := L) S
     letI : Fintype
-        (absoluteValueDecompositionGroup K (d i).extension.1) :=
+        (absoluteValueDecompositionGroup K (d i).extension.val) :=
       Fintype.ofFinite _
     letI : MulDistribMulAction
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ :=
       decompositionGroupLocalUnitsAction
@@ -285,24 +285,24 @@ theorem relativeUnrestrictedLocalHerbrandHMinusOne_card_eq_one
     letI : Finite
         (HerbrandHMinusOne
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ
           (subgroupGeneratorOfGenerator
             (absoluteValueDecompositionGroup K
-              (d i).extension.1)
+              (d i).extension.val)
             σ hgen)) :=
       relativeUnrestrictedLocalHerbrandHMinusOneFinite
         S i σ hgen
     Nat.card
         (HerbrandHMinusOne
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ
           (subgroupGeneratorOfGenerator
             (absoluteValueDecompositionGroup K
-              (d i).extension.1)
+              (d i).extension.val)
             σ hgen)) = 1 := by
   cases i with
   | inl v =>
@@ -314,12 +314,12 @@ theorem relativeUnrestrictedLocalHerbrandHMinusOne_card_eq_one
             (L := L) v)
           σ hgen).1
   | inr v =>
-      let vK := HeightOneSpectrum.adicAbv K v.1
-      let hvK := RayClass.adicAbv_isNontrivial v.1
+      let vK := HeightOneSpectrum.adicAbv K v.val
+      let hvK := RayClass.adicAbv_isNontrivial v.val
       dsimp only [relativeUnrestrictedSPlaceDatum]
       exact
         localHerbrandHMinusOne_card_eq_one
           vK hvK
           (chosenFinitePlaceExtension
-            (L := L) v.1)
+            (L := L) v.val)
           σ hgen

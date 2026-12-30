@@ -97,7 +97,9 @@ def fixedFieldLowerRamificationGroup
           (K := K) (target := target) H s}
   one_mem' := by
     intro a
-    simp [fixedFieldValuationSubringAutDVF]
+    change a - a ∈ fixedFieldRamificationIdealDVF (K := K) (target := target) H s
+    rw [sub_self]
+    exact zero_mem _
   mul_mem' := by
     intro q r hq hr a
     let eqv := fixedFieldValuationSubringAutDVF
@@ -130,10 +132,8 @@ def fixedFieldLowerRamificationGroup
     have hqb :
         fixedFieldValuationSubringAutDVF
           (base := base) (target := target) huniq H q b = a := by
-      rw [show b = fixedFieldValuationSubringAutDVF
-        (base := base) (target := target) huniq H q⁻¹ a by rfl]
-      rw [← fixedFieldValuationSubringAutDVF_mul_apply]
-      simp [fixedFieldValuationSubringAutDVF]
+      exact (fixedFieldValuationSubringAutDVF
+        (base := base) (target := target) huniq H q).apply_symm_apply a
     have hab : a - b ∈ fixedFieldRamificationIdealDVF
         (K := K) (target := target) H s := by
       simpa [hqb] using hb

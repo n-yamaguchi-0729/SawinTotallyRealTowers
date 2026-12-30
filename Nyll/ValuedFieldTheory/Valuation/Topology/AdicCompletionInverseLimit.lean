@@ -200,7 +200,7 @@ def adicUnitInverseLimit_mk
 def adicUnitInverseLimit_eval
     {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ) :
     adicUnitInverseLimit I →* (R ⧸ I ^ n)ˣ where
-  toFun x := (adicUnitInverseLimitCompatibleFamiliesEquiv I x).1 n
+  toFun x := (adicUnitInverseLimitCompatibleFamiliesEquiv I x).val n
   map_one' := by rfl
   map_mul' _ _ := by rfl
 
@@ -236,7 +236,7 @@ theorem adicUnitInverseLimit_eval_transition
     Units.map (Ideal.Quotient.factorPow I hmn).toMonoidHom
         (adicUnitInverseLimit_eval I n x) =
       adicUnitInverseLimit_eval I m x :=
-  (adicUnitInverseLimitCompatibleFamiliesEquiv I x).2 hmn
+  (adicUnitInverseLimitCompatibleFamiliesEquiv I x).property hmn
 
 /-- Units of the explicit projective-limit ring are the same as compatible
 families of units in the finite quotient rings. -/
@@ -361,7 +361,7 @@ def adicPositiveUnitInverseLimit_eval
     {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ) :
     adicPositiveUnitInverseLimit I →* (R ⧸ I ^ (n + 1))ˣ where
   toFun x :=
-    (adicPositiveUnitInverseLimitCompatibleFamiliesEquiv I x).1 n
+    (adicPositiveUnitInverseLimitCompatibleFamiliesEquiv I x).val n
   map_one' := by rfl
   map_mul' _ _ := by rfl
 
@@ -401,7 +401,7 @@ theorem adicPositiveUnitInverseLimit_eval_transition
           (Nat.succ_le_succ hmn)).toMonoidHom
         (adicPositiveUnitInverseLimit_eval I n x) =
       adicPositiveUnitInverseLimit_eval I m x :=
-  (adicPositiveUnitInverseLimitCompatibleFamiliesEquiv I x).2 hmn
+  (adicPositiveUnitInverseLimitCompatibleFamiliesEquiv I x).property hmn
 
 /-- Defines `adicUnitInverseLimit_toPositive`. -/
 def adicUnitInverseLimit_toPositive
@@ -500,7 +500,7 @@ theorem unitsEquivPositiveUnitInverseLimit_apply
 theorem dvrPowerIdeal_one_pow
     {O : Type*} [CommRing O] (π : O) (n : ℕ) :
     (uniformizerPowerIdeal π 1) ^ n = uniformizerPowerIdeal π n := by
-  simp [uniformizerPowerIdeal, Ideal.span_singleton_pow]
+  simp only [uniformizerPowerIdeal, pow_one, Ideal.span_singleton_pow]
 
 /-- The principal-power ideals form a decreasing filtration. -/
 theorem dvrPowerIdeal_le_of_le
@@ -573,7 +573,7 @@ def dvrPowerIdealUnitInverseLimit_eval
     dvrPowerIdealUnitInverseLimit π →*
       (O ⧸ uniformizerPowerIdeal π (n + 1))ˣ where
   toFun x :=
-    (dvrPowerIdealUnitInverseLimitCompatibleFamiliesEquiv π x).1 n
+    (dvrPowerIdealUnitInverseLimitCompatibleFamiliesEquiv π x).val n
   map_one' := by rfl
   map_mul' _ _ := by rfl
 
@@ -622,19 +622,9 @@ theorem powerIdealStageEquiv_factorPow
       dvrPowerIdealUnitTransition π hmn
         ((Ideal.quotientEquivAlgOfEq O
           (dvrPowerIdeal_one_pow π (n + 1))) x) := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro r
-  change (Ideal.quotientEquivAlgOfEq O
-      (dvrPowerIdeal_one_pow π (m + 1)))
-        (Ideal.Quotient.factorPow (uniformizerPowerIdeal π 1)
-          (Nat.succ_le_succ hmn)
-          (Ideal.Quotient.mk ((uniformizerPowerIdeal π 1) ^ (n + 1)) r)) =
-      dvrPowerIdealUnitTransition π hmn
-        ((Ideal.quotientEquivAlgOfEq O
-          (dvrPowerIdeal_one_pow π (n + 1)))
-            (Ideal.Quotient.mk ((uniformizerPowerIdeal π 1) ^ (n + 1)) r))
-  rw [Ideal.quotientEquivAlgOfEq_mk]
-  simp [dvrPowerIdealUnitTransition, Ideal.Quotient.factorPow]
+  rfl
 
 /-- The positive-indexed unit inverse limit for the principal ideal `(π)` is
 the finite quotient-unit inverse limit `lim_n (O/π^(n+1)O)ˣ`. -/
@@ -807,7 +797,7 @@ def dvrHigherUnitQuotientInverseLimit_eval
     dvrHigherUnitQuotientInverseLimit π →*
       Oˣ ⧸ higherUnitSubgroup π (n + 1) where
   toFun x :=
-    (dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).1 n
+    (dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).val n
   map_one' := by rfl
   map_mul' _ _ := by rfl
 
@@ -844,7 +834,7 @@ theorem dvrHigherUnitQuotientInverseLimit_eval_transition
     dvrHigherUnitQuotientTransition π hmn
         (dvrHigherUnitQuotientInverseLimit_eval π n x) =
       dvrHigherUnitQuotientInverseLimit_eval π m x :=
-  (dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).2 hmn
+  (dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).property hmn
 
 /-- The higher-unit inverse limit carries the topology induced by its discrete coordinates. -/
 noncomputable instance dvrHigherUnitQuotientInverseLimit.instTopologicalSpace
@@ -887,18 +877,18 @@ theorem dvrHigherUnitQuotientInverseLimit_discreteEval_continuous
   let representation :=
     dvrHigherUnitQuotientInverseLimitRepresentationHomeomorph π
   have hraw : Continuous fun x : dvrHigherUnitQuotientInverseLimit π =>
-      (dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).1 n :=
+      (dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).val n :=
     (continuous_apply n).comp
-      (continuous_subtype_val.comp representation.continuous)
+      (continuous_subtypeVal.comp representation.continuous)
   have hmodel :=
     (DiscreteHigherUnitQuotient.homeomorph π (n + 1)).symm.continuous.comp
       hraw
   change Continuous (fun x : dvrHigherUnitQuotientInverseLimit π =>
     (DiscreteHigherUnitQuotient.equiv π (n + 1)).symm
-      ((dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).1 n)) at hmodel
+      ((dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).val n)) at hmodel
   change Continuous (fun x : dvrHigherUnitQuotientInverseLimit π =>
     (DiscreteHigherUnitQuotient.equiv π (n + 1)).symm
-      ((dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).1 n))
+      ((dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π x).val n))
   exact hmodel
 
 /-- A map into the higher-unit inverse limit is continuous exactly when all
@@ -935,12 +925,12 @@ theorem dvrHigherUnitQuotientInverseLimit_continuous_iff
           change ∀ {i j : ℕ} (hij : i ≤ j),
             dvrHigherUnitQuotientTransition π hij
                 ((dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π
-                  (f x)).1 j) =
+                  (f x)).val j) =
               (dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π
-                (f x)).1 i
+                (f x)).val i
           exact
             (dvrHigherUnitQuotientInverseLimitCompatibleFamiliesEquiv π
-              (f x)).2)
+              (f x)).property)
     have hback := representation.symm.continuous.comp hrepresentation
     exact hback.congr fun x => representation.symm_apply_apply (f x)
 
@@ -970,10 +960,8 @@ theorem higherUnitQuotient_finiteStage_compat
           (Nat.succ_pos n) q) := by
   refine QuotientGroup.induction_on q ?_
   intro u
-  rw [dvrHigherUnitQuotientTransition_mk]
-  ext
-  simp [units_quotient_equiv_mk,
-    dvrPowerIdealUnitTransition, unitReduction]
+  rw [dvrHigherUnitQuotientTransition_mk, units_quotient_equiv_mk, units_quotient_equiv_mk]
+  exact Units.ext rfl
 
 /-- The direct quotient-system `lim Oˣ/U^(n+1)` is equivalent to the finite
 quotient-unit limit `lim (O/π^(n+1)O)ˣ`. -/
@@ -1207,14 +1195,14 @@ noncomputable def unitsCompatibleFamiliesHomeomorph
   · intro q
     ext n
     change (QuotientGroup.mk (e.symm q) :
-        Oˣ ⧸ higherUnitSubgroup π (n + 1)) = q.1 n
+        Oˣ ⧸ higherUnitSubgroup π (n + 1)) = q.val n
     calc
       (QuotientGroup.mk (e.symm q) :
           Oˣ ⧸ higherUnitSubgroup π (n + 1)) =
-          (e (e.symm q)).1 n :=
+          (e (e.symm q)).val n :=
         (dvrUnitsEquivHigherUnitQuotientInverseLimit_apply
           hπ (e.symm q) n).symm
-      _ = q.1 n := by rw [e.apply_symm_apply]
+      _ = q.val n := by rw [e.apply_symm_apply]
   · change Continuous fun u : Oˣ => c u
     exact Continuous.subtype_mk
       (continuous_pi fun n => by
@@ -1235,17 +1223,17 @@ noncomputable def unitsCompatibleFamiliesHomeomorph
       let cylinder : Set (compatibleGroupFamilies
           (fun n : ℕ => Oˣ ⧸ higherUnitSubgroup π (n + 1))
           (fun {_ _} hmn => dvrHigherUnitQuotientTransition π hmn)) :=
-        {q' | q'.1 n = q.1 n}
+        {q' | q'.val n = q.val n}
       have hcont_coord :
           Continuous fun q' : compatibleGroupFamilies
               (fun n : ℕ => Oˣ ⧸ higherUnitSubgroup π (n + 1))
               (fun {_ _} hmn => dvrHigherUnitQuotientTransition π hmn) =>
-            q'.1 n := by
-        exact (continuous_apply n).comp continuous_subtype_val
+            q'.val n := by
+        exact (continuous_apply n).comp continuous_subtypeVal
       have hcyl_open : IsOpen cylinder := by
         exact
           (isOpen_discrete
-            ({q.1 n} : Set (Oˣ ⧸ higherUnitSubgroup π (n + 1)))).preimage
+            ({q.val n} : Set (Oˣ ⧸ higherUnitSubgroup π (n + 1)))).preimage
               hcont_coord
       have hqmem : q ∈ cylinder := rfl
       exact mem_of_superset (hcyl_open.mem_nhds hqmem) (by
@@ -1258,12 +1246,12 @@ noncomputable def unitsCompatibleFamiliesHomeomorph
           calc
             (QuotientGroup.mk (e.symm q') :
                 Oˣ ⧸ higherUnitSubgroup π (n + 1)) =
-                (e (e.symm q')).1 n :=
+                (e (e.symm q')).val n :=
               (dvrUnitsEquivHigherUnitQuotientInverseLimit_apply
                 hπ (e.symm q') n).symm
-            _ = q'.1 n := by rw [e.apply_symm_apply]
-            _ = q.1 n := hq'
-            _ = (e (e.symm q)).1 n := by rw [e.apply_symm_apply]
+            _ = q'.val n := by rw [e.apply_symm_apply]
+            _ = q.val n := hq'
+            _ = (e (e.symm q)).val n := by rw [e.apply_symm_apply]
             _ = QuotientGroup.mk (e.symm q) :=
               dvrUnitsEquivHigherUnitQuotientInverseLimit_apply
                 hπ (e.symm q) n
@@ -1292,17 +1280,17 @@ noncomputable def unitsCompatibleFamiliesHomeomorph
       let cylinder : Set (compatibleGroupFamilies
           (fun n : ℕ => Oˣ ⧸ higherUnitSubgroup π (n + 1))
           (fun {_ _} hmn => dvrHigherUnitQuotientTransition π hmn)) :=
-        {q' | q'.1 n = q.1 n}
+        {q' | q'.val n = q.val n}
       have hcont_coord :
           Continuous fun q' : compatibleGroupFamilies
               (fun n : ℕ => Oˣ ⧸ higherUnitSubgroup π (n + 1))
               (fun {_ _} hmn => dvrHigherUnitQuotientTransition π hmn) =>
-            q'.1 n := by
-        exact (continuous_apply n).comp continuous_subtype_val
+            q'.val n := by
+        exact (continuous_apply n).comp continuous_subtypeVal
       have hcyl_open : IsOpen cylinder := by
         exact
           (isOpen_discrete
-            ({q.1 n} : Set (Oˣ ⧸ higherUnitSubgroup π (n + 1)))).preimage
+            ({q.val n} : Set (Oˣ ⧸ higherUnitSubgroup π (n + 1)))).preimage
               hcont_coord
       have hqmem : q ∈ cylinder := rfl
       exact mem_of_superset (hcyl_open.mem_nhds hqmem) (by
@@ -1315,12 +1303,12 @@ noncomputable def unitsCompatibleFamiliesHomeomorph
           calc
             (QuotientGroup.mk (e.symm q') :
                 Oˣ ⧸ higherUnitSubgroup π (n + 1)) =
-                (e (e.symm q')).1 n :=
+                (e (e.symm q')).val n :=
               (dvrUnitsEquivHigherUnitQuotientInverseLimit_apply
                 hπ (e.symm q') n).symm
-            _ = q'.1 n := by rw [e.apply_symm_apply]
-            _ = q.1 n := hq'
-            _ = (e (e.symm q)).1 n := by rw [e.apply_symm_apply]
+            _ = q'.val n := by rw [e.apply_symm_apply]
+            _ = q.val n := hq'
+            _ = (e (e.symm q)).val n := by rw [e.apply_symm_apply]
             _ = QuotientGroup.mk (e.symm q) :=
               dvrUnitsEquivHigherUnitQuotientInverseLimit_apply
                 hπ (e.symm q) n

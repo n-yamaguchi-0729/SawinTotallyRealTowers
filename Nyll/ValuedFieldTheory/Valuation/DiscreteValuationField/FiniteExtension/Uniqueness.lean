@@ -1179,7 +1179,7 @@ stated directly for the chosen target valuation ring. -/
 theorem ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_finite_separable
     [Algebra.IsSeparable K L]
     [IsScalarTower base.valuationSubring target.valuationSubring L] :
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring = Module.finrank K L := by
   let : IsIntegralClosure target.valuationSubring base.valuationSubring L :=
     (target_valuationSubring_isIntegralClosure_of_finite_separable base target)
@@ -1203,7 +1203,7 @@ theorem isDefectless_of_finite_separable
     [IsScalarTower base.valuationSubring target.valuationSubring L] :
     ValuedExtension.IsDefectless base.toDVF target.toDVF := by
   change Module.finrank K L =
-    Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal *
+    target.maximalIdeal.ramificationIdx base.valuationSubring *
       target.maximalIdeal.inertiaDeg base.valuationSubring
   exact ((ideal_ramificationIdx_mul_inertiaDeg_eq_finrank_of_finite_separable base target)).symm
 

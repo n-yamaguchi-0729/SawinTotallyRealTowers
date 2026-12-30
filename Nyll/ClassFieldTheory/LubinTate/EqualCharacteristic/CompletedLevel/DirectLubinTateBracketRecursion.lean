@@ -77,7 +77,8 @@ private theorem equalCharacteristicDirectBracketScalarSeries_eq
       PowerSeries.coeff_C_mul]
     cases j with
     | zero =>
-        simp [equalCharacteristicDirectBracketScalarCoefficient]
+        simp only [equalCharacteristicDirectBracketScalarCoefficient,
+          PowerSeries.coeff_zero_eq_constantCoeff, pow_zero, PowerSeries.coeff_one_X, mul_one]
     | succ j =>
         have hpow : Nat.card k ^ (j + 1) ≠ 1 := by
           intro h
@@ -154,9 +155,12 @@ private theorem equalCharacteristicDirectBracketScalarCoefficient_succ_compariso
   let : Fintype k := Fintype.ofFinite k
   cases j with
   | zero =>
-      simp [equalCharacteristicDirectBracketScalarCoefficient,
-        ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
-  | succ j => simp [equalCharacteristicDirectBracketScalarCoefficient]
+      simp only [equalCharacteristicDirectBracketScalarCoefficient, mul_zero,
+        Nat.card_eq_fintype_card, zero_add, pow_one, sub_self,
+        PowerSeries.coeff_zero_eq_constantCoeff, ← map_pow, FiniteField.pow_card]
+  | succ j => simp only [equalCharacteristicDirectBracketScalarCoefficient, mul_zero,
+                Nat.card_eq_fintype_card, sub_self, ne_eq, Fintype.card_ne_zero,
+                not_false_eq_true, zero_pow]
 
 private theorem equalCharacteristicDirectBracketTailCompositionSeries_commutes
     (a : k⟦X⟧) :
@@ -325,7 +329,7 @@ theorem equalCharacteristicCompletedDirectEndomorphismCoefficient_unique
         have hcard : 1 < Nat.card k := Finite.one_lt_card
         have hpow : 0 < qj - 1 :=
           Nat.sub_pos_of_lt (Nat.one_lt_pow (Nat.zero_lt_succ j).ne' hcard)
-        simp [gamma, hpow.ne]
+        simp only [PowerSeries.coeff_X_pow, hpow.ne, ↓reduceIte, gamma]
       have hunique := existsUnique_contractingFrobeniusEquation
         (RingHom.id (AlgebraicClosure k)) gamma 0 hgamma
       have hdelta : delta = 0 := hunique.unique

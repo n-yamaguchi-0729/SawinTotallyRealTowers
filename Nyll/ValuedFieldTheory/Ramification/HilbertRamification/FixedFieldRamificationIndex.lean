@@ -10,6 +10,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Nyll.ValuedFieldTheory.Ramification.HilbertRamification.FixedFieldValuationRing
 public import Nyll.ValuedFieldTheory.Ramification.HilbertRamification.RamificationDepth
 public import Mathlib.NumberTheory.RamificationInertia.Galois
+import Nyll.ValuedFieldTheory.Valuation.LocalRingEquiv
 
 /-!
 # The ramification index of an actual fixed field over a general DVF
@@ -47,59 +48,7 @@ def fixedFieldRamificationIndex
   let j := fixedFieldValuationSubringDVFToTarget
     (K := K) (target := target) H
   letI : Algebra B O := j.toAlgebra
-  exact Ideal.ramificationIdx' (IsLocalRing.maximalIdeal B)
-    target.maximalIdeal
-
-/-- The image of the fixed-field maximal ideal is the power of the top
-maximal ideal indexed by the literal ramification index. -/
-theorem map_fixedField_maximalIdeal_eq_pow_ramificationIndex
-    (huniq :
-      RamificationTheory.DiscreteValuationField.DVF.HasUniqueValuationExtension.{u, v, w, x, x}
-        base target)
-    (H : Subgroup Gal(L/K)) [H.Normal] :
-    Ideal.map
-        (fixedFieldValuationSubringDVFToTarget
-          (K := K) (target := target) H)
-        (IsLocalRing.maximalIdeal
-          (fixedFieldValuationSubringDVF (K := K) (target := target) H)) =
-      target.maximalIdeal ^
-        fixedFieldRamificationIndex
-          (target := target) H := by
-  let B := fixedFieldValuationSubringDVF (K := K) (target := target) H
-  let j := fixedFieldValuationSubringDVFToTarget
-    (K := K) (target := target) H
-  let : Algebra B target.valuationSubring := j.toAlgebra
-  let p := IsLocalRing.maximalIdeal B
-  let P := target.maximalIdeal
-  let : IsDiscreteValuationRing B :=
-    fixedFieldValuationSubringDVF_isDiscreteValuationRing
-      (base := base) (target := target) huniq H
-  have hj : Function.Injective j :=
-    fixedFieldValuationSubringDVFToTarget_injective
-      (K := K) (target := target) H
-  have hp0 : p ≠ ⊥ := IsDiscreteValuationRing.not_a_field B
-  have hmap0 : Ideal.map j p ≠ ⊥ :=
-    (Ideal.map_eq_bot_iff_of_injective hj).not.mpr hp0
-  obtain ⟨pi, hpi⟩ :=
-    IsDiscreteValuationRing.exists_irreducible target.valuationSubring
-  obtain ⟨m, hm⟩ :=
-    IsDiscreteValuationRing.ideal_eq_span_pow_irreducible hmap0 hpi
-  have hmapPow : Ideal.map j p = P ^ m := by
-    rw [hm, show P = IsLocalRing.maximalIdeal target.valuationSubring from rfl,
-      hpi.maximalIdeal_eq, Ideal.span_singleton_pow]
-  have hnot : ¬ Ideal.map j p ≤ P ^ (m + 1) := by
-    rw [hmapPow]
-    exact not_le_of_gt
-      (Ideal.pow_succ_lt_pow
-        (IsDiscreteValuationRing.not_a_field target.valuationSubring) m)
-  have hjalg : algebraMap B target.valuationSubring = j := rfl
-  have he : Ideal.ramificationIdx' p P = m :=
-    Ideal.ramificationIdx'_spec
-      (by rw [hjalg]; exact hmapPow.le)
-      (by rw [hjalg]; exact hnot)
-  change Ideal.map j p = P ^ Ideal.ramificationIdx' p P
-  rw [he]
-  exact hmapPow
+  exact target.maximalIdeal.ramificationIdx B
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 private theorem isUnit_fixedFieldValuationSubringDVFToTarget_iff
@@ -133,6 +82,37 @@ private theorem isUnit_fixedFieldValuationSubringDVFToTarget_iff
       exact haTop.2
   · intro ha
     exact ha.map j
+
+/-- The image of the fixed-field maximal ideal is the power of the top
+maximal ideal indexed by the literal ramification index. -/
+theorem map_fixedField_maximalIdeal_eq_pow_ramificationIndex
+    (huniq :
+      RamificationTheory.DiscreteValuationField.DVF.HasUniqueValuationExtension.{u, v, w, x, x}
+        base target)
+    (H : Subgroup Gal(L/K)) [H.Normal] :
+    Ideal.map
+        (fixedFieldValuationSubringDVFToTarget
+          (K := K) (target := target) H)
+        (IsLocalRing.maximalIdeal
+          (fixedFieldValuationSubringDVF (K := K) (target := target) H)) =
+      target.maximalIdeal ^
+        fixedFieldRamificationIndex
+          (target := target) H := by
+  let B := fixedFieldValuationSubringDVF (K := K) (target := target) H
+  let j := fixedFieldValuationSubringDVFToTarget
+    (K := K) (target := target) H
+  let : Algebra B target.valuationSubring := j.toAlgebra
+  let : IsDiscreteValuationRing B :=
+    fixedFieldValuationSubringDVF_isDiscreteValuationRing
+      (base := base) (target := target) huniq H
+  have hj : Function.Injective j :=
+    fixedFieldValuationSubringDVFToTarget_injective
+      (K := K) (target := target) H
+  let : IsLocalHom (algebraMap B target.valuationSubring) :=
+    ⟨fun a => (isUnit_fixedFieldValuationSubringDVFToTarget_iff
+      (K := K) (target := target) H a).mp⟩
+  exact ValuationTheory.map_maximalIdeal_eq_pow_ramificationIdx
+    (R := B) (S := target.valuationSubring) hj
 
 /-- States the theorem `fixedFieldRamificationIndex_ne_zero`. -/
 theorem fixedFieldRamificationIndex_ne_zero
@@ -251,7 +231,7 @@ theorem addVal_fixedFieldValuationSubringToTarget_eq_ramificationIndex_nsmul
     exact IsDiscreteValuationRing.addVal_eq_zero_iff.mpr
       ((u.isUnit : IsUnit (u : B)).map j)
   rw [hmap_unit, zero_add]
-  simp [e, nsmul_eq_mul, mul_comm]
+  simp only [nsmul_eq_mul, mul_comm, e]
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 private noncomputable def fixedFieldTopValuationSubringActionHomDVF
@@ -345,7 +325,9 @@ private theorem card_stabilizer_eq_inertia_mul_inertiaDeg
         (algebraMap p.ResidueField P.ResidueField).comp
           (algebraMap (R ⧸ p) p.ResidueField) := by
     ext
-    simp [← IsScalarTower.algebraMap_apply]
+    simp only [RingHom.coe_comp, Function.comp_apply, Ideal.Quotient.algebraMap_mk_of_liesOver,
+      Ideal.Quotient.mk_algebraMap, ← IsScalarTower.algebraMap_apply,
+      Ideal.algebraMap_quotient_residueField_mk]
   let :=
     ((algebraMap (S ⧸ P) P.ResidueField).comp
       (algebraMap (R ⧸ p) (S ⧸ P))).toAlgebra
@@ -552,11 +534,10 @@ theorem fixedFieldRamificationIndex_eq_card_depthLowerFiltration_zero
     change Algebra.IsSeparable (IsLocalRing.ResidueField B)
       target.residueField
     infer_instance
-  have hp0 : p ≠ ⊥ := IsDiscreteValuationRing.not_a_field B
   rw [depthLowerFiltration_zero_eq_fixedFieldInertiaSubgroupDVF
     (base := base) (target := target) huniq H]
   change
-    Ideal.ramificationIdx' p P =
+    P.ramificationIdx B =
       Nat.card (P.toAddSubgroup.inertia H)
   symm
   calc
@@ -566,8 +547,6 @@ theorem fixedFieldRamificationIndex_eq_card_depthLowerFiltration_zero
         (G := H) p P
     _ = P.ramificationIdx B :=
       Ideal.ramificationIdxIn_eq_ramificationIdx p P H
-    _ = Ideal.ramificationIdx' p P :=
-      (Ideal.ramificationIdx'_eq_ramificationIdx p P hp0).symm
 
 end Higher
 end RamificationTheory.HilbertRamification

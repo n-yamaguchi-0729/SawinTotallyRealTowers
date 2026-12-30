@@ -123,81 +123,17 @@ theorem
     relativeIdeleLocalTensorDecompositionSupportedSubgroupAction
       (K := K) (L := L) S
   let classAction := ideleClassMulDistribMulAction K L
-  let hU0 :
-      Finite
-        (HerbrandH0 (L ≃ₐ[K] L)
-          (SUnitGroup (K := L)
-            (finitePlacesAbove (K := K) (L := L) S))) :=
-    hUnitDefined.1
-  let hUm :
-      Finite
-        (HerbrandHMinusOne (L ≃ₐ[K] L)
-          (SUnitGroup (K := L)
-            (finitePlacesAbove (K := K) (L := L) S)) σ) :=
-    hUnitDefined.2
-  let hS0 :
-      Finite
-        (HerbrandH0 (L ≃ₐ[K] L)
-          (relativeIdeleLocalTensorDecompositionSupportedSubgroup
-            (K := K) (L := L) S)) :=
-    hSupportedDefined.1
-  let hSm :
-      Finite
-        (HerbrandHMinusOne (L ≃ₐ[K] L)
-          (relativeIdeleLocalTensorDecompositionSupportedSubgroup
-            (K := K) (L := L) S) σ) :=
-    hSupportedDefined.2
-  let i :
-      SUnitGroup (K := L)
-          (finitePlacesAbove (K := K) (L := L) S) →*
-        relativeIdeleLocalTensorDecompositionSupportedSubgroup
-          (K := K) (L := L) S :=
-    sUnitToRelativeIdeleSupported
-      (K := K) (L := L) S
-  let j :
-      relativeIdeleLocalTensorDecompositionSupportedSubgroup
-          (K := K) (L := L) S →*
-        RelativeIdeleGroup.ClassGroup K L :=
-    relativeIdeleSupportedToClass
-      (K := K) (L := L) S
-  have hi :
-      ∀ (τ : L ≃ₐ[K] L)
-        (x :
-          SUnitGroup (K := L)
-            (finitePlacesAbove (K := K) (L := L) S)),
-        i (τ • x) = τ • i x := by
-    simpa [i] using
-      (sUnitToRelativeIdeleSupported_equivariant
-        (K := K) (L := L) S)
-  have hj :
-      ∀ (τ : L ≃ₐ[K] L)
-        (z :
-          relativeIdeleLocalTensorDecompositionSupportedSubgroup
-            (K := K) (L := L) S),
-        j (τ • z) = τ • j z := by
-    simpa [j] using
-      (relativeIdeleSupportedToClass_equivariant
-        (K := K) (L := L) S)
-  have hker :
-      ∀ z :
-        relativeIdeleLocalTensorDecompositionSupportedSubgroup
-          (K := K) (L := L) S,
-        j z = 1 ↔
-          ∃ x :
-            SUnitGroup (K := L)
-              (finitePlacesAbove (K := K) (L := L) S),
-            i x = z := by
-    simpa [i, j] using
-      (sUnit_supportedIdele_ideleClass_exact
-        (K := K) (L := L) S)
-  have hinj : Function.Injective i := by
-    simpa [i] using
-      (sUnitToRelativeIdeleSupported_injective
-        (K := K) (L := L) S)
-  have hsurj : Function.Surjective j := by
-    simpa [j] using
-      (relativeIdeleSupportedToClass_surjective
-        (K := K) (L := L) S hSP)
+  let hU0 := hUnitDefined.1
+  let hUm := hUnitDefined.2
+  let hS0 := hSupportedDefined.1
+  let hSm := hSupportedDefined.2
+  let i := sUnitToRelativeIdeleSupported (K := K) (L := L) S
+  let j := relativeIdeleSupportedToClass (K := K) (L := L) S
+  have hi := sUnitToRelativeIdeleSupported_equivariant (K := K) (L := L) S
+  have hj := relativeIdeleSupportedToClass_equivariant (K := K) (L := L) S
+  have hker := sUnit_supportedIdele_ideleClass_exact (K := K) (L := L) S
+  have hinj : Function.Injective i := sUnitToRelativeIdeleSupported_injective S
+  have hsurj : Function.Surjective j := relativeIdeleSupportedToClass_surjective S hSP
   let hC :
       HerbrandQuotientDefined
         (L ≃ₐ[K] L)
@@ -331,12 +267,11 @@ theorem
   let hC0 := hC.1
   let hCm := hC.2
   rw [ideleClassNorm_index_eq_herbrandH0_card K L]
-  apply
+  exact
     le_herbrandH0_card_of_herbrandQuotient_eq_nat
       (G := L ≃ₐ[K] L)
       (A := RelativeIdeleGroup.ClassGroup K L)
-      σ (Fintype.card (L ≃ₐ[K] L))
-  simpa using hCvalue
+      σ (Fintype.card (L ≃ₐ[K] L)) hCvalue
 
 /-- With all local and `S`-unit calculations substituted, an unramified
 sufficiently large support gives an idele-class Herbrand quotient equal
@@ -425,9 +360,8 @@ theorem
               (L ≃ₐ[K] L)
               (SUnitGroup.LogPlace (K := L) T),
           (logPlaceLocalDegree K L T ω.out : ℚ) := by
-    simpa [q, T, hT, ρ] using
-      (relativeUnrestrictedSPlaceLocalDegree_product_eq_logPlaceOrbitProduct
-        (K := K) (L := L) S)
+    exact relativeUnrestrictedSPlaceLocalDegree_product_eq_logPlaceOrbitProduct
+      (K := K) (L := L) S
   have hUnitValue' :
       @herbrandQuotient
           (L ≃ₐ[K] L)
@@ -476,12 +410,11 @@ theorem
   let hC0 := hC.1
   let hCm := hC.2
   rw [ideleClassNorm_index_eq_herbrandH0_card K L]
-  apply
+  exact
     le_herbrandH0_card_of_herbrandQuotient_eq_nat
       (G := L ≃ₐ[K] L)
       (A := RelativeIdeleGroup.ClassGroup K L)
-      σ (Fintype.card (L ≃ₐ[K] L))
-  simpa using hCvalue
+      σ (Fintype.card (L ≃ₐ[K] L)) hCvalue
 
 /-- Unconditional norm-index lower bound for a cyclic extension, in
 Galois-group-order form. -/

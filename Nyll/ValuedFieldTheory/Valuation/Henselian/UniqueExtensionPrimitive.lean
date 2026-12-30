@@ -11,6 +11,7 @@ public import Nyll.ValuedFieldTheory.Valuation.Henselian.MonicFactorization
 public import Mathlib.GroupTheory.OrderOfElement
 public import Nyll.ValuedFieldTheory.Valuation.Henselian.PrimitiveFactorization
 public import Nyll.ValuedFieldTheory.Valuation.Henselian.PrimitiveReduction
+import Nyll.ValuedFieldTheory.Valuation.Henselian.NonmonicReduction
 
 /-!
 # primitive irreducible reductions
@@ -59,7 +60,7 @@ theorem valuation_algEquiv_eq_of_unique_extension_of_finiteDimensional
       refine ⟨⟨σ (c : L), ?_⟩, ?_⟩
       · exact
           (algEquiv_mem_valuationSubring_iff_of_unique_extension
-            V W hW huniq σ (c : L)).2 c.2
+            V W hW huniq σ (c : L)).2 c.property
       · change σ (c : L) * σ b = σ a
         rw [← map_mul, hc]
     · intro hab
@@ -68,7 +69,7 @@ theorem valuation_algEquiv_eq_of_unique_extension_of_finiteDimensional
       refine ⟨⟨σ⁻¹ (c : L), ?_⟩, ?_⟩
       · exact
           (algEquiv_mem_valuationSubring_iff_of_unique_extension
-            V W hW huniq σ⁻¹ (c : L)).2 c.2
+            V W hW huniq σ⁻¹ (c : L)).2 c.property
       · apply σ.injective
         simpa using hc
   have hlt (a b : L) :
@@ -180,134 +181,13 @@ theorem primitive_irreducible_reduction_natDegree_zero_of_leadingCoeff_nonunit
     (hlead : ¬ IsUnit Q.leadingCoeff) :
     (Q.map (IsLocalRing.residue V)).natDegree = 0 := by
   let : V.valuation.HasExtension W.valuation := hW
-  let p : Polynomial K := Q.map V.subtype
-  let F : Polynomial L := p.map (algebraMap K L)
-  let roots : Multiset L := F.roots
-  let : FiniteDimensional K L := IsSplittingField.finiteDimensional L p
-  let : Normal K L := Normal.of_isSplittingField p
-  have hsplit : F.Splits := by
-    change (p.map (algebraMap K L)).Splits
-    exact IsSplittingField.splits L p
-  have hFnat : F.natDegree = p.natDegree :=
-    Polynomial.natDegree_map_eq_of_injective (algebraMap K L).injective p
-  have hcardpos : 0 < roots.card := by
-    rw [← hsplit.natDegree_eq_card_roots, hFnat]
-    exact hQirr.natDegree_pos
-  obtain ⟨α, hα⟩ := Multiset.card_pos_iff_exists_mem.mp hcardpos
-  have hall : ∀ β ∈ roots, W.valuation β = W.valuation α := by
-    intro β hβ
-    exact valuation_eq_on_roots_of_irreducible_of_unique_extension
-      V W hW huniq p hQirr hβ hα
-  have hconst : IsUnit (Q.coeff 0) := by
-    by_contra hconst
-    exact
-      (open DiscreteValuationField in
-        not_all_roots_same_valuation_of_primitive_irreducible_endpoints_nonunit
-          V W hQprim hQirr hsplit hlead hconst hα) hall
-  have hconstBase : V.valuation (Q.coeff 0 : K) = 1 :=
-    (V.valuation_eq_one_iff (Q.coeff 0)).mp hconst
-  have hconstTarget :
-      W.valuation (algebraMap K L (Q.coeff 0 : K)) = 1 :=
-    (Valuation.HasExtension.val_map_eq_one_iff
-      V.valuation W.valuation (Q.coeff 0 : K)).mpr hconstBase
-  have hleadMax : Q.leadingCoeff ∈ IsLocalRing.maximalIdeal V :=
-    (IsLocalRing.mem_maximalIdeal Q.leadingCoeff).mpr hlead
-  have hleadBase : V.valuation (Q.leadingCoeff : K) < 1 :=
-    (V.valuation_lt_one_iff Q.leadingCoeff).mp hleadMax
-  have hleadTarget :
-      W.valuation (algebraMap K L (Q.leadingCoeff : K)) < 1 :=
-    (Valuation.HasExtension.val_map_lt_one_iff
-      V.valuation W.valuation (Q.leadingCoeff : K)).mpr hleadBase
-  have hinjVK : Function.Injective (algebraMap V K) := by
-    intro x y hxy
-    exact Subtype.ext hxy
-  have halgVK (x : V) : algebraMap V K x = (x : K) := rfl
-  have hleadF :
-      F.leadingCoeff = algebraMap K L (Q.leadingCoeff : K) := by
-    rw [Polynomial.leadingCoeff_map_of_injective (algebraMap K L).injective]
-    change algebraMap K L ((Q.map V.subtype).leadingCoeff) = _
-    rw [Polynomial.leadingCoeff_map_of_injective V.subtype_injective]
-    rfl
-  have hcoeffFactor (j : ℕ) :
-      algebraMap K L (Q.coeff j : K) =
-        algebraMap K L (Q.leadingCoeff : K) *
-          ((roots.map (fun x =>
-            Polynomial.X - Polynomial.C x)).prod).coeff j := by
-    have hcoeffSplit := congrArg (fun q : Polynomial L => q.coeff j)
-      hsplit.eq_prod_roots
-    simp only [Polynomial.coeff_C_mul] at hcoeffSplit
-    rw [hleadF] at hcoeffSplit
-    simpa [roots, F, p, Polynomial.coeff_map, halgVK] using hcoeffSplit
-  let t : W.ValueGroup := W.valuation α
-  have hroots : ∀ β ∈ roots, W.valuation β = t := by
-    intro β hβ
-    exact hall β hβ
-  have hconstFactor :
-      W.valuation (algebraMap K L (Q.coeff 0 : K)) =
-        W.valuation (algebraMap K L (Q.leadingCoeff : K)) *
-          t ^ roots.card := by
-    calc
-      W.valuation (algebraMap K L (Q.coeff 0 : K)) =
-          W.valuation (F.coeff 0) := by
-        simp [F, p, Polynomial.coeff_map]
-      _ = W.valuation
-          (((-1) ^ F.natDegree) * F.leadingCoeff * roots.prod) := by
-        rw [hsplit.coeff_zero_eq_leadingCoeff_mul_prod_roots]
-      _ = W.valuation (algebraMap K L (Q.leadingCoeff : K)) *
-          W.valuation roots.prod := by
-        rw [W.valuation.map_mul, W.valuation.map_mul]
-        rw [hleadF, W.valuation.map_pow, W.valuation.map_neg,
-          W.valuation.map_one, one_pow, one_mul]
-      _ = W.valuation (algebraMap K L (Q.leadingCoeff : K)) *
-          t ^ roots.card := by
-        rw [DiscreteValuationField.valuation_multiset_prod_eq_pow_card_of_eq
-          W.valuation t roots hroots]
-  have ht : 1 < t := by
-    by_contra hnot
-    have htle : t ≤ 1 := not_lt.mp hnot
-    have hpow : t ^ roots.card ≤ 1 := pow_le_one₀ (bot_le : 0 ≤ t) htle
-    have hlt :
-        W.valuation (algebraMap K L (Q.leadingCoeff : K)) *
-            t ^ roots.card < 1 := by
-      exact mul_lt_one_of_lt_of_le hleadTarget hpow
-    rw [← hconstFactor, hconstTarget] at hlt
-    exact lt_irrefl 1 hlt
-  have hleadTargetPos :
-      0 < W.valuation (algebraMap K L (Q.leadingCoeff : K)) := by
-    apply (Valuation.pos_iff W.valuation).2
-    intro hzero
-    have hzeroK : (Q.leadingCoeff : K) = 0 := by
-      apply (algebraMap K L).injective
-      simpa using hzero
-    have hzeroV : Q.leadingCoeff = 0 := V.subtype_injective hzeroK
-    exact Q.leadingCoeff_ne_zero.mpr hQprim.ne_zero hzeroV
-  have hpositiveCoeff (j : ℕ) (hj : 0 < j) :
-      V.valuation (Q.coeff j : K) < 1 := by
-    have hprod :=
-      valuation_coeff_prod_X_sub_C_lt_coeff_zero_of_one_lt
-        W.valuation roots (fun β hβ => by rw [hroots β hβ]; exact ht) j hj
-    have htarget :
-        W.valuation (algebraMap K L (Q.coeff j : K)) <
-          W.valuation (algebraMap K L (Q.coeff 0 : K)) := by
-      rw [hcoeffFactor j, hcoeffFactor 0,
-        W.valuation.map_mul, W.valuation.map_mul]
-      exact mul_lt_mul_of_pos_left hprod hleadTargetPos
-    have htargetOne :
-        W.valuation (algebraMap K L (Q.coeff j : K)) < 1 := by
-      rwa [hconstTarget] at htarget
-    exact
-      (Valuation.HasExtension.val_map_lt_one_iff
-        V.valuation W.valuation (Q.coeff j : K)).mp htargetOne
-  apply Polynomial.eq_C_coeff_zero_iff_natDegree_eq_zero.mp
-  ext j
-  cases j with
-  | zero => exact Polynomial.coeff_C_zero.symm
-  | succ j =>
-      rw [Polynomial.coeff_map]
-      simp only [Polynomial.coeff_C, Nat.succ_ne_zero, ite_false]
-      exact (IsLocalRing.residue_eq_zero_iff (Q.coeff (j + 1))).2
-        ((V.valuation_lt_one_iff (Q.coeff (j + 1))).mpr
-          (hpositiveCoeff (j + 1) (Nat.succ_pos j)))
+  let : FiniteDimensional K L := IsSplittingField.finiteDimensional L (Q.map V.subtype)
+  let : Normal K L := Normal.of_isSplittingField (Q.map V.subtype)
+  exact primitive_irreducible_reduction_natDegree_zero_of_leadingCoeff_nonunit_of_roots_eq
+    V W Q hQprim hQirr hlead
+    (fun {a b} ha hb =>
+      valuation_eq_on_roots_of_irreducible_of_unique_extension
+        V W hW huniq (Q.map V.subtype) hQirr ha hb)
 
 /-- The primitive-irreducible reduction property in the last paragraph of
 the proof of the unique-extension criterion, obtained directly from unique extension valuation

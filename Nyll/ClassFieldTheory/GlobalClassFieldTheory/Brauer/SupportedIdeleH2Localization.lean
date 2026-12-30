@@ -88,7 +88,7 @@ theorem sPlaceFactorsH2_eq_of_localizations
       sPlaceFactorsInfiniteH2Localization K L S y) : x = y := by
   let _ (v : {v : V // v ∉ S}) :
       Subsingleton (groupCohomology (Rep.ofMulDistribMulAction Gal(L / K) (Aout v)) 2) :=
-    unramifiedFinitePlaceIntegralBlockH2_subsingleton K L v.1 (hfin v.1 v.2)
+    unramifiedFinitePlaceIntegralBlockH2_subsingleton K L v.val (hfin v.val v.property)
   let _ := piMultiplicativeH2_subsingleton (G := Gal(L / K)) Aout
   apply prodMultiplicativeH2Evaluation_injective (G := Gal(L / K))
     (∀ v, A∞ v) ((∀ v, Ain v) × (∀ v, Aout v))
@@ -157,7 +157,7 @@ integral tensor subgroup. -/
 def supportedSPlaceOutsideTensorRepHom (v : {v : V // v ∉ S}) :
     Rep.ofMulDistribMulAction Gal(L / K)
       (relativeIdeleLocalTensorDecompositionSupportedSubgroup (K := K) (L := L) S) ⟶
-    Rep.ofMulDistribMulAction Gal(L / K) (v.1.adicCompletion K ⊗[K] L)ˣ :=
+    Rep.ofMulDistribMulAction Gal(L / K) (v.val.adicCompletion K ⊗[K] L)ˣ :=
   supportedSPlaceOutsideIntegralRepHom K L S v ≫
     CyclicCohomology.ProfiniteCohomology.Herbrand.equivariantRepHom
       (Aout v).subtype (fun _ _ => rfl)
@@ -167,26 +167,26 @@ omit [IsGalois K L] [NumberField L] in
 theorem supportedSPlaceOutsideTensorRepHom_apply (v : {v : V // v ∉ S})
     (x : relativeIdeleLocalTensorDecompositionSupportedSubgroup (K := K) (L := L) S) :
     supportedSPlaceOutsideTensorRepHom K L S v (Additive.ofMul x) =
-      Additive.ofMul (RelativeIdeleGroup.finiteComponent (K := K) (L := L) v.1 x) :=
+      Additive.ofMul (RelativeIdeleGroup.finiteComponent (K := K) (L := L) v.val x) :=
   rfl
 
 omit [NumberField L] in
 /-- At an unramified outside place, every supported idèle `H²` class has
 zero image in the actual finite tensor block. -/
 theorem supportedSPlaceOutsideTensorH2_eq_zero (v : {v : V // v ∉ S})
-    (hv : ChosenFinitePlaceIsUnramified (K := K) (L := L) v.1)
+    (hv : ChosenFinitePlaceIsUnramified (K := K) (L := L) v.val)
     (x : groupCohomology (Rep.ofMulDistribMulAction Gal(L/K)
       (relativeIdeleLocalTensorDecompositionSupportedSubgroup (K := K) (L := L) S)) 2) :
     groupCohomology.map (MonoidHom.id (Gal(L / K)))
       (supportedSPlaceOutsideTensorRepHom K L S v) 2 x = 0 := by
   let : Subsingleton (groupCohomology (Rep.ofMulDistribMulAction Gal(L / K) (Aout v)) 2) :=
-    unramifiedFinitePlaceIntegralBlockH2_subsingleton K L v.1 hv
+    unramifiedFinitePlaceIntegralBlockH2_subsingleton K L v.val hv
   rw [supportedSPlaceOutsideTensorRepHom, groupCohomology.map_id_comp]
   have hz : groupCohomology.map (MonoidHom.id (Gal(L / K)))
       (supportedSPlaceOutsideIntegralRepHom K L S v) 2 x = 0 :=
     Subsingleton.elim _ _
   let j : Rep.ofMulDistribMulAction Gal(L/K) (Aout v) ⟶
-      Rep.ofMulDistribMulAction Gal(L/K) (v.1.adicCompletion K ⊗[K] L)ˣ :=
+      Rep.ofMulDistribMulAction Gal(L/K) (v.val.adicCompletion K ⊗[K] L)ˣ :=
     CyclicCohomology.ProfiniteCohomology.Herbrand.equivariantRepHom
       (Aout v).subtype (fun _ _ => rfl)
   change groupCohomology.map (MonoidHom.id (Gal(L/K))) j 2
@@ -199,7 +199,7 @@ omit [IsGalois K L] [NumberField L] in
 theorem supportedSPlaceFiniteRepHom_apply (v : {v : V // v ∈ S})
     (x : relativeIdeleLocalTensorDecompositionSupportedSubgroup (K := K) (L := L) S) :
     supportedSPlaceFiniteRepHom K L S v (Additive.ofMul x) =
-      Additive.ofMul (RelativeIdeleGroup.finiteComponent (K := K) (L := L) v.1 x) :=
+      Additive.ofMul (RelativeIdeleGroup.finiteComponent (K := K) (L := L) v.val x) :=
   rfl
 
 omit [IsGalois K L] [NumberField L] in

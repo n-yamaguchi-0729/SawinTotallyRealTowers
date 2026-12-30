@@ -385,10 +385,10 @@ private abbrev finitePlaceNormLocalizedAut
   let vF := NumberField.HeightOneSpectrum.adicAbv F v
   letI hwF :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := F) w.1
-  letI : SMul F w.1.Completion := hwF.toSMul
-  letI : Algebra vF.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vF w.1 w.2
+      (K := F) w.val
+  letI : SMul F w.val.Completion := hwF.toSMul
+  letI : Algebra vF.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vF w.val w.property
   let E :=
     AlgebraicNumberTheory.Valuations.LocalizedCompletion vF w
   E ≃ₐ[vF.Completion] E
@@ -423,34 +423,34 @@ local notation "Eₙ'" =>
   finitePlaceNormLocalizedCompletion K' L' W w'
 
 local instance finitePlaceNormLowerExtensionAlgebra :
-    Algebra K w.1.Completion :=
+    Algebra K w.val.Completion :=
   AbsoluteValue.extensionCompletionAlgebra
-    (K := K) w.1
+    (K := K) w.val
 
 local instance finitePlaceNormLowerExtensionSMul :
-    SMul K w.1.Completion :=
+    SMul K w.val.Completion :=
   (finitePlaceNormLowerExtensionAlgebra v w).toSMul
 
 local instance finitePlaceNormLowerCompletionAlgebra :
-    Algebra Cₙ w.1.Completion :=
-  AbsoluteValue.completionAlgebra vKₙ w.1 w.2
+    Algebra Cₙ w.val.Completion :=
+  AbsoluteValue.completionAlgebra vKₙ w.val w.property
 
 local instance finitePlaceNormLowerGlobalAlgebra :
     Algebra K Eₙ :=
   LocalClassFieldTheory.localizedCompletionGlobalAlgebra vKₙ w
 
 local instance finitePlaceNormUpperExtensionAlgebra :
-    Algebra K' w'.1.Completion :=
+    Algebra K' w'.val.Completion :=
   AbsoluteValue.extensionCompletionAlgebra
-    (K := K') w'.1
+    (K := K') w'.val
 
 local instance finitePlaceNormUpperExtensionSMul :
-    SMul K' w'.1.Completion :=
+    SMul K' w'.val.Completion :=
   (finitePlaceNormUpperExtensionAlgebra W w').toSMul
 
 local instance finitePlaceNormUpperCompletionAlgebra :
-    Algebra Dₙ w'.1.Completion :=
-  AbsoluteValue.completionAlgebra vKₙ' w'.1 w'.2
+    Algebra Dₙ w'.val.Completion :=
+  AbsoluteValue.completionAlgebra vKₙ' w'.val w'.property
 
 local instance finitePlaceNormUpperGlobalAlgebra :
     Algebra K' Eₙ' :=

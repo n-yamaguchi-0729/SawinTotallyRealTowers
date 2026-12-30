@@ -91,7 +91,8 @@ theorem standardLubinTatePolynomialIterate_eval₂_eq_iterate
         (standardLubinTatePolynomialIterate F π n) =
       (fun y : A =>
         Polynomial.eval₂ φ y (standardLubinTatePolynomial F π))^[n] x := by
-  simp [standardLubinTatePolynomialIterate]
+  simp only [standardLubinTatePolynomialIterate, Polynomial.iterate_comp_eval₂,
+    Polynomial.eval₂_X]
 
 /-- Standard iterate indices add under evaluated composition. -/
 theorem standardLubinTatePolynomialIterate_eval₂_add

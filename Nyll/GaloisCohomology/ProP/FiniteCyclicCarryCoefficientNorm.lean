@@ -35,26 +35,26 @@ theorem finiteCyclicCarry_coefficientMap_eq_zero_of_norm
     (A B : Rep R G) (g : G) (hg : ∀ x : G, x ∈ Subgroup.zpowers g)
     (φ : A ⟶ B)
     (a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap)
-    (b : B) (hb : B.norm.asHom.hom b = φ.hom a.1) :
+    (b : B) (hb : B.norm.asHom.hom b = φ.hom a.val) :
     groupCohomology.map (MonoidHom.id G) φ 2
         (groupCohomology.H2π A (finiteCyclicCarryTwoCocycle A g hg a)) = 0 := by
-  have ha : A.ρ g a.1 = a.1 := by
-    have hzero := a.2
-    change A.ρ g a.1 - a.1 = 0 at hzero
+  have ha : A.ρ g a.val = a.val := by
+    have hzero := a.property
+    change A.ρ g a.val - a.val = 0 at hzero
     exact sub_eq_zero.mp hzero
   let aB : LinearMap.ker (Rep.applyAsHom B g - 𝟙 B).hom.toLinearMap :=
-    ⟨φ.hom a.1, by
-      change B.ρ g (φ.hom a.1) - φ.hom a.1 = 0
-      rw [← Rep.hom_comm_apply φ g a.1, ha, sub_self]⟩
+    ⟨φ.hom a.val, by
+      change B.ρ g (φ.hom a.val) - φ.hom a.val = 0
+      rw [← Rep.hom_comm_apply φ g a.val, ha, sub_self]⟩
   have hcarry :
       groupCohomology.mapCocycles₂ (MonoidHom.id G) φ
           (finiteCyclicCarryTwoCocycle A g hg a) =
         finiteCyclicCarryTwoCocycle B g hg aB := by
     apply Subtype.ext
     funext xy
-    change φ.hom (finiteCyclicCarry g hg xy.1 xy.2 • a.1) =
-      finiteCyclicCarry g hg xy.1 xy.2 • φ.hom a.1
-    exact map_nsmul φ.hom (finiteCyclicCarry g hg xy.1 xy.2) a.1
+    change φ.hom (finiteCyclicCarry g hg xy.1 xy.2 • a.val) =
+      finiteCyclicCarry g hg xy.1 xy.2 • φ.hom a.val
+    exact map_nsmul φ.hom (finiteCyclicCarry g hg xy.1 xy.2) a.val
   rw [groupCohomology.H2π_comp_map_apply, hcarry,
     H2π_finiteCyclicCarryTwoCocycle]
   apply (Rep.FiniteCyclicGroup.groupCohomologyπEven_eq_zero_iff

@@ -62,7 +62,7 @@ def base (E K : ClosedSubgroup G) (hEK : E.toSubgroup ≤ K.toSubgroup) :
       · intro _
         trivial
       · intro _
-        exact x.2
+        exact x.property
     rw [htop]
     infer_instance
 
@@ -99,7 +99,7 @@ theorem mem_infiniteNormSubgroup_iff
     a ∈ infiniteNormSubgroup A E K ↔
       ∀ M : FiniteIntermediateField E K,
         a ∈ finiteIntermediateNormRange A E K M := by
-  simp [infiniteNormSubgroup]
+  simp only [infiniteNormSubgroup, AddSubgroup.mem_iInf]
 
 /-- The quotient `A_K / N_{E|K} A_E` used by the reciprocity map.
 
@@ -258,16 +258,16 @@ theorem extensionSubgroup_maximalUnramifiedField (D : DegreeData G)
   ext k
   constructor
   · intro hk
-    have hkMax : k.1 ∈ D.maximalUnramifiedField L :=
+    have hkMax : k.val ∈ D.maximalUnramifiedField L :=
       (mem_extensionSubgroup_iff K (D.maximalUnramifiedField L)
         (D.maximalUnramifiedField_le_of_le hLK) k).1 hk
-    have hkData := (D.mem_maximalUnramifiedField_iff L k.1).1 hkMax
+    have hkData := (D.mem_maximalUnramifiedField_iff L k.val).1 hkMax
     exact ⟨(mem_extensionSubgroup_iff K L hLK k).2 hkData.1,
       (D.mem_fieldInertiaWithin_iff K k).2 hkData.2⟩
   · intro hk
     apply (mem_extensionSubgroup_iff K (D.maximalUnramifiedField L)
       (D.maximalUnramifiedField_le_of_le hLK) k).2
-    apply (D.mem_maximalUnramifiedField_iff L k.1).2
+    apply (D.mem_maximalUnramifiedField_iff L k.val).2
     exact ⟨(mem_extensionSubgroup_iff K L hLK k).1 hk.1,
       (D.mem_fieldInertiaWithin_iff K k).1 hk.2⟩
 

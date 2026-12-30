@@ -63,8 +63,7 @@ universe u v w
 namespace GlobalClassFieldTheory
 namespace Reciprocity
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+attribute [local instance] rationalCyclotomicPrimeFact
 
 attribute [local instance]
   KummerTheory.rationalCyclotomicPrimePowerNumberField
@@ -105,22 +104,22 @@ noncomputable def absoluteValueDecompositionGroupRestrictionHom
           (algebraMap L Ω).injective) where
   toFun τ :=
     ⟨AlgEquiv.restrictNormalHom
-        (F := K) (K₁ := Ω) L τ.1,
+        (F := K) (K₁ := Ω) L τ.val,
       by
         intro x
         change
           wΩ
               (algebraMap L Ω
                 ((AlgEquiv.restrictNormalHom
-                  (F := K) (K₁ := Ω) L τ.1) x)) < 1 ↔
+                  (F := K) (K₁ := Ω) L τ.val) x)) < 1 ↔
             wΩ (algebraMap L Ω x) < 1
         change
           wΩ
               (algebraMap L Ω
-                ((AlgEquiv.restrictNormal τ.1 L) x)) < 1 ↔
+                ((AlgEquiv.restrictNormal τ.val L) x)) < 1 ↔
             wΩ (algebraMap L Ω x) < 1
         rw [AlgEquiv.restrictNormal_commutes]
-        exact τ.2 (algebraMap L Ω x)⟩
+        exact τ.property (algebraMap L Ω x)⟩
   map_one' := by
     apply Subtype.ext
     exact
@@ -132,7 +131,7 @@ noncomputable def absoluteValueDecompositionGroupRestrictionHom
     exact
       map_mul
         (AlgEquiv.restrictNormalHom
-          (F := K) (K₁ := Ω) L) τ.1 η.1
+          (F := K) (K₁ := Ω) L) τ.val η.val
 
 /-- Restriction from a Galois overfield is surjective on the actual
 decomposition groups of a nontrivial valuation.
@@ -148,17 +147,17 @@ theorem absoluteValueDecompositionGroupRestrictionHom_surjective
     (wΩ : AbsoluteValueExtension vK Ω) :
     Function.Surjective
       (absoluteValueDecompositionGroupRestrictionHom
-        (K := K) (L := L) (Ω := Ω) wΩ.1) := by
+        (K := K) (L := L) (Ω := Ω) wΩ.val) := by
   intro σ
   have hσ :
-      σ.1 ∈
-        (absoluteValueDecompositionGroup K wΩ.1).map
+      σ.val ∈
+        (absoluteValueDecompositionGroup K wΩ.val).map
           (AlgEquiv.restrictNormalHom
             (F := K) (K₁ := Ω) L) := by
     rw [
       absoluteValueDecompositionGroup_map_restrictNormalHom
         (F := K) (E := Ω) (M := L) vK hvK wΩ]
-    exact σ.2
+    exact σ.property
   obtain ⟨τ, hτ, hτσ⟩ := hσ
   refine ⟨⟨τ, hτ⟩, ?_⟩
   apply Subtype.ext
@@ -185,7 +184,7 @@ theorem
     (x : (v.adicCompletion F)ˣ) :
     infiniteGlobalArtinMonoidHom F A
         (IdeleGroup.finitePlaceIdele v x) ∈
-      absoluteValueDecompositionGroup F wA.1 := by
+      absoluteValueDecompositionGroup F wA.val := by
   rw [mem_absoluteValueDecompositionGroup_iff]
   intro y
   let M : IntermediateField F A :=
@@ -239,7 +238,7 @@ theorem
       AlgEquiv.restrictNormalHom E
           (infiniteGlobalArtinMonoidHom F A
             (IdeleGroup.finitePlaceIdele v x)) ∈
-        absoluteValueDecompositionGroup F wE.1 := by
+        absoluteValueDecompositionGroup F wE.val := by
     rw [←
       absoluteValueDecompositionGroup_eq_of_exactExtensions_of_isMulCommutative
         vF
@@ -248,7 +247,7 @@ theorem
         wE]
     exact hchosen
   have hvalue :=
-    (mem_absoluteValueDecompositionGroup_iff F wE.1 _).1
+    (mem_absoluteValueDecompositionGroup_iff F wE.val _).1
       hrestricted ⟨y, hyE⟩
   have hcommutes :
       (((AlgEquiv.restrictNormalHom E
@@ -343,17 +342,10 @@ theorem
   let changeBase :
       (C ≃ₐ[F] C) →* (C ≃ₐ[A] C) :=
     { toFun := fun σ =>
-        { σ.toRingEquiv with
-          commutes' := by
-            intro y
-            have hy :
-                algebraMap F C (eF.symm y) =
-                  algebraMap A C y := by
-              simpa using heF (eF.symm y)
-            rw [← hy]
-            change σ (algebraMap F C (eF.symm y)) =
-              algebraMap F C (eF.symm y)
-            exact σ.commutes _ }
+        AlgEquiv.ofCommutes σ.toRingEquiv fun y => by
+          obtain ⟨x, rfl⟩ := eF.surjective y
+          rw [← heF]
+          exact σ.commutes x
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   have hchangeBase : Function.Injective changeBase := by
@@ -540,25 +532,25 @@ theorem numberFieldCyclotomicZHatCompositumRestriction_range
         eT x ∈ eF.fieldRange
     rw [IntermediateField.mem_restrict]
     change
-      x.1 ∈
+      x.val ∈
           numberFieldInRationalSeparableClosure F ⊓
             rationalCyclotomicZHatField ↔
         eT x ∈ eF.fieldRange
     rw [IntermediateField.mem_inf]
-    simp only [x.2, and_true]
+    simp only [x.property, and_true]
     change
-      x.1 ∈ (numberFieldSeparableClosureEmbedding F).fieldRange ↔
+      x.val ∈ (numberFieldSeparableClosureEmbedding F).fieldRange ↔
         eT x ∈ eF.fieldRange
     rw [AlgHom.mem_fieldRange, AlgHom.mem_fieldRange]
     constructor
     · rintro ⟨y, hy⟩
       refine ⟨y, ?_⟩
       apply Subtype.ext
-      change numberFieldSeparableClosureEmbedding F y = x.1
+      change numberFieldSeparableClosureEmbedding F y = x.val
       exact hy
     · rintro ⟨y, hy⟩
       refine ⟨y, ?_⟩
-      change numberFieldSeparableClosureEmbedding F y = x.1
+      change numberFieldSeparableClosureEmbedding F y = x.val
       exact congrArg Subtype.val hy
   have hfixedField :
       IntermediateField.fixedField r.range = J := by
@@ -738,7 +730,7 @@ theorem MonoidHom.ext_of_eq_on_finitePrimaryComponents
     Fintype.ofFinite _
   let e :
       (∀ p : (Nat.card G).primeFactors,
-        ∀ P : Sylow p.1 G, P) ≃* G :=
+        ∀ P : Sylow p.val G, P) ≃* G :=
     Sylow.directProductOfNormal
       (G := G)
       (fun P =>
@@ -750,7 +742,7 @@ theorem MonoidHom.ext_of_eq_on_finitePrimaryComponents
   have hy :
       y =
         ∏ p : (Nat.card G).primeFactors,
-          ∏ P : Sylow p.1 G,
+          ∏ P : Sylow p.val G,
             Pi.mulSingle p
               (Pi.mulSingle P (y p P)) := by
     calc
@@ -761,14 +753,14 @@ theorem MonoidHom.ext_of_eq_on_finitePrimaryComponents
       _ =
           ∏ p : (Nat.card G).primeFactors,
             Pi.mulSingle p
-              (∏ P : Sylow p.1 G,
+              (∏ P : Sylow p.val G,
                 Pi.mulSingle P (y p P)) := by
         apply Finset.prod_congr rfl
         intro p _
         rw [Finset.univ_prod_mulSingle]
       _ =
           ∏ p : (Nat.card G).primeFactors,
-            ∏ P : Sylow p.1 G,
+            ∏ P : Sylow p.val G,
               Pi.mulSingle p
                 (Pi.mulSingle P (y p P)) := by
         apply Finset.prod_congr rfl
@@ -777,30 +769,30 @@ theorem MonoidHom.ext_of_eq_on_finitePrimaryComponents
           map_prod
             (MonoidHom.mulSingle
               (fun q : (Nat.card G).primeFactors =>
-                ∀ Q : Sylow q.1 G, Q) p)
-            (fun P : Sylow p.1 G =>
+                ∀ Q : Sylow q.val G, Q) p)
+            (fun P : Sylow p.val G =>
               Pi.mulSingle P (y p P)) Finset.univ
   have hfactor
       (p : (Nat.card G).primeFactors)
-      (P : Sylow p.1 G) :
+      (P : Sylow p.val G) :
       f (e (Pi.mulSingle p
           (Pi.mulSingle P (y p P)))) =
         g (e (Pi.mulSingle p
           (Pi.mulSingle P (y p P)))) := by
-    let hpFact : Fact (Nat.Prime p.1) :=
-      ⟨Nat.prime_of_mem_primeFactors p.2⟩
+    let hpFact : Fact (Nat.Prime p.val) :=
+      ⟨Nat.prime_of_mem_primeFactors p.property⟩
     let u :
         ∀ q : (Nat.card G).primeFactors,
-          ∀ Q : Sylow q.1 G, Q :=
+          ∀ Q : Sylow q.val G, Q :=
       Pi.mulSingle p
         (Pi.mulSingle P (y p P))
     let z : G := e u
     have hz :
-        z ∈ CommGroup.primaryComponent G p.1 := by
+        z ∈ CommGroup.primaryComponent G p.val := by
       obtain ⟨n, hn⟩ :=
         P.isPGroup (y p P)
       refine ⟨n, ?_⟩
-      have hu : u ^ p.1 ^ n = 1 := by
+      have hu : u ^ p.val ^ n = 1 := by
         dsimp only [u]
         rw [← Pi.mulSingle_pow,
           ← Pi.mulSingle_pow,
@@ -808,12 +800,12 @@ theorem MonoidHom.ext_of_eq_on_finitePrimaryComponents
           Pi.mulSingle_one,
           Pi.mulSingle_one]
       calc
-        z ^ p.1 ^ n = e (u ^ p.1 ^ n) := by
-          exact (map_pow e u (p.1 ^ n)).symm
+        z ^ p.val ^ n = e (u ^ p.val ^ n) := by
+          exact (map_pow e u (p.val ^ n)).symm
         _ = e 1 := by rw [hu]
         _ = 1 := map_one e
     exact
-      hprimary p.1 hpFact
+      hprimary p.val hpFact
         ⟨z, hz⟩
   rw [hy]
   simp only [map_prod, hfactor]
@@ -841,10 +833,10 @@ noncomputable def rationalCyclotomicPadicCoordinate
     (p : Nat.Primes) :
     (rationalCyclotomicZHatField ≃ₐ[ℚ]
         rationalCyclotomicZHatField) →ₜ*
-      Multiplicative ℤ_[p.1] := by
+      Multiplicative ℤ_[p.val] := by
   let pCoordinate :
       Multiplicative ZHat →ₜ*
-        Multiplicative ℤ_[p.1] :=
+        Multiplicative ℤ_[p.val] :=
     ⟨AddMonoidHom.toMultiplicative
         (zHatToPadicInt p).toAddMonoidHom,
       continuous_ofAdd.comp
@@ -852,7 +844,7 @@ noncomputable def rationalCyclotomicPadicCoordinate
           continuous_toAdd)⟩
   exact
     pCoordinate.comp
-      (ContinuousMonoidHom.toContinuousMonoidHom
+      (ContinuousMonoidHom.ofClass
         rationalCyclotomicZHatFieldGalEquivZHat)
 
 /-- The rational cyclotomic `p`-adic coordinate is obtained by applying the
@@ -885,7 +877,7 @@ noncomputable def
       (numberFieldCyclotomicZHatCompositum F) ℝ)
     (p : Nat.Primes) :
     absoluteValueDecompositionGroup F wC →ₜ*
-      Multiplicative ℤ_[p.1] where
+      Multiplicative ℤ_[p.val] where
   toMonoidHom :=
     (rationalCyclotomicPadicCoordinate p).toMonoidHom.comp
       ((numberFieldCyclotomicZHatCompositumRestriction F).comp
@@ -893,7 +885,7 @@ noncomputable def
   continuous_toFun :=
     (rationalCyclotomicPadicCoordinate p).continuous_toFun.comp
       ((numberFieldCyclotomicZHatCompositumRestriction_continuous
-        (K := F)).comp continuous_subtype_val)
+        (K := F)).comp continuous_subtypeVal)
 
 /-- The decomposition-group coordinate is the rational cyclotomic coordinate
 of the restricted global automorphism. -/
@@ -907,7 +899,7 @@ theorem numberFieldCyclotomicPadicDecompositionCoordinate_apply
     numberFieldCyclotomicPadicDecompositionCoordinate
         F wC p σ =
       rationalCyclotomicPadicCoordinate p
-        (numberFieldCyclotomicZHatCompositumRestriction F σ.1) :=
+        (numberFieldCyclotomicZHatCompositumRestriction F σ.val) :=
   rfl
 
 /-- On an actual global Artin symbol lying in a decomposition group,
@@ -952,7 +944,7 @@ theorem
     IsClosed
       ((numberFieldCyclotomicPadicDecompositionCoordinate
         F wC p).range :
-        Set (Multiplicative ℤ_[p.1])) := by
+        Set (Multiplicative ℤ_[p.val])) := by
   let :
       CompactSpace
         (absoluteValueDecompositionGroup F wC) :=
@@ -1012,22 +1004,22 @@ theorem
               (RayClass.rationalPrime p)
               (IdeleGroup.principalIdele ℚ
                 (Units.mk0
-                  ((p.1 + 1 : ℕ) : ℚ)
+                  ((p.val + 1 : ℕ) : ℚ)
                   (by positivity)))) ^ d))) p =
-      (padicNatUnit p (p.1 + 1)
+      (padicNatUnit p (p.val + 1)
         (Nat.coprime_self_add_right.mpr
-          (Nat.coprime_one_right p.1))) ^ d := by
+          (Nat.coprime_one_right p.val))) ^ d := by
   let x : ℚˣ :=
     Units.mk0
-      ((p.1 + 1 : ℕ) : ℚ)
+      ((p.val + 1 : ℕ) : ℚ)
       (by positivity)
   have hx :
       (x : ℚ) =
-        ((p.1 + 1 : ℕ) : ℚ) :=
+        ((p.val + 1 : ℕ) : ℚ) :=
     rfl
   have hprimeUnit :
       (rationalPrimeUnit x p : ℚ) =
-        ((p.1 + 1 : ℕ) : ℚ) := by
+        ((p.val + 1 : ℕ) : ℚ) := by
     rw [rationalPrimeUnit_val,
       hx,
       padicValRat_rationalPrime_succ,
@@ -1039,19 +1031,19 @@ theorem
           (rationalPrimeUnit x p : ℚ)
           (rationalPrimeUnit x p).ne_zero
           (padicValRat_rationalPrimeUnit x p) =
-        padicNatUnit p (p.1 + 1)
+        padicNatUnit p (p.val + 1)
           (Nat.coprime_self_add_right.mpr
-            (Nat.coprime_one_right p.1)) := by
+            (Nat.coprime_one_right p.val)) := by
     apply Units.ext
     apply Subtype.ext
     rw [padicIntUnitOfRat_coe,
       padicNatUnit_val,
       hprimeUnit]
-    exact PadicInt.coe_natCast (p.1 + 1)
+    exact PadicInt.coe_natCast (p.val + 1)
   apply Units.ext
   apply PadicInt.ext_of_toZModPow.mp
   intro k
-  let hpFact : Fact (Nat.Prime p.1) := ⟨p.2⟩
+  let hpFact : Fact (Nat.Prime p.val) := ⟨p.property⟩
   have hred :=
     rationalCyclotomicCharacterPrimeProduct_finitePlaceIdele_principalComponent_toZModPow
       p p k d x
@@ -1060,10 +1052,10 @@ theorem
     hunit] at hred
   have hredVal := congrArg Units.val hred
   simp only [Units.coe_map, Units.val_pow_eq_pow_val] at hredVal
-  have htoZModPow (z : ℤ_[p.1]) :
+  have htoZModPow (z : ℤ_[p.val]) :
       (PadicInt.toZModPow
-          (p := p.1) (k : ℕ)).toMonoidHom z =
-        PadicInt.toZModPow (p := p.1) (k : ℕ) z :=
+          (p := p.val) (k : ℕ)).toMonoidHom z =
+        PadicInt.toZModPow (p := p.val) (k : ℕ) z :=
     rfl
   simp only [htoZModPow] at hredVal
   simpa only [x, Units.val_pow_eq_pow_val, map_pow] using hredVal
@@ -1082,36 +1074,36 @@ theorem
             ((IdeleGroup.finiteComponent
               (RayClass.rationalPrime q)
               (IdeleGroup.principalIdele ℚ
-                (Units.mk0 (q.1 : ℚ)
-                  (by exact_mod_cast q.2.ne_zero)))) ^ d))) p =
-      ((padicNatUnit p q.1
-        ((Nat.coprime_primes p.2 q.2).2
+                (Units.mk0 (q.val : ℚ)
+                  (by exact_mod_cast q.property.ne_zero)))) ^ d))) p =
+      ((padicNatUnit p q.val
+        ((Nat.coprime_primes p.property q.property).2
           (fun hpq =>
             hqp (Subtype.ext hpq.symm))))⁻¹) ^ d := by
   let x : ℚˣ :=
-    Units.mk0 (q.1 : ℚ)
-      (by exact_mod_cast q.2.ne_zero)
-  let hcoprime : p.1.Coprime q.1 :=
-    (Nat.coprime_primes p.2 q.2).2
+    Units.mk0 (q.val : ℚ)
+      (by exact_mod_cast q.property.ne_zero)
+  let hcoprime : p.val.Coprime q.val :=
+    (Nat.coprime_primes p.property q.property).2
       (fun hpq =>
         hqp (Subtype.ext hpq.symm))
-  have hx : (x : ℚ) = q.1 := rfl
+  have hx : (x : ℚ) = q.val := rfl
   apply Units.ext
   apply PadicInt.ext_of_toZModPow.mp
   intro k
-  let hpFact : Fact (Nat.Prime p.1) := ⟨p.2⟩
+  let hpFact : Fact (Nat.Prime p.val) := ⟨p.property⟩
   have hlocal :
       rationalCyclotomicPrincipalFinitePlaceCharacter
           p k x q =
-        (ZMod.unitOfCoprime q.1
-          (q.2.coprime_iff_not_dvd.mpr
+        (ZMod.unitOfCoprime q.val
+          (q.property.coprime_iff_not_dvd.mpr
             (rationalPrime_not_dvd_pow_of_ne
               q p hqp k)))⁻¹ := by
     rw [
       rationalCyclotomicPrincipalFinitePlaceCharacter_of_ne
         p q hqp k x,
       hx,
-      padicValRat.self q.2.one_lt,
+      padicValRat.self q.property.one_lt,
       zpow_neg,
       zpow_one]
   have hred :=
@@ -1121,19 +1113,19 @@ theorem
   have htarget :
       Units.map
           (PadicInt.toZModPow
-            (p := p.1) (k : ℕ)).toMonoidHom
-          (((padicNatUnit p q.1 hcoprime)⁻¹) ^ d) =
-        ((ZMod.unitOfCoprime q.1
+            (p := p.val) (k : ℕ)).toMonoidHom
+          (((padicNatUnit p q.val hcoprime)⁻¹) ^ d) =
+        ((ZMod.unitOfCoprime q.val
           (hcoprime.symm.pow_right k))⁻¹) ^ d := by
     rw [map_pow, map_inv,
       padicNatUnit_toZModPow]
   have hredVal :=
     congrArg Units.val (hred.trans htarget.symm)
   simp only [Units.coe_map, Units.val_pow_eq_pow_val] at hredVal
-  have htoZModPow (z : ℤ_[p.1]) :
+  have htoZModPow (z : ℤ_[p.val]) :
       (PadicInt.toZModPow
-          (p := p.1) (k : ℕ)).toMonoidHom z =
-        PadicInt.toZModPow (p := p.1) (k : ℕ) z :=
+          (p := p.val) (k : ℕ)).toMonoidHom z =
+        PadicInt.toZModPow (p := p.val) (k : ℕ) z :=
     rfl
   simp only [htoZModPow] at hredVal
   simpa only [x, hcoprime, Units.val_pow_eq_pow_val,
@@ -1158,8 +1150,8 @@ theorem
       (numberFieldCyclotomicZHatCompositum F))
     (p : Nat.Primes) :
     (numberFieldCyclotomicPadicDecompositionCoordinate
-        F wC.1 p).range.toAddSubgroup' ≠
-      (⊥ : AddSubgroup ℤ_[p.1]) := by
+        F wC.val p).range.toAddSubgroup' ≠
+      (⊥ : AddSubgroup ℤ_[p.val]) := by
   let q₀ : HeightOneSpectrum (𝓞 ℚ) :=
     _root_.finitePlaceBelow (K := ℚ) v
   let q : Nat.Primes :=
@@ -1173,11 +1165,11 @@ theorem
   let x : ℚˣ :=
     if q = p then
       Units.mk0
-        ((p.1 + 1 : ℕ) : ℚ)
+        ((p.val + 1 : ℕ) : ℚ)
         (by positivity)
     else
-      Units.mk0 (q.1 : ℚ)
-        (by exact_mod_cast q.2.ne_zero)
+      Units.mk0 (q.val : ℚ)
+        (by exact_mod_cast q.property.ne_zero)
   let b : (q₀.adicCompletion ℚ)ˣ :=
     IdeleGroup.finiteComponent q₀
       (IdeleGroup.principalIdele ℚ x)
@@ -1200,24 +1192,24 @@ theorem
   have hArtin :
       infiniteGlobalArtinMonoidHom F
           (numberFieldCyclotomicZHatCompositum F) a ∈
-        absoluteValueDecompositionGroup F wC.1 := by
+        absoluteValueDecompositionGroup F wC.val := by
     exact
       infiniteGlobalArtinMonoidHom_finitePlaceIdele_mem_absoluteValueDecompositionGroup
         v wC
         (IdeleGroup.finitePlaceBaseUnitExtension
           (K := ℚ) (L := F) v b)
   let τ :
-      absoluteValueDecompositionGroup F wC.1 :=
+      absoluteValueDecompositionGroup F wC.val :=
     ⟨infiniteGlobalArtinMonoidHom F
         (numberFieldCyclotomicZHatCompositum F) a,
       hArtin⟩
   have hτne :
       numberFieldCyclotomicPadicDecompositionCoordinate
-          F wC.1 p τ ≠ 1 := by
+          F wC.val p τ ≠ 1 := by
     intro hτone
     have hcoordinate :=
       numberFieldCyclotomicPadicDecompositionCoordinate_infiniteGlobalArtin
-        F wC.1 p a hArtin
+        F wC.val p a hArtin
     have hfreeNorm :
         zHatToPadicInt p
             (Multiplicative.toAdd
@@ -1263,9 +1255,9 @@ theorem
     · have hcharacter :
           KummerTheory.rationalCyclotomicCharacterPrimeProduct
               σQ p =
-            (padicNatUnit p (p.1 + 1)
+            (padicNatUnit p (p.val + 1)
               (Nat.coprime_self_add_right.mpr
-                (Nat.coprime_one_right p.1))) ^ d := by
+                (Nat.coprime_one_right p.val))) ^ d := by
         dsimp only [σQ, b, x]
         rw [ite_eq_left hqp, ← hq, hqp]
         exact
@@ -1273,27 +1265,27 @@ theorem
             p d
       have hpowerFinite :
           IsOfFinOrder
-            ((padicNatUnit p (p.1 + 1)
+            ((padicNatUnit p (p.val + 1)
               (Nat.coprime_self_add_right.mpr
-                (Nat.coprime_one_right p.1))) ^ d) := by
+                (Nat.coprime_one_right p.val))) ^ d) := by
         rw [← hcharacter]
         exact hfinite
       have hbaseFinite := hpowerFinite.of_pow hd.ne'
       exact
         (padicNatUnit_not_isOfFinOrder_of_one_lt
-          p (p.1 + 1)
+          p (p.val + 1)
           (Nat.coprime_self_add_right.mpr
-            (Nat.coprime_one_right p.1))
-          (Nat.lt_trans p.2.one_lt
-            (Nat.lt_succ_self p.1))) hbaseFinite
-    · let hcoprime : p.1.Coprime q.1 :=
-        (Nat.coprime_primes p.2 q.2).2
+            (Nat.coprime_one_right p.val))
+          (Nat.lt_trans p.property.one_lt
+            (Nat.lt_succ_self p.val))) hbaseFinite
+    · let hcoprime : p.val.Coprime q.val :=
+        (Nat.coprime_primes p.property q.property).2
           (fun hpq =>
             hqp (Subtype.ext hpq.symm))
       have hcharacter :
           KummerTheory.rationalCyclotomicCharacterPrimeProduct
               σQ p =
-            ((padicNatUnit p q.1 hcoprime)⁻¹) ^ d := by
+            ((padicNatUnit p q.val hcoprime)⁻¹) ^ d := by
         dsimp only [σQ, b, x]
         rw [ite_eq_right hqp, ← hq]
         simpa only [hcoprime] using
@@ -1301,21 +1293,21 @@ theorem
             p q hqp d
       have hinversePowerFinite :
           IsOfFinOrder
-            (((padicNatUnit p q.1 hcoprime)⁻¹) ^ d) := by
+            (((padicNatUnit p q.val hcoprime)⁻¹) ^ d) := by
         rw [← hcharacter]
         exact hfinite
       have hinverseFinite := hinversePowerFinite.of_pow hd.ne'
       have hbaseFinite := hinverseFinite.of_inv
       exact
         (padicNatUnit_not_isOfFinOrder_of_one_lt
-          p q.1 hcoprime q.2.one_lt) hbaseFinite
+          p q.val hcoprime q.property.one_lt) hbaseFinite
   intro hbot
   have hmem :
       Multiplicative.toAdd
           (numberFieldCyclotomicPadicDecompositionCoordinate
-            F wC.1 p τ) ∈
+            F wC.val p τ) ∈
         (numberFieldCyclotomicPadicDecompositionCoordinate
-          F wC.1 p).range.toAddSubgroup' := by
+          F wC.val p).range.toAddSubgroup' := by
     rw [Subgroup.mem_toAddSubgroup', ofAdd_toAdd]
     exact ⟨τ, rfl⟩
   rw [hbot] at hmem
@@ -1336,27 +1328,27 @@ theorem
       (numberFieldCyclotomicZHatCompositum F))
     (p : Nat.Primes) :
     ((numberFieldCyclotomicPadicDecompositionCoordinate
-        F wC.1 p).range.toAddSubgroup').index ≠ 0 := by
-  let H : AddSubgroup ℤ_[p.1] :=
+        F wC.val p).range.toAddSubgroup').index ≠ 0 := by
+  let H : AddSubgroup ℤ_[p.val] :=
     (numberFieldCyclotomicPadicDecompositionCoordinate
-      F wC.1 p).range.toAddSubgroup'
+      F wC.val p).range.toAddSubgroup'
   have hclosed :
-      IsClosed (H : Set ℤ_[p.1]) := by
+      IsClosed (H : Set ℤ_[p.val]) := by
     change
       IsClosed
         ((numberFieldCyclotomicPadicDecompositionCoordinate
-          F wC.1 p).range :
-          Set (Multiplicative ℤ_[p.1]))
+          F wC.val p).range :
+          Set (Multiplicative ℤ_[p.val]))
     exact
       numberFieldCyclotomicPadicDecompositionCoordinate_range_isClosed
-        F wC.1 p
+        F wC.val p
   have hne : H ≠ ⊥ :=
     numberFieldCyclotomicPadicDecompositionCoordinate_range_toAddSubgroup_ne_bot
       F v wC p
-  have hopen : IsOpen (H : Set ℤ_[p.1]) :=
+  have hopen : IsOpen (H : Set ℤ_[p.val]) :=
     PadicInt.addSubgroup_isOpen_of_isClosed_of_ne_bot
-      p.1 H hclosed hne
-  let : Finite (ℤ_[p.1] ⧸ H) :=
+      p.val H hclosed hne
+  let : Finite (ℤ_[p.val] ⧸ H) :=
     AddSubgroup.quotient_finite_of_isOpen H hopen
   exact H.index_ne_zero_of_finite
 
@@ -1371,35 +1363,35 @@ theorem
     (wC' : AbsoluteValueExtension
       (NumberField.HeightOneSpectrum.adicAbv F v)
       (numberFieldCyclotomicZHatCompositum F))
-    (hww' : wC.IsEquiv wC'.1)
+    (hww' : wC.IsEquiv wC'.val)
     (p : Nat.Primes) :
     ((numberFieldCyclotomicPadicDecompositionCoordinate
         F wC p).range.toAddSubgroup').index ≠ 0 := by
   have hD :
       absoluteValueDecompositionGroup F wC =
-        absoluteValueDecompositionGroup F wC'.1 :=
+        absoluteValueDecompositionGroup F wC'.val :=
     absoluteValueDecompositionGroup_eq_of_absoluteValue_isEquiv
-      wC wC'.1 hww'
+      wC wC'.val hww'
   have hrange :
       (numberFieldCyclotomicPadicDecompositionCoordinate
           F wC p).range =
         (numberFieldCyclotomicPadicDecompositionCoordinate
-          F wC'.1 p).range := by
+          F wC'.val p).range := by
     ext y
     constructor
     · rintro ⟨σ, rfl⟩
       let σ' :
-          absoluteValueDecompositionGroup F wC'.1 :=
-        ⟨σ.1, by
+          absoluteValueDecompositionGroup F wC'.val :=
+        ⟨σ.val, by
           rw [← hD]
-          exact σ.2⟩
+          exact σ.property⟩
       exact ⟨σ', rfl⟩
     · rintro ⟨σ, rfl⟩
       let σ' :
           absoluteValueDecompositionGroup F wC :=
-        ⟨σ.1, by
+        ⟨σ.val, by
           rw [hD]
-          exact σ.2⟩
+          exact σ.property⟩
       exact ⟨σ', rfl⟩
   rw [hrange]
   exact
@@ -1483,7 +1475,7 @@ theorem
               c =
             vF x
         exact congrFun hpow x⟩
-  have hwwC' : wC.IsEquiv wC'.1 :=
+  have hwwC' : wC.IsEquiv wC'.val :=
     AbsoluteValue.isEquiv_nonarchimedeanRpow
       wC hwCna c hc
   exact
@@ -1519,7 +1511,7 @@ noncomputable def rationalCyclotomicPadicKernel
     change
       IsClosed
         ((rationalCyclotomicPadicCoordinate p) ⁻¹'
-          ({1} : Set (Multiplicative ℤ_[p.1])))
+          ({1} : Set (Multiplicative ℤ_[p.val])))
     exact
       isClosed_singleton.preimage
         (rationalCyclotomicPadicCoordinate p).continuous_toFun
@@ -1599,7 +1591,7 @@ noncomputable def
     (p : Nat.Primes) :
     (rationalCyclotomicPadicFieldWithinZHat p ≃ₐ[ℚ]
         rationalCyclotomicPadicFieldWithinZHat p) ≃*
-      Multiplicative ℤ_[p.1] :=
+      Multiplicative ℤ_[p.val] :=
   (InfiniteGalois.normalAutEquivQuotient
       (rationalCyclotomicPadicKernel p)).symm.trans
     (QuotientGroup.quotientKerEquivOfSurjective
@@ -1653,15 +1645,15 @@ theorem padicIntToZModPow_surjective
     (p : Nat.Primes) (n : ℕ) :
     Function.Surjective
       (PadicInt.toZModPow
-        (p := p.1) n) := by
+        (p := p.val) n) := by
   intro x
-  refine ⟨(x.val : ℤ_[p.1]), ?_⟩
+  refine ⟨(x.val : ℤ_[p.val]), ?_⟩
   calc
-    PadicInt.toZModPow n (x.val : ℤ_[p.1]) =
-        (x.val : ZMod (p.1 ^ n)) := by
+    PadicInt.toZModPow n (x.val : ℤ_[p.val]) =
+        (x.val : ZMod (p.val ^ n)) := by
       exact map_natCast
         (PadicInt.toZModPow
-          (p := p.1) n) x.val
+          (p := p.val) n) x.val
     _ = x := ZMod.natCast_zmod_val x
 
 /-- The finite `p^n` cyclotomic coordinate on the genuine
@@ -1670,10 +1662,10 @@ noncomputable def rationalCyclotomicPadicReduction
     (p : Nat.Primes) (n : ℕ) :
     (rationalCyclotomicZHatField ≃ₐ[ℚ]
         rationalCyclotomicZHatField) →*
-      Multiplicative (ZMod (p.1 ^ n)) :=
+      Multiplicative (ZMod (p.val ^ n)) :=
   (AddMonoidHom.toMultiplicative
       (PadicInt.toZModPow
-        (p := p.1) n).toAddMonoidHom).comp
+        (p := p.val) n).toAddMonoidHom).comp
     (rationalCyclotomicPadicCoordinate p).toMonoidHom
 
 /-- Finite cyclotomic reduction is obtained by reducing the `p`-adic
@@ -1730,25 +1722,25 @@ noncomputable def rationalCyclotomicPadicLevelKernel
     have hspan :
         IsClosed
           ((Ideal.span
-            ({(p.1 : ℤ_[p.1]) ^ n} :
-              Set ℤ_[p.1]) :
-            Ideal ℤ_[p.1]) :
-            Set ℤ_[p.1]) := by
+            ({(p.val : ℤ_[p.val]) ^ n} :
+              Set ℤ_[p.val]) :
+            Ideal ℤ_[p.val]) :
+            Set ℤ_[p.val]) := by
       have hset :
           ((Ideal.span
-              ({(p.1 : ℤ_[p.1]) ^ n} :
-                Set ℤ_[p.1]) :
-              Ideal ℤ_[p.1]) :
-              Set ℤ_[p.1]) =
+              ({(p.val : ℤ_[p.val]) ^ n} :
+                Set ℤ_[p.val]) :
+              Ideal ℤ_[p.val]) :
+              Set ℤ_[p.val]) =
             Metric.closedBall 0
-              ((p.1 : ℝ) ^ (-n : ℤ)) := by
+              ((p.val : ℝ) ^ (-n : ℤ)) := by
         ext x
         change
           x ∈
               (Ideal.span
-                ({(p.1 : ℤ_[p.1]) ^ n} : Set ℤ_[p.1]) :
-                Ideal ℤ_[p.1]) ↔
-            dist x 0 ≤ (p.1 : ℝ) ^ (-n : ℤ)
+                ({(p.val : ℤ_[p.val]) ^ n} : Set ℤ_[p.val]) :
+                Ideal ℤ_[p.val]) ↔
+            dist x 0 ≤ (p.val : ℝ) ^ (-n : ℤ)
         rw [dist_zero_right,
           PadicInt.norm_le_pow_iff_mem_span_pow]
       rw [hset]
@@ -1762,18 +1754,18 @@ noncomputable def rationalCyclotomicPadicLevelKernel
         rationalCyclotomicPadicReduction p n σ = 1} =
           c ⁻¹'
             ((Ideal.span
-              ({(p.1 : ℤ_[p.1]) ^ n} :
-                Set ℤ_[p.1]) :
-              Ideal ℤ_[p.1]) :
-              Set ℤ_[p.1]) by
+              ({(p.val : ℤ_[p.val]) ^ n} :
+                Set ℤ_[p.val]) :
+              Ideal ℤ_[p.val]) :
+              Set ℤ_[p.val]) by
       ext σ
       change
         PadicInt.toZModPow n (c σ) = 0 ↔
           c σ ∈
             (Ideal.span
-              ({(p.1 : ℤ_[p.1]) ^ n} :
-                Set ℤ_[p.1]) :
-              Ideal ℤ_[p.1])
+              ({(p.val : ℤ_[p.val]) ^ n} :
+                Set ℤ_[p.val]) :
+              Ideal ℤ_[p.val])
       rw [← PadicInt.ker_toZModPow n,
         RingHom.mem_ker]]
     exact hspan.preimage hc
@@ -1867,7 +1859,7 @@ noncomputable def
     (p : Nat.Primes) (n : ℕ) :
     (rationalCyclotomicPadicFiniteLevel p n ≃ₐ[ℚ]
         rationalCyclotomicPadicFiniteLevel p n) ≃*
-      Multiplicative (ZMod (p.1 ^ n)) :=
+      Multiplicative (ZMod (p.val ^ n)) :=
   (InfiniteGalois.normalAutEquivQuotient
       (rationalCyclotomicPadicLevelKernel p n)).symm.trans
     (QuotientGroup.quotientKerEquivOfSurjective
@@ -1908,7 +1900,7 @@ noncomputable def
     (p : Nat.Primes) (n : ℕ) :
     Gal(numberFieldCyclotomicZHatFiniteCompositum F
           (rationalCyclotomicPadicFiniteLevel p n) / F) →*
-      Multiplicative (ZMod (p.1 ^ n)) :=
+      Multiplicative (ZMod (p.val ^ n)) :=
   (rationalCyclotomicPadicFiniteLevelGalEquivZMod
       p n).toMonoidHom.comp
     (numberFieldCyclotomicZHatFiniteCompositumRestriction
@@ -1953,7 +1945,7 @@ theorem rationalCyclotomicPadicFiniteLevel_finrank
     (p : Nat.Primes) (n : ℕ) :
     Module.finrank ℚ
         (rationalCyclotomicPadicFiniteLevel p n) =
-      p.1 ^ n := by
+      p.val ^ n := by
   let :
       FiniteDimensional ℚ
         (rationalCyclotomicPadicFiniteLevel p n).toIntermediateField :=
@@ -1968,13 +1960,13 @@ theorem rationalCyclotomicPadicFiniteLevel_finrank
         ℚ (rationalCyclotomicPadicFiniteLevel p n)).symm
     _ =
         Nat.card
-          (Multiplicative (ZMod (p.1 ^ n))) :=
+          (Multiplicative (ZMod (p.val ^ n))) :=
       Nat.card_congr
         (rationalCyclotomicPadicFiniteLevelGalEquivZMod
           p n).toEquiv
-    _ = Nat.card (ZMod (p.1 ^ n)) :=
+    _ = Nat.card (ZMod (p.val ^ n)) :=
       Nat.card_congr Multiplicative.toAdd
-    _ = p.1 ^ n := Nat.card_zmod (p.1 ^ n)
+    _ = p.val ^ n := Nat.card_zmod (p.val ^ n)
 
 end Reciprocity
 end GlobalClassFieldTheory

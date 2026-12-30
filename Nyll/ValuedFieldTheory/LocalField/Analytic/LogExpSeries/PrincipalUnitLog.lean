@@ -105,7 +105,7 @@ noncomputable def principalUnitLogSeriesOfHigherPrincipalUnitGroupOfWithZeroValu
       v (logOnePlusSeriesFieldOfWithZeroValuation v x hnK) ≤
         (1 : WithZero (Multiplicative ℤ)) := by
     by_cases hx : x = 0
-    · simp [x, hx]
+    · simp only [hx, logOnePlusSeriesField_zero_ofWithZeroValuation, map_zero, zero_le, x]
     · have hv :
           v (logOnePlusSeriesFieldOfWithZeroValuation v x hnK) = v x :=
         valuation_logOnePlusSeriesField_eq_self_of_scaled_inv_sub_one_lt
@@ -128,7 +128,7 @@ noncomputable def principalUnitLogSeriesOfHigherPrincipalUnitGroupOfWithZeroValu
     intro hbne
     by_cases hx : x = 0
     · have hbzero : (b : K) = 0 := by
-        simp [b, x, hx]
+        simp only [hx, logOnePlusSeriesField_zero_ofWithZeroValuation, x, b]
       exact False.elim (hbne hbzero)
     · have hv :
           v (b : K) = v x := by
@@ -145,7 +145,7 @@ noncomputable def principalUnitLogSeriesOfHigherPrincipalUnitGroupOfWithZeroValu
       have hvaleq :
           (ofWithZeroValuation v).val (Units.mk0 (b : K) hbne) =
             (ofWithZeroValuation v).val (Units.mk0 x hx) := by
-        simp [ofWithZeroValuation_val, hv]
+        simp only [ofWithZeroValuation_val, Units.val_mk0, hv]
       rw [hvaleq]
       exact hge
   exact ⟨b, hbmem⟩
@@ -323,9 +323,9 @@ theorem principalUnitExpSeries_logSeries_principalUnitSuccQuot_eq_self_ofWithZer
         (v := v) (p := p) e n (π := π) hπ hπval hlevel
         hnKlog hnvalLog hnKexp hnvalExp hcomplete
         (a := a0) (b := b0 - a0) ha0 ?_
-    simp [a0, b0, expLogu, loga,
-      principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled,
-      principalUnitLogSeries_higherPrincipalUnitGroup_val_ofWithZeroValuationScaled, F]
+    exact congrArg (fun z : K => z - 1 - (a0 : K))
+      (principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled
+        (v := v) (p := p) e n (π := π) hπ hπval hn hlevel hnKexp hnvalExp hcomplete loga)
   rw [class_eq_subOne expLogu b0 rfl hb0, class_eq_subOne u a0 rfl ha0]
   exact
     higherPrincipalUnitGroup.principalUnitSuccQuotOfIdealPow_eq_of_sub_mem_succ
@@ -504,14 +504,14 @@ theorem
         (v := v) (p := p) e n (π := π) hπ hπval hlevel
         hnKlog hnvalLog hnKexp hnvalExp hcomplete
         (a := a0) (b := b0 - a0) ha0 ?_
-    simp [a0, b0, expLogu, loga,
-      principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled,
-      principalUnitLogSeries_higherPrincipalUnitGroup_val_ofWithZeroValuationScaled, F]
+    exact congrArg (fun z : K => z - 1 - (a0 : K))
+      (principalUnitExpSeries_maximalIdealPow_val_ofWithZeroValuationScaled
+        (v := v) (p := p) e n (π := π) hπ hπval hn hlevel hnKexp hnvalExp hcomplete loga)
   have hsub :
       ((expLogu : F.valuationSubringˣ) : F.valuationSubring) -
         ((u : F.valuationSubringˣ) : F.valuationSubring) =
       b0 - a0 := by
-    simp [a0, b0]
+    simp only [sub_sub_sub_cancel_right, b0, a0]
   simpa [F, expLogu] using hsub ▸ hdiff
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (

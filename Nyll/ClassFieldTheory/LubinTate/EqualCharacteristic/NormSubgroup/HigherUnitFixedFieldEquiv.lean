@@ -50,15 +50,8 @@ noncomputable def
     [CharP K F.residueCharacteristic]
     (a : F.residueField⟦X⟧ˣ) (n : ℕ)
     (ha : a ∈ equalCharacteristicLubinTateHigherUnitSubgroup F n) :
-    @AlgEquiv
-      F.residueField⸨X⸩
-      ↥(equalCharacteristicLubinTateLevelField F n)
-      ↥(equalCharacteristicCompletedFrobeniusFixedField F a n)
-      inferInstance
-      inferInstance
-      inferInstance
-      (equalCharacteristicLubinTateLevelFieldAlgebra F n)
-      (equalCharacteristicCompletedFrobeniusFixedFieldAlgebra F a n) :=
+    ↥(equalCharacteristicLubinTateLevelField F n) ≃ₐ[F.residueField⸨X⸩]
+      ↥(equalCharacteristicCompletedFrobeniusFixedField F a n) :=
   AlgEquiv.ofBijective
     (equalCharacteristicLubinTateLevelFieldToFixedFieldOfHigherUnit F a n ha)
     ⟨fun _ _ h =>

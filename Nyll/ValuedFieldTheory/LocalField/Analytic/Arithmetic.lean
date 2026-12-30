@@ -244,7 +244,7 @@ theorem digits_sum_pos_of_ne_zero (hn : n ≠ 0) :
     rcases hb with ⟨i, hi, rfl⟩
     have hdigit : (p.digits n)[i] = 0 :=
       hall _ (List.getElem_mem hi)
-    simp [hdigit]
+    simp only [hdigit, zero_mul]
   have hof : Nat.ofDigits p (p.digits n) = 0 := by
     simpa [Nat.ofDigits_eq_sum_mapIdx] using hmapZero
   have hn0 : n = 0 := by

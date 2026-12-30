@@ -52,12 +52,12 @@ theorem arithmeticStageH2RadicalFunctional_add (x y : StageH2) :
         arithmeticStageH2RadicalFunctional F n hpOdd U y := by
   let S := arithmeticStageH2UniformRamifiedPlaces F n hpOdd U
   let c : StageH2 → ∀ v : ↥S, ContinuousH1ZMod (p := (n : ℕ))
-      (G := finitePlaceAbsoluteDecompositionGroup F v.1) :=
-    fun z v => h1OfCharacter (arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U z v.1)
+      (G := finitePlaceAbsoluteDecompositionGroup F v.val) :=
+    fun z v => h1OfCharacter (arithmeticStageH2GlobalLocalDifferenceCharacter F n hpOdd U z v.val)
   let psi := arithmeticStageH2AdditionDifference F n hpOdd U x y
   let d : ∀ v : ↥S, ContinuousH1ZMod (p := (n : ℕ))
-      (G := finitePlaceAbsoluteDecompositionGroup F v.1) :=
-    fun v => h1OfCharacter (psi.comp (finitePlaceAbsoluteDecompositionInclusion F v.1))
+      (G := finitePlaceAbsoluteDecompositionGroup F v.val) :=
+    fun v => h1OfCharacter (psi.comp (finitePlaceAbsoluteDecompositionInclusion F v.val))
   let P := finiteSupportDecompositionRadicalPairing F (n : ℕ) S
   have hg : P d = 0 :=
     absoluteCharacter_finiteSupport_radical_annihilator F n psi hpOdd S
@@ -69,9 +69,9 @@ theorem arithmeticStageH2RadicalFunctional_add (x y : StageH2) :
     apply Finset.sum_congr rfl
     intro v _
     apply finitePlaceDecompositionReciprocityPairing_idealRadical_eq_of_inertiaRestriction_eq
-      F n v.1
+      F n v.val
     ext sigma
-    exact arithmeticStageH2AdditionDifference_inertia F n hpOdd U x y v.1 sigma.toMul
+    exact arithmeticStageH2AdditionDifference_inertia F n hpOdd U x y v.val sigma.toMul
   have h := heq.trans hg
   rw [map_sub, map_add, sub_eq_zero] at h
   exact h

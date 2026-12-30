@@ -88,15 +88,14 @@ theorem logSeriesTermField_eq_zero_of_eq_zero
     (hnK : ∀ n : ℕ, (((n + 1 : ℕ) : K) ≠ 0)) (n : ℕ) :
     logSeriesTermField x hnK n = 0 := by
   have hpow : (0 : K) ^ (n + 1) = 0 := zero_pow (Nat.succ_ne_zero n)
-  simp [logSeriesTermField, hx, hpow]
+  simp only [logSeriesTermField, hx, hpow, Nat.cast_add, Nat.cast_one, Units.val_mk0, zero_div]
 
 /-- Establishes the identity `signedLogSeriesTermField x hnK n = 0`. -/
 theorem signedLogSeriesTermField_eq_zero_of_eq_zero
     {x : K} (hx : x = 0)
     (hnK : ∀ n : ℕ, (((n + 1 : ℕ) : K) ≠ 0)) (n : ℕ) :
     signedLogSeriesTermField x hnK n = 0 := by
-  simp [signedLogSeriesTermField,
-    logSeriesTermField_eq_zero_of_eq_zero hx hnK n]
+  simp only [signedLogSeriesTermField, logSeriesTermField_eq_zero_of_eq_zero hx hnK n, mul_zero]
 
 /-- Establishes the identity `logOnePlusSeriesFieldOfWithZeroValuation v 0 hnK = 0`. -/
 @[simp] theorem logOnePlusSeriesField_zero_ofWithZeroValuation
@@ -109,7 +108,7 @@ theorem signedLogSeriesTermField_eq_zero_of_eq_zero
         fun _ : ℕ => (0 : K) := by
     funext n
     exact signedLogSeriesTermField_eq_zero_of_eq_zero rfl hnK n
-  simp [logOnePlusSeriesFieldOfWithZeroValuation, hzero]
+  simp only [logOnePlusSeriesFieldOfWithZeroValuation, hzero, tsum_zero]
 
 /-- Field-element logarithm-series terms tend to zero when `v x < 1`.  This is
 the principal-unit form of the convergence estimate: unlike the unit-valued
@@ -132,14 +131,15 @@ theorem tendsto_zero_logSeriesTermField_ofWithZeroValuation_of_lt_one
           fun _ : ℕ => (0 : K) := by
       funext n
       exact logSeriesTermField_eq_zero_of_eq_zero hx hnK n
-    simp [hconst]
+    simp only [hconst, tendsto_const_nhds_iff]
   · have hxpos :
         0 < (ofWithZeroValuation v).val (Units.mk0 x hx) :=
       ofWithZeroValuation_val_mk0_pos_of_lt_one (v := v) hx hvx
     have hunit :=
       tendsto_zero_log_term_ofWithZeroValuation_of_pos
         (v := v) (p := p) (Units.mk0 x hx) hnK hnval hxpos
-    simpa [logSeriesTermField, logSeriesTerm] using hunit
+    simpa only [logSeriesTermField, Nat.cast_add, Nat.cast_one, Units.val_mk0,
+      Units.val_div_eq_div_val, Units.val_pow_eq_pow_val] using hunit
 
 /-- Signed field-element logarithm-series terms tend to zero when `v x < 1`. -/
 theorem tendsto_zero_signedLogSeriesTermField_ofWithZeroValuation_of_lt_one
@@ -160,14 +160,15 @@ theorem tendsto_zero_signedLogSeriesTermField_ofWithZeroValuation_of_lt_one
           fun _ : ℕ => (0 : K) := by
       funext n
       exact signedLogSeriesTermField_eq_zero_of_eq_zero hx hnK n
-    simp [hconst]
+    simp only [hconst, tendsto_const_nhds_iff]
   · have hxpos :
         0 < (ofWithZeroValuation v).val (Units.mk0 x hx) :=
       ofWithZeroValuation_val_mk0_pos_of_lt_one (v := v) hx hvx
     have hunit :=
       tendsto_zero_signed_log_term_ofWithZeroValuation_of_pos
         (v := v) (p := p) (Units.mk0 x hx) hnK hnval hxpos
-    simpa [signedLogSeriesTermField, logSeriesTermField] using hunit
+    simpa only [signedLogSeriesTermField, logSeriesTermField, Nat.cast_add,
+      Nat.cast_one, Units.val_mk0, Units.val_div_eq_div_val, Units.val_pow_eq_pow_val] using hunit
 
 /-- In a complete nonarchimedean valuation topology, the field-element
 logarithm-series terms are summable under the principal-unit condition
@@ -196,7 +197,7 @@ theorem summable_logSeriesTermField_ofWithZeroValuation_of_lt_one
   have hcofinite :
       Tendsto (fun n : ℕ => logSeriesTermField x hnK n) cofinite
         (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -226,7 +227,7 @@ theorem summable_signedLogSeriesTermField_ofWithZeroValuation_of_lt_one
   have hcofinite :
       Tendsto (fun n : ℕ => signedLogSeriesTermField x hnK n) cofinite
         (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -251,7 +252,7 @@ theorem hasSum_signedLogSeriesTermField_logOnePlusSeriesField_ofWithZeroValuatio
       Summable (fun n : ℕ => signedLogSeriesTermField x hnK n) :=
     summable_signedLogSeriesTermField_ofWithZeroValuation_of_lt_one
       (v := v) (p := p) x hnK hnval hvx hcomplete
-  simpa [logOnePlusSeriesFieldOfWithZeroValuation] using hs.hasSum
+  exact hs.hasSum
 
 /-- The formal power series `log(1+X)`, evaluated term by term at a
 principal-unit parameter `x`, has sum equal to the local logarithm series. -/
@@ -313,7 +314,10 @@ theorem hasSum_powerSeries_log_eval_nat_logOnePlusSeriesField
     (hasSum_nat_add_iff
       (f := f)
       (g := logOnePlusSeriesFieldOfWithZeroValuation v x hnK) 1).1 htail
-  simpa [f, PowerSeries.coeff_log] using hfull
+  have h0 : f 0 = 0 := by
+    simp only [f, PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.constantCoeff_log,
+      zero_mul]
+  simpa only [Finset.range_one, Finset.sum_singleton, h0, add_zero] using hfull
 
 /-- The left-axis part of the two-variable product-formula right side sums
 to the field logarithm of the left input. -/
@@ -345,7 +349,7 @@ theorem hasSum_formalLogOnePlusLeftVariableLogSubst_monomialValue_pair
   have haxis_inj : Function.Injective axis := by
     intro m n h
     have hcoord := congrArg (fun d : Fin 2 →₀ ℕ => d (0 : Fin 2)) h
-    simpa [axis] using hcoord
+    simpa only [axis, Fin.isValue, Finsupp.single_eq_same] using hcoord
   have haxis :
       HasSum (term ∘ axis)
         (logOnePlusSeriesFieldOfWithZeroValuation v x hnK) := by
@@ -353,14 +357,16 @@ theorem hasSum_formalLogOnePlusLeftVariableLogSubst_monomialValue_pair
       (hasSum_powerSeries_log_eval_nat_logOnePlusSeriesField
         (v := v) (p := p) x hnK hnval hvx hcomplete).congr_fun ?_
     intro n
-    simp [term, axis, formalLogOnePlusLeftVariableLogSubst_coeff_single,
-      mvPowerSeriesMonomialValue]
+    dsimp only [Function.comp_apply, term, axis]
+    rw [formalLogOnePlusLeftVariableLogSubst_coeff_single, mvPowerSeriesMonomialValue,
+      Finsupp.prod_single_index (by exact pow_zero _), ite_eq_left rfl]
   have hout : ∀ d, d ∉ Set.range axis → term d = 0 := by
     intro d hd
     have hne : ∀ n : ℕ, d ≠ Finsupp.single (0 : Fin 2) n := by
       intro n h
-      exact hd ⟨n, by simpa [axis] using h.symm⟩
-    simp [term, formalLogOnePlusLeftVariableLogSubst_coeff_of_ne_axis K d hne]
+      exact hd ⟨n, by simpa only [Fin.isValue, axis] using h.symm⟩
+    simp only [Fin.isValue, formalLogOnePlusLeftVariableLogSubst_coeff_of_ne_axis K d hne,
+      zero_mul, term]
   exact (haxis_inj.hasSum_iff (f := term) hout).1 haxis
 
 /-- The right-axis part of the two-variable product-formula right side sums
@@ -393,7 +399,7 @@ theorem hasSum_formalLogOnePlusRightVariableLogSubst_monomialValue_pair
   have haxis_inj : Function.Injective axis := by
     intro m n h
     have hcoord := congrArg (fun d : Fin 2 →₀ ℕ => d (1 : Fin 2)) h
-    simpa [axis] using hcoord
+    simpa only [axis, Fin.isValue, Finsupp.single_eq_same] using hcoord
   have haxis :
       HasSum (term ∘ axis)
         (logOnePlusSeriesFieldOfWithZeroValuation v y hnK) := by
@@ -401,14 +407,16 @@ theorem hasSum_formalLogOnePlusRightVariableLogSubst_monomialValue_pair
       (hasSum_powerSeries_log_eval_nat_logOnePlusSeriesField
         (v := v) (p := p) y hnK hnval hvy hcomplete).congr_fun ?_
     intro n
-    simp [term, axis, formalLogOnePlusRightVariableLogSubst_coeff_single,
-      mvPowerSeriesMonomialValue]
+    dsimp only [Function.comp_apply, term, axis]
+    rw [formalLogOnePlusRightVariableLogSubst_coeff_single, mvPowerSeriesMonomialValue,
+      Finsupp.prod_single_index (by exact pow_zero _), ite_eq_right (one_ne_zero : (1 : Fin 2) ≠ 0)]
   have hout : ∀ d, d ∉ Set.range axis → term d = 0 := by
     intro d hd
     have hne : ∀ n : ℕ, d ≠ Finsupp.single (1 : Fin 2) n := by
       intro n h
-      exact hd ⟨n, by simpa [axis] using h.symm⟩
-    simp [term, formalLogOnePlusRightVariableLogSubst_coeff_of_ne_axis K d hne]
+      exact hd ⟨n, by simpa only [Fin.isValue, axis] using h.symm⟩
+    simp only [Fin.isValue, formalLogOnePlusRightVariableLogSubst_coeff_of_ne_axis K d hne,
+      zero_mul, term]
   exact (haxis_inj.hasSum_iff (f := term) hout).1 haxis
 
 /-- The right-hand side `log(1+X)+log(1+Y)` of the formal product formula,
@@ -467,7 +475,7 @@ theorem tendsto_logOnePlusPartialSumField_ofWithZeroValuation_of_lt_one
   have hsum :=
     hasSum_signedLogSeriesTermField_logOnePlusSeriesField_ofWithZeroValuation_of_lt_one
       (v := v) (p := p) x hnK hnval hvx hcomplete
-  simpa [logOnePlusPartialSumField] using hsum.tendsto_sum_nat
+  exact hsum.tendsto_sum_nat
 
 /-- Signed field-element logarithm-series terms tend to zero under a
 ramified denominator valuation hypothesis. -/
@@ -489,14 +497,15 @@ theorem tendsto_zero_signedLogSeriesTermField_ofWithZeroValuation_scaled_of_lt_o
           fun _ : ℕ => (0 : K) := by
       funext n
       exact signedLogSeriesTermField_eq_zero_of_eq_zero hx hnK n
-    simp [hconst]
+    simp only [hconst, tendsto_const_nhds_iff]
   · have hxpos :
         0 < (ofWithZeroValuation v).val (Units.mk0 x hx) :=
       ofWithZeroValuation_val_mk0_pos_of_lt_one (v := v) hx hvx
     have hunit :=
       tendsto_zero_signed_log_term_ofWithZeroValuation_scaled_of_pos
         (v := v) (p := p) e (Units.mk0 x hx) hnK hnval hxpos
-    simpa [signedLogSeriesTermField, logSeriesTermField] using hunit
+    simpa only [signedLogSeriesTermField, logSeriesTermField, Nat.cast_add,
+      Nat.cast_one, Units.val_mk0, Units.val_div_eq_div_val, Units.val_pow_eq_pow_val] using hunit
 
 /-- Summability of the signed field-element logarithm series under a
 ramified denominator valuation hypothesis. -/
@@ -524,7 +533,7 @@ theorem summable_signedLogSeriesTermField_ofWithZeroValuation_scaled_of_lt_one
   have hcofinite :
       Tendsto (fun n : ℕ => signedLogSeriesTermField x hnK n) cofinite
         (𝓝 (0 : K)) := by
-    simpa [Nat.cofinite_eq_atTop] using hzero
+    simpa only [Nat.cofinite_eq_atTop] using hzero
   rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero]
   exact hcofinite
 
@@ -549,7 +558,7 @@ theorem hasSum_signedLogSeriesTermField_logOnePlusSeriesField_ofWithZeroValuatio
       Summable (fun n : ℕ => signedLogSeriesTermField x hnK n) :=
     summable_signedLogSeriesTermField_ofWithZeroValuation_scaled_of_lt_one
       (v := v) (p := p) e x hnK hnval hvx hcomplete
-  simpa [logOnePlusSeriesFieldOfWithZeroValuation] using hs.hasSum
+  exact hs.hasSum
 
 /-- Field-element finite logarithm polynomials converge to the logarithm
 series under a ramified denominator valuation hypothesis. -/
@@ -571,7 +580,7 @@ theorem tendsto_logOnePlusPartialSumField_ofWithZeroValuation_scaled_of_lt_one
   have hsum :=
     hasSum_signedLogSeriesTermField_logOnePlusSeriesField_ofWithZeroValuation_scaled_of_lt_one
       (v := v) (p := p) e x hnK hnval hvx hcomplete
-  simpa [logOnePlusPartialSumField] using hsum.tendsto_sum_nat
+  exact hsum.tendsto_sum_nat
 
 /-- Termwise addition of two convergent field-element logarithm series.  This
 is the right-hand analytic side of the product formula
@@ -611,7 +620,7 @@ theorem logOnePlusPartialSumField_add_eq_sum_add_terms
       ∑ n ∈ Finset.range N,
         (signedLogSeriesTermField x hnK n +
           signedLogSeriesTermField y hnK n) := by
-  simp [logOnePlusPartialSumField, Finset.sum_add_distrib]
+  simp only [logOnePlusPartialSumField, Finset.sum_add_distrib]
 
 /-- The sum of two finite field logarithm polynomials converges to the sum of
 their logarithm-series values. -/
@@ -672,11 +681,7 @@ theorem logSeriesTermField_ne_zero_of_ne_zero
     {x : K} (hx : x ≠ 0)
     (hnK : ∀ n : ℕ, (((n + 1 : ℕ) : K) ≠ 0)) (n : ℕ) :
     logSeriesTermField x hnK n ≠ 0 := by
-  have hpow : x ^ (n + 1) ≠ 0 := pow_ne_zero (n + 1) hx
-  have hden :
-      (((Units.mk0 (((n + 1 : ℕ) : K)) (hnK n) : Kˣ) : K) ≠ 0) :=
-    (Units.mk0 (((n + 1 : ℕ) : K)) (hnK n)).ne_zero
-  simpa [logSeriesTermField] using div_ne_zero hpow hden
+  exact div_ne_zero (pow_ne_zero (n + 1) hx) (hnK n)
 
 /-- Above the usual `1/(p-1)` threshold, each higher logarithm term has
 strictly smaller `ℤᵐ⁰`-value than the linear term. -/
@@ -711,7 +716,8 @@ theorem valuation_logSeriesTermField_lt_self_of_inv_sub_one_lt
   have hlt :=
     valuation_lt_of_ofWithZeroValuation_val_lt
       (v := v) (x := xu) (y := xu ^ (n + 1) / denom) hval
-  simpa [xu, denom, logSeriesTermField] using hlt
+  simpa only [xu, denom, logSeriesTermField, Units.val_mk0, Units.val_div_eq_div_val,
+    Units.val_pow_eq_pow_val] using hlt
 
 /-- The signed higher logarithm terms have the same valuation estimate as the
 unsigned terms. -/
@@ -802,7 +808,7 @@ theorem tendsto_logHigherTailPartialSumField_ofWithZeroValuation_of_lt_one
     funext N
     rw [logOnePlusPartialSumField, Finset.sum_range_succ',
       signedLogSeriesTermField_zero, add_sub_cancel_right]
-  simpa [htail] using hsub
+  simpa only [htail] using hsub
 
 /-- The full higher-degree logarithm tail has valuation strictly smaller than
 the linear term above the `1/(p-1)` threshold. -/
@@ -946,7 +952,8 @@ theorem valuation_logSeriesTermField_lt_self_of_scaled_inv_sub_one_lt
   have hlt :=
     valuation_lt_of_ofWithZeroValuation_val_lt
       (v := v) (x := xu) (y := xu ^ (n + 1) / denom) hval
-  simpa [xu, denom, logSeriesTermField] using hlt
+  simpa only [xu, denom, logSeriesTermField, Units.val_mk0, Units.val_div_eq_div_val,
+    Units.val_pow_eq_pow_val] using hlt
 
 /-- The signed higher logarithm terms have the same ramified valuation
 estimate as the unsigned terms. -/
@@ -1037,7 +1044,7 @@ theorem tendsto_logHigherTailPartialSumField_ofWithZeroValuation_scaled_of_lt_on
     funext N
     rw [logOnePlusPartialSumField, Finset.sum_range_succ',
       signedLogSeriesTermField_zero, add_sub_cancel_right]
-  simpa [htail] using hsub
+  simpa only [htail] using hsub
 
 /-- The full higher-degree logarithm tail has valuation strictly smaller than
 the linear term above the ramified `e/(p-1)` threshold. -/

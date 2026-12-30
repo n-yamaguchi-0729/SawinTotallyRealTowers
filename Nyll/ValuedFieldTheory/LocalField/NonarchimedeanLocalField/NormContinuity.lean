@@ -68,6 +68,6 @@ theorem integerUnitsToFieldUnits_continuous
     Continuous (integerUnitsToFieldUnits K) := by
   unfold IsNonarchimedeanLocalField.integerUnitsToFieldUnits
   exact Continuous.units_map
-    ((algebraMap 𝒪[K] K).toMonoidHom) continuous_subtype_val
+    ((algebraMap 𝒪[K] K).toMonoidHom) continuous_subtypeVal
 
 end LocalFieldTheory

@@ -48,7 +48,7 @@ theorem rootCharacter_mul_withoutSection
   rw [← D.rootQuotient_eq_rootCocycle_of_same_pow hfixed (a * b) (u := D.root a * D.root b)]
   · exact rootQuotient_mul_root (K := K) (L := L) (D.root a) (D.root b) σ
   · rw [mul_pow, D.root_pow_eq_map, D.root_pow_eq_map]
-    exact (map_mul (Units.map (algebraMap K L).toMonoidHom) a.1 b.1).symm
+    exact (map_mul (Units.map (algebraMap K L).toMonoidHom) a.val b.val).symm
 
 /-- The root character of `1` is trivial, without choosing roots multiplicatively. -/
 theorem rootCharacter_one_withoutSection
@@ -112,7 +112,7 @@ def ambientNthPowersSubgroup : Subgroup D.carrier :=
 
 /-- An element belongs to the ambient power subgroup exactly when it is an `n`th power. -/
 theorem mem_ambientNthPowersSubgroup_iff {a : D.carrier} :
-    a ∈ D.ambientNthPowersSubgroup ↔ ∃ b : Kˣ, b ^ (n : ℕ) = a.1 :=
+    a ∈ D.ambientNthPowersSubgroup ↔ ∃ b : Kˣ, b ^ (n : ℕ) = a.val :=
   Iff.rfl
 
 /-- A root character is trivial on an ambient `n`-th power. -/
@@ -174,12 +174,12 @@ theorem ker_kummerCharacterWithoutSection_eq_ambientNthPowers
     apply Units.ext
     calc
       ((Units.mk0 b hb0 : Kˣ) ^ (n : ℕ) : K) = b ^ (n : ℕ) := rfl
-      _ = a.1 := by
+      _ = a.val := by
         apply (algebraMap K L).injective
         calc
           algebraMap K L (b ^ (n : ℕ)) = (D.root a : L) ^ (n : ℕ) := by
             rw [map_pow, hb]
-          _ = algebraMap K L (a.1 : K) := congrArg Units.val (D.root_pow_eq_map a)
+          _ = algebraMap K L (a.val : K) := congrArg Units.val (D.root_pow_eq_map a)
   · exact D.ambientNthPowersSubgroup_le_ker hfixed
 
 /-- The ambient radical quotient `Δ / (Δ ∩ Kˣⁿ)`. -/

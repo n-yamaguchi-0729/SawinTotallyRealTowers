@@ -52,7 +52,7 @@ theorem restrictedNthPowersSubgroup_maximal_eq (n : ℕ+) :
     exact
       (mem_restrictedNthPowersSubgroup_iff n
         (maximalKummerSubgroup K n)).2
-        ⟨b.1, congrArg Subtype.val hb⟩
+        ⟨b.val, congrArg Subtype.val hb⟩
 
 /-- The radical quotient for the maximal Kummer subgroup is canonically the
 power-class group `Kˣ / Kˣⁿ`. -/

@@ -6,8 +6,9 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import StacksFrontier.RingTheory.LocalRing.AdicCompleteRingEquiv
+import StacksFrontier.RingTheory.AdicCompletion.Basic
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Henselian
-public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.AdicPower
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.ValuationTransport
 
 /-!
@@ -53,28 +54,9 @@ instance isCompleteDiscrete_comap_ringEquiv
   isRankOneDiscrete := isRankOneDiscrete_comap_ringEquiv val e
   isAdicComplete := by
     let r := valuationSubringRingEquivOfComap val e
-    have hmap :
-        (IsLocalRing.maximalIdeal val.valuationSubring).map
-            (r.symm : val.valuationSubring →+*
-              (val.comap (e : L →+* K)).valuationSubring) =
-          IsLocalRing.maximalIdeal
-            (val.comap (e : L →+* K)).valuationSubring := by
-      calc
-        (IsLocalRing.maximalIdeal val.valuationSubring).map
-            (r.symm : val.valuationSubring →+*
-              (val.comap (e : L →+* K)).valuationSubring) =
-            (IsLocalRing.maximalIdeal val.valuationSubring).comap
-              (r : (val.comap (e : L →+* K)).valuationSubring →+*
-                val.valuationSubring) := Ideal.map_symm r
-        _ = IsLocalRing.maximalIdeal
-              (val.comap (e : L →+* K)).valuationSubring :=
-          maximalIdeal_comap_valuationSubringRingEquivOfComap val e
-    let : IsAdicComplete
-        (IsLocalRing.maximalIdeal val.valuationSubring) val.valuationSubring :=
+    let : IsAdicComplete (IsLocalRing.maximalIdeal val.valuationSubring) val.valuationSubring :=
       isAdicComplete val
-    simpa [hmap] using
-      (isAdicComplete_map_ringEquiv
-        (I := IsLocalRing.maximalIdeal val.valuationSubring) r.symm)
+    exact isAdicComplete_maximalIdeal_of_ringEquiv r.symm
 
 /-- The valuation subring of a complete discrete valuation field is henselian. -/
 theorem henselianRing (val : _root_.Valuation K Gamma) [IsCompleteDiscrete val] :
@@ -93,7 +75,8 @@ theorem mem_maximalIdeal_pow_iff_valuation_le_uniformizer_pow
     x ∈ IsLocalRing.maximalIdeal val.valuationSubring ^ n ↔
       val (x : K) ≤ val ((pi ^ n : val.valuationSubring) : K) := by
   rw [hpi.is_generator, Ideal.span_singleton_pow]
-  simpa [Ideal.mem_span_singleton] using
+  simpa only [Ideal.mem_span_singleton, SubmonoidClass.coe_pow, map_pow,
+    ValuationSubring.algebraMap_apply] using
     (_root_.Valuation.Integers.dvd_iff_le
       (_root_.Valuation.valuationSubring.integers (v := val))
       (x := pi ^ n) (y := x))
@@ -120,9 +103,7 @@ variable {K : Type u} [Field K]
 /-- A complete DVF is Henselian.  This is the canonical forgetful projection:
 all weaker DVF data are obtained through this object. -/
 abbrev toHenselianDVF (F : CompleteDVF.{u, v} K) : HenselianDVF.{u, v} K where
-  toDVF :=
-    { ValueGroup := F.ValueGroup
-      valuation := F.valuation }
+  toDVF := { F with }
   instHenselian := by
     change HenselianRing F.valuation.valuationSubring
       (IsLocalRing.maximalIdeal F.valuation.valuationSubring)
@@ -257,38 +238,27 @@ theorem principalAdicComplete_of_ne_zero_mem_maximalIdeal
       F.valuationSubring := by
   have hspan_ne :
       Ideal.span ({π} : Set F.valuationSubring) ≠ ⊥ := by
-    intro hspan
-    have hπ_bot : π ∈ (⊥ : Ideal F.valuationSubring) := by
-      rw [← hspan]
-      exact Ideal.mem_span_singleton_self π
-    exact hπ_ne (by simpa using hπ_bot)
+    exact mt Ideal.span_singleton_eq_bot.mp hπ_ne
   rcases F.nonzero_ideal_eq_maximalIdeal_pow
       (Ideal.span ({π} : Set F.valuationSubring)) hspan_ne with
     ⟨n, hn⟩
   have hspan_le :
       Ideal.span ({π} : Set F.valuationSubring) ≤ F.maximalIdeal := by
-    rw [Ideal.span_le]
-    intro x hx
-    have hxπ : x = π := by simpa using hx
-    simpa [hxπ] using hπ_mem
+    exact (Ideal.span_singleton_le_iff_mem _).mpr hπ_mem
   have hn_ne_zero : n ≠ 0 := by
     intro hn_zero
     have htop_le : (⊤ : Ideal F.valuationSubring) ≤ F.maximalIdeal := by
-      simpa [hn, hn_zero] using hspan_le
+      rw [hn, hn_zero, pow_zero, Ideal.one_eq_top] at hspan_le
+      exact hspan_le
     have hone : (1 : F.valuationSubring) ∈ F.maximalIdeal :=
       htop_le trivial
     exact
       (IsLocalRing.maximalIdeal.isMaximal F.valuationSubring).isPrime.one_notMem
         hone
-  have hn_pos : 0 < n := Nat.pos_of_ne_zero hn_ne_zero
-  have hmax_complete : IsAdicComplete F.maximalIdeal F.valuationSubring :=
-    F.isAdicComplete
-  let : IsAdicComplete F.maximalIdeal F.valuationSubring := hmax_complete
-  have hpow :
-      IsAdicComplete (F.maximalIdeal ^ n) F.valuationSubring :=
-    isAdicComplete_pow_of_isAdicComplete
-      (M := F.valuationSubring) F.maximalIdeal hn_pos
-  simpa [hn] using hpow
+  rw [hn]
+  exact (completeness_preserved F.maximalIdeal (F.maximalIdeal ^ n)
+    (Nat.pos_of_ne_zero hn_ne_zero) Nat.one_pos le_rfl
+    (by rw [pow_one]; exact Ideal.pow_le_self hn_ne_zero) F.valuationSubring).mp F.isAdicComplete
 
 /-- Principal precompleteness generated from complete-DVF completeness. -/
 theorem principalPrecomplete_of_ne_zero_mem_maximalIdeal
@@ -316,10 +286,7 @@ theorem maximalIdeal_ne_bot (F : CompleteDVF.{u, v} K) :
   have hmem : pi ∈ (⊥ : Ideal F.valuationSubring) := by
     rw [← hbot]
     exact F.uniformizer_mem_maximalIdeal hpi
-  have hzero_sub : pi = 0 := by
-    simpa using hmem
-  apply hpi.ne_zero
-  exact Subtype.ext_iff.mp hzero_sub
+  exact hpi.ne_zero (Subtype.ext_iff.mp ((Submodule.mem_bot _).mp hmem))
 
 /-- No power of a uniformizer lies one step deeper in the maximal-ideal
 filtration. -/
@@ -339,23 +306,16 @@ theorem eq_zero_of_mem_maximalIdeal_pow_all
     x = 0 := by
   by_contra hx_ne
   have hspan_ne : Ideal.span ({x} : Set F.valuationSubring) ≠ ⊥ := by
-    intro hspan
-    have hx_bot : x ∈ (⊥ : Ideal F.valuationSubring) := by
-      rw [← hspan]
-      exact Ideal.mem_span_singleton_self x
-    exact hx_ne (by simpa using hx_bot)
+    exact mt Ideal.span_singleton_eq_bot.mp hx_ne
   rcases F.nonzero_ideal_eq_maximalIdeal_pow
       (Ideal.span ({x} : Set F.valuationSubring)) hspan_ne with
     ⟨n, hspan_eq⟩
   rcases F.exists_uniformizer with ⟨pi, hpi⟩
   have hspan_le : Ideal.span ({x} : Set F.valuationSubring) ≤
       F.maximalIdeal ^ (n + 1) := by
-    rw [Ideal.span_le]
-    intro y hy
-    have hyx : y = x := by simpa using hy
-    simpa [hyx] using hx (n + 1)
+    exact (Ideal.span_singleton_le_iff_mem _).mpr (hx (n + 1))
   have hle : F.maximalIdeal ^ n ≤ F.maximalIdeal ^ (n + 1) := by
-    simpa [hspan_eq] using hspan_le
+    rwa [hspan_eq] at hspan_le
   have hpow_mem : pi ^ n ∈ F.maximalIdeal ^ n := by
     rw [F.maximalIdeal_pow_eq_span_uniformizer_pow hpi n]
     exact Ideal.mem_span_singleton_self (pi ^ n)

@@ -64,7 +64,7 @@ noncomputable def abstractReciprocityTotallyRamifiedFrobeniusInM
       (D.extensionInertiaWithin K.field L.field L.below)
       (extensionSubgroup K.field M.field M.below)
       (MonoidHom.id K.field.toSubgroup) hIM
-  exact M.extensionQuotientMulEquiv.symm (r σ.1)
+  exact M.extensionQuotientMulEquiv.symm (r σ.val)
 
 /-- The Frobenius chosen in the auxiliary field has the expected restriction. -/
 @[simp]
@@ -107,17 +107,17 @@ theorem abstractReciprocityTotallyRamifiedFrobeniusInM_restriction
       (MonoidHom.id K.field.toSubgroup) hIM
   change L.extensionQuotientMulEquiv.symm
       (abstractReciprocityRestriction K.field L.field M.field hML L.below
-        (r σ.1)) = q
+        (r σ.val)) = q
   refine L.extensionQuotientMulEquiv.symm_apply_eq.mpr ?_
   have hcompat : ∀ z : K.field.toSubgroup ⧸
       D.extensionInertiaWithin K.field L.field L.below,
       abstractReciprocityRestriction K.field L.field M.field hML L.below (r z) =
         D.extensionRestriction K.field L.field L.below z := by
     intro z
-    refine Quotient.inductionOn' z ?_
+    refine Quotient.inductionOn z ?_
     intro x
     rfl
-  exact (hcompat σ.1).trans
+  exact (hcompat σ.val).trans
     (D.frobeniusRestriction_chosenDegreeOneFrobeniusLiftOfFiniteTotallyRamified_underlying
       K L hTot q)
 
@@ -150,7 +150,7 @@ theorem abstractReciprocityTotallyRamifiedLowerGenerator_inclusion_restriction
       M.bundledRestrictionHom L hML
         (M.lowerInclusionHom S x) = e x := by
     intro x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro m
     rw [M.lowerInclusionHom_mk S m]
     dsimp [e, abstractReciprocityTotallyRamifiedRestrictionEquiv]
@@ -236,7 +236,7 @@ theorem abstractReciprocityTotallyRamified_frobenius_fixes_sigma
         (M.extensionQuotientMulEquiv
           (D.abstractReciprocityTotallyRamifiedFrobeniusInM
             K L hTot q)) =
-      (fixedFieldInclusion A Sigma M.field hMSigma a).1 := by
+      (fixedFieldInclusion A Sigma M.field hMSigma a).val := by
   intro σ Sigma M hMSigma
   let : (extensionSubgroup K.field M.field M.below).Normal := M.normal
   have hIM : D.extensionInertiaWithin K.field L.field L.below ≤
@@ -256,23 +256,23 @@ theorem abstractReciprocityTotallyRamified_frobenius_fixes_sigma
       (extensionSubgroup K.field M.field M.below)
       (MonoidHom.id K.field.toSubgroup) hIM
   change relativeCosetAction A K.field M.field M.below
-      (fixedFieldInclusion A Sigma M.field hMSigma a) (r σ.1) = _
-  let x : K.field.toSubgroup := Quotient.out σ.1
+      (fixedFieldInclusion A Sigma M.field hMSigma a) (r σ.val) = _
+  let x : K.field.toSubgroup := Quotient.out σ.val
   have hx : (QuotientGroup.mk x :
       K.field.toSubgroup ⧸
-        D.extensionInertiaWithin K.field L.field L.below) = σ.1 :=
-    Quotient.out_eq' σ.1
+        D.extensionInertiaWithin K.field L.field L.below) = σ.val :=
+    Quotient.out_eq' σ.val
   rw [← hx]
-  change A.ρ x.1 a.1 = a.1
+  change A.ρ x.val a.val = a.val
   have hxClosure : (QuotientGroup.mk x :
       K.field.toSubgroup ⧸
         D.extensionInertiaWithin K.field L.field L.below) ∈
       (D.frobeniusClosure K L.field L.below σ).toSubgroup := by
     rw [hx]
-    exact (D.frobeniusInClosure K L.field L.below σ).2
+    exact (D.frobeniusInClosure K L.field L.below σ).property
   let xSigma : Sigma.toSubgroup :=
-    ⟨x.1, ⟨x, hxClosure, rfl⟩⟩
-  exact a.2 xSigma
+    ⟨x.val, ⟨x, hxClosure, rfl⟩⟩
+  exact a.property xSigma
 
 /-- The two constructed automorphisms induce the same action on the extension field. -/
 theorem abstractReciprocityTotallyRamified_actions_agree_on_L
@@ -357,7 +357,7 @@ theorem abstractReciprocity_totallyRamified_relativeNorm_L
     L.finite
   have hInertia : ∀ i : K.field.toSubgroup,
       i ∈ D.fieldInertiaWithin K.field →
-      i.1 ∈ L.field.toSubgroup → i.1 ∈ M.field.toSubgroup := by
+      i.val ∈ L.field.toSubgroup → i.val ∈ M.field.toSubgroup := by
     intro i hiI hiL
     apply D.maximalUnramifiedField_le_abstractReciprocityTotallyRamifiedFiniteGaloisExtension
       K L hTot q
@@ -427,12 +427,12 @@ theorem abstractReciprocity_totallyRamified_relativeNorm_sigma
     exact ESigma.isTotallyRamified_of_residueDegree_eq_one D hrelative
   have hInertia : ∀ i : K.field.toSubgroup,
       i ∈ D.fieldInertiaWithin K.field →
-      i.1 ∈ Sigma.toSubgroup → i.1 ∈ M.field.toSubgroup := by
+      i.val ∈ Sigma.toSubgroup → i.val ∈ M.field.toSubgroup := by
     intro i hiI hiSigma
     apply D.maximalUnramifiedField_le_abstractReciprocityTotallyRamifiedFiniteGaloisExtension
       K L hTot q
     have hiSigmaInertia :
-        i.1 ∈ (D.fieldInertia Sigma).toSubgroup :=
+        i.val ∈ (D.fieldInertia Sigma).toSubgroup :=
       ⟨hiSigma, (D.mem_fieldInertiaWithin_iff K.field i).1 hiI⟩
     rw [D.frobeniusFixedField_fieldInertia
       K L.field L.below σ] at hiSigmaInertia

@@ -45,11 +45,11 @@ theorem arithmeticStageH2InflationRange_exists_radicalDual_embedding
       Module.Dual (ZMod (n : ℕ)) (idealPowerRadicalModP F (n : ℕ)), Function.Injective f := by
   let g := (continuousCohomologyZModPMapLifted (n : ℕ)
     (OpenNormalSubgroupInClass.quotientProj U) 2).hom.toLinearMap
-  let f := arithmeticStageH2RadicalLinearMap F n hpOdd U.1
+  let f := arithmeticStageH2RadicalLinearMap F n hpOdd U.val
   have hker : LinearMap.ker f ≤ LinearMap.ker g := by
     intro x hx
     exact arithmeticStageH2RadicalFunctional_eq_zero_imp_inflation_eq_zero
-      F n hpOdd U.1 x (LinearMap.mem_ker.mp hx)
+      F n hpOdd U.val x (LinearMap.mem_ker.mp hx)
   obtain ⟨s, hs⟩ := g.rangeRestrict.exists_rightInverse_of_surjective g.range_rangeRestrict
   refine ⟨f.comp s, ?_⟩
   intro x y hxy

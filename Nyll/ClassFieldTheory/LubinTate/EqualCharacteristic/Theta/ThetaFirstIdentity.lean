@@ -61,7 +61,8 @@ theorem equalCharacteristicSourceBracketGamma_constantCoeff
   have hq : 1 < Nat.card k := Finite.one_lt_card
   have hpow : 0 < Nat.card k ^ j - 1 :=
     Nat.sub_pos_of_lt (Nat.one_lt_pow hj.ne' hq)
-  simp [equalCharacteristicSourceBracketGamma, hpow.ne']
+  rw [equalCharacteristicSourceBracketGamma, PowerSeries.coeff_mul_X_pow',
+    ite_eq_right (not_le.mpr hpow)]
 
 /-- The numerator on the right of the coefficient equation for `[u]`. -/
 noncomputable def equalCharacteristicSourceBracketNumerator
@@ -268,7 +269,8 @@ theorem equalCharacteristicCompletedSourceBracketCoefficient_zero
     (u : k⟦X⟧ˣ) :
     equalCharacteristicCompletedSourceBracketCoefficient u 0 =
       PowerSeries.map (algebraMap k (AlgebraicClosure k)) (u : k⟦X⟧) := by
-  simp [equalCharacteristicCompletedSourceBracketCoefficient]
+  simp only [equalCharacteristicCompletedSourceBracketCoefficient,
+    equalCharacteristicSourceBracketCoefficient_zero]
 
 omit [Finite k] in
 /-- Scalar extension sends the source uniformizer to its completed counterpart. -/
@@ -277,7 +279,7 @@ theorem equalCharacteristicSourceUniformizer_map
     PowerSeries.map (algebraMap k (AlgebraicClosure k))
         (equalCharacteristicSourceUniformizer u) =
       equalCharacteristicCompletedSourceUniformizer u := by
-  simp [equalCharacteristicSourceUniformizer,
+  simp only [equalCharacteristicSourceUniformizer, map_mul, PowerSeries.map_X,
     equalCharacteristicCompletedSourceUniformizer]
 
 /-- Frobenius fixes every coefficient coming from the base integer ring. -/
@@ -351,9 +353,7 @@ theorem equalCharacteristicCompletedSourceBracket_commutes
   congr 1
   funext j
   cases j with
-  | zero =>
-      simp [equalCharacteristicLubinTatePostcompositionCoefficient,
-        equalCharacteristicLubinTateSubstitutionCoefficient, mul_comm]
+  | zero => exact mul_comm _ _
   | succ j =>
       rw [equalCharacteristicLubinTatePostcompositionCoefficient,
         equalCharacteristicLubinTateSubstitutionCoefficient]
@@ -384,15 +384,16 @@ theorem equalCharacteristicQAdditiveSeries_pow_card_pow
       funext n
       cases n with
       | zero =>
-          simp [equalCharacteristicQAdditiveShift]
+          simp only [equalCharacteristicQAdditiveShift, nonpos_iff_eq_zero, Nat.add_eq_zero_iff,
+            one_ne_zero, and_false, ↓reduceIte]
       | succ n =>
           by_cases hin : i ≤ n
           · have hisucc : i + 1 ≤ n + 1 := Nat.succ_le_succ hin
-            simp [equalCharacteristicQAdditiveShift, hin, hisucc,
-              pow_mul]
+            simp only [equalCharacteristicQAdditiveShift, hin, ↓reduceIte, hisucc,
+              Nat.reduceSubDiff, pow_mul]
           · have hisucc : ¬ i + 1 ≤ n + 1 := by omega
-            simp [equalCharacteristicQAdditiveShift, hin, hisucc,
-              Nat.card_pos.ne']
+            simp only [equalCharacteristicQAdditiveShift, hin, ↓reduceIte, ne_eq,
+              Nat.card_pos.ne', not_false_eq_true, zero_pow, hisucc]
 
 /-- Coefficient form of the preceding shift formula. -/
 theorem equalCharacteristicQAdditiveSeries_pow_card_pow_coeff
@@ -447,10 +448,10 @@ theorem equalCharacteristicQAdditiveSeries_subst_qAdditiveSeries
             equalCharacteristicQAdditiveSeries_pow_card_pow_coeff
               (k := k) a i r
           rw [ite_eq_right hir] at hzero
-          simp [F, A, hzero] at hd
+          simp only [smul_eq_mul, hzero, mul_zero, ne_eq, not_true_eq_false, F, A] at hd
       · have hzero :=
           equalCharacteristicQAdditiveSeries_coeff_eq_zero k b d hde
-        simp [F, B, hzero] at hd
+        simp only [smul_eq_mul, hzero, zero_mul, ne_eq, not_true_eq_false, F, B] at hd
     rw [finsum_eq_sum_of_support_subset F hsupport,
       Finset.sum_image]
     · simp only [F, A, B,
@@ -461,7 +462,7 @@ theorem equalCharacteristicQAdditiveSeries_subst_qAdditiveSeries
       intro i hi
       have hir : i ≤ r := by
         exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-      simp [hir, smul_eq_mul]
+      simp only [hir, ↓reduceIte, smul_eq_mul]
     · intro i hi j hj hij
       exact (natCard_pow_injective k hij)
   · rw [equalCharacteristicQAdditiveSeries_coeff_eq_zero k _ n hn,

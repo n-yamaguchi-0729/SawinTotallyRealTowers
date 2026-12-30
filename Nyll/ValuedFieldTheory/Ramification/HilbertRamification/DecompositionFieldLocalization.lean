@@ -46,14 +46,14 @@ variable [IsGalois K L]
 variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
   (w : AbsoluteValueExtension vK L)
 
-local instance extensionCompletionBaseAlgebra : Algebra K w.1.Completion :=
-  AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
+local instance extensionCompletionBaseAlgebra : Algebra K w.val.Completion :=
+  AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
 
-local instance extensionCompletionBaseSMul : SMul K w.1.Completion :=
-  (AbsoluteValue.extensionCompletionAlgebra (K := K) w.1).toSMul
+local instance extensionCompletionBaseSMul : SMul K w.val.Completion :=
+  (AbsoluteValue.extensionCompletionAlgebra (K := K) w.val).toSMul
 
-local instance extensionCompletionAlgebra : Algebra vK.Completion w.1.Completion :=
-  AbsoluteValue.completionAlgebra vK w.1 w.2
+local instance extensionCompletionAlgebra : Algebra vK.Completion w.val.Completion :=
+  AbsoluteValue.completionAlgebra vK w.val w.property
 
 local instance localizationBaseAlgebra : Algebra K (localization vK w) :=
   ((algebraMap vK.Completion (localization vK w)).comp
@@ -70,7 +70,7 @@ for the scalar tower `K → K_v → L_w`. -/
 def decompositionField_toLocalizationAlgHom :
     L →ₐ[K] localization vK w where
   __ := toLocalization vK w
-  commutes' x := AbsoluteValue.toAlgebraicLocalization_algebraMap vK w.1 w.2 x
+  commutes' x := AbsoluteValue.toAlgebraicLocalization_algebraMap vK w.val w.property x
 
 omit [IsGalois K L] in
 /-- The localization is generated over `K_v` by the subtype-valued copy of
@@ -83,7 +83,7 @@ theorem decompositionField_localization_adjoin_range_eq_top :
   rw [IntermediateField.lift_adjoin, IntermediateField.lift_top]
   change IntermediateField.adjoin vK.Completion
       (Subtype.val '' Set.range (toLocalization vK w)) =
-    AbsoluteValue.algebraicLocalization vK w.1 w.2
+    AbsoluteValue.algebraicLocalization vK w.val w.property
   congr 1
   ext z
   constructor
@@ -140,7 +140,7 @@ completed base field, with no finite-degree hypothesis. -/
 theorem decompositionField_localization_normal :
     Normal vK.Completion (localization vK w) := by
   let : Algebra.IsAlgebraic vK.Completion (localization vK w) :=
-    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2
+    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property
   rw [normal_iff]
   intro z
   refine ⟨Algebra.IsIntegral.isIntegral z, ?_⟩
@@ -198,18 +198,18 @@ copy of `K_v`. -/
 theorem decompositionField_decompositionField_eq_completionImage_comap :
     (decompositionField_completionImageSubfield vK w).comap
         (toLocalization vK w) =
-      (absoluteValueDecompositionField K w.1).toSubfield := by
+      (absoluteValueDecompositionField K w.val).toSubfield := by
   let : IsGalois vK.Completion (localization vK w) :=
     algebraicLocalization_isGalois vK w
   ext x
   change toLocalization vK w x ∈
       Set.range (algebraMap vK.Completion (localization vK w)) ↔
-    x ∈ absoluteValueDecompositionField K w.1
+    x ∈ absoluteValueDecompositionField K w.val
   rw [InfiniteGalois.mem_range_algebraMap_iff_fixed,
     mem_absoluteValueDecompositionField_iff]
   constructor
   · intro hfixed σ hσ
-    let δ : absoluteValueDecompositionGroup K w.1 := ⟨σ, hσ⟩
+    let δ : absoluteValueDecompositionGroup K w.val := ⟨σ, hσ⟩
     apply (toLocalization vK w).injective
     calc
       toLocalization vK w (σ x) =
@@ -219,7 +219,7 @@ theorem decompositionField_decompositionField_eq_completionImage_comap :
           vK hvK w δ x).symm
       _ = toLocalization vK w x := hfixed _
   · intro hZ τ
-    let δ : absoluteValueDecompositionGroup K w.1 :=
+    let δ : absoluteValueDecompositionGroup K w.val :=
       (decompositionGroupEquivAlgebraicLocalizationAut vK hvK w).symm τ
     have hδ : ((δ : L ≃ₐ[K] L) x) = x := hZ δ δ.property
     calc
@@ -237,7 +237,7 @@ the image of `Z_w` is the infimum of the images of `L` and `K_v`. -/
 theorem decompositionField_decompositionField_image_eq_intersection :
     (toLocalization vK w).fieldRange ⊓
         decompositionField_completionImageSubfield vK w =
-      (absoluteValueDecompositionField K w.1).toSubfield.map
+      (absoluteValueDecompositionField K w.val).toSubfield.map
         (toLocalization vK w) := by
   calc
     (toLocalization vK w).fieldRange ⊓
@@ -248,7 +248,7 @@ theorem decompositionField_decompositionField_image_eq_intersection :
         (toLocalization vK w)).map (toLocalization vK w) :=
       (Subfield.map_comap_eq (toLocalization vK w)
         (decompositionField_completionImageSubfield vK w)).symm
-    _ = (absoluteValueDecompositionField K w.1).toSubfield.map
+    _ = (absoluteValueDecompositionField K w.val).toSubfield.map
         (toLocalization vK w) := by
       rw [decompositionField_decompositionField_eq_completionImage_comap
         vK hvK w]
@@ -260,10 +260,10 @@ omit [IsGalois K L] in
 `w`; this uses only the bounded-natural-number definition. -/
 theorem absoluteValueExtension_nonarchimedean_of_base
     (hv : LubinTate.Valuations.NonarchimedeanAbsoluteValue vK) :
-    LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1 := by
+    LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val := by
   rcases hv with ⟨C, hC⟩
   refine ⟨C, fun n => ?_⟩
-  have hext := w.2 (n : K)
+  have hext := w.property (n : K)
   simpa using hext.trans_le (hC n)
 
 omit [IsGalois K L] in
@@ -271,8 +271,8 @@ omit [IsGalois K L] in
 theorem decompositionField_decompositionField_nonarchimedean
     (hv : LubinTate.Valuations.NonarchimedeanAbsoluteValue vK) :
     LubinTate.Valuations.NonarchimedeanAbsoluteValue
-      (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.1
-        (absoluteValueDecompositionField K w.1)) := by
+      (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.val
+        (absoluteValueDecompositionField K w.val)) := by
   rcases absoluteValueExtension_nonarchimedean_of_base vK w hv with ⟨C, hC⟩
   exact ⟨C, fun n => by simpa using hC n⟩
 
@@ -302,12 +302,12 @@ the same range in `ℝ`. -/
 theorem decompositionField_decompositionField_valueRange_eq
     (hv : LubinTate.Valuations.NonarchimedeanAbsoluteValue vK) :
     Set.range
-        (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.1
-          (absoluteValueDecompositionField K w.1)) =
+        (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.val
+          (absoluteValueDecompositionField K w.val)) =
       Set.range vK := by
-  let Z := absoluteValueDecompositionField K w.1
-  let wZ := AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.1 Z
-  let aE := AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+  let Z := absoluteValueDecompositionField K w.val
+  let wZ := AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.val Z
+  let aE := AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
   apply Set.Subset.antisymm
   · rintro r ⟨z, rfl⟩
     have hz : (z : L) ∈ Z.toSubfield := z.property
@@ -317,20 +317,21 @@ theorem decompositionField_decompositionField_valueRange_eq
     have hvalue : wZ z = AbsoluteValue.completionAbsoluteValue vK y := by
       calc
         wZ z = aE (toLocalization vK w (z : L)) :=
-          (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2
+          (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val
+            w.property
             (z : L)).symm
         _ = aE (algebraMap vK.Completion (localization vK w) y) := by
           rw [hy]
         _ = AbsoluteValue.completionAbsoluteValue vK y :=
-          AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.1 w.2 y
+          AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.val w.property y
     rw [hvalue]
     exact (Set.ext_iff.mp
       (decompositionField_completionAbsoluteValue_range_eq vK hv)
       (AbsoluteValue.completionAbsoluteValue vK y)).mp ⟨y, rfl⟩
   · rintro r ⟨x, rfl⟩
     refine ⟨algebraMap K Z x, ?_⟩
-    change w.1 (algebraMap Z L (algebraMap K Z x)) = vK x
-    rw [← IsScalarTower.algebraMap_apply K Z L, w.2 x]
+    change w.val (algebraMap Z L (algebraMap K Z x)) = vK x
+    rw [← IsScalarTower.algebraMap_apply K Z L, w.property x]
 
 omit hvK
 
@@ -343,10 +344,10 @@ abbrev decompositionField_baseValuationSubring
 /-- The valuation subring of `w|Z_w`. -/
 abbrev decompositionField_decompositionFieldValuationSubring
     (hv : LubinTate.Valuations.NonarchimedeanAbsoluteValue vK) :
-    _root_.ValuationSubring (absoluteValueDecompositionField K w.1) :=
+    _root_.ValuationSubring (absoluteValueDecompositionField K w.val) :=
   absoluteValueValuationSubring
-    (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.1
-      (absoluteValueDecompositionField K w.1))
+    (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.val
+      (absoluteValueDecompositionField K w.val))
     (decompositionField_decompositionField_nonarchimedean vK w hv)
 
 /-- The canonical local homomorphism between the two valuation subrings in
@@ -355,14 +356,14 @@ def decompositionField_decompositionField_integerMap
     (hv : LubinTate.Valuations.NonarchimedeanAbsoluteValue vK) :
     decompositionField_baseValuationSubring vK hv →+*
       decompositionField_decompositionFieldValuationSubring vK w hv := by
-  let Z := absoluteValueDecompositionField K w.1
+  let Z := absoluteValueDecompositionField K w.val
   let AK := decompositionField_baseValuationSubring vK hv
   let AZ := decompositionField_decompositionFieldValuationSubring vK w hv
   apply RingHom.codRestrict ((algebraMap K Z).comp AK.subtype) AZ
   intro x
   rw [mem_absoluteValueValuationSubring_iff]
-  change w.1 (algebraMap Z L (algebraMap K Z x)) ≤ 1
-  rw [← IsScalarTower.algebraMap_apply K Z L, w.2]
+  change w.val (algebraMap Z L (algebraMap K Z x)) ≤ 1
+  rw [← IsScalarTower.algebraMap_apply K Z L, w.property]
   exact (mem_absoluteValueValuationSubring_iff
     vK hv x).mp x.property
 
@@ -372,8 +373,8 @@ omit [IsGalois K L] in
     (x : decompositionField_baseValuationSubring vK hv) :
     ((decompositionField_decompositionField_integerMap vK w hv x :
         decompositionField_decompositionFieldValuationSubring vK w hv) :
-      absoluteValueDecompositionField K w.1) =
-      algebraMap K (absoluteValueDecompositionField K w.1) (x : K) :=
+      absoluteValueDecompositionField K w.val) =
+      algebraMap K (absoluteValueDecompositionField K w.val) (x : K) :=
   rfl
 
 /-- The valuation-ring map in the decomposition-field extension comparison is local. -/
@@ -389,11 +390,11 @@ instance decompositionField_decompositionField_integerMap_isLocalHom
         vK hv x).mp hxmax
     rw [absoluteValueValuationSubring_mem_maximalIdeal_iff_abs_lt_one]
     rw [decompositionField_decompositionField_integerMap_apply]
-    change w.1 (algebraMap
-      (absoluteValueDecompositionField K w.1) L
-      (algebraMap K (absoluteValueDecompositionField K w.1) (x : K))) < 1
+    change w.val (algebraMap
+      (absoluteValueDecompositionField K w.val) L
+      (algebraMap K (absoluteValueDecompositionField K w.val) (x : K))) < 1
     rw [← IsScalarTower.algebraMap_apply K
-      (absoluteValueDecompositionField K w.1) L, w.2]
+      (absoluteValueDecompositionField K w.val) L, w.property]
     exact hxabs
 
 /-- The induced canonical map of actual residue fields. -/
@@ -414,12 +415,12 @@ theorem decompositionField_decompositionField_residueMap_surjective
     (hv : LubinTate.Valuations.NonarchimedeanAbsoluteValue vK) :
     Function.Surjective
       (decompositionField_decompositionField_residueMap vK w hv) := by
-  let Z := absoluteValueDecompositionField K w.1
+  let Z := absoluteValueDecompositionField K w.val
   let AK := decompositionField_baseValuationSubring vK hv
   let AZ := decompositionField_decompositionFieldValuationSubring vK w hv
   let f := decompositionField_decompositionField_integerMap vK w hv
   let aK := AbsoluteValue.completionAbsoluteValue vK
-  let aE := AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+  let aE := AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
   let vId : AbsoluteValueExtension vK K := ⟨vK, fun _ => rfl⟩
   intro q
   obtain ⟨z, rfl⟩ := IsLocalRing.residue_surjective q
@@ -428,7 +429,7 @@ theorem decompositionField_decompositionField_residueMap_surjective
     vK hvK w] at hzmem
   rcases hzmem with ⟨y, hy⟩
   have hzle :
-      (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.1 Z)
+      (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.val Z)
         (z : Z) ≤ 1 :=
     (mem_absoluteValueValuationSubring_iff
       _ (decompositionField_decompositionField_nonarchimedean vK w hv) _).mp
@@ -436,16 +437,17 @@ theorem decompositionField_decompositionField_residueMap_surjective
   have hyle : aK y ≤ 1 := by
     calc
       aK y = aE (algebraMap vK.Completion (localization vK w) y) :=
-        (AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.1 w.2 y).symm
+        (AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.val w.property y).symm
       _ = aE (toLocalization vK w ((z : Z) : L)) := by rw [hy]
-      _ = w.1 ((z : Z) : L) :=
-        AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 _
+      _ = w.val ((z : Z) : L) :=
+        AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val w.property
+          _
       _ ≤ 1 := hzle
   obtain ⟨x, hx⟩ :=
-    (AbsoluteValue.denseRange_toCompletion vId.1).exists_dist_lt
+    (AbsoluteValue.denseRange_toCompletion vId.val).exists_dist_lt
       y (show (0 : ℝ) < 1 by norm_num)
   have hclose : aK (y - algebraMap K vK.Completion x) < 1 := by
-    change ‖y - AbsoluteValue.toCompletion vId.1 x‖ < 1
+    change ‖y - AbsoluteValue.toCompletion vId.val x‖ < 1
     simpa only [dist_eq_norm] using hx
   have hstrong : LubinTate.Valuations.StrongTriangle aK :=
     LubinTate.Valuations.strong_triangle_of_nonarchimedean aK
@@ -475,11 +477,12 @@ theorem decompositionField_decompositionField_residueMap_surjective
     residue_eq_residue_iff_sub_mem_maximalIdeal)]
   rw [absoluteValueValuationSubring_mem_maximalIdeal_iff_abs_lt_one]
   calc
-    (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.1 Z)
+    (AlgebraicNumberTheory.Valuations.absoluteValueRestrictIntermediateField w.val Z)
         (((f xA : AZ) : Z) - (z : Z)) =
       aE (toLocalization vK w
         ((((f xA : AZ) : Z) - (z : Z) : Z) : L)) :=
-        (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 _).symm
+        (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val
+          w.property _).symm
     _ = aE (algebraMap vK.Completion (localization vK w)
         (algebraMap K vK.Completion x - y)) := by
       congr 1
@@ -488,7 +491,7 @@ theorem decompositionField_decompositionField_residueMap_surjective
       dsimp [xA]
       rw [map_sub, AbsoluteValue.toAlgebraicLocalization_algebraMap, ← hy]
     _ = aK (algebraMap K vK.Completion x - y) :=
-      AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.1 w.2 _
+      AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.val w.property _
     _ = aK (y - algebraMap K vK.Completion x) := by
       rw [← AbsoluteValue.map_neg]
       congr 1

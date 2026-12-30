@@ -83,7 +83,7 @@ theorem henselFactorization_exists_limit_factorization_of_coprime_lifts_valuatio
       henselFactorization_twoPolynomialCoeffFinset_empty_iff.mp hSempty
     rcases hzeros with ⟨hfactor0, _hbez0⟩
     refine ⟨g0, h0, ?_, hh0deg, ?_, hg0map, hh0map⟩
-    · simp [hg0nat]
+    · simp only [hg0nat, Std.le_refl]
     · exact sub_eq_zero.mp hfactor0
 
 /-- complete-limit factorization from coprime residual factors
@@ -148,7 +148,7 @@ theorem henselFactorization_exists_limit_factorization_of_coprime_lifts_valuatio
       henselFactorization_twoPolynomialCoeffFinset_empty_iff.mp hSempty
     rcases hzeros with ⟨hfactor0, _hbez0⟩
     refine ⟨g0, h0, ?_, hh0deg, ?_, hg0map, hh0map⟩
-    · simp [hg0nat]
+    · simp only [hg0nat, Std.le_refl]
     · exact sub_eq_zero.mp hfactor0
 
 /-- Degree-controlled polynomial lifts of a nonzero residual

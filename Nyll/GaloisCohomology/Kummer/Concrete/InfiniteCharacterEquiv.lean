@@ -10,12 +10,15 @@ public import Nyll.GaloisCohomology.Kummer.Concrete.ContinuousCharacters
 public import Nyll.GaloisCohomology.Kummer.Concrete.FiniteGeneration
 public import Nyll.GaloisCohomology.Kummer.Concrete.InfiniteContinuity
 public import Nyll.GaloisCohomology.Kummer.Concrete.RootCharacters
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+import Mathlib.Topology.LocallyConstant.Basic
+import Nyll.GaloisCohomology.Kummer.Concrete.ContinuousKummerScalar
 
 /-!
 # Infinite Kummer character equivalence
 
-Continuous characters of an infinite Galois group factor through finite
-Galois stages.  Finite Kummer surjectivity at such a stage then supplies a
+When the base contains the roots of unity, a continuous character gives a
+locally constant unit-valued cocycle. Continuous Hilbert 90 supplies a
 radical representative in the ambient extension.
 -/
 
@@ -25,57 +28,7 @@ noncomputable section
 
 namespace KummerTheory
 
-variable {K Ω : Type*} [Field K] [Field Ω] [Algebra K Ω]
-
-private theorem primitiveRoots_intermediate_nonempty
-    (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
-    (E : IntermediateField K Ω) :
-    (primitiveRoots (n : ℕ) E).Nonempty := by
-  obtain ⟨ζ, hζ⟩ := hmu
-  refine ⟨algebraMap K E ζ, (mem_primitiveRoots n.pos).2 ?_⟩
-  exact ((mem_primitiveRoots n.pos).1 hζ).map_of_injective
-    (algebraMap K E).injective
-
-private def intermediateNthRootsEquiv
-    (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
-    (E : IntermediateField K Ω) :
-    nthRootsSubgroup E (n : ℕ) ≃* nthRootsSubgroup Ω (n : ℕ) :=
-  rootsOfUnityEquivOfPrimitiveRoots (algebraMap E Ω).injective
-    (primitiveRoots_intermediate_nonempty n hmu E)
-
-private theorem intermediateNthRootsEquiv_apply_val
-    (n : ℕ+) (hmu : (primitiveRoots (n : ℕ) K).Nonempty)
-    (E : IntermediateField K Ω) (u : nthRootsSubgroup E (n : ℕ)) :
-    ((intermediateNthRootsEquiv n hmu E u : nthRootsSubgroup Ω (n : ℕ)) : Ωˣ) =
-      Units.map (algebraMap E Ω).toMonoidHom (u : Eˣ) := by
-  apply Units.ext
-  exact (val_rootsOfUnityEquivOfPrimitiveRoots_apply_coe
-    (algebraMap E Ω).injective (primitiveRoots_intermediate_nonempty n hmu E) u).symm
-
-private def finiteRadicalToAmbient
-    (n : ℕ+) (E : IntermediateField K Ω)
-    (a : (chosenFiniteKummerRadicalDatum (K := K) (L := E) n).carrier) :
-    (chosenFiniteKummerRadicalDatum (K := K) (L := Ω) n).carrier := by
-  let DE := chosenFiniteKummerRadicalDatum (K := K) (L := E) n
-  let βΩ : Ωˣ := Units.map (algebraMap E Ω).toMonoidHom (DE.root a)
-  refine ⟨a.1, βΩ, ?_⟩
-  rw [← map_pow, DE.root_pow_eq_map]
-  apply Units.ext
-  exact IsScalarTower.algebraMap_apply K E Ω (a.1 : K)
-
-private theorem finiteRadicalToAmbient_mapped_root_pow
-    (n : ℕ+) (E : IntermediateField K Ω)
-    (a : (chosenFiniteKummerRadicalDatum (K := K) (L := E) n).carrier) :
-    (Units.map (algebraMap E Ω).toMonoidHom
-        ((chosenFiniteKummerRadicalDatum (K := K) (L := E) n).root a)) ^ (n : ℕ) =
-      Units.map (algebraMap K Ω).toMonoidHom
-        (finiteRadicalToAmbient n E a).1 := by
-  let DE := chosenFiniteKummerRadicalDatum (K := K) (L := E) n
-  rw [← map_pow, DE.root_pow_eq_map]
-  apply Units.ext
-  exact IsScalarTower.algebraMap_apply K E Ω (a.1 : K)
-
-variable [IsGalois K Ω]
+variable {K Ω : Type*} [Field K] [Field Ω] [Algebra K Ω] [IsGalois K Ω]
 
 /-- Every continuous `μₙ(Ω)`-valued character is represented by a radical
 class when a primitive `n`-th root of unity lies in the base field. -/
@@ -84,59 +37,30 @@ theorem infiniteKummerContinuousQuotientCharacter_surjective_of_primitiveRoots
     Function.Surjective
       (infiniteKummerContinuousQuotientCharacter n
         (nthRootsOfUnityInBase_of_primitiveRoots (K := K) (L := Ω) n hmu)) := by
-  let hbaseΩ : NthRootsOfUnityInBase (K := K) (L := Ω) n :=
-    nthRootsOfUnityInBase_of_primitiveRoots (K := K) (L := Ω) n hmu
+  let hfixed := nthRootsOfUnity_fixed (K := K) (L := Ω) n
+    (nthRootsOfUnityInBase_of_primitiveRoots (K := K) (L := Ω) n hmu)
   let DΩ := chosenFiniteKummerRadicalDatum (K := K) (L := Ω) n
   intro χ
-  obtain ⟨E, χEΩ, hfactor⟩ :=
-    continuousCharacter_factors_through_finiteGalois χ
-  let DE := chosenFiniteKummerRadicalDatum (K := K) (L := E) n
-  let hbaseE : NthRootsOfUnityInBase (K := K) (L := E) n :=
-    nthRootsOfUnityInBase_of_primitiveRoots (K := K) (L := E) n hmu
-  let hfixedE := nthRootsOfUnity_fixed (K := K) (L := E) n hbaseE
-  let eμ : nthRootsSubgroup E (n : ℕ) ≃* nthRootsSubgroup Ω (n : ℕ) :=
-    intermediateNthRootsEquiv n hmu E.toIntermediateField
-  let χE : Gal(E/K) →* nthRootsSubgroup E (n : ℕ) :=
-    eμ.symm.toMonoidHom.comp χEΩ
-  obtain ⟨qE, hqE⟩ :=
-    finiteKummerQuotientCharacter_surjective (K := K) (L := E) n hbaseE χE
-  obtain ⟨a, rfl⟩ := DE.radicalQuotientMk_surjective qE
-  let aΩ : DΩ.carrier := finiteRadicalToAmbient n E.toIntermediateField a
-  refine ⟨DΩ.radicalQuotientMk aΩ, ?_⟩
+  let c : Gal(Ω/K) → Ωˣ := fun σ => (χ σ).val
+  have hc : groupCohomology.IsMulCocycle₁ c := by
+    intro σ τ
+    change (χ (σ * τ)).val = σ • (χ τ).val * (χ σ).val
+    rw [hfixed σ (χ τ).val (χ τ).property]
+    exact (congrArg (fun u : DiscreteNthRootsSubgroup Ω (n : ℕ) => (u : Ωˣ))
+      (map_mul χ σ τ)).trans (mul_comm _ _)
+  have hlc : IsLocallyConstant c :=
+    ((IsLocallyConstant.iff_continuous χ).2 χ.continuous).comp
+      (fun u : DiscreteNthRootsSubgroup Ω (n : ℕ) => (u : Ωˣ))
+  obtain ⟨a, β, hβ, hχ⟩ :=
+    exists_scalar_radical_of_isLocallyConstant_mulCocycle (n : ℕ) c hc hlc
+      (fun σ => (χ σ).property)
+  let δ : DΩ.carrier := ⟨a, β, hβ⟩
+  refine ⟨DΩ.radicalQuotientMk δ, ?_⟩
   apply ContinuousMonoidHom.ext
   intro σ
   apply Subtype.ext
-  let τ : Gal(E/K) := AlgEquiv.restrictNormalHom E σ
-  have hfinite : DE.rootCharacterToMuWithoutSection a hfixedE = χE := by
-    change
-      DE.quotientKummerCharacterWithoutSection hfixedE
-          (DE.radicalQuotientMk a) = χE at hqE
-    rw [DE.quotientKummerCharacterWithoutSection_mk] at hqE
-    change DE.kummerCharacterWithoutSection hfixedE a = χE
-    exact hqE
-  have hfinite_at : DE.rootCharacterToMuWithoutSection a hfixedE τ = χE τ :=
-    congrArg (fun ψ : Gal(E/K) →* nthRootsSubgroup E (n : ℕ) => ψ τ) hfinite
-  have htransport : eμ (DE.rootCharacterToMuWithoutSection a hfixedE τ) = χEΩ τ := by
-    rw [hfinite_at]
-    change eμ (eμ.symm (χEΩ τ)) = χEΩ τ
-    exact eμ.apply_symm_apply (χEΩ τ)
-  have hfactor_at : χEΩ τ = χ σ := by
-    exact congrArg
-      (fun ψ : Gal(Ω/K) →* DiscreteNthRootsSubgroup Ω (n : ℕ) => ψ σ) hfactor
-  change DΩ.rootCharacter aΩ
-      (nthRootsOfUnity_fixed (K := K) (L := Ω) n hbaseΩ) σ = (χ σ : Ωˣ)
-  rw [← DΩ.rootCharacter_eq_of_same_pow
-    (nthRootsOfUnity_fixed (K := K) (L := Ω) n hbaseΩ) aΩ
-      (finiteRadicalToAmbient_mapped_root_pow n E.toIntermediateField a) σ]
-  rw [rootQuotient_map_restrictNormal
-    ((chosenFiniteKummerRadicalDatum (K := K) (L := E) n).root a) σ]
-  change Units.map (algebraMap E.toIntermediateField Ω).toMonoidHom
-      ((DE.rootCharacterToMuWithoutSection a hfixedE τ :
-        nthRootsSubgroup E (n : ℕ)) : Eˣ) = (χ σ : Ωˣ)
-  rw [← intermediateNthRootsEquiv_apply_val n hmu E.toIntermediateField
-    (DE.rootCharacterToMuWithoutSection a hfixedE τ)]
-  exact congrArg (fun u : DiscreteNthRootsSubgroup Ω (n : ℕ) => (u : Ωˣ))
-    (htransport.trans hfactor_at)
+  change DΩ.rootCharacter δ hfixed σ = c σ
+  exact (DΩ.rootCharacter_eq_of_same_pow hfixed δ hβ σ).symm.trans (hχ σ)
 
 /-- Continuous Kummer characters of an infinite Galois extension are
 multiplicatively equivalent to its radical quotient. -/

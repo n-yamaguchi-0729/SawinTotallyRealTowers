@@ -48,33 +48,33 @@ theorem exists_degreeOneFrobeniusLiftOfTotallyRamified
   let qRaw := L.extensionQuotientMulEquiv q
   obtain ⟨s, hs⟩ := QuotientGroup.mk'_surjective
     (extensionSubgroup K.field L.field L.below) (qRaw * q₀⁻¹)
-  have hsDegree : D.degree s.1 ∈
-      K.field.toSubgroup.map D.degree.toMonoidHom := ⟨s.1, s.2, rfl⟩
+  have hsDegree : D.degree s.val ∈
+      K.field.toSubgroup.map D.degree.toMonoidHom := ⟨s.val, s.property, rfl⟩
   have hImage :=
     (L.isTotallyRamified_iff_image_le D).1 hTot hsDegree
   obtain ⟨l, hlL, hlDegree⟩ := hImage
-  change D.degree l = D.degree s.1 at hlDegree
+  change D.degree l = D.degree s.val at hlDegree
   let lL : L.field.toSubgroup := ⟨l, hlL⟩
   let lK : K.field.toSubgroup := Subgroup.inclusion L.below lL
   let i : K.field.toSubgroup := s * lK⁻¹
   let t : K.field.toSubgroup ⧸
       D.extensionInertiaWithin K.field L.field L.below :=
-    QuotientGroup.mk i * φ.1
+    QuotientGroup.mk i * φ.val
   have hiDegree : D.normalizedDegree K i = 1 := by
     change i ∈ (D.normalizedDegree K).toMonoidHom.ker
     rw [D.normalizedDegree_ker K]
-    change D.degree i.1 = 1
+    change D.degree i.val = 1
     dsimp [i, lK, lL]
     rw [map_mul, map_inv]
-    change D.degree s.1 * (D.degree l)⁻¹ = 1
+    change D.degree s.val * (D.degree l)⁻¹ = 1
     rw [← hlDegree, mul_inv_cancel]
   have htDegree : D.extensionNormalizedDegree K L.field L.below t =
       (Multiplicative.ofAdd (1 : ZHat) : ZHatMul) ^ (1 : ℕ) := by
     change D.extensionNormalizedDegree K L.field L.below
-        (QuotientGroup.mk i * φ.1) = _
+        (QuotientGroup.mk i * φ.val) = _
     rw [map_mul, D.extensionNormalizedDegree_mk, hiDegree, one_mul]
     calc
-      D.extensionNormalizedDegree K L.field L.below φ.1 =
+      D.extensionNormalizedDegree K L.field L.below φ.val =
           (Multiplicative.ofAdd (1 : ZHat) : ZHatMul) ^
               D.frobeniusExponent K L.field L.below φ :=
         D.extensionNormalizedDegree_frobenius_eq_pow K L.field L.below φ
@@ -87,7 +87,7 @@ theorem exists_degreeOneFrobeniusLiftOfTotallyRamified
     calc
       (Multiplicative.ofAdd (1 : ZHat) : ZHatMul) ^
             D.frobeniusExponent K L.field L.below σ =
-          D.extensionNormalizedDegree K L.field L.below σ.1 :=
+          D.extensionNormalizedDegree K L.field L.below σ.val :=
         (D.extensionNormalizedDegree_frobenius_eq_pow
           K L.field L.below σ).symm
       _ = (Multiplicative.ofAdd (1 : ZHat) : ZHatMul) ^ (1 : ℕ) :=
@@ -95,7 +95,7 @@ theorem exists_degreeOneFrobeniusLiftOfTotallyRamified
   refine ⟨σ, hσExponent, ?_⟩
   refine L.extensionQuotientMulEquiv.symm_apply_eq.mpr ?_
   change D.extensionRestriction K.field L.field L.below
-      (QuotientGroup.mk i * φ.1) = qRaw
+      (QuotientGroup.mk i * φ.val) = qRaw
   rw [map_mul, D.extensionRestriction_mk]
   have hiRestriction :
       (QuotientGroup.mk i :
@@ -109,12 +109,12 @@ theorem exists_degreeOneFrobeniusLiftOfTotallyRamified
     have hlOne :
         (QuotientGroup.mk' (extensionSubgroup K.field L.field L.below)) lK = 1 := by
       apply (QuotientGroup.eq_one_iff _).2
-      exact lL.2
+      exact lL.property
     rw [hlOne, inv_one, mul_one]
   rw [hiRestriction]
   change (QuotientGroup.mk' (extensionSubgroup K.field L.field L.below)) s * q₀ = qRaw
   rw [hs]
-  simp [q₀]
+  simp only [inv_mul_cancel_right, q₀]
 /-- In a totally ramified finite Galois extension every finite automorphism
 has a degree-one Frobenius lift.  This is the element denoted
 `\tilde\sigma = \sigma\varphi_L`. -/

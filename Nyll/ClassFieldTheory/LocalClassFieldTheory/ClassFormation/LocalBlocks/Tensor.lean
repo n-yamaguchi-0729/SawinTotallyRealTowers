@@ -184,24 +184,24 @@ theorem conjugateCompletionRingEquiv_completionMap
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L)
     (σ : L ≃ₐ[K] L) (b : vK.Completion) :
-    conjugateCompletionRingEquiv w.1 σ
+    conjugateCompletionRingEquiv w.val σ
         (AbsoluteValue.completionMap vK
-          (absoluteValueConjugate w.1 σ)
+          (absoluteValueConjugate w.val σ)
           (absoluteValueConjugate_extends vK w σ) b) =
-      AbsoluteValue.completionMap vK w.1 w.2 b := by
-  have hcont := (AbsoluteValue.Completion.continuous_ofCompletion w.1).comp
-    ((show Continuous (UniformSpace.Completion.map (conjugateWithAbsRingEquiv w.1 σ)) from
+      AbsoluteValue.completionMap vK w.val w.property b := by
+  have hcont := (AbsoluteValue.Completion.continuous_ofCompletion w.val).comp
+    ((show Continuous (UniformSpace.Completion.map (conjugateWithAbsRingEquiv w.val σ)) from
       UniformSpace.Completion.continuous_map).comp
-      (AbsoluteValue.Completion.continuous_toCompletion (absoluteValueConjugate w.1 σ)))
-  have hconj : Continuous (conjugateCompletionRingEquiv w.1 σ) := by
+      (AbsoluteValue.Completion.continuous_toCompletion (absoluteValueConjugate w.val σ)))
+  have hconj : Continuous (conjugateCompletionRingEquiv w.val σ) := by
     refine hcont.congr fun x => ?_
     simp only [Function.comp_apply, conjugateCompletionRingEquiv, RingEquiv.trans_apply,
       AbsoluteValue.Completion.equiv_apply, AbsoluteValue.Completion.equiv_symm_apply,
       UniformSpace.Completion.mapRingEquiv_apply]
   refine AbsoluteValue.Completion.induction_on b
     (isClosed_eq (hconj.comp (AbsoluteValue.completionMap_isometry vK
-      (absoluteValueConjugate w.1 σ) (absoluteValueConjugate_extends vK w σ)).continuous)
-      (AbsoluteValue.completionMap_isometry vK w.1 w.2).continuous) ?_
+      (absoluteValueConjugate w.val σ) (absoluteValueConjugate_extends vK w σ)).continuous)
+      (AbsoluteValue.completionMap_isometry vK w.val w.property).continuous) ?_
   intro x
   have hx : (x : vK.Completion) =
       algebraMap K vK.Completion (WithAbs.equiv vK x) := by
@@ -211,11 +211,11 @@ theorem conjugateCompletionRingEquiv_completionMap
   rw [AbsoluteValue.completionMap_coe,
     AbsoluteValue.completionMap_coe]
   change
-    conjugateCompletionRingEquiv w.1 σ
+    conjugateCompletionRingEquiv w.val σ
         (AbsoluteValue.toCompletion
-          (absoluteValueConjugate w.1 σ)
+          (absoluteValueConjugate w.val σ)
           (algebraMap K L (WithAbs.equiv vK x))) =
-      AbsoluteValue.toCompletion w.1
+      AbsoluteValue.toCompletion w.val
         (algebraMap K L (WithAbs.equiv vK x))
   rw [conjugateCompletionRingEquiv_toCompletion, σ.commutes]
 
@@ -226,16 +226,16 @@ theorem conjugateCompletionRingEquiv_algebraMap
     (σ : L ≃ₐ[K] L) (b : vK.Completion) :
     letI :
         Algebra vK.Completion
-          (absoluteValueConjugate w.1 σ).Completion :=
+          (absoluteValueConjugate w.val σ).Completion :=
       AbsoluteValue.completionAlgebra vK
-        (absoluteValueConjugate w.1 σ)
+        (absoluteValueConjugate w.val σ)
         (absoluteValueConjugate_extends vK w σ)
-    letI : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
-    conjugateCompletionRingEquiv w.1 σ
+    letI : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
+    conjugateCompletionRingEquiv w.val σ
         (algebraMap vK.Completion
-          (absoluteValueConjugate w.1 σ).Completion b) =
-      algebraMap vK.Completion w.1.Completion b :=
+          (absoluteValueConjugate w.val σ).Completion b) =
+      algebraMap vK.Completion w.val.Completion b :=
   conjugateCompletionRingEquiv_completionMap vK w σ b
 
 /-- The conjugate-completion equivalence with its source indexed by the
@@ -245,12 +245,12 @@ noncomputable def conjugateExtensionCompletionRingEquiv
     (vK : AbsoluteValue K ℝ)
     (w : AbsoluteValueExtension vK L)
     (σ : L ≃ₐ[K] L) :
-    (absoluteValueExtensionConjugate vK w σ).1.Completion ≃+*
-      w.1.Completion := by
+    (absoluteValueExtensionConjugate vK w σ).val.Completion ≃+*
+      w.val.Completion := by
   change
-    (absoluteValueConjugate w.1 σ).Completion ≃+*
-      w.1.Completion
-  exact conjugateCompletionRingEquiv w.1 σ
+    (absoluteValueConjugate w.val σ).Completion ≃+*
+      w.val.Completion
+  exact conjugateCompletionRingEquiv w.val σ
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 @[simp]
@@ -260,14 +260,14 @@ theorem conjugateExtensionCompletionRingEquiv_toCompletion
     (σ : L ≃ₐ[K] L) (x : L) :
     conjugateExtensionCompletionRingEquiv vK w σ
         (AbsoluteValue.toCompletion
-          (absoluteValueExtensionConjugate vK w σ).1 x) =
-      AbsoluteValue.toCompletion w.1 (σ x) := by
+          (absoluteValueExtensionConjugate vK w σ).val x) =
+      AbsoluteValue.toCompletion w.val (σ x) := by
   change
-    conjugateCompletionRingEquiv w.1 σ
+    conjugateCompletionRingEquiv w.val σ
         (AbsoluteValue.toCompletion
-          (absoluteValueConjugate w.1 σ) x) =
-      AbsoluteValue.toCompletion w.1 (σ x)
-  exact conjugateCompletionRingEquiv_toCompletion w.1 σ x
+          (absoluteValueConjugate w.val σ) x) =
+      AbsoluteValue.toCompletion w.val (σ x)
+  exact conjugateCompletionRingEquiv_toCompletion w.val σ x
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 theorem conjugateExtensionCompletionRingEquiv_algebraMap
@@ -276,25 +276,25 @@ theorem conjugateExtensionCompletionRingEquiv_algebraMap
     (σ : L ≃ₐ[K] L) (b : vK.Completion) :
     let :
         Algebra vK.Completion
-          (absoluteValueExtensionConjugate vK w σ).1.Completion :=
+          (absoluteValueExtensionConjugate vK w σ).val.Completion :=
       AbsoluteValue.completionAlgebra vK
-        (absoluteValueExtensionConjugate vK w σ).1
-        (absoluteValueExtensionConjugate vK w σ).2
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+        (absoluteValueExtensionConjugate vK w σ).val
+        (absoluteValueExtensionConjugate vK w σ).property
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     conjugateExtensionCompletionRingEquiv vK w σ
         (algebraMap vK.Completion
-          (absoluteValueExtensionConjugate vK w σ).1.Completion b) =
-      algebraMap vK.Completion w.1.Completion b := by
+          (absoluteValueExtensionConjugate vK w σ).val.Completion b) =
+      algebraMap vK.Completion w.val.Completion b := by
   intro conjugateCompletionAlgebra completionAlgebra
   let _ :
       Algebra vK.Completion
-        (absoluteValueConjugate w.1 σ).Completion := conjugateCompletionAlgebra
+        (absoluteValueConjugate w.val σ).Completion := conjugateCompletionAlgebra
   change
-    conjugateCompletionRingEquiv w.1 σ
+    conjugateCompletionRingEquiv w.val σ
         (algebraMap vK.Completion
-          (absoluteValueConjugate w.1 σ).Completion b) =
-      algebraMap vK.Completion w.1.Completion b
+          (absoluteValueConjugate w.val σ).Completion b) =
+      algebraMap vK.Completion w.val.Completion b
   exact conjugateCompletionRingEquiv_algebraMap vK w σ b
 
 /-- Evaluation of the local tensor algebra in the chosen completion,
@@ -303,9 +303,9 @@ with codomain written in the algebraic-localization model used by
 noncomputable def localTensorEvaluation
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     LocalTensorAlgebra (L := L) vK →ₐ[vK.Completion]
       LocalizedCompletion vK w := by
   intro hK sharedOwner2 sharedOwner3
@@ -319,13 +319,13 @@ theorem localTensorEvaluation_tmul
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
     (b : vK.Completion) (x : L) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     localTensorEvaluation vK hvK w (b ⊗ₜ[K] x) =
       algebraMap vK.Completion (LocalizedCompletion vK w) b *
         AbsoluteValue.toAlgebraicLocalization
-          vK w.1 w.2 x := by
+          vK w.val w.property x := by
   intro hK sharedOwner2 sharedOwner3
   apply (localizedCompletionEquivCompletion vK hvK w).injective
   rw [map_mul]
@@ -340,14 +340,14 @@ the localization Galois-group equivalence. -/
 theorem localTensorEvaluation_conjugation_decomposition
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
     (w : AbsoluteValueExtension vK L)
-    (h : absoluteValueDecompositionGroup K w.1)
+    (h : absoluteValueDecompositionGroup K w.val)
     (g : L ≃ₐ[K] L)
     (z : LocalTensorAlgebra (L := L) vK) :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     localTensorEvaluation vK hvK w
-        (localTensorConjugation vK (h.1 * g) z) =
+        (localTensorConjugation vK (h.val * g) z) =
       decompositionGroupEquivAlgebraicLocalizationAut
         vK hvK w h
         (localTensorEvaluation vK hvK w
@@ -375,9 +375,9 @@ noncomputable def localTensorOrbitHom
     (w : AbsoluteValueExtension vK L) :
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     (LocalTensorAlgebra (L := L) vK)ˣ →*
       LocalPlaceBlock vK hvK w := by
   intro sharedOwner1 hK sharedOwner3 sharedOwner4
@@ -393,7 +393,7 @@ noncomputable def localTensorOrbitHom
             apply Units.ext
             change
               localTensorEvaluation vK hvK w
-                    (localTensorConjugation vK (h.1 * g)
+                    (localTensorConjugation vK (h.val * g)
                       (z : LocalTensorAlgebra (L := L) vK)) =
                 decompositionGroupEquivAlgebraicLocalizationAut
                   vK hvK w h
@@ -424,9 +424,9 @@ theorem localTensorOrbitHom_smul
     (z : (LocalTensorAlgebra (L := L) vK)ˣ) :
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let := localTensorUnitsAction (K := K) (L := L) vK
     localTensorOrbitHom vK hvK w (τ • z) =
       τ • localTensorOrbitHom vK hvK w z := by
@@ -453,8 +453,8 @@ theorem conjugateExtensionCompletionRingEquiv_completionTensorDecomposition_left
     (g : L ≃ₐ[K] L)
     (z : LocalTensorAlgebra (L := L) vK) :
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     conjugateExtensionCompletionRingEquiv vK w g
         (completionTensorDecomposition_left (K := K) (L := L) vK hvK z
           (absoluteValueExtensionConjugate vK w g)) =
@@ -470,20 +470,20 @@ theorem conjugateExtensionCompletionRingEquiv_completionTensorDecomposition_left
         map_mul,
         conjugateExtensionCompletionRingEquiv_algebraMap]
       change
-        algebraMap vK.Completion w.1.Completion b *
+        algebraMap vK.Completion w.val.Completion b *
             conjugateExtensionCompletionRingEquiv vK w g
               (AbsoluteValue.toCompletion
-                (absoluteValueExtensionConjugate vK w g).1 x) =
+                (absoluteValueExtensionConjugate vK w g).val x) =
           absoluteValueExtension_localizationTensorHom vK w
             (localTensorConjugation vK g (b ⊗ₜ[K] x))
       rw [conjugateExtensionCompletionRingEquiv_toCompletion,
         localTensorConjugation_tmul,
         absoluteValueExtension_localizationTensorHom_tmul]
       change
-        algebraMap vK.Completion w.1.Completion b *
-            AbsoluteValue.toCompletion w.1 (g x) =
-          algebraMap vK.Completion w.1.Completion b *
-            AbsoluteValue.toCompletion w.1 (g x)
+        algebraMap vK.Completion w.val.Completion b *
+            AbsoluteValue.toCompletion w.val (g x) =
+          algebraMap vK.Completion w.val.Completion b *
+            AbsoluteValue.toCompletion w.val (g x)
       rfl
 
 section RightCosetCoordinates
@@ -512,20 +512,20 @@ theorem rightCosetCoefficient_mul_out (g : G) :
     (rightCosetCoefficient H g : G) *
         Quotient.out (Quotient.mk'' g :
           InducedRightCosets H) = g := by
-  simp [rightCosetCoefficient]
+  simp only [rightCosetCoefficient, inv_mul_cancel_right]
 
 theorem rightCoset_mk_mul_left
     (h : H) (g : G) :
-    (Quotient.mk'' (h.1 * g) : InducedRightCosets H) =
+    (Quotient.mk'' (h.val * g) : InducedRightCosets H) =
       Quotient.mk'' g := by
   apply Quotient.sound'
   rw [QuotientGroup.rightRel_apply]
   simpa only [mul_inv_rev, mul_assoc, mul_inv_cancel_left,
-    one_mul] using H.inv_mem h.2
+    one_mul] using H.inv_mem h.property
 
 theorem rightCosetCoefficient_mul_left
     (h : H) (g : G) :
-    rightCosetCoefficient H (h.1 * g) =
+    rightCosetCoefficient H (h.val * g) =
       h * rightCosetCoefficient H g := by
   apply Subtype.ext
   simp only [rightCosetCoefficient, Subgroup.coe_mul]
@@ -538,14 +538,14 @@ cyclicity assumption on `G` is used. -/
 noncomputable def inducedRightCosetCoordinates :
     InducedModule (B := B) H ≃*
       (InducedRightCosets H → B) where
-  toFun f q := f.1 (Quotient.out q)
+  toFun f q := f.val (Quotient.out q)
   invFun b := ⟨fun g =>
       rightCosetCoefficient H g •
         b (Quotient.mk'' g), by
     intro h g
     change
-      rightCosetCoefficient H (h.1 * g) •
-          b (Quotient.mk'' (h.1 * g)) =
+      rightCosetCoefficient H (h.val * g) •
+          b (Quotient.mk'' (h.val * g)) =
         h •
           (rightCosetCoefficient H g •
             b (Quotient.mk'' g))
@@ -556,20 +556,20 @@ noncomputable def inducedRightCosetCoordinates :
     funext g
     change
       rightCosetCoefficient H g •
-          f.1 (Quotient.out
+          f.val (Quotient.out
             (Quotient.mk'' g : InducedRightCosets H)) =
-        f.1 g
+        f.val g
     calc
       rightCosetCoefficient H g •
-          f.1 (Quotient.out
+          f.val (Quotient.out
             (Quotient.mk'' g : InducedRightCosets H)) =
-          f.1 ((rightCosetCoefficient H g : G) *
+          f.val ((rightCosetCoefficient H g : G) *
             Quotient.out
               (Quotient.mk'' g : InducedRightCosets H)) :=
-        (f.2 (rightCosetCoefficient H g)
+        (f.property (rightCosetCoefficient H g)
           (Quotient.out
             (Quotient.mk'' g : InducedRightCosets H))).symm
-      _ = f.1 g := congrArg f.1
+      _ = f.val g := congrArg f.val
         (rightCosetCoefficient_mul_out H g)
   right_inv b := by
     funext q
@@ -585,7 +585,7 @@ noncomputable def inducedRightCosetCoordinates :
     have hc :
         rightCosetCoefficient H (Quotient.out q) = 1 := by
       apply Subtype.ext
-      simp [rightCosetCoefficient, hq]
+      simp only [rightCosetCoefficient, hq, mul_inv_cancel, OneMemClass.coe_one]
     rw [hc, one_smul]
   map_mul' f g := by
     funext q
@@ -596,7 +596,7 @@ theorem inducedRightCosetCoordinates_apply
     (f : InducedModule (B := B) H)
     (q : InducedRightCosets H) :
     inducedRightCosetCoordinates H f q =
-      f.1 (Quotient.out q) :=
+      f.val (Quotient.out q) :=
   rfl
 
 end RightCosetCoordinates
@@ -612,7 +612,7 @@ local notation "G" => L ≃ₐ[K] L
 extension above `v`. -/
 noncomputable def rightCosetExtension
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1)) :
+      (absoluteValueDecompositionGroup K w.val)) :
     AbsoluteValueExtension vK L :=
   absoluteValueExtensionConjugate vK w (Quotient.out q)
 
@@ -622,72 +622,72 @@ theorem rightCosetExtension_eq_of_mk
     (g : G) :
     rightCosetExtension vK w
         (Quotient.mk'' g : InducedRightCosets
-          (absoluteValueDecompositionGroup K w.1)) =
+          (absoluteValueDecompositionGroup K w.val)) =
       absoluteValueExtensionConjugate vK w g := by
   let q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1) := Quotient.mk'' g
-  let h : absoluteValueDecompositionGroup K w.1 :=
-    rightCosetCoefficient (absoluteValueDecompositionGroup K w.1) g
+      (absoluteValueDecompositionGroup K w.val) := Quotient.mk'' g
+  let h : absoluteValueDecompositionGroup K w.val :=
+    rightCosetCoefficient (absoluteValueDecompositionGroup K w.val) g
   have hfix :
-      absoluteValueExtensionConjugate vK w h.1 = w :=
+      absoluteValueExtensionConjugate vK w h.val = w :=
     (mem_absoluteValueDecompositionGroup_iff_extensionConjugate_eq
-      vK hvK w h.1).mp h.2
+      vK hvK w h.val).mp h.property
   have hg :
-      h.1 * Quotient.out q = g :=
+      h.val * Quotient.out q = g :=
     rightCosetCoefficient_mul_out
-      (absoluteValueDecompositionGroup K w.1) g
+      (absoluteValueDecompositionGroup K w.val) g
   apply Subtype.ext
   ext x
-  change w.1 (Quotient.out q x) = w.1 (g x)
+  change w.val (Quotient.out q x) = w.val (g x)
   rw [← hg]
-  change w.1 (Quotient.out q x) =
-    w.1 (h.1 (Quotient.out q x))
+  change w.val (Quotient.out q x) =
+    w.val (h.val (Quotient.out q x))
   have hp :
-      w.1 (h.1 (Quotient.out q x)) =
-        w.1 (Quotient.out q x) := by
+      w.val (h.val (Quotient.out q x)) =
+        w.val (Quotient.out q x) := by
     have hp' := congrArg
       (fun z : AbsoluteValueExtension vK L =>
-        z.1 (Quotient.out q x)) hfix
+        z.val (Quotient.out q x)) hfix
     change
-      w.1 (h.1 (Quotient.out q x)) =
-        w.1 (Quotient.out q x) at hp'
+      w.val (h.val (Quotient.out q x)) =
+        w.val (Quotient.out q x) at hp'
     exact hp'
   exact hp.symm
 
 /-- Transitivity of extensions, sharpened to the orbit equivalence
 `H \ G ≃ {w' | w' ∣ v}`. -/
 noncomputable def rightCosetExtensionEquiv :
-    InducedRightCosets (absoluteValueDecompositionGroup K w.1) ≃
+    InducedRightCosets (absoluteValueDecompositionGroup K w.val) ≃
       AbsoluteValueExtension vK L := by
   apply Equiv.ofBijective (rightCosetExtension vK w)
   constructor
   · intro q r hqr
     have hmem :
         Quotient.out r * (Quotient.out q)⁻¹ ∈
-          absoluteValueDecompositionGroup K w.1 := by
+          absoluteValueDecompositionGroup K w.val := by
       rw [mem_absoluteValueDecompositionGroup_iff_extensionConjugate_eq
         vK hvK w]
       apply Subtype.ext
       ext x
       change
-        w.1 (Quotient.out r ((Quotient.out q)⁻¹ x)) =
-          w.1 x
+        w.val (Quotient.out r ((Quotient.out q)⁻¹ x)) =
+          w.val x
       have hp :
-          w.1 (Quotient.out q ((Quotient.out q)⁻¹ x)) =
-            w.1 (Quotient.out r ((Quotient.out q)⁻¹ x)) := by
+          w.val (Quotient.out q ((Quotient.out q)⁻¹ x)) =
+            w.val (Quotient.out r ((Quotient.out q)⁻¹ x)) := by
         have hp' := congrArg
           (fun z : AbsoluteValueExtension vK L =>
-            z.1 ((Quotient.out q)⁻¹ x)) hqr
+            z.val ((Quotient.out q)⁻¹ x)) hqr
         change
-          w.1 (Quotient.out q ((Quotient.out q)⁻¹ x)) =
-            w.1 (Quotient.out r ((Quotient.out q)⁻¹ x))
+          w.val (Quotient.out q ((Quotient.out q)⁻¹ x)) =
+            w.val (Quotient.out r ((Quotient.out q)⁻¹ x))
           at hp'
         exact hp'
       simpa using hp.symm
     have hout :
         (Quotient.mk'' (Quotient.out q) :
           InducedRightCosets
-            (absoluteValueDecompositionGroup K w.1)) =
+            (absoluteValueDecompositionGroup K w.val)) =
           Quotient.mk'' (Quotient.out r) := by
       apply Quotient.sound'
       exact QuotientGroup.rightRel_apply.mpr hmem
@@ -705,7 +705,7 @@ omit [FiniteDimensional K L] in
 @[simp]
 theorem rightCosetExtensionEquiv_apply
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1)) :
+      (absoluteValueDecompositionGroup K w.val)) :
     rightCosetExtensionEquiv vK hvK w q =
       absoluteValueExtensionConjugate
         vK w (Quotient.out q) :=
@@ -721,14 +721,14 @@ variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
 /-- Reindex the product of all completion unit groups by the right cosets
 of the decomposition group. -/
 noncomputable def completionProductReindexRightCosets :
-    (∀ w' : AbsoluteValueExtension vK L, w'.1.Completionˣ) ≃*
+    (∀ w' : AbsoluteValueExtension vK L, w'.val.Completionˣ) ≃*
       (∀ q : InducedRightCosets
-          (absoluteValueDecompositionGroup K w.1),
-        ((rightCosetExtensionEquiv vK hvK w q).1.Completion)ˣ) := by
+          (absoluteValueDecompositionGroup K w.val),
+        ((rightCosetExtensionEquiv vK hvK w q).val.Completion)ˣ) := by
   let e :=
     Equiv.piCongrLeft'
       (fun w' : AbsoluteValueExtension vK L =>
-        w'.1.Completionˣ)
+        w'.val.Completionˣ)
       (rightCosetExtensionEquiv vK hvK w).symm
   exact
     { e with
@@ -741,9 +741,9 @@ noncomputable def completionProductReindexRightCosets :
 the corresponding completion with the fixed completion at `w`. -/
 noncomputable def rightCosetCompletionUnitsEquiv
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1)) :
-    ((rightCosetExtensionEquiv vK hvK w q).1.Completion)ˣ ≃*
-      w.1.Completionˣ := by
+      (absoluteValueDecompositionGroup K w.val)) :
+    ((rightCosetExtensionEquiv vK hvK w q).val.Completion)ˣ ≃*
+      w.val.Completionˣ := by
   exact Units.mapEquiv
     (conjugateExtensionCompletionRingEquiv
       vK w (Quotient.out q)).toMulEquiv
@@ -752,36 +752,36 @@ omit [FiniteDimensional K L] in
 @[simp]
 theorem rightCosetCompletionUnitsEquiv_apply_coe
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1))
+      (absoluteValueDecompositionGroup K w.val))
     (z :
-      ((rightCosetExtensionEquiv vK hvK w q).1.Completion)ˣ) :
+      ((rightCosetExtensionEquiv vK hvK w q).val.Completion)ˣ) :
     ((rightCosetCompletionUnitsEquiv vK hvK w q z :
-        w.1.Completionˣ) : w.1.Completion) =
+        w.val.Completionˣ) : w.val.Completion) =
       conjugateExtensionCompletionRingEquiv
         vK w (Quotient.out q)
         (z :
-          (rightCosetExtensionEquiv vK hvK w q).1.Completion) :=
+          (rightCosetExtensionEquiv vK hvK w q).val.Completion) :=
   rfl
 
 /-- The product supplied by the completion tensor-product decomposition, rewritten as one copy
 of the
 chosen local multiplicative group for every right coset. -/
 noncomputable def completionProductUnitsEquivRightCosets :
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    (∀ w' : AbsoluteValueExtension vK L, w'.1.Completionˣ) ≃*
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    (∀ w' : AbsoluteValueExtension vK L, w'.val.Completionˣ) ≃*
       (InducedRightCosets
-          (absoluteValueDecompositionGroup K w.1) →
+          (absoluteValueDecompositionGroup K w.val) →
         (LocalizedCompletion vK w)ˣ) := by
   intro hK sharedOwner2 sharedOwner3
   exact
     (completionProductReindexRightCosets vK hvK w).trans
       ((MulEquiv.piCongrRight fun q : InducedRightCosets
-          (absoluteValueDecompositionGroup K w.1) =>
+          (absoluteValueDecompositionGroup K w.val) =>
         rightCosetCompletionUnitsEquiv vK hvK w q).trans
         (MulEquiv.piCongrRight fun _ : InducedRightCosets
-            (absoluteValueDecompositionGroup K w.1) =>
+            (absoluteValueDecompositionGroup K w.val) =>
           (Units.mapEquiv
             (localizedCompletionEquivCompletion
               vK hvK w).toMulEquiv).symm))
@@ -789,12 +789,12 @@ noncomputable def completionProductUnitsEquivRightCosets :
 @[simp]
 theorem completionProductUnitsEquivRightCosets_apply_coe
     (p : ∀ w' : AbsoluteValueExtension vK L,
-      w'.1.Completionˣ)
+      w'.val.Completionˣ)
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1)) :
-    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    letI : SMul K w.1.Completion := hK.toSMul
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+      (absoluteValueDecompositionGroup K w.val)) :
+    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    letI : SMul K w.val.Completion := hK.toSMul
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     ((completionProductUnitsEquivRightCosets vK hvK w p q :
         (LocalizedCompletion vK w)ˣ) :
       LocalizedCompletion vK w) =
@@ -802,8 +802,8 @@ theorem completionProductUnitsEquivRightCosets_apply_coe
         (conjugateExtensionCompletionRingEquiv
           vK w (Quotient.out q)
           ((p (rightCosetExtensionEquiv vK hvK w q) :
-              (rightCosetExtensionEquiv vK hvK w q).1.Completionˣ) :
-            (rightCosetExtensionEquiv vK hvK w q).1.Completion)) := by
+              (rightCosetExtensionEquiv vK hvK w q).val.Completionˣ) :
+            (rightCosetExtensionEquiv vK hvK w q).val.Completion)) := by
   rfl
 
 /-- The product of completions above `v` is the induced block from the
@@ -812,16 +812,16 @@ extension; the decomposition group need not be normal. -/
 noncomputable def completionProductUnitsEquivLocalPlaceBlock :
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
-    (∀ w' : AbsoluteValueExtension vK L, w'.1.Completionˣ) ≃*
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
+    (∀ w' : AbsoluteValueExtension vK L, w'.val.Completionˣ) ≃*
       LocalPlaceBlock vK hvK w := by
   intro sharedOwner1 hK sharedOwner3 sharedOwner4
   exact
     (completionProductUnitsEquivRightCosets vK hvK w).trans
       (inducedRightCosetCoordinates
-        (absoluteValueDecompositionGroup K w.1)).symm
+        (absoluteValueDecompositionGroup K w.val)).symm
 
 /-- Concrete tensor realization of the induced local block: the actual local unit group
 `(K_v ⊗[K] L)ˣ` is multiplicatively equivalent to the induced block from
@@ -829,12 +829,12 @@ the decomposition group at a chosen extension `w`. -/
 noncomputable def localTensorUnitsEquivLocalPlaceBlock :
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     (LocalTensorAlgebra (L := L) vK)ˣ ≃*
       LocalPlaceBlock vK hvK w := by
   intro sharedOwner1 hK sharedOwner3 sharedOwner4 sharedOwner5
@@ -847,16 +847,16 @@ The tensor-product equivalence is the canonical orbit-evaluation map. -/
 theorem localTensorUnitsEquivLocalPlaceBlock_apply_out_coe
     (z : (LocalTensorAlgebra (L := L) vK)ˣ)
     (q : InducedRightCosets
-      (absoluteValueDecompositionGroup K w.1)) :
+      (absoluteValueDecompositionGroup K w.val)) :
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
-    (((localTensorUnitsEquivLocalPlaceBlock vK hvK w z).1
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
+    (((localTensorUnitsEquivLocalPlaceBlock vK hvK w z).val
         (Quotient.out q) :
           (LocalizedCompletion vK w)ˣ) :
       LocalizedCompletion vK w) =
@@ -866,15 +866,15 @@ theorem localTensorUnitsEquivLocalPlaceBlock_apply_out_coe
   intro sharedOwner1 hK sharedOwner3 sharedOwner4 sharedOwner5
   have hcoord :
       inducedRightCosetCoordinates
-          (absoluteValueDecompositionGroup K w.1)
+          (absoluteValueDecompositionGroup K w.val)
           (localTensorUnitsEquivLocalPlaceBlock vK hvK w z) q =
         completionProductUnitsEquivRightCosets vK hvK w
           (localTensorUnitsEquivCompletionProduct vK hvK z) q := by
     change
       inducedRightCosetCoordinates
-          (absoluteValueDecompositionGroup K w.1)
+          (absoluteValueDecompositionGroup K w.val)
           ((inducedRightCosetCoordinates
-            (absoluteValueDecompositionGroup K w.1)).symm
+            (absoluteValueDecompositionGroup K w.val)).symm
             (completionProductUnitsEquivRightCosets vK hvK w
               (localTensorUnitsEquivCompletionProduct vK hvK z))) q =
         completionProductUnitsEquivRightCosets vK hvK w
@@ -884,7 +884,7 @@ theorem localTensorUnitsEquivLocalPlaceBlock_apply_out_coe
     (fun u : (LocalizedCompletion vK w)ˣ =>
       (u : LocalizedCompletion vK w)) hcoord
   change
-    (((localTensorUnitsEquivLocalPlaceBlock vK hvK w z).1
+    (((localTensorUnitsEquivLocalPlaceBlock vK hvK w z).val
         (Quotient.out q) :
           (LocalizedCompletion vK w)ˣ) :
       LocalizedCompletion vK w) =
@@ -915,22 +915,22 @@ theorem localTensorUnitsEquivLocalPlaceBlock_eq_orbitHom_apply
     (z : (LocalTensorAlgebra (L := L) vK)ˣ) :
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     localTensorUnitsEquivLocalPlaceBlock vK hvK w z =
       localTensorOrbitHom vK hvK w z := by
   intro sharedOwner1 hK sharedOwner3 sharedOwner4 sharedOwner5
   apply
     (inducedRightCosetCoordinates
-      (absoluteValueDecompositionGroup K w.1)).injective
+      (absoluteValueDecompositionGroup K w.val)).injective
   funext q
   apply Units.ext
   change
-    (((localTensorUnitsEquivLocalPlaceBlock vK hvK w z).1
+    (((localTensorUnitsEquivLocalPlaceBlock vK hvK w z).val
         (Quotient.out q) :
           (LocalizedCompletion vK w)ˣ) :
       LocalizedCompletion vK w) =
@@ -949,12 +949,12 @@ theorem localTensorUnitsEquivLocalPlaceBlock_smul
     (z : (LocalTensorAlgebra (L := L) vK)ˣ) :
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     let := localTensorUnitsAction (K := K) (L := L) vK
     localTensorUnitsEquivLocalPlaceBlock vK hvK w (τ • z) =
       τ • localTensorUnitsEquivLocalPlaceBlock vK hvK w z := by
@@ -969,12 +969,12 @@ theorem localTensorUnitsEquivLocalPlaceBlock_symm_smul
     (f : LocalPlaceBlock vK hvK w) :
     let :=
       decompositionGroupLocalUnitsAction vK hvK w
-    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-    let : SMul K w.1.Completion := hK.toSMul
-    let := AbsoluteValue.completionAlgebra vK w.1 w.2
+    let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+    let : SMul K w.val.Completion := hK.toSMul
+    let := AbsoluteValue.completionAlgebra vK w.val w.property
     let : ∀ w' : AbsoluteValueExtension vK L,
-        Algebra vK.Completion w'.1.Completion :=
-      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.1 w'.2
+        Algebra vK.Completion w'.val.Completion :=
+      fun w' ↦ AbsoluteValue.completionAlgebra vK w'.val w'.property
     let := localTensorUnitsAction (K := K) (L := L) vK
     (localTensorUnitsEquivLocalPlaceBlock vK hvK w).symm
         (τ • f) =

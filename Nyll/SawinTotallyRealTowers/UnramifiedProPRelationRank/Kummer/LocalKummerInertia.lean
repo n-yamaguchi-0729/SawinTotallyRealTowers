@@ -139,7 +139,7 @@ theorem absoluteKummerH1_mk_eq_zero_iff_root_fixed
       exact h.trans e.map_zero.symm
     have hr : rootQuotient (K := K) (L := AlgebraicClosure K)
         (absoluteKummerChosenRoot K p a) sigma = 1 :=
-      congrArg (fun x : AbsoluteMuP K p ↦ x.toMul.1) hz
+      congrArg (fun x : AbsoluteMuP K p ↦ x.toMul.val) hz
     rw [hq] at hr
     exact (rootQuotient_eq_one_iff (K := K) (L := AlgebraicClosure K) u sigma).1 hr
   · intro h
@@ -186,7 +186,7 @@ theorem localStandardH1LinearEquivSeparable_kummer_eq_zero_iff
       Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom a := by
     rw [show betaA = Units.map f.symm.toMonoidHom betaS from rfl, ← map_pow, hbetaS]
     apply Units.ext
-    exact f.symm.commutes a.1
+    exact f.symm.commutes a.val
   have hequiv : AlgEquiv.autCongr f (e.symm sigma) = sigma := by
     rw [show AlgEquiv.autCongr f = e.toMulEquiv from
       autCongr_algebraicClosureAlgEquivSeparableClosure K]
@@ -261,7 +261,7 @@ theorem localKummerH1_mem_unramified_iff_inertia_le
     apply ContinuousAddMonoidHom.ext
     intro sigma
     apply (localStandardH1LinearEquivSeparable_kummer_eq_zero_iff
-      p K hmu a sigma.toMul.1).2
+      p K hmu a sigma.toMul.val).2
     exact ((IntermediateField.mem_fixingSubgroup_iff _ _).1
       (hI sigma.toMul.property)) beta
         (IntermediateField.subset_adjoin K {beta} (Set.mem_singleton beta))

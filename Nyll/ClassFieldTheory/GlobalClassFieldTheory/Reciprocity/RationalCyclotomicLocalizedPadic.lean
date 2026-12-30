@@ -82,13 +82,13 @@ attribute [local instance]
 abbrev RationalCyclotomicPrincipalPrimePadicLevel
     (p : Nat.Primes) (n : ℕ) :=
   standardLubinTateLevelField
-    (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n
+    (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n
 
 /-- Canonical structure for the rational cyclotomic completion tower.
 Its instance registration is local to the finite-place calculation. -/
 theorem rationalCyclotomicPrincipalPrimeLevelIsCyclotomicExtension
     (p : Nat.Primes) (n : ℕ) :
-    IsCyclotomicExtension {p.1 ^ (n + 1)} ℚ
+    IsCyclotomicExtension {p.val ^ (n + 1)} ℚ
       (KummerTheory.rationalCyclotomicLevel
         (rationalCyclotomicPrincipalPrimeModulus p n)) := by
   change
@@ -113,7 +113,7 @@ transported through the canonical comparison with the `p`-adic completion. -/
 noncomputable def
     rationalCyclotomicPrincipalPrimeLocalizedPadicAlgebra
     (m : ℕ+) (p : Nat.Primes) :
-    Algebra ℚ_[p.1]
+    Algebra ℚ_[p.val]
       (rationalCyclotomicLocalizedCompletion m
         (RayClass.rationalPrime p)) :=
   ((algebraMap
@@ -128,7 +128,7 @@ Its instance registration is local to the finite-place calculation. -/
 @[reducible]
 noncomputable def rationalCyclotomicArtinLocalizedPadicAlgebra
     (m : ℕ+) (p : Nat.Primes) :
-    Algebra ℚ_[p.1] (rationalCyclotomicLocalizedCompletion m (RayClass.rationalPrime p)) :=
+    Algebra ℚ_[p.val] (rationalCyclotomicLocalizedCompletion m (RayClass.rationalPrime p)) :=
   rationalCyclotomicPrincipalPrimeLocalizedPadicAlgebra m p
 
 attribute [local instance] rationalCyclotomicArtinLocalizedPadicAlgebra
@@ -136,16 +136,16 @@ attribute [local instance] rationalCyclotomicArtinLocalizedPadicAlgebra
 /-- The canonical rational-algebra equivalence from the prime completion to the p-adic field. -/
 noncomputable def rationalFinitePlaceCompletionAlgEquivPadic
     (p : Nat.Primes) :
-    (rationalCyclotomicArtinBaseAbv p).Completion ≃ₐ[ℚ] ℚ_[p.1] :=
-  AlgEquiv.ofRingEquiv
-    (f := rationalFinitePlaceCompletionRingEquivPadic p)
+    (rationalCyclotomicArtinBaseAbv p).Completion ≃ₐ[ℚ] ℚ_[p.val] :=
+  AlgEquiv.ofCommutes
+    (e := rationalFinitePlaceCompletionRingEquivPadic p)
     (rationalFinitePlaceCompletionRingEquivPadic_algebraMap p)
 
 /-- Canonical structure for the rational cyclotomic completion tower.
 Its instance registration is local to the finite-place calculation. -/
 theorem rationalCyclotomicArtinLocalizedPadicScalarTower
     (m : ℕ+) (p : Nat.Primes) :
-    IsScalarTower ℚ ℚ_[p.1]
+    IsScalarTower ℚ ℚ_[p.val]
       (rationalCyclotomicLocalizedCompletion m (RayClass.rationalPrime p)) := by
   exact IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
 
@@ -155,7 +155,7 @@ private theorem rationalCyclotomicArtin_padic_algebraMap
     (m : ℕ+) (p : Nat.Primes) :
     algebraMap (rationalCyclotomicArtinBaseAbv p).Completion
         (rationalCyclotomicArtinLocalizedField m p) =
-      (algebraMap ℚ_[p.1]
+      (algebraMap ℚ_[p.val]
         (rationalCyclotomicArtinLocalizedField m p)) ∘
         (rationalFinitePlaceCompletionAlgEquivPadic p) := by
   funext a
@@ -178,7 +178,7 @@ private theorem rationalCyclotomicArtin_algebraAdjoin_restrictScalars
       (Set.singleton (rationalCyclotomicLocalizedPrimitiveRoot m
         (rationalCyclotomicArtinPlace p)) :
         Set (rationalCyclotomicArtinLocalizedField m p))).restrictScalars ℚ =
-      (Algebra.adjoin ℚ_[p.1]
+      (Algebra.adjoin ℚ_[p.val]
         (Set.singleton (rationalCyclotomicLocalizedPrimitiveRoot m
           (rationalCyclotomicArtinPlace p)) :
           Set (rationalCyclotomicArtinLocalizedField m p))).restrictScalars ℚ := by
@@ -224,7 +224,7 @@ private theorem rationalCyclotomicArtin_restrictScalars_top_base_eq_padic
     (m : ℕ+) (p : Nat.Primes) :
     (⊤ : Subalgebra (rationalCyclotomicArtinBaseAbv p).Completion
         (rationalCyclotomicArtinLocalizedField m p)).restrictScalars ℚ =
-      (⊤ : Subalgebra ℚ_[p.1]
+      (⊤ : Subalgebra ℚ_[p.val]
         (rationalCyclotomicArtinLocalizedField m p)).restrictScalars ℚ :=
   (Subalgebra.restrictScalars_top ℚ).trans
     (Subalgebra.restrictScalars_top ℚ).symm
@@ -232,11 +232,11 @@ private theorem rationalCyclotomicArtin_restrictScalars_top_base_eq_padic
 private theorem
     rationalCyclotomicArtin_padicAlgebraAdjoin_restrict_eq_top
     (m : ℕ+) (p : Nat.Primes) :
-    (Algebra.adjoin ℚ_[p.1]
+    (Algebra.adjoin ℚ_[p.val]
       (Set.singleton (rationalCyclotomicLocalizedPrimitiveRoot m
         (rationalCyclotomicArtinPlace p)) :
         Set (rationalCyclotomicArtinLocalizedField m p))).restrictScalars ℚ =
-      (⊤ : Subalgebra ℚ_[p.1]
+      (⊤ : Subalgebra ℚ_[p.val]
         (rationalCyclotomicArtinLocalizedField m p)).restrictScalars ℚ := by
   exact
     (rationalCyclotomicArtin_algebraAdjoin_restrictScalars m p).symm.trans
@@ -247,11 +247,11 @@ private theorem
 named once so all consumers use the same proof term. -/
 theorem rationalCyclotomicPrincipalPrimePadicLevelFiniteDimensional
     (p : Nat.Primes) (n : ℕ) :
-    FiniteDimensional ℚ_[p.1]
+    FiniteDimensional ℚ_[p.val]
       (standardLubinTateLevelField
-        (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n) :=
+        (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n) :=
   standardLubinTateLevelField_finiteDimensional
-    (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n
+    (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n
 
 attribute [local instance]
   rationalCyclotomicPrincipalPrimePadicLevelFiniteDimensional
@@ -260,11 +260,11 @@ attribute [local instance]
 Its instance registration is local to the finite-place calculation. -/
 theorem rationalCyclotomicPrincipalPrimePadicLevelIsAbelianGalois
     (p : Nat.Primes) (n : ℕ) :
-    IsAbelianGalois ℚ_[p.1]
+    IsAbelianGalois ℚ_[p.val]
       (RationalCyclotomicPrincipalPrimePadicLevel p n) :=
   standardLubinTateLevelField_isAbelianGalois
-    (padicLocalField p.1)
-    (padicMultiplicativeLubinTateSeries_isUniformizer p.1) n
+    (padicLocalField p.val)
+    (padicMultiplicativeLubinTateSeries_isUniformizer p.val) n
 
 attribute [local instance] rationalCyclotomicPrincipalPrimePadicLevelIsAbelianGalois
 
@@ -273,7 +273,7 @@ Its instance registration is local to the finite-place calculation. -/
 @[reducible]
 noncomputable def rationalPrimeFactorCompletionPadicAlgebra
     (p : Nat.Primes) :
-    Algebra (RationalCyclotomicPrincipalPrimeCompletion p) ℚ_[p.1] :=
+    Algebra (RationalCyclotomicPrincipalPrimeCompletion p) ℚ_[p.val] :=
   (rationalFinitePlaceCompletionRingEquivPadic p).toRingHom.toAlgebra
 
 attribute [local instance] rationalPrimeFactorCompletionPadicAlgebra
@@ -320,7 +320,8 @@ theorem padicMultiplicativePrimitiveRoot_adjoin_eq_top
     exact Nat.mul_comm (p - 1) (p ^ n)
   have hAeq : A = ⊤ := by
     apply IntermediateField.eq_of_le_of_finrank_eq le_top
-    simpa using hAfin.trans hTfin.symm
+    rw [IntermediateField.finrank_top']
+    exact hAfin.trans hTfin.symm
   calc
     Algebra.adjoin ℚ_[p] {ζ} = A.toSubalgebra := by
       exact
@@ -351,7 +352,7 @@ private theorem
       (rationalCyclotomicLocalizedPrimitiveRoot
         (rationalCyclotomicPrincipalPrimeModulus p n)
         (RayClass.rationalPrime p))
-      (p.1 ^ (n + 1)) := by
+      (p.val ^ (n + 1)) := by
   change
     IsPrimitiveRoot
       (rationalCyclotomicLocalizedPrimitiveRoot
@@ -366,7 +367,7 @@ private theorem
 private theorem
     rationalCyclotomicPrincipalPrimeLocalizedPrimitiveRoot_adjoin_eq_top
     (p : Nat.Primes) (n : ℕ) :
-    Algebra.adjoin ℚ_[p.1]
+    Algebra.adjoin ℚ_[p.val]
         (Set.singleton (rationalCyclotomicLocalizedPrimitiveRoot
           (rationalCyclotomicPrincipalPrimeModulus p n)
           (rationalCyclotomicArtinPlace p)) :
@@ -383,7 +384,7 @@ standard p-adic field through the canonical completion comparison. -/
 theorem
     rationalCyclotomicPrincipalPrimeLocalizedLevel_isCyclotomicExtension
     (p : Nat.Primes) (n : ℕ) :
-    IsCyclotomicExtension {p.1 ^ (n + 1)} ℚ_[p.1]
+    IsCyclotomicExtension {p.val ^ (n + 1)} ℚ_[p.val]
       (RationalCyclotomicPrincipalPrimeLocalizedLevel p n) := by
   exact
     padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top
@@ -399,17 +400,17 @@ theorem
 completion equivalence, is the standard multiplicative Lubin--Tate level. -/
 noncomputable def rationalCyclotomicLocalizedCompletionPadicAlgEquiv
     (p : Nat.Primes) (n : ℕ) :
-    RationalCyclotomicPrincipalPrimeLocalizedLevel p n ≃ₐ[ℚ_[p.1]]
+    RationalCyclotomicPrincipalPrimeLocalizedLevel p n ≃ₐ[ℚ_[p.val]]
       RationalCyclotomicPrincipalPrimePadicLevel p n := by
-  let : IsCyclotomicExtension {p.1 ^ (n + 1)} ℚ_[p.1]
+  let : IsCyclotomicExtension {p.val ^ (n + 1)} ℚ_[p.val]
       (RationalCyclotomicPrincipalPrimeLocalizedLevel p n) :=
     rationalCyclotomicPrincipalPrimeLocalizedLevel_isCyclotomicExtension p n
-  let : IsCyclotomicExtension {p.1 ^ (n + 1)} ℚ_[p.1]
+  let : IsCyclotomicExtension {p.val ^ (n + 1)} ℚ_[p.val]
       (RationalCyclotomicPrincipalPrimePadicLevel p n) :=
-    padicMultiplicativeLevel_isCyclotomicExtension p.1 n
+    padicMultiplicativeLevel_isCyclotomicExtension p.val n
   exact
     IsCyclotomicExtension.algEquiv
-      {p.1 ^ (n + 1)} ℚ_[p.1]
+      {p.val ^ (n + 1)} ℚ_[p.val]
       (RationalCyclotomicPrincipalPrimeLocalizedLevel p n)
       (RationalCyclotomicPrincipalPrimePadicLevel p n)
 
@@ -420,14 +421,14 @@ theorem rationalCyclotomicPrincipalPrime_galEquivZMod_eq_of_action
     (p : Nat.Primes) (n : ℕ)
     (sigma : Gal(rationalCyclotomicPrincipalPrimeLevel
       (rationalCyclotomicPrincipalPrimeModulus p n)/ℚ))
-    (a : (ZMod (p.1 ^ (n + 1)))ˣ)
+    (a : (ZMod (p.val ^ (n + 1)))ˣ)
     (haction :
       sigma (rationalCyclotomicLevelPrimitiveRoot
           (rationalCyclotomicPrincipalPrimeModulus p n)) =
         rationalCyclotomicLevelPrimitiveRoot
             (rationalCyclotomicPrincipalPrimeModulus p n) ^ a.val.val) :
     IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ (n + 1))
+        (p.val ^ (n + 1))
         (rationalCyclotomicPrincipalPrimeLevel
           (rationalCyclotomicPrincipalPrimeModulus p n))
         (hK :=
@@ -437,20 +438,20 @@ theorem rationalCyclotomicPrincipalPrime_galEquivZMod_eq_of_action
   let m := rationalCyclotomicPrincipalPrimeModulus p n
   let L := rationalCyclotomicPrincipalPrimeLevel m
   let zeta : L := rationalCyclotomicLevelPrimitiveRoot m
-  have hzeta : IsPrimitiveRoot zeta (p.1 ^ (n + 1)) := by
+  have hzeta : IsPrimitiveRoot zeta (p.val ^ (n + 1)) := by
     change
       IsPrimitiveRoot
         (rationalCyclotomicLevelPrimitiveRoot m) (m : ℕ)
     exact rationalCyclotomicLevelPrimitiveRoot_isPrimitiveRoot m
   change
     IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ (n + 1)) L
+        (p.val ^ (n + 1)) L
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension m)
         sigma = a
   let c :=
     IsCyclotomicExtension.Rat.galEquivZMod
-      (p.1 ^ (n + 1)) L
+      (p.val ^ (n + 1)) L
       (hK :=
         KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension m)
       sigma
@@ -459,7 +460,7 @@ theorem rationalCyclotomicPrincipalPrime_galEquivZMod_eq_of_action
     IsCyclotomicExtension.Rat.galEquivZMod_apply_of_pow_eq
       (hK :=
         KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension m)
-      (p.1 ^ (n + 1)) L sigma hzeta.pow_eq_one
+      (p.val ^ (n + 1)) L sigma hzeta.pow_eq_one
   have hpowers :
       zeta ^ c.val.val = zeta ^ a.val.val :=
     hc.symm.trans haction
@@ -467,13 +468,13 @@ theorem rationalCyclotomicPrincipalPrime_galEquivZMod_eq_of_action
     ← hzeta.eq_orderOf,
     ← ZMod.natCast_eq_natCast_iff'] at hpowers
   change
-      (c.val.val : ZMod (p.1 ^ (n + 1))) =
-        (a.val.val : ZMod (p.1 ^ (n + 1))) at hpowers
+      (c.val.val : ZMod (p.val ^ (n + 1))) =
+        (a.val.val : ZMod (p.val ^ (n + 1))) at hpowers
   have hValues : c.val = a.val := by
     calc
-      c.val = (c.val.val : ZMod (p.1 ^ (n + 1))) :=
+      c.val = (c.val.val : ZMod (p.val ^ (n + 1))) :=
         (ZMod.natCast_zmod_val c.val).symm
-      _ = (a.val.val : ZMod (p.1 ^ (n + 1))) := hpowers
+      _ = (a.val.val : ZMod (p.val ^ (n + 1))) := hpowers
       _ = a.val := ZMod.natCast_zmod_val a.val
   change c = a
   apply Units.ext

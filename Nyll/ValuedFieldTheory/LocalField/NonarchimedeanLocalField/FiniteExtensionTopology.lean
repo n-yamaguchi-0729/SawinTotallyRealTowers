@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 public import Mathlib.RingTheory.Valuation.Extension
 public import Mathlib.Topology.Algebra.Valued.NormedValued
 public import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The canonical topology on a finite extension of a local field

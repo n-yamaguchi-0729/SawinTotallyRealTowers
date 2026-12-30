@@ -49,13 +49,13 @@ theorem pulledBackH2Cocycle_cochain_apply
     (z : Cohomology.trivialZModPCocyclesLifted p G 2)
     (x y w : H) :
     (((Cohomology.trivialZModPCochainsLifted p H).iCycles 2).hom
-      (pulledBackH2Cocycle f z)).1 x y w =
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1
+      (pulledBackH2Cocycle f z)).val x y w =
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val
         (f x) (f y) (f w) := by
   let φ := Cohomology.trivialZModPCochainsMapLifted p f
   change
     (((Cohomology.trivialZModPCochainsLifted p H).iCycles 2).hom
-      ((HomologicalComplex.cyclesMap φ 2).hom z)).1 x y w = _
+      ((HomologicalComplex.cyclesMap φ 2).hom z)).val x y w = _
   have hcochain :
       ((Cohomology.trivialZModPCochainsLifted p H).iCycles 2).hom
           ((HomologicalComplex.cyclesMap φ 2).hom z) =
@@ -67,7 +67,7 @@ theorem pulledBackH2Cocycle_cochain_apply
   change
     ((ContinuousCohomology.resolutionMap f
         (Cohomology.trivialZModPRestrictionHomLifted p f) 3).hom
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1)
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val)
         x y w = _
   simp only [ContinuousCohomology.resolutionMap_succ,
     TopRep.hom_ofHom, ContRepresentation.coind₁ResMap_apply,
@@ -97,12 +97,12 @@ theorem normalizedCocycle_pulledBackH2Cocycle
       normalizedCocycle z (f g) (f h) := by
   change
     (((Cohomology.trivialZModPCochainsLifted p H).iCycles 2).hom
-        (pulledBackH2Cocycle f z)).1 1 g (g * h) -
+        (pulledBackH2Cocycle f z)).val 1 g (g * h) -
       (((Cohomology.trivialZModPCochainsLifted p H).iCycles 2).hom
-        (pulledBackH2Cocycle f z)).1 1 1 1 =
-    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1
+        (pulledBackH2Cocycle f z)).val 1 1 1 =
+    (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val
         1 (f g) (f g * f h) -
-      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).1 1 1 1
+      (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom z).val 1 1 1
   rw [pulledBackH2Cocycle_cochain_apply f z 1 g (g * h),
     pulledBackH2Cocycle_cochain_apply f z 1 1 1]
   simp only [map_one, map_mul]

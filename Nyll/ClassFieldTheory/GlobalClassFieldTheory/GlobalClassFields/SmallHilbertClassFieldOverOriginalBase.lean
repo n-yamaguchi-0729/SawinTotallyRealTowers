@@ -48,8 +48,8 @@ noncomputable instance smallHilbertClassFieldBaseAlgebraOverOriginal :
 equivalence of algebras over the original field. -/
 noncomputable def smallHilbertClassFieldBaseEquivOverOriginal :
     K ≃ₐ[K] smallHilbertClassFieldBase K :=
-  AlgEquiv.ofRingEquiv
-    (f :=
+  AlgEquiv.ofCommutes
+    (e :=
       (smallHilbertClassFieldBaseEquiv (K := K)).toRingEquiv)
     (fun _ => rfl)
 

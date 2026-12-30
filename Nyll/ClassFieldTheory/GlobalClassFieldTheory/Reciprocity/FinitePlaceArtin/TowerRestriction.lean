@@ -61,14 +61,14 @@ def restrictFinitePlaceExtension
     AbsoluteValueExtension
       (NumberField.HeightOneSpectrum.adicAbv K v) E where
   val :=
-    w.1.comp (f := algebraMap E L)
+    w.val.comp (f := algebraMap E L)
       (algebraMap E L).injective
   property x := by
     change
-      w.1 (algebraMap E L (algebraMap K E x)) =
+      w.val (algebraMap E L (algebraMap K E x)) =
         NumberField.HeightOneSpectrum.adicAbv K v x
     rw [← IsScalarTower.algebraMap_apply K E L]
-    exact w.2 x
+    exact w.property x
 
 omit [NumberField K] [FiniteDimensional K L]
     [IsAbelianGalois K L] in
@@ -130,50 +130,50 @@ noncomputable def finitePlaceRestrictedLocalizedCompletionAlgHom
       (K := K) (L := L) (E := E) v wL
   letI hEK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) wE.1
-  letI : SMul K wE.1.Completion := hEK.toSMul
-  letI : Algebra vK.Completion wE.1.Completion :=
-    AbsoluteValue.completionAlgebra vK wE.1 wE.2
+      (K := K) wE.val
+  letI : SMul K wE.val.Completion := hEK.toSMul
+  letI : Algebra vK.Completion wE.val.Completion :=
+    AbsoluteValue.completionAlgebra vK wE.val wE.property
   letI hLK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) wL.1
-  letI : SMul K wL.1.Completion := hLK.toSMul
-  letI : Algebra vK.Completion wL.1.Completion :=
-    AbsoluteValue.completionAlgebra vK wL.1 wL.2
-  let hwEL : AbsoluteValue.Extends wE.1 wL.1 := by
+      (K := K) wL.val
+  letI : SMul K wL.val.Completion := hLK.toSMul
+  letI : Algebra vK.Completion wL.val.Completion :=
+    AbsoluteValue.completionAlgebra vK wL.val wL.property
+  let hwEL : AbsoluteValue.Extends wE.val wL.val := by
     intro x
     rfl
-  letI : Algebra wE.1.Completion wL.1.Completion :=
-    AbsoluteValue.completionAlgebra wE.1 wL.1 hwEL
+  letI : Algebra wE.val.Completion wL.val.Completion :=
+    AbsoluteValue.completionAlgebra wE.val wL.val hwEL
   have hcompletion :
-      (AbsoluteValue.completionMap wE.1 wL.1 hwEL).comp
-          (AbsoluteValue.completionMap vK wE.1 wE.2) =
-        AbsoluteValue.completionMap vK wL.1 wL.2 :=
+      (AbsoluteValue.completionMap wE.val wL.val hwEL).comp
+          (AbsoluteValue.completionMap vK wE.val wE.property) =
+        AbsoluteValue.completionMap vK wL.val wL.property :=
     absoluteValueCompletionMap_comp_of_isScalarTower
       (K := K) (L := L) (E := E)
-      vK wE.1 wL.1 wE.2 hwEL wL.2
+      vK wE.val wL.val wE.property hwEL wL.property
   let completionAlgHom :
-      wE.1.Completion →ₐ[vK.Completion]
-        wL.1.Completion :=
-    { __ := AbsoluteValue.completionMap wE.1 wL.1 hwEL
+      wE.val.Completion →ₐ[vK.Completion]
+        wL.val.Completion :=
+    { __ := AbsoluteValue.completionMap wE.val wL.val hwEL
       commutes' := fun x => by
         change
-          AbsoluteValue.completionMap wE.1 wL.1 hwEL
+          AbsoluteValue.completionMap wE.val wL.val hwEL
               (AbsoluteValue.completionMap
-                vK wE.1 wE.2 x) =
+                vK wE.val wE.property x) =
             AbsoluteValue.completionMap
-              vK wL.1 wL.2 x
+              vK wL.val wL.property x
         exact DFunLike.congr_fun hcompletion x }
   let EL :=
     AlgebraicNumberTheory.Valuations.LocalizedCompletion vK wE
   let LL :=
     AlgebraicNumberTheory.Valuations.LocalizedCompletion vK wL
   let eE :
-      EL ≃ₐ[vK.Completion] wE.1.Completion :=
+      EL ≃ₐ[vK.Completion] wE.val.Completion :=
     AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
       vK hvK wE
   let eL :
-      LL ≃ₐ[vK.Completion] wL.1.Completion :=
+      LL ≃ₐ[vK.Completion] wL.val.Completion :=
     AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
       vK hvK wL
   let localizationAlgHom :
@@ -207,9 +207,9 @@ theorem finitePlaceRestrictedLocalizedCompletionAlgHom_toAlgebraicLocalization
     finitePlaceRestrictedLocalizedCompletionAlgHom
         (K := K) (L := L) (E := E) v wL
         (AbsoluteValue.toAlgebraicLocalization
-          vK wE.1 wE.2 x) =
+          vK wE.val wE.property x) =
       AbsoluteValue.toAlgebraicLocalization
-        vK wL.1 wL.2 (algebraMap E L x) := by
+        vK wL.val wL.property (algebraMap E L x) := by
   intro vK
   let hvK : vK.IsNontrivial :=
     RayClass.adicAbv_isNontrivial v
@@ -218,31 +218,31 @@ theorem finitePlaceRestrictedLocalizedCompletionAlgHom_toAlgebraicLocalization
       (K := K) (L := L) (E := E) v wL
   let hEK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) wE.1
-  let : SMul K wE.1.Completion := hEK.toSMul
-  let : Algebra vK.Completion wE.1.Completion :=
-    AbsoluteValue.completionAlgebra vK wE.1 wE.2
+      (K := K) wE.val
+  let : SMul K wE.val.Completion := hEK.toSMul
+  let : Algebra vK.Completion wE.val.Completion :=
+    AbsoluteValue.completionAlgebra vK wE.val wE.property
   let hLK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) wL.1
-  let : SMul K wL.1.Completion := hLK.toSMul
-  let : Algebra vK.Completion wL.1.Completion :=
-    AbsoluteValue.completionAlgebra vK wL.1 wL.2
-  let hwEL : AbsoluteValue.Extends wE.1 wL.1 := by
+      (K := K) wL.val
+  let : SMul K wL.val.Completion := hLK.toSMul
+  let : Algebra vK.Completion wL.val.Completion :=
+    AbsoluteValue.completionAlgebra vK wL.val wL.property
+  let hwEL : AbsoluteValue.Extends wE.val wL.val := by
     intro z
     rfl
-  let : Algebra wE.1.Completion wL.1.Completion :=
-    AbsoluteValue.completionAlgebra wE.1 wL.1 hwEL
+  let : Algebra wE.val.Completion wL.val.Completion :=
+    AbsoluteValue.completionAlgebra wE.val wL.val hwEL
   let LL := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK wL
   let eL :
-      LL ≃ₐ[vK.Completion] wL.1.Completion :=
+      LL ≃ₐ[vK.Completion] wL.val.Completion :=
     AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion
       vK hvK wL
   apply eL.injective
   change
-    AbsoluteValue.completionMap wE.1 wL.1 hwEL
-        (AbsoluteValue.toCompletion wE.1 x) =
-      AbsoluteValue.toCompletion wL.1
+    AbsoluteValue.completionMap wE.val wL.val hwEL
+        (AbsoluteValue.toCompletion wE.val x) =
+      AbsoluteValue.toCompletion wL.val
         (algebraMap E L x)
   rw [AbsoluteValue.toCompletion_eq_algebraMap,
     AbsoluteValue.completionMap_coe]
@@ -262,16 +262,16 @@ theorem decompositionGroupEquivAlgebraicLocalizationAut_restrict_of_commutes [Is
     (wL : AbsoluteValueExtension vK L) :
     let hEK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) wE.1
-    let : SMul K wE.1.Completion := hEK.toSMul
-    let : Algebra vK.Completion wE.1.Completion :=
-      AbsoluteValue.completionAlgebra vK wE.1 wE.2
+        (K := K) wE.val
+    let : SMul K wE.val.Completion := hEK.toSMul
+    let : Algebra vK.Completion wE.val.Completion :=
+      AbsoluteValue.completionAlgebra vK wE.val wE.property
     let hLK :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) wL.1
-    let : SMul K wL.1.Completion := hLK.toSMul
-    let : Algebra vK.Completion wL.1.Completion :=
-      AbsoluteValue.completionAlgebra vK wL.1 wL.2
+        (K := K) wL.val
+    let : SMul K wL.val.Completion := hLK.toSMul
+    let : Algebra vK.Completion wL.val.Completion :=
+      AbsoluteValue.completionAlgebra vK wL.val wL.property
     let EL := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK wE
     let LL := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK wL
     ∀ (localizationEmbedding : EL →ₐ[vK.Completion] LL),
@@ -290,47 +290,47 @@ theorem decompositionGroupEquivAlgebraicLocalizationAut_restrict_of_commutes [Is
         LocalClassFieldTheory.localizedCompletion_isAbelianGalois
           vK hvK wE
       let eDE :
-          absoluteValueDecompositionGroup K wE.1 ≃*
+          absoluteValueDecompositionGroup K wE.val ≃*
             (EL ≃ₐ[vK.Completion] EL) :=
         decompositionGroupEquivAlgebraicLocalizationAut
           vK hvK wE
       let eDL :
-          absoluteValueDecompositionGroup K wL.1 ≃*
+          absoluteValueDecompositionGroup K wL.val ≃*
             (LL ≃ₐ[vK.Completion] LL) :=
         decompositionGroupEquivAlgebraicLocalizationAut
           vK hvK wL
       (∀ z : E,
         localizationEmbedding
             (AbsoluteValue.toAlgebraicLocalization
-              vK wE.1 wE.2 z) =
+              vK wE.val wE.property z) =
           AbsoluteValue.toAlgebraicLocalization
-            vK wL.1 wL.2 (algebraMap E L z)) →
+            vK wL.val wL.property (algebraMap E L z)) →
         ∀ tauL : LL ≃ₐ[vK.Completion] LL,
           AlgEquiv.restrictNormalHom E
-              ((eDL.symm tauL).1 : L ≃ₐ[K] L) =
+              ((eDL.symm tauL).val : L ≃ₐ[K] L) =
             ((eDE.symm
-              (AlgEquiv.restrictNormalHom EL tauL)).1 :
+              (AlgEquiv.restrictNormalHom EL tauL)).val :
                 E ≃ₐ[K] E) := by
   intro hEK sharedOwner2 sharedOwner3 hLK sharedOwner5 sharedOwner6 EL LL localizationEmbedding
     hELL smulELL towerELL finiteEL abelianEL eDE eDL hlocalization tauL
-  let rhoL : absoluteValueDecompositionGroup K wL.1 :=
+  let rhoL : absoluteValueDecompositionGroup K wL.val :=
     eDL.symm tauL
   let tauE := AlgEquiv.restrictNormalHom EL tauL
-  let rhoE : absoluteValueDecompositionGroup K wE.1 :=
+  let rhoE : absoluteValueDecompositionGroup K wE.val :=
     eDE.symm tauE
   change
     AlgEquiv.restrictNormalHom E
-        (rhoL.1 : L ≃ₐ[K] L) =
-      (rhoE.1 : E ≃ₐ[K] E)
+        (rhoL.val : L ≃ₐ[K] L) =
+      (rhoE.val : E ≃ₐ[K] E)
   apply AlgEquiv.ext
   intro z
   apply (algebraMap E L).injective
   apply
     (AbsoluteValue.toAlgebraicLocalization
-      vK wL.1 wL.2).injective
+      vK wL.val wL.property).injective
   let u : EL :=
     AbsoluteValue.toAlgebraicLocalization
-      vK wE.1 wE.2 z
+      vK wE.val wE.property z
   have hcommutes :
       tauL (localizationEmbedding u) =
         localizationEmbedding
@@ -343,53 +343,53 @@ theorem decompositionGroupEquivAlgebraicLocalizationAut_restrict_of_commutes [Is
       (AlgEquiv.restrictNormal_commutes
         tauL EL u).symm
   calc
-    AbsoluteValue.toAlgebraicLocalization vK wL.1 wL.2
+    AbsoluteValue.toAlgebraicLocalization vK wL.val wL.property
         (algebraMap E L
           ((AlgEquiv.restrictNormalHom E
-            (rhoL.1 : L ≃ₐ[K] L)) z)) =
-      AbsoluteValue.toAlgebraicLocalization vK wL.1 wL.2
-        ((rhoL.1 : L ≃ₐ[K] L)
+            (rhoL.val : L ≃ₐ[K] L)) z)) =
+      AbsoluteValue.toAlgebraicLocalization vK wL.val wL.property
+        ((rhoL.val : L ≃ₐ[K] L)
           (algebraMap E L z)) := by
             exact congrArg
               (AbsoluteValue.toAlgebraicLocalization
-                vK wL.1 wL.2)
+                vK wL.val wL.property)
               (AlgEquiv.restrictNormal_commutes
-                (rhoL.1 : L ≃ₐ[K] L) E z)
+                (rhoL.val : L ≃ₐ[K] L) E z)
     _ = eDL rhoL
         (AbsoluteValue.toAlgebraicLocalization
-          vK wL.1 wL.2 (algebraMap E L z)) := by
+          vK wL.val wL.property (algebraMap E L z)) := by
             rw [localizationRamificationGroups_decompositionGroupEquiv_toLocalization]
     _ = tauL
         (AbsoluteValue.toAlgebraicLocalization
-          vK wL.1 wL.2 (algebraMap E L z)) := by
+          vK wL.val wL.property (algebraMap E L z)) := by
             rw [eDL.apply_symm_apply]
     _ = tauL
         (localizationEmbedding
           (AbsoluteValue.toAlgebraicLocalization
-            vK wE.1 wE.2 z)) := by
+            vK wE.val wE.property z)) := by
             rw [hlocalization]
     _ = localizationEmbedding
         ((AlgEquiv.restrictNormalHom EL tauL)
           (AbsoluteValue.toAlgebraicLocalization
-            vK wE.1 wE.2 z)) := by
+            vK wE.val wE.property z)) := by
             exact hcommutes
     _ = localizationEmbedding
         (tauE
           (AbsoluteValue.toAlgebraicLocalization
-            vK wE.1 wE.2 z)) := by
+            vK wE.val wE.property z)) := by
             rfl
     _ = localizationEmbedding
         (eDE rhoE
           (AbsoluteValue.toAlgebraicLocalization
-            vK wE.1 wE.2 z)) := by
+            vK wE.val wE.property z)) := by
             rw [eDE.apply_symm_apply]
     _ = localizationEmbedding
-        (AbsoluteValue.toAlgebraicLocalization vK wE.1 wE.2
-          ((rhoE.1 : E ≃ₐ[K] E) z)) := by
+        (AbsoluteValue.toAlgebraicLocalization vK wE.val wE.property
+          ((rhoE.val : E ≃ₐ[K] E) z)) := by
             rw [localizationRamificationGroups_decompositionGroupEquiv_toLocalization]
-    _ = AbsoluteValue.toAlgebraicLocalization vK wL.1 wL.2
+    _ = AbsoluteValue.toAlgebraicLocalization vK wL.val wL.property
         (algebraMap E L
-          ((rhoE.1 : E ≃ₐ[K] E) z)) := by
+          ((rhoE.val : E ≃ₐ[K] E) z)) := by
             rw [hlocalization]
 
 /-- Restrict local automorphisms through an abelian intermediate field. -/

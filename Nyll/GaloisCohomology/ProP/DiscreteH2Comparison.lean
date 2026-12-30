@@ -192,6 +192,67 @@ theorem discreteH2MappedShortComplexIso_cyclesMap_cochain
   rw [ShortComplex.cyclesMap_i]
   rfl
 
+omit [DiscreteTopology Q] in
+private theorem mapHomologyIso_inv_cupClass
+    (chi psi : ContinuousH1ZMod (p := p) (G := Q)) :
+    let cupClassMapped :
+        (continuousCochainsToAddCommGrp p).obj
+          (((trivialZModPCochainsLifted p Q).sc 2).homology) :=
+      ContinuousCohomology.π (trivialZModPLifted p Q) 2
+        (continuousH1CupHomogeneousTwoCocycleLifted chi psi)
+    let z : (((trivialZModPCochainsLifted p Q).sc 2).map
+        (continuousCochainsToAddCommGrp p)).cycles :=
+      (((trivialZModPCochainsLifted p Q).sc 2).mapCyclesIso
+      (continuousCochainsToAddCommGrp p)).inv (continuousH1CupHomogeneousTwoCocycleLifted chi psi)
+    (((trivialZModPCochainsLifted p Q).sc 2).mapHomologyIso
+      (continuousCochainsToAddCommGrp p)).inv
+        cupClassMapped =
+      ((((trivialZModPCochainsLifted p Q).sc 2).map
+        (continuousCochainsToAddCommGrp p)).homologyπ) z := by
+  intro cupClassMapped z
+  let S := (trivialZModPCochainsLifted p Q).sc 2
+  let F := continuousCochainsToAddCommGrp p
+  let h := S.homologyData.left
+  have hnat :
+      (S.map F).homologyπ ≫ (S.mapHomologyIso F).hom =
+        (S.mapCyclesIso F).hom ≫ F.map S.homologyπ := by
+    erw [h.mapHomologyIso_eq, h.mapCyclesIso_eq]
+    change
+      ((S.map F).homologyπ ≫ (h.map F).homologyIso.hom) ≫
+          F.map h.homologyIso.inv =
+        (h.map F).cyclesIso.hom ≫
+          (F.map h.cyclesIso.inv ≫ F.map S.homologyπ)
+    rw [(h.map F).homologyπ_comp_homologyIso_hom]
+    erw [Category.assoc, cancel_epi]
+    have hMapped :
+        F.map h.π ≫ F.map h.homologyIso.inv =
+          F.map h.cyclesIso.inv ≫ F.map S.homologyπ := by
+      simpa only [F.map_comp] using
+        congrArg (fun k ↦ F.map k) h.π_comp_homologyIso_inv
+    have hOwner :
+        (F.map h.π ≫ F.map h.homologyIso.inv =
+            F.map h.cyclesIso.inv ≫ F.map S.homologyπ) =
+          ((h.map F).π ≫ F.map h.homologyIso.inv =
+            F.map h.cyclesIso.inv ≫ F.map S.homologyπ) := by
+      rfl
+    exact hOwner.mp hMapped
+  have hz' := congrArg (fun f ↦ f z) hnat
+  have hzcycle :
+      (S.mapCyclesIso F).hom z =
+        continuousH1CupHomogeneousTwoCocycleLifted chi psi := by
+    dsimp only [z]
+    exact Iso.inv_hom_id_apply _ _
+  have hforget :
+      (F.map S.homologyπ)
+          (continuousH1CupHomogeneousTwoCocycleLifted chi psi) =
+        cupClassMapped := by
+    rfl
+  apply (ConcreteCategory.bijective_of_isIso (S.mapHomologyIso F).hom).1
+  rw [Iso.inv_hom_id_apply, ← hforget]
+  simp only [CategoryTheory.ConcreteCategory.comp_apply] at hz'
+  rw [hzcycle] at hz'
+  exact hz'.symm
+
 /-- The discrete comparison sends the continuous cup to the ordinary cup class. -/
 theorem discreteContinuousH2AddEquiv_continuousH1Cup
     (chi psi : ContinuousH1ZMod (p := p) (G := Q)) :
@@ -290,54 +351,7 @@ theorem discreteContinuousH2AddEquiv_continuousH1Cup
       (continuousCochainsToAddCommGrp p)).cycles :=
     (((trivialZModPCochainsLifted p Q).sc 2).mapCyclesIso
     (continuousCochainsToAddCommGrp p)).inv (continuousH1CupHomogeneousTwoCocycleLifted chi psi)
-  have hz :
-      (((trivialZModPCochainsLifted p Q).sc 2).mapHomologyIso
-        (continuousCochainsToAddCommGrp p)).inv
-          cupClassMapped =
-        ((((trivialZModPCochainsLifted p Q).sc 2).map
-          (continuousCochainsToAddCommGrp p)).homologyπ) z := by
-    let S := (trivialZModPCochainsLifted p Q).sc 2
-    let F := continuousCochainsToAddCommGrp p
-    let h := S.homologyData.left
-    have hnat :
-        (S.map F).homologyπ ≫ (S.mapHomologyIso F).hom =
-          (S.mapCyclesIso F).hom ≫ F.map S.homologyπ := by
-      erw [h.mapHomologyIso_eq, h.mapCyclesIso_eq]
-      change
-        ((S.map F).homologyπ ≫ (h.map F).homologyIso.hom) ≫
-            F.map h.homologyIso.inv =
-          (h.map F).cyclesIso.hom ≫
-            (F.map h.cyclesIso.inv ≫ F.map S.homologyπ)
-      rw [(h.map F).homologyπ_comp_homologyIso_hom]
-      erw [Category.assoc, cancel_epi]
-      have hMapped :
-          F.map h.π ≫ F.map h.homologyIso.inv =
-            F.map h.cyclesIso.inv ≫ F.map S.homologyπ := by
-        simpa only [F.map_comp] using
-          congrArg (fun k ↦ F.map k) h.π_comp_homologyIso_inv
-      have hOwner :
-          (F.map h.π ≫ F.map h.homologyIso.inv =
-              F.map h.cyclesIso.inv ≫ F.map S.homologyπ) =
-            ((h.map F).π ≫ F.map h.homologyIso.inv =
-              F.map h.cyclesIso.inv ≫ F.map S.homologyπ) := by
-        rfl
-      exact hOwner.mp hMapped
-    have hz' := congrArg (fun f ↦ f z) hnat
-    have hzcycle :
-        (S.mapCyclesIso F).hom z =
-          continuousH1CupHomogeneousTwoCocycleLifted chi psi := by
-      dsimp only [z]
-      exact Iso.inv_hom_id_apply _ _
-    have hforget :
-        (F.map S.homologyπ)
-            (continuousH1CupHomogeneousTwoCocycleLifted chi psi) =
-          cupClassMapped := by
-      rfl
-    apply (ConcreteCategory.bijective_of_isIso (S.mapHomologyIso F).hom).1
-    rw [Iso.inv_hom_id_apply, ← hforget]
-    simp only [CategoryTheory.ConcreteCategory.comp_apply] at hz'
-    rw [hzcycle] at hz'
-    exact hz'.symm
+  have hz := mapHomologyIso_inv_cupClass chi psi
   rw [hz, discreteH2MappedShortComplexIso_homologyπ_apply (R := R)]
   let zo := (ShortComplex.cyclesMap
     (discreteH2MappedShortComplexIso (R := R) (p := p) (Q := Q)).hom) z

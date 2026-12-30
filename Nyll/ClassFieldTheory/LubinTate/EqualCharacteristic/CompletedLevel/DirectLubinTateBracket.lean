@@ -53,7 +53,7 @@ theorem equalCharacteristicDirectBracketGamma_constantCoeff
   have hq : 1 < Nat.card k := Finite.one_lt_card
   have hpow : 0 < Nat.card k ^ j - 1 :=
     Nat.sub_pos_of_lt (Nat.one_lt_pow hj.ne' hq)
-  simp [equalCharacteristicDirectBracketGamma, hpow.ne]
+  simp only [equalCharacteristicDirectBracketGamma, PowerSeries.coeff_X_pow, hpow.ne, ↓reduceIte]
 
 /-- Division of `a-a^q` by the standard prime `T`. -/
 noncomputable def equalCharacteristicDirectBracketBeta
@@ -216,7 +216,8 @@ theorem equalCharacteristicCompletedDirectBracketCoefficient_zero
     (u : k⟦X⟧) :
     equalCharacteristicCompletedDirectBracketCoefficient u 0 =
       PowerSeries.map (algebraMap k (AlgebraicClosure k)) u := by
-  simp [equalCharacteristicCompletedDirectBracketCoefficient]
+  simp only [equalCharacteristicCompletedDirectBracketCoefficient,
+    equalCharacteristicDirectBracketCoefficient_zero]
 
 /-- Every coefficient of the standard bracket is defined over `k[[T]]`, so
 coefficient Frobenius fixes the bracket. -/
@@ -264,9 +265,7 @@ theorem equalCharacteristicCompletedDirectBracket_commutes
   congr 1
   funext j
   cases j with
-  | zero =>
-      simp [equalCharacteristicLubinTatePostcompositionCoefficient,
-        equalCharacteristicLubinTateSubstitutionCoefficient, mul_comm]
+  | zero => exact mul_comm _ _
   | succ j =>
       rw [equalCharacteristicLubinTatePostcompositionCoefficient,
         equalCharacteristicLubinTateSubstitutionCoefficient]

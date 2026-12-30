@@ -39,19 +39,19 @@ variable [IsGalois K L]
 variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
 variable (w : AbsoluteValueExtension vK L)
 
-local instance generalLocalizationBaseAlgebra : Algebra K w.1.Completion :=
-  AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
+local instance generalLocalizationBaseAlgebra : Algebra K w.val.Completion :=
+  AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
 
-local instance generalLocalizationBaseSMul : SMul K w.1.Completion :=
-  (AbsoluteValue.extensionCompletionAlgebra (K := K) w.1).toSMul
+local instance generalLocalizationBaseSMul : SMul K w.val.Completion :=
+  (AbsoluteValue.extensionCompletionAlgebra (K := K) w.val).toSMul
 
 local instance generalLocalizationCompletionAlgebra :
-    Algebra vK.Completion w.1.Completion :=
-  AbsoluteValue.completionAlgebra vK w.1 w.2
+    Algebra vK.Completion w.val.Completion :=
+  AbsoluteValue.completionAlgebra vK w.val w.property
 
 /-- The algebraic localization used by the decomposition-group comparison. -/
 abbrev localization :=
-  AbsoluteValue.algebraicLocalization vK w.1 w.2
+  AbsoluteValue.algebraicLocalization vK w.val w.property
 
 omit [IsGalois K L] in
 /-- The action on any one algebraic-localization element is controlled by finitely many elements
@@ -59,29 +59,29 @@ of the original algebraic extension.  This is the pointwise source for continuit
 decomposition--localization comparison in the Krull topologies. -/
 theorem algebraicLocalization_fixing_finite_support
     (z : localization vK w) :
-    ∃ S : Finset L, ∀ σ : absoluteValueDecompositionGroup K w.1,
-      (∀ x ∈ S, (σ.1 : L ≃ₐ[K] L) x = x) →
+    ∃ S : Finset L, ∀ σ : absoluteValueDecompositionGroup K w.val,
+      (∀ x ∈ S, (σ.val : L ≃ₐ[K] L) x = x) →
         decompositionGroupToLocalization vK hvK w σ z = z := by
-  let E : IntermediateField vK.Completion w.1.Completion :=
+  let E : IntermediateField vK.Completion w.val.Completion :=
     IntermediateField.adjoin vK.Completion
-      (Set.range (AbsoluteValue.toCompletion w.1))
+      (Set.range (AbsoluteValue.toCompletion w.val))
   change E at z
   classical
   refine IntermediateField.adjoin_induction
       (F := vK.Completion)
       (motive := fun y (hy : y ∈ E) ↦
-        ∃ S : Finset L, ∀ σ : absoluteValueDecompositionGroup K w.1,
-          (∀ x ∈ S, (σ.1 : L ≃ₐ[K] L) x = x) →
+        ∃ S : Finset L, ∀ σ : absoluteValueDecompositionGroup K w.val,
+          (∀ x ∈ S, (σ.val : L ≃ₐ[K] L) x = x) →
             decompositionGroupToLocalization vK hvK w σ ⟨y, hy⟩ = ⟨y, hy⟩)
-      (s := Set.range (AbsoluteValue.toCompletion w.1))
-      (x := (z : w.1.Completion)) ?_ ?_ ?_ ?_ ?_ z.property
+      (s := Set.range (AbsoluteValue.toCompletion w.val))
+      (x := (z : w.val.Completion)) ?_ ?_ ?_ ?_ ?_ z.property
   · intro y hy
     rcases hy with ⟨x, rfl⟩
     refine ⟨{x}, fun σ hσ ↦ ?_⟩
     change decompositionGroupToLocalization vK hvK w σ
-      (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) = _
+      (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) = _
     rw [decompositionGroupToLocalization_toLocalization]
-    exact congrArg (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2)
+    exact congrArg (AbsoluteValue.toAlgebraicLocalization vK w.val w.property)
       (hσ x (Finset.mem_singleton_self x))
   · intro y
     refine ⟨∅, fun σ _ ↦ ?_⟩
@@ -109,7 +109,7 @@ theorem algebraicLocalization_fixing_finite_support
 
 /-- The algebraic decomposition--localization comparison as a monoid homomorphism. -/
 noncomputable def decompositionGroupToAlgebraicLocalizationMonoidHom :
-    absoluteValueDecompositionGroup K w.1 →*
+    absoluteValueDecompositionGroup K w.val →*
       (localization vK w ≃ₐ[vK.Completion] localization vK w) :=
   (decompositionGroupEquivAlgebraicLocalizationAut vK hvK w).toMonoidHom
 
@@ -128,30 +128,30 @@ private theorem algEquiv_fix_of_fin_generates
 
 private theorem absoluteValueDecompositionGroup_fixing_finset_mem_nhds
     (S : Finset L) :
-    {sigma : absoluteValueDecompositionGroup K w.1 |
-      ∀ x ∈ S, (sigma.1 : L ≃ₐ[K] L) x = x} ∈ 𝓝 1 := by
+    {sigma : absoluteValueDecompositionGroup K w.val |
+      ∀ x ∈ S, (sigma.val : L ≃ₐ[K] L) x = x} ∈ 𝓝 1 := by
   classical
   apply mem_nhds_iff.mpr
   refine ⟨⋂ x : S,
-      (Subtype.val : absoluteValueDecompositionGroup K w.1 → Gal(L / K)) ⁻¹'
-        (MulAction.stabilizer Gal(L / K) x.1 : Set Gal(L / K)), ?_, ?_⟩
+      (Subtype.val : absoluteValueDecompositionGroup K w.val → Gal(L / K)) ⁻¹'
+        (MulAction.stabilizer Gal(L / K) x.val : Set Gal(L / K)), ?_, ?_⟩
   · intro sigma hsigma x hx
     exact Set.mem_iInter.mp hsigma ⟨x, hx⟩
   · refine ⟨isOpen_iInter_of_finite fun x ↦ ?_, ?_⟩
-    · exact (stabilizer_isOpen_of_isIntegral (K := K) x.1).preimage
-        continuous_subtype_val
+    · exact (stabilizer_isOpen_of_isIntegral (K := K) x.val).preimage
+        continuous_subtypeVal
     · exact Set.mem_iInter.mpr fun _ ↦ rfl
 
 /-- The subgroup of the decomposition group fixing one algebraic-localization element. -/
 noncomputable def algebraicLocalizationStabilizerSubgroup
     (z : localization vK w) :
-    Subgroup (absoluteValueDecompositionGroup K w.1) :=
+    Subgroup (absoluteValueDecompositionGroup K w.val) :=
   (MulAction.stabilizer
     (localization vK w ≃ₐ[vK.Completion] localization vK w) z).comap
       (decompositionGroupToAlgebraicLocalizationMonoidHom vK hvK w)
 
 @[simp] theorem mem_algebraicLocalizationStabilizerSubgroup_iff
-    (z : localization vK w) (sigma : absoluteValueDecompositionGroup K w.1) :
+    (z : localization vK w) (sigma : absoluteValueDecompositionGroup K w.val) :
     sigma ∈ algebraicLocalizationStabilizerSubgroup vK hvK w z ↔
       decompositionGroupToAlgebraicLocalizationMonoidHom vK hvK w sigma z = z :=
   Iff.rfl
@@ -161,7 +161,7 @@ group. -/
 theorem decompositionGroupToAlgebraicLocalization_stabilizer_isOpen
     (z : localization vK w) :
     IsOpen (algebraicLocalizationStabilizerSubgroup vK hvK w z :
-      Set (absoluteValueDecompositionGroup K w.1)) := by
+      Set (absoluteValueDecompositionGroup K w.val)) := by
   apply Subgroup.isOpen_of_mem_nhds (g := 1)
   rcases algebraicLocalization_fixing_finite_support vK hvK w z with ⟨S, hS⟩
   exact Filter.mem_of_superset
@@ -174,7 +174,7 @@ decomposition group. -/
 theorem decompositionGroupToAlgebraicLocalization_fixingSubgroup_mem_nhds
     (E : IntermediateField vK.Completion (localization vK w))
     [FiniteDimensional vK.Completion E] :
-    {sigma : absoluteValueDecompositionGroup K w.1 |
+    {sigma : absoluteValueDecompositionGroup K w.val |
         decompositionGroupToAlgebraicLocalizationMonoidHom vK hvK w sigma ∈
           E.fixingSubgroup} ∈ 𝓝 1 := by
   let phi := decompositionGroupToAlgebraicLocalizationMonoidHom vK hvK w
@@ -183,7 +183,7 @@ theorem decompositionGroupToAlgebraicLocalization_fixingSubgroup_mem_nhds
   apply mem_nhds_iff.mpr
   refine ⟨⋂ i, (algebraicLocalizationStabilizerSubgroup
       vK hvK w (b i : localization vK w) :
-        Set (absoluteValueDecompositionGroup K w.1)), ?_, ?_⟩
+        Set (absoluteValueDecompositionGroup K w.val)), ?_, ?_⟩
   · intro sigma hsigma
     change phi sigma ∈ E.fixingSubgroup
     rw [IntermediateField.mem_fixingSubgroup_iff]
@@ -203,7 +203,7 @@ theorem decompositionGroupToAlgebraicLocalization_fixingSubgroup_mem_nhds
 theorem decompositionGroupToAlgebraicLocalization_continuous :
     Continuous (decompositionGroupEquivAlgebraicLocalizationAut vK hvK w) := by
   let _ : Algebra.IsAlgebraic vK.Completion (localization vK w) :=
-    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2
+    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property
   let phi := decompositionGroupToAlgebraicLocalizationMonoidHom vK hvK w
   change Continuous phi
   apply continuous_of_continuousAt_one phi
@@ -220,15 +220,15 @@ theorem decompositionGroupToAlgebraicLocalization_continuous :
 /-- The decomposition group and the algebraic-localization Galois group are canonically
 isomorphic as topological groups. -/
 noncomputable def decompositionGroupContinuousMulEquivAlgebraicLocalizationAut :
-    absoluteValueDecompositionGroup K w.1 ≃ₜ*
+    absoluteValueDecompositionGroup K w.val ≃ₜ*
       (localization vK w ≃ₐ[vK.Completion] localization vK w) := by
   letI : Algebra.IsAlgebraic vK.Completion (localization vK w) :=
-    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2
+    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property
   letI : T2Space (localization vK w ≃ₐ[vK.Completion] localization vK w) :=
     krullTopology_t2
-  letI : CompactSpace (absoluteValueDecompositionGroup K w.1) :=
+  letI : CompactSpace (absoluteValueDecompositionGroup K w.val) :=
     isCompact_iff_compactSpace.mp
-      (absoluteValueDecompositionGroup_isClosed K w.1).isCompact
+      (absoluteValueDecompositionGroup_isClosed K w.val).isCompact
   let h := Continuous.homeoOfEquivCompactToT2
     (f := (decompositionGroupEquivAlgebraicLocalizationAut vK hvK w).toEquiv)
     (decompositionGroupToAlgebraicLocalization_continuous vK hvK w)

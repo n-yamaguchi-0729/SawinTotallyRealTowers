@@ -262,20 +262,20 @@ noncomputable def unitActionLinearMap
     (k : E.base.field.toSubgroup) :
     v.unitAddSubgroup E.field →ₗ[ℤ] v.unitAddSubgroup E.field where
   toFun u := ⟨normalExtensionAction A E.base.field E.field.field E.below
-      hnormal k u.1, by
+      hnormal k u.val, by
     rw [mem_unitAddSubgroup_iff,
-      v.valuationAt_normalExtensionAction E hnormal k u.1]
-    exact u.2⟩
+      v.valuationAt_normalExtensionAction E hnormal k u.val]
+    exact u.property⟩
   map_add' u w := by
     apply Subtype.ext
     apply Subtype.ext
-    change A.ρ k.1 (u.1.1 + w.1.1) = A.ρ k.1 u.1.1 + A.ρ k.1 w.1.1
-    exact map_add (A.ρ k.1) _ _
+    change A.ρ k.val (u.val.val + w.val.val) = A.ρ k.val u.val.val + A.ρ k.val w.val.val
+    exact map_add (A.ρ k.val) _ _
   map_smul' n u := by
     apply Subtype.ext
     apply Subtype.ext
-    change A.ρ k.1 (n • u.1.1) = n • A.ρ k.1 u.1.1
-    exact map_zsmul (A.ρ k.1) n u.1.1
+    change A.ρ k.val (n • u.val.val) = n • A.ρ k.val u.val.val
+    exact map_zsmul (A.ρ k.val) n u.val.val
 
 /-- The `G_K`-representation on `U_L` before descending through `G_L`. -/
 noncomputable def unitRepresentationOverK
@@ -286,13 +286,13 @@ noncomputable def unitRepresentationOverK
     { toFun := fun k => v.unitActionLinearMap E hnormal k
       map_one' := by
         ext u
-        change A.ρ (1 : G) u.1.1 = u.1.1
+        change A.ρ (1 : G) u.val.val = u.val.val
         simp only [map_one, one_apply_eq_self]
       map_mul' := by
         intro k₁ k₂
         ext u
-        change A.ρ (k₁.1 * k₂.1) u.1.1 =
-          A.ρ k₁.1 (A.ρ k₂.1 u.1.1)
+        change A.ρ (k₁.val * k₂.val) u.val.val =
+          A.ρ k₁.val (A.ρ k₂.val u.val.val)
         rw [map_mul]
         rfl }
 
@@ -308,9 +308,9 @@ theorem unitRepresentationOverK_isTrivialOnExtension
   ext u
   apply Subtype.ext
   apply Subtype.ext
-  change A.ρ s.1.1 u.1.1 = u.1.1
-  exact u.1.2
-    ⟨s.1.1, (mem_extensionSubgroup_iff E.base.field E.field.field E.below s.1).1 s.2⟩
+  change A.ρ s.val.val u.val.val = u.val.val
+  exact u.val.property
+    ⟨s.val.val, (mem_extensionSubgroup_iff E.base.field E.field.field E.below s.val).1 s.property⟩
 
 /-- The actual quotient representation on the unit group `U_L`. -/
 noncomputable def unitRepresentation
@@ -360,10 +360,10 @@ def unitInclusion
     (v : ValuationData D A) (E : FiniteAbstractFieldExtension G)
     (hUnramified : E.IsUnramified D) :
     v.unitAddSubgroup E.base →+ v.unitAddSubgroup E.field where
-  toFun u := ⟨fixedFieldInclusion A E.base.field E.field.field E.below u.1, by
+  toFun u := ⟨fixedFieldInclusion A E.base.field E.field.field E.below u.val, by
     rw [mem_unitAddSubgroup_iff]
-    exact (v.valuationAt_fixedFieldInclusion_of_unramified E hUnramified u.1).trans
-      u.2⟩
+    exact (v.valuationAt_fixedFieldInclusion_of_unramified E hUnramified u.val).trans
+      u.property⟩
   map_zero' := by
     apply Subtype.ext
     rfl
@@ -379,10 +379,10 @@ theorem unitRepresentation_action_coe
     (q : E.base.field.toSubgroup ⧸
       extensionSubgroup E.base.field E.field.field E.below)
     (u : v.unitAddSubgroup E.field) :
-    (((v.unitRepresentation E hnormal).ρ q u).1 :
-        ambientFixedAddSubgroup A E.field.field).1 =
-      relativeCosetAction A E.base.field E.field.field E.below u.1 q := by
-  refine Quotient.inductionOn' q ?_
+    (((v.unitRepresentation E hnormal).ρ q u).val :
+        ambientFixedAddSubgroup A E.field.field).val =
+      relativeCosetAction A E.base.field E.field.field E.below u.val q := by
+  refine Quotient.inductionOn q ?_
   intro k
   rw [relativeCosetAction_mk]
   rfl
@@ -396,23 +396,23 @@ theorem unitRepresentation_norm_coe
     let := Fintype.ofFinite
       (E.base.field.toSubgroup ⧸
         extensionSubgroup E.base.field E.field.field E.below)
-    ((((v.unitRepresentation E hnormal).norm.asHom.hom u).1 :
+    ((((v.unitRepresentation E hnormal).norm.asHom.hom u).val :
         ambientFixedAddSubgroup A E.field.field) : A.V) =
-      ((relativeNorm A E.base.field E.field.field E.below u.1 :
+      ((relativeNorm A E.base.field E.field.field E.below u.val :
         ambientFixedAddSubgroup A E.base.field) : A.V) := by
   intro sharedOwner1
   rw [relativeNorm_apply_coe]
   change
-    (((Representation.norm (v.unitRepresentation E hnormal).ρ) u).1 :
-      ambientFixedAddSubgroup A E.field.field).1 =
-      relativeNormValue A E.base.field E.field.field E.below u.1
+    (((Representation.norm (v.unitRepresentation E hnormal).ρ) u).val :
+      ambientFixedAddSubgroup A E.field.field).val =
+      relativeNormValue A E.base.field E.field.field E.below u.val
   rw [Representation.norm, relativeNormValue]
   let coeToAmbient : v.unitAddSubgroup E.field →+ A.V :=
     (ambientFixedAddSubgroup A E.field.field).subtype.comp
       (v.unitAddSubgroup E.field).subtype
   change coeToAmbient
       ((∑ q, (v.unitRepresentation E hnormal).ρ q) u) =
-    ∑ q, relativeCosetAction A E.base.field E.field.field E.below u.1 q
+    ∑ q, relativeCosetAction A E.base.field E.field.field E.below u.val q
   refine (congrArg coeToAmbient (LinearMap.sum_apply Finset.univ
     (fun q : E.base.field.toSubgroup ⧸
         extensionSubgroup E.base.field E.field.field E.below =>
@@ -437,32 +437,32 @@ theorem exists_unit_relativeNorm_eq_of_tateHZero_isZero
     Limits.IsZero
         (IntegralGroupCohomology.Universe.tate (v.unitRepresentation E hnormal) 0) →
       ∀ u : v.unitAddSubgroup E.base, ∃ ε : v.unitAddSubgroup E.field,
-        relativeNorm A E.base.field E.field.field E.below ε.1 = u.1 := by
+        relativeNorm A E.base.field E.field.field E.below ε.val = u.val := by
   intro sharedOwner1 hzero u
   let U := v.unitRepresentation E hnormal
   let uL := v.unitInclusion E hUnramified u
   have hfixed : U.ρ g uL = uL := by
-    refine Quotient.inductionOn' g ?_
+    refine Quotient.inductionOn g ?_
     intro k
     apply Subtype.ext
     apply Subtype.ext
-    change A.ρ k.1 u.1.1 = u.1.1
-    exact u.1.2 k
+    change A.ρ k.val u.val.val = u.val.val
+    exact u.val.property k
   obtain ⟨ε, hε⟩ := IntegralGroupCohomology.Universe.exists_norm_eq_of_tate_isZero
     U g hg hzero uL hfixed
   refine ⟨ε, ?_⟩
   apply Subtype.ext
   calc
-    ((relativeNorm A E.base.field E.field.field E.below ε.1 :
+    ((relativeNorm A E.base.field E.field.field E.below ε.val :
         ambientFixedAddSubgroup A E.base.field) : A.V) =
-        ((((v.unitRepresentation E hnormal).norm.asHom.hom ε).1 :
+        ((((v.unitRepresentation E hnormal).norm.asHom.hom ε).val :
           ambientFixedAddSubgroup A E.field.field) : A.V) :=
       (v.unitRepresentation_norm_coe E hnormal ε).symm
-    _ = ((uL.1 : ambientFixedAddSubgroup A E.field.field) : A.V) :=
+    _ = ((uL.val : ambientFixedAddSubgroup A E.field.field) : A.V) :=
       congrArg
         (fun z : v.unitAddSubgroup E.field =>
-          ((z.1 : ambientFixedAddSubgroup A E.field.field) : A.V)) hε
-    _ = u.1.1 := rfl
+          ((z.val : ambientFixedAddSubgroup A E.field.field) : A.V)) hε
+    _ = u.val.val := rfl
 
 /-- Actual `H⁻¹=0` eliminator on units: a unit of relative norm zero is
 in the image of `g-1`. -/

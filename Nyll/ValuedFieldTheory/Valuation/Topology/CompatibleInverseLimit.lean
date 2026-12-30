@@ -92,7 +92,7 @@ instance compatibleGroupFamiliesCommGroup
     mul_comm := fun x y => by
       apply Subtype.ext
       funext i
-      exact mul_comm (x.1 i) (y.1 i) }
+      exact mul_comm (x.val i) (y.val i) }
 
 /-- Evaluation of a compatible family at one coordinate. -/
 def compatibleGroupFamiliesEval
@@ -107,7 +107,7 @@ theorem compatibleGroupFamiliesEval_apply
     {ι : Type*} [Preorder ι] (G : ι → Type*) [∀ i, Group (G i)]
     (transition : ∀ {i j : ι}, i ≤ j → G j →* G i)
     (i : ι) (x : compatibleGroupFamilies G transition) :
-    compatibleGroupFamiliesEval G transition i x = x.1 i :=
+    compatibleGroupFamiliesEval G transition i x = x.val i :=
   rfl
 
 /-- The named compatibility law for an inverse-limit family. -/
@@ -117,7 +117,7 @@ theorem compatibleGroupFamilies_transition
     (x : compatibleGroupFamilies G transition) {i j : ι} (hij : i ≤ j) :
     transition hij (compatibleGroupFamiliesEval G transition j x) =
       compatibleGroupFamiliesEval G transition i x :=
-  x.2 hij
+  x.property hij
 
 /-- Compatible families are equal when all named coordinate evaluations
 agree. -/
@@ -146,29 +146,29 @@ def compatibleGroupFamiliesMulEquiv
     compatibleGroupFamilies G transitionG ≃*
       compatibleGroupFamilies H transitionH where
   toFun x :=
-    ⟨fun i => e i (x.1 i), by
+    ⟨fun i => e i (x.val i), by
       intro i j hij
-      rw [hcomm hij, x.2 hij]⟩
+      rw [hcomm hij, x.property hij]⟩
   invFun y :=
-    ⟨fun i => (e i).symm (y.1 i), by
+    ⟨fun i => (e i).symm (y.val i), by
       intro i j hij
       apply (e i).injective
       calc
-        e i (transitionG hij ((e j).symm (y.1 j))) =
-            transitionH hij (e j ((e j).symm (y.1 j))) :=
-          (hcomm hij ((e j).symm (y.1 j))).symm
-        _ = transitionH hij (y.1 j) := by rw [(e j).apply_symm_apply]
-        _ = y.1 i := y.2 hij
-        _ = e i ((e i).symm (y.1 i)) := by rw [(e i).apply_symm_apply]
+        e i (transitionG hij ((e j).symm (y.val j))) =
+            transitionH hij (e j ((e j).symm (y.val j))) :=
+          (hcomm hij ((e j).symm (y.val j))).symm
+        _ = transitionH hij (y.val j) := by rw [(e j).apply_symm_apply]
+        _ = y.val i := y.property hij
+        _ = e i ((e i).symm (y.val i)) := by rw [(e i).apply_symm_apply]
       ⟩
   left_inv x := by
     ext i
-    exact (e i).symm_apply_apply (x.1 i)
+    exact (e i).symm_apply_apply (x.val i)
   right_inv y := by
     ext i
-    exact (e i).apply_symm_apply (y.1 i)
+    exact (e i).apply_symm_apply (y.val i)
   map_mul' x y := by
     ext i
-    exact (e i).map_mul (x.1 i) (y.1 i)
+    exact (e i).map_mul (x.val i) (y.val i)
 
 end LubinTate

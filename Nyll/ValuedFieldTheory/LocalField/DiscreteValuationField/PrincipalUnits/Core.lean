@@ -173,8 +173,7 @@ theorem quotientUnitHom_valuationSubringUnitEquivOfPreserves
       higherPrincipalUnitGroup.quotientUnitHom F n
         (valuationSubringUnitEquivOfPreserves F e hmem u) := by
   apply Units.ext
-  simp [higherPrincipalUnitGroup.quotientUnitHom_apply,
-    valuationSubringUnitEquivOfPreserves_apply]
+  exact quotientMaximalIdealPowRingEquivOfPreserves_mk F e hmem n (u : F.valuationSubring)
 
 /-- The kernel of unit reduction modulo `m^n` is exactly the concrete
 principal-unit subgroup `U^n`. -/
@@ -648,7 +647,7 @@ noncomputable def principalUnitOneAddOfMemPowSubgroup {n : ℕ} (hn : 1 ≤ n)
     higherPrincipalUnitGroup F n :=
   ⟨higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn a ha, by
     rw [higherPrincipalUnitGroup.mem_iff]
-    simp [higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val, ha]
+    simp only [principalUnitOneAddOfMemPow_val, add_sub_cancel_left, ha]
   ⟩
 
 /--
@@ -670,7 +669,7 @@ noncomputable def principalUnitSuccQuotOfIdealPow (n : ℕ) (hn : 1 ≤ n) :
       higherPrincipalUnitGroup.principalUnitSuccQuot F n :=
   fun a =>
     higherPrincipalUnitGroup.principalUnitSuccQuotMk F n
-      (higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup F hn a.1 a.2)
+      (higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup F hn a.val a.property)
 
 /--
 The defining evaluation formula for `principalUnitSuccQuotOfIdealPow` is
@@ -682,7 +681,7 @@ higherPrincipalUnitGroup.principalUnitSuccQuotMk F n
     (a : ((F.maximalIdeal ^ n : Ideal F.valuationSubring) : Type u)) :
     higherPrincipalUnitGroup.principalUnitSuccQuotOfIdealPow F n hn a =
       higherPrincipalUnitGroup.principalUnitSuccQuotMk F n
-        (higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup F hn a.1 a.2) :=
+        (higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup F hn a.val a.property) :=
   rfl
 
 /-- Elements of `m^(n+1)` map to the trivial class in `U^n/U^(n+1)`. -/
@@ -693,8 +692,8 @@ theorem principalUnitSuccQuotOfIdealPow_eq_one_of_mem_succ
     higherPrincipalUnitGroup.principalUnitSuccQuotOfIdealPow F n hn a = 1 := by
   apply (higherPrincipalUnitGroup.principalUnitSuccQuotMk_eq_one_iff F n _).2
   rw [higherPrincipalUnitGroup.mem_succ_subgroupOf_iff]
-  simp [higherPrincipalUnitGroup.principalUnitOneAddOfMemPowSubgroup,
-    higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val, ha]
+  simp only [principalUnitOneAddOfMemPowSubgroup, principalUnitOneAddOfMemPow_val,
+    add_sub_cancel_left, ha]
 
 /-- The map `a ↦ [1 + a]` is insensitive to changing `a` modulo `m^(n+1)`. -/
 theorem principalUnitSuccQuotOfIdealPow_eq_of_sub_mem_succ
@@ -707,50 +706,50 @@ theorem principalUnitSuccQuotOfIdealPow_eq_of_sub_mem_succ
   apply (higherPrincipalUnitGroup.principalUnitSuccQuotMk_eq_iff_div_mem F n _ _).2
   rw [higherPrincipalUnitGroup.mem_succ_subgroupOf_iff]
   change (((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-            (a : F.valuationSubring) a.2 /
+            (a : F.valuationSubring) a.property /
           higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-            (b : F.valuationSubring) b.2 : F.valuationSubringˣ) :
+            (b : F.valuationSubring) b.property : F.valuationSubringˣ) :
         F.valuationSubring) - 1) ∈ F.maximalIdeal ^ (n + 1)
   rw [show (((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-            (a : F.valuationSubring) a.2 /
+            (a : F.valuationSubring) a.property /
           higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-            (b : F.valuationSubring) b.2 : F.valuationSubringˣ) :
+            (b : F.valuationSubring) b.property : F.valuationSubringˣ) :
         F.valuationSubring) - 1) =
       ((a : F.valuationSubring) - (b : F.valuationSubring)) *
         ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-          (b : F.valuationSubring) b.2)⁻¹ by
+          (b : F.valuationSubring) b.property)⁻¹ by
     simp only [div_eq_mul_inv, Units.val_mul]
     rw [higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val F hn
-      (a : F.valuationSubring) a.2]
+      (a : F.valuationSubring) a.property]
     have hbval :
         ((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-            (b : F.valuationSubring) b.2 : F.valuationSubringˣ) :
+            (b : F.valuationSubring) b.property : F.valuationSubringˣ) :
           F.valuationSubring) = 1 + (b : F.valuationSubring) :=
       higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val F hn
-        (b : F.valuationSubring) b.2
+        (b : F.valuationSubring) b.property
     have hbinv :
         ((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-            (b : F.valuationSubring) b.2 : F.valuationSubringˣ) :
+            (b : F.valuationSubring) b.property : F.valuationSubringˣ) :
           F.valuationSubring) *
           ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-            (b : F.valuationSubring) b.2)⁻¹ = 1 :=
+            (b : F.valuationSubring) b.property)⁻¹ = 1 :=
       Units.mul_inv _
     calc
       (1 + (a : F.valuationSubring)) *
             ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-              (b : F.valuationSubring) b.2)⁻¹ - 1 =
+              (b : F.valuationSubring) b.property)⁻¹ - 1 =
           (1 + (a : F.valuationSubring)) *
               ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-                (b : F.valuationSubring) b.2)⁻¹ -
+                (b : F.valuationSubring) b.property)⁻¹ -
             ((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-                (b : F.valuationSubring) b.2 : F.valuationSubringˣ) :
+                (b : F.valuationSubring) b.property : F.valuationSubringˣ) :
               F.valuationSubring) *
               ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-                (b : F.valuationSubring) b.2)⁻¹ := by
+                (b : F.valuationSubring) b.property)⁻¹ := by
         rw [hbinv]
       _ = ((a : F.valuationSubring) - (b : F.valuationSubring)) *
             ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-              (b : F.valuationSubring) b.2)⁻¹ := by
+              (b : F.valuationSubring) b.property)⁻¹ := by
         rw [hbval]
         ring]
   exact (F.maximalIdeal ^ (n + 1)).mul_mem_right _ hab
@@ -781,7 +780,7 @@ theorem maximalIdealPow_mul_mem_succ {n : ℕ} (hn : 1 ≤ n)
   have hmul :
       ((a : F.valuationSubring) * (b : F.valuationSubring)) ∈
         F.maximalIdeal ^ (n + n) := by
-    simpa [pow_add] using (Ideal.mul_mem_mul a.2 b.2)
+    simpa [pow_add] using (Ideal.mul_mem_mul a.property b.property)
   have hle : F.maximalIdeal ^ (n + n) ≤ F.maximalIdeal ^ (n + 1) :=
     Ideal.pow_le_pow_right (Nat.add_le_add_left hn n)
   exact hle hmul
@@ -802,72 +801,72 @@ theorem principalUnitSuccQuotOfIdealPow_add
   apply (higherPrincipalUnitGroup.principalUnitSuccQuotMk_eq_iff_div_mem F n _ _).2
   rw [higherPrincipalUnitGroup.mem_succ_subgroupOf_iff]
   change ((((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-              (a : F.valuationSubring) a.2 *
+              (a : F.valuationSubring) a.property *
             higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-              (b : F.valuationSubring) b.2 : F.valuationSubringˣ) /
+              (b : F.valuationSubring) b.property : F.valuationSubringˣ) /
           higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
             ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-              F.valuationSubring) (a + b).2 : F.valuationSubringˣ) :
+              F.valuationSubring) (a + b).property : F.valuationSubringˣ) :
         F.valuationSubring) - 1) ∈ F.maximalIdeal ^ (n + 1)
   rw [show ((((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-              (a : F.valuationSubring) a.2 *
+              (a : F.valuationSubring) a.property *
             higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
-              (b : F.valuationSubring) b.2 : F.valuationSubringˣ) /
+              (b : F.valuationSubring) b.property : F.valuationSubringˣ) /
           higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
             ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-              F.valuationSubring) (a + b).2 : F.valuationSubringˣ) :
+              F.valuationSubring) (a + b).property : F.valuationSubringˣ) :
         F.valuationSubring) - 1) =
       ((a : F.valuationSubring) * (b : F.valuationSubring)) *
         ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
           ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-            F.valuationSubring) (a + b).2)⁻¹ by
+            F.valuationSubring) (a + b).property)⁻¹ by
     simp only [div_eq_mul_inv, Units.val_mul]
     rw [higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val F hn
-      (a : F.valuationSubring) a.2,
+      (a : F.valuationSubring) a.property,
       higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val F hn
-        (b : F.valuationSubring) b.2]
+        (b : F.valuationSubring) b.property]
     have habval :
         ((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
             ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-              F.valuationSubring) (a + b).2 : F.valuationSubringˣ) :
+              F.valuationSubring) (a + b).property : F.valuationSubringˣ) :
           F.valuationSubring) =
           1 + (a : F.valuationSubring) + (b : F.valuationSubring) := by
       rw [higherPrincipalUnitGroup.principalUnitOneAddOfMemPow_val F hn
         ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-          F.valuationSubring) (a + b).2]
+          F.valuationSubring) (a + b).property]
       change 1 + ((a : F.valuationSubring) + (b : F.valuationSubring)) =
         1 + (a : F.valuationSubring) + (b : F.valuationSubring)
       ring
     have habinv :
         ((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
             ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-              F.valuationSubring) (a + b).2 : F.valuationSubringˣ) :
+              F.valuationSubring) (a + b).property : F.valuationSubringˣ) :
           F.valuationSubring) *
           ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
             ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-              F.valuationSubring) (a + b).2)⁻¹ = 1 :=
+              F.valuationSubring) (a + b).property)⁻¹ = 1 :=
       Units.mul_inv _
     calc
       ((1 + (a : F.valuationSubring)) * (1 + (b : F.valuationSubring))) *
             ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
               ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-                F.valuationSubring) (a + b).2)⁻¹ - 1 =
+                F.valuationSubring) (a + b).property)⁻¹ - 1 =
           ((1 + (a : F.valuationSubring)) * (1 + (b : F.valuationSubring))) *
               ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
                 ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-                  F.valuationSubring) (a + b).2)⁻¹ -
+                  F.valuationSubring) (a + b).property)⁻¹ -
             ((higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
                 ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-                  F.valuationSubring) (a + b).2 : F.valuationSubringˣ) :
+                  F.valuationSubring) (a + b).property : F.valuationSubringˣ) :
               F.valuationSubring) *
               ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
                 ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-                  F.valuationSubring) (a + b).2)⁻¹ := by
+                  F.valuationSubring) (a + b).property)⁻¹ := by
         rw [habinv]
       _ = ((a : F.valuationSubring) * (b : F.valuationSubring)) *
             ↑(higherPrincipalUnitGroup.principalUnitOneAddOfMemPow F hn
               ((a + b : (F.maximalIdeal ^ n : Ideal F.valuationSubring)) :
-                F.valuationSubring) (a + b).2)⁻¹ := by
+                F.valuationSubring) (a + b).property)⁻¹ := by
         rw [habval]
         ring]
   exact (F.maximalIdeal ^ (n + 1)).mul_mem_right _
@@ -1048,7 +1047,7 @@ theorem principalUnitSuccQuotOfMaximalIdealPowSuccQuot_surjective
   let a0 : F.valuationSubring := ((u : F.valuationSubringˣ) : F.valuationSubring) - 1
   have ha0 : a0 ∈ F.maximalIdeal ^ n := by
     dsimp [a0]
-    exact (higherPrincipalUnitGroup.mem_iff F n (u : F.valuationSubringˣ)).1 u.2
+    exact (higherPrincipalUnitGroup.mem_iff F n (u : F.valuationSubringˣ)).1 u.property
   let a : ((F.maximalIdeal ^ n : Ideal F.valuationSubring) : Type u) := ⟨a0, ha0⟩
   refine ⟨maximalIdealPowSuccQuotMk F.toDVF n a, ?_⟩
   rw [higherPrincipalUnitGroup.principalUnitSuccQuotOfMaximalIdealPowSuccQuot_mk,
@@ -1256,7 +1255,8 @@ by the principal unit `1 + r * pi^n`. -/
         Additive.ofMul
           (higherPrincipalUnitGroup.principalUnitSuccQuotOfIdealPow F n hn
             (maximalIdealPowMulUniformizerPowMap F.toDVF hpi n r)) := by
-    simp [E]
+    simp only [principalUnitSuccQuotAddEquivResidueOfUniformizer_symm_residue,
+      principalUnitSuccQuotOfIdealPow_apply, E]
   change E
       (Additive.ofMul
         (higherPrincipalUnitGroup.principalUnitSuccQuotOfIdealPow F n hn

@@ -80,7 +80,7 @@ noncomputable def finitePlaceTensorUnitsEquivAboveAdic
     (w.adicCompletion K ⊗[K] L)ˣ ≃*
       ∀ W : {W : HeightOneSpectrum (𝓞 L) //
           finitePlaceBelow (K := K) W = w},
-        (W.1.adicCompletion L)ˣ :=
+        (W.val.adicCompletion L)ˣ :=
   (finitePlaceLocalTensorDecompositionUnitsEquiv
       (K := K) (L := L) w).trans
     ((MulEquiv.piCongrRight fun u :
@@ -92,7 +92,7 @@ noncomputable def finitePlaceTensorUnitsEquivAboveAdic
       (piCongrLeftMulEquiv
         (fun W : {W : HeightOneSpectrum (𝓞 L) //
             finitePlaceBelow (K := K) W = w} =>
-          (W.1.adicCompletion L)ˣ)
+          (W.val.adicCompletion L)ˣ)
         (finitePlaceExtensionEquivAbove
           (K := K) (L := L) w)))
 
@@ -116,7 +116,7 @@ theorem finitePlaceTensorUnitsEquivAboveAdic_apply_extension
   let P :=
     fun W : {W : HeightOneSpectrum (𝓞 L) //
         finitePlaceBelow (K := K) W = w} =>
-      (W.1.adicCompletion L)ˣ
+      (W.val.adicCompletion L)ˣ
   let e := finitePlaceExtensionEquivAbove (K := K) (L := L) w
   let f : ∀ a, P (e a) := fun a =>
     Units.mapEquiv
@@ -145,7 +145,7 @@ theorem finitePlaceTensorUnitsEquivAboveAdic_localFieldIdeleInclusion
         (localFieldIdeleInclusion
           (K := K) (L := L) w x) W =
       Units.map
-        (FinitePlace.embedding (K := L) W.1)
+        (FinitePlace.embedding (K := L) W.val)
         x := by
   obtain ⟨a, rfl⟩ :=
     (finitePlaceExtensionEquivAbove
@@ -173,12 +173,12 @@ noncomputable def finitePlaceAbovePiMulEquiv :
     (∀ w : HeightOneSpectrum (𝓞 K),
       ∀ W : {W : HeightOneSpectrum (𝓞 L) //
           finitePlaceBelow (K := K) W = w},
-        (W.1.adicCompletion L)ˣ) ≃*
+        (W.val.adicCompletion L)ˣ) ≃*
       ∀ W : HeightOneSpectrum (𝓞 L),
         (W.adicCompletion L)ˣ where
   toFun f W :=
     f (finitePlaceBelow (K := K) W) ⟨W, rfl⟩
-  invFun f w W := f W.1
+  invFun f w W := f W.val
   left_inv f := by
     funext w W
     rcases W with ⟨W, hW⟩
@@ -229,7 +229,7 @@ theorem relativeFiniteTensorPiMulEquiv_symm_apply
         (K := K) (L := L)).symm y w =
       (finitePlaceTensorUnitsEquivAboveAdic
         (K := K) (L := L) w).symm
-        (fun W => y W.1) :=
+        (fun W => y W.val) :=
   rfl
 
 /-- A multiplicative equivalence carries units of one submonoid to units
@@ -267,7 +267,7 @@ theorem relativeLocalTensorDecompositionIntegralUnitAt_iff_aboveAdic
           finitePlaceBelow (K := K) W = w},
         finitePlaceTensorUnitsEquivAboveAdic
             (K := K) (L := L) w x W ∈
-          (W.1.adicCompletionIntegers L).units := by
+          (W.val.adicCompletionIntegers L).units := by
   rw [relativeLocalTensorDecompositionIntegralUnitAt_iff]
   constructor
   · intro hx W
@@ -285,7 +285,7 @@ theorem relativeLocalTensorDecompositionIntegralUnitAt_iff_aboveAdic
       (unitsMapEquiv_mem_units_iff
         (finitePlaceExtensionAdicCompletionRingEquiv
           (K := K) (L := L) w u).toMulEquiv
-        (absoluteValueCompletionIntegers u.1
+        (absoluteValueCompletionIntegers u.val
           (absoluteValueExtension_isNonarchimedean
             (HeightOneSpectrum.adicAbv K w)
             (HeightOneSpectrum.isNonarchimedean_adicAbv K w) u)).toSubmonoid
@@ -304,7 +304,7 @@ theorem relativeLocalTensorDecompositionIntegralUnitAt_iff_aboveAdic
       (unitsMapEquiv_mem_units_iff
         (finitePlaceExtensionAdicCompletionRingEquiv
           (K := K) (L := L) w u).toMulEquiv
-        (absoluteValueCompletionIntegers u.1
+        (absoluteValueCompletionIntegers u.val
           (absoluteValueExtension_isNonarchimedean
             (HeightOneSpectrum.adicAbv K w)
             (HeightOneSpectrum.isNonarchimedean_adicAbv K w) u)).toSubmonoid
@@ -324,8 +324,8 @@ theorem RelativeFiniteIdeleData.eventually_aboveAdicUnit
           finitePlaceBelow (K := K) W = w},
         finitePlaceTensorUnitsEquivAboveAdic
             (K := K) (L := L) w (a.finite w) W ∈
-          (W.1.adicCompletionIntegers L).units := by
-  filter_upwards [a.2] with w hw
+          (W.val.adicCompletionIntegers L).units := by
+  filter_upwards [a.property] with w hw
   exact (relativeLocalTensorDecompositionIntegralUnitAt_iff_aboveAdic
     (K := K) (L := L) w (a.finite w)).mp
       ((mem_relativeLocalTensorDecompositionIntegralUnitSubgroup_iff
@@ -381,7 +381,7 @@ theorem finiteIdeleRelativeTensorFamily_eventually_integralUnit
       ∀ᶠ w : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
         ∀ W : {W : HeightOneSpectrum (𝓞 L) //
             finitePlaceBelow (K := K) W = w},
-          y W.1 ∈ (W.1.adicCompletionIntegers L).units :=
+          y W.val ∈ (W.val.adicCompletionIntegers L).units :=
     (eventually_finitePlace_iff_eventually_all_above
       (K := K) (L := L)
       (fun W => y W ∈
@@ -400,7 +400,7 @@ theorem finiteIdeleRelativeTensorFamily_eventually_integralUnit
     congrFun
       ((finitePlaceTensorUnitsEquivAboveAdic
         (K := K) (L := L) w).apply_symm_apply
-          (fun W => y W.1)) W
+          (fun W => y W.val)) W
   rw [finiteIdeleRelativeTensorFamily,
     relativeFiniteTensorPiMulEquiv_symm_apply,
     hcomponent]

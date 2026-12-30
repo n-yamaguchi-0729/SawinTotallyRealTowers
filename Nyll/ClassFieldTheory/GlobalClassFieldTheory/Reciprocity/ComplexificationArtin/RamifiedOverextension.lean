@@ -415,12 +415,12 @@ theorem ramifiedInfinitePlaceOverextension_eq_one_or_conjugation
       (ramifiedInfinitePlaceOverfieldConjugation_sq
         (K := K) (L := L) v hRamified)
   have hσCases :
-      (e.symm σ).1 = 1 ∨
-        (e.symm σ).1 = c := by
+      (e.symm σ).val = 1 ∨
+        (e.symm σ).val = c := by
     obtain ⟨n, hσ⟩ :=
       Subgroup.mem_zpowers_iff.mp (e.symm σ).property
     have hσPower :
-        (e.symm σ).1 = c ^ (n % (2 : ℤ)) :=
+        (e.symm σ).val = c ^ (n % (2 : ℤ)) :=
       hσ.symm.trans
         (zpow_eq_zpow_emod' n hcSq)
     rcases Int.emod_two_eq_zero_or_one n with hn | hn

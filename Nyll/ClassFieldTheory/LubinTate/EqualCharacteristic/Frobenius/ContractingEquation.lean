@@ -47,8 +47,8 @@ noncomputable def contractingFrobeniusEquationCoeff
   Nat.strongRec fun n previous ↦
     PowerSeries.coeff n β +
       ∑ k : Fin n,
-        PowerSeries.coeff (k.1 + 1) γ *
-          φ (previous (n - 1 - k.1) (by omega))
+        PowerSeries.coeff (k.val + 1) γ *
+          φ (previous (n - 1 - k.val) (by omega))
 
 /-- States the theorem `contractingFrobeniusEquationCoeff_eq`. -/
 theorem contractingFrobeniusEquationCoeff_eq
@@ -56,8 +56,8 @@ theorem contractingFrobeniusEquationCoeff_eq
     contractingFrobeniusEquationCoeff φ γ β n =
       PowerSeries.coeff n β +
         ∑ k : Fin n,
-          PowerSeries.coeff (k.1 + 1) γ *
-            φ (contractingFrobeniusEquationCoeff φ γ β (n - 1 - k.1)) := by
+          PowerSeries.coeff (k.val + 1) γ *
+            φ (contractingFrobeniusEquationCoeff φ γ β (n - 1 - k.val)) := by
   rw [contractingFrobeniusEquationCoeff, Nat.strongRec_eq]
   rfl
 

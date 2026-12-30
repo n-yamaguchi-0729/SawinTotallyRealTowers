@@ -119,7 +119,7 @@ theorem tendsto_expSeriesTailPartialSumField_ofWithZeroValuation_of_lt_exp_neg_o
     funext N
     rw [expSeriesPartialSumField_succ_eq_one_add_tail]
     abel
-  simpa [htail] using hsub
+  simpa only [htail] using hsub
 
 /-- First-term extraction for the exponential series under the sharp ramified
 threshold. -/
@@ -212,7 +212,7 @@ theorem tendsto_expSeriesTailPartialSumField_ofWithZeroValuation_scaled_of_thres
     funext N
     rw [expSeriesPartialSumField_succ_eq_one_add_tail]
     abel
-  simpa [htail] using hsub
+  simpa only [htail] using hsub
 
 /-- A field-element exponential-series term is nonzero when the input is
 nonzero. -/
@@ -224,7 +224,8 @@ theorem expSeriesTermField_ne_zero_of_ne_zero
   have hden :
       (((Units.mk0 (((n.factorial : ℕ) : K)) (hnK n) : Kˣ) : K) ≠ 0) :=
     (Units.mk0 (((n.factorial : ℕ) : K)) (hnK n)).ne_zero
-  simpa [expSeriesTermField] using div_ne_zero hpow hden
+  simpa only [expSeriesTermField, Units.val_mk0, ne_eq, div_eq_zero_iff,
+    pow_eq_zero_iff', not_or, not_and, Decidable.not_not] using div_ne_zero hpow hden
 
 /-- On the normalized exponential convergence ball, every exponential term of
 degree at least two has strictly smaller `ℤᵐ⁰`-value than the linear term. -/
@@ -265,7 +266,8 @@ theorem valuation_expSeriesTermField_lt_self_of_lt_exp_neg_one
   have hlt :=
     valuation_lt_of_ofWithZeroValuation_val_lt
       (v := v) (x := xu) (y := xu ^ n / denom) hval
-  simpa [xu, denom, expSeriesTermField] using hlt
+  simpa only [xu, denom, expSeriesTermField, Units.val_mk0, map_div₀, map_pow, gt_iff_lt,
+    Units.val_div_eq_div_val, Units.val_pow_eq_pow_val] using hlt
 
 /-- Above the sharp ramified `e/(p-1)` threshold, every exponential term of
 degree at least two has strictly smaller `ℤᵐ⁰`-value than the linear term. -/
@@ -300,7 +302,8 @@ theorem valuation_expSeriesTermField_lt_self_of_scaled_inv_sub_one_lt
   have hlt :=
     valuation_lt_of_ofWithZeroValuation_val_lt
       (v := v) (x := xu) (y := xu ^ n / denom) hval
-  simpa [xu, denom, expSeriesTermField] using hlt
+  simpa only [xu, denom, expSeriesTermField, Units.val_mk0, map_div₀, map_pow, gt_iff_lt,
+    Units.val_div_eq_div_val, Units.val_pow_eq_pow_val] using hlt
 
 /-- Every finite higher-degree exponential tail has valuation strictly smaller
 than the linear term on the normalized convergence ball. -/
@@ -390,8 +393,9 @@ theorem tendsto_expSeriesHigherTailPartialSumField_ofWithZeroValuation_of_lt_exp
         ∑ n ∈ Finset.range N, expSeriesTermField x hnK (n + 2) := by
     funext N
     rw [Finset.sum_range_succ']
-    simp [expSeriesTermField]
-  simpa [htail] using hsub
+    simp only [expSeriesTermField, Units.val_mk0, zero_add, pow_one, Nat.factorial_one,
+      Nat.cast_one, Units.mk0_one, Units.val_one, div_one, add_sub_cancel_right]
+  simpa only [htail] using hsub
 
 /-- The higher-degree exponential tail partial sums converge to
 `expSeries - 1 - x` under the sharp ramified threshold. -/
@@ -442,8 +446,9 @@ theorem tendsto_expSeriesHigherTailPartialSumField_ofWithZeroValuation_scaled_of
         ∑ n ∈ Finset.range N, expSeriesTermField x hnK (n + 2) := by
     funext N
     rw [Finset.sum_range_succ']
-    simp [expSeriesTermField]
-  simpa [htail] using hsub
+    simp only [expSeriesTermField, Units.val_mk0, zero_add, pow_one, Nat.factorial_one,
+      Nat.cast_one, Units.mk0_one, Units.val_one, div_one, add_sub_cancel_right]
+  simpa only [htail] using hsub
 
 /-- The full higher-degree exponential tail has valuation strictly smaller
 than the linear term. -/
@@ -629,18 +634,17 @@ theorem valuation_log_exp_sub_self_lt_of_scaled_threshold
     valuation_lt_one_of_ofWithZeroValuation_val_pos v (Units.mk0 x hx)
       hxval_pos
   have hvz_eq :
-      v z = v x := by
-    simpa [z] using
-      valuation_expSeriesField_sub_one_eq_self_ofWithZeroValuation_scaled_of_threshold
-        (v := v) (p := p) e (x := x) hx hnKexp hnvalExp hthreshold
-        hcomplete
+      v z = v x :=
+    valuation_expSeriesField_sub_one_eq_self_ofWithZeroValuation_scaled_of_threshold
+      (v := v) (p := p) e (x := x) hx hnKexp hnvalExp hthreshold
+      hcomplete
   have hz : z ≠ 0 := by
     intro hz0
     have hzero : v z = 0 := by rw [hz0, map_zero]
-    have hxzero : v x = 0 := by simpa [hvz_eq] using hzero
+    have hxzero : v x = 0 := by simpa only [map_eq_zero, hvz_eq] using hzero
     exact ((_root_.Valuation.ne_zero_iff v).2 hx) hxzero
   have hvz_lt_one : v z < (1 : WithZero (Multiplicative ℤ)) := by
-    simpa [hvz_eq] using hvx_lt_one
+    simpa only [hvz_eq] using hvx_lt_one
   have hzval_eq :
       (ofWithZeroValuation v).val (Units.mk0 z hz) =
         (ofWithZeroValuation v).val (Units.mk0 x hx) :=
@@ -659,13 +663,12 @@ theorem valuation_log_exp_sub_self_lt_of_scaled_threshold
       valuation_logHigherTailField_lt_self_of_scaled_inv_sub_one_lt
         (v := v) (p := p) e (x := z) hz hnKlog hnvalLog hvz_lt_one
         hthreshold_z hcomplete
-    simpa [hvz_eq] using htail
+    simpa only [gt_iff_lt, hvz_eq] using htail
   have hexp_tail :
-      v (z - x) < v x := by
-    simpa [z] using
-      valuation_expSeriesHigherTailField_lt_self_of_scaled_inv_sub_one_lt
-        (v := v) (p := p) e (x := x) hx hnKexp hnvalExp hthreshold
-        hcomplete
+      v (z - x) < v x :=
+    valuation_expSeriesHigherTailField_lt_self_of_scaled_inv_sub_one_lt
+      (v := v) (p := p) e (x := x) hx hnKexp hnvalExp hthreshold
+      hcomplete
   have hsplit :
       logOnePlusSeriesFieldOfWithZeroValuation v z hnKlog - x =
         (logOnePlusSeriesFieldOfWithZeroValuation v z hnKlog - z) +
@@ -675,7 +678,7 @@ theorem valuation_log_exp_sub_self_lt_of_scaled_threshold
       logOnePlusSeriesFieldOfWithZeroValuation v
           (expSeriesFieldOfWithZeroValuation v x hnKexp - 1) hnKlog - x =
         logOnePlusSeriesFieldOfWithZeroValuation v z hnKlog - x by
-      simp [z]]
+      simp only [z]]
   rw [hsplit]
   exact v.map_add_lt hlog_tail hexp_tail
 
@@ -722,15 +725,14 @@ theorem valuation_exp_log_sub_self_lt_of_scaled_threshold
     valuation_lt_one_of_ofWithZeroValuation_val_pos v (Units.mk0 x hx)
       hxval_pos
   have hvy_eq :
-      v y = v x := by
-    simpa [y] using
-      valuation_logOnePlusSeriesField_eq_self_of_scaled_inv_sub_one_lt
-        (v := v) (p := p) e (x := x) hx hnKlog hnvalLog hvx_lt_one
-        hthreshold hcomplete
+      v y = v x :=
+    valuation_logOnePlusSeriesField_eq_self_of_scaled_inv_sub_one_lt
+      (v := v) (p := p) e (x := x) hx hnKlog hnvalLog hvx_lt_one
+      hthreshold hcomplete
   have hy : y ≠ 0 := by
     intro hy0
     have hzero : v y = 0 := by rw [hy0, map_zero]
-    have hxzero : v x = 0 := by simpa [hvy_eq] using hzero
+    have hxzero : v x = 0 := by simpa only [map_eq_zero, hvy_eq] using hzero
     exact ((_root_.Valuation.ne_zero_iff v).2 hx) hxzero
   have hyval_eq :
       (ofWithZeroValuation v).val (Units.mk0 y hy) =
@@ -750,13 +752,12 @@ theorem valuation_exp_log_sub_self_lt_of_scaled_threshold
       valuation_expSeriesHigherTailField_lt_self_of_scaled_inv_sub_one_lt
         (v := v) (p := p) e (x := y) hy hnKexp hnvalExp hthreshold_y
         hcomplete
-    simpa [hvy_eq] using htail
+    simpa only [gt_iff_lt, hvy_eq] using htail
   have hlog_tail :
-      v (y - x) < v x := by
-    simpa [y] using
-      valuation_logHigherTailField_lt_self_of_scaled_inv_sub_one_lt
-        (v := v) (p := p) e (x := x) hx hnKlog hnvalLog hvx_lt_one
-        hthreshold hcomplete
+      v (y - x) < v x :=
+    valuation_logHigherTailField_lt_self_of_scaled_inv_sub_one_lt
+      (v := v) (p := p) e (x := x) hx hnKlog hnvalLog hvx_lt_one
+      hthreshold hcomplete
   have hsplit :
       expSeriesFieldOfWithZeroValuation v y hnKexp - 1 - x =
         (expSeriesFieldOfWithZeroValuation v y hnKexp - 1 - y) +
@@ -767,7 +768,7 @@ theorem valuation_exp_log_sub_self_lt_of_scaled_threshold
           (logOnePlusSeriesFieldOfWithZeroValuation v x hnKlog) hnKexp -
           1 - x =
         expSeriesFieldOfWithZeroValuation v y hnKexp - 1 - x by
-      simp [y]]
+      simp only [y]]
   rw [hsplit]
   exact v.map_add_lt hexp_tail hlog_tail
 
@@ -896,7 +897,7 @@ theorem tendsto_logOnePlusPartialSumField_mul_argument
   have hsum :=
     hasSum_signedLogSeriesTermField_logOnePlusSeriesField_mul_argument
       (v := v) (p := p) x y hnK hnval hvx hvy hcomplete
-  simpa [logOnePlusPartialSumField] using hsum.tendsto_sum_nat
+  simpa only [logOnePlusPartialSumField] using hsum.tendsto_sum_nat
 
 /-- Product-argument side of the two-variable logarithm formula, arranged as
 an outer sum over logarithm degrees and a finite inner monomial sum for each
@@ -992,7 +993,7 @@ theorem mem_maximalIdeal_pow_ofWithZeroValuation_val_ge
         WithZero.log (v (a : K)) ≤ -(n : ℤ) := by
       have hNlog :
           (n : ℤ) ≤ -WithZero.log (v (a : K)) := by
-        simpa [ofWithZeroValuation_val] using hval ha0
+        simpa only [ofWithZeroValuation_val, Units.val_mk0] using hval ha0
       linarith
     have hva :
         v (a : K) ≤ WithZero.exp (-(n : ℤ)) :=
@@ -1059,8 +1060,8 @@ theorem ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
     (WithZero.log_le_iff_le_exp hv_ne).2 hva
   have hneg :
       (n : ℤ) ≤ -WithZero.log (v (a : K)) := by
-    simpa using (neg_le_neg hlog)
-  simpa [ofWithZeroValuation_val] using hneg
+    simpa only [neg_neg] using (neg_le_neg hlog)
+  simpa only [ofWithZeroValuation_val, Units.val_mk0, ge_iff_le] using hneg
 
 /-- If `a ∈ m^n` lies above the ramified threshold, then the first composite
 `log(exp(a))` is congruent to `a` modulo `m^(n+1)`. -/
@@ -1099,12 +1100,13 @@ theorem logOnePlusSeries_expSeries_sub_self_mem_maximalIdeal_pow_succ_of_mem_max
   by_cases hx : x = 0
   · have hbzero : (b : K) = 0 := by
       rw [hb]
-      simp [x, hx]
+      simp only [hx, expSeriesField_zero_ofWithZeroValuation, sub_self,
+        logOnePlusSeriesField_zero_ofWithZeroValuation, x]
     exact False.elim (hbne hbzero)
   · have hge :
         (n : ℤ) ≤
           (ofWithZeroValuation v).val (Units.mk0 x hx) := by
-      simpa [F, x] using
+      simpa only [ofWithZeroValuation_val, Units.val_mk0] using
         ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
           (v := v) (π := π) hπ hπval n (a := a) ha hx
     have hthreshold :
@@ -1119,7 +1121,7 @@ theorem logOnePlusSeries_expSeries_sub_self_mem_maximalIdeal_pow_succ_of_mem_max
         (v := v) (p := p) e (x := x) hx hnKexp hnvalExp hnKlog
         hnvalLog hthreshold hcomplete
     have hb_lt : v (b : K) < v x := by
-      simpa [x, hb] using hlt
+      simpa only [hb] using hlt
     have hval_lt :
         (ofWithZeroValuation v).val (Units.mk0 x hx) <
           (ofWithZeroValuation v).val (Units.mk0 (b : K) hbne) :=
@@ -1166,12 +1168,13 @@ theorem
   by_cases hx : x = 0
   · have hbzero : (b : K) = 0 := by
       rw [hb]
-      simp [x, hx]
+      simp only [hx, logOnePlusSeriesField_zero_ofWithZeroValuation,
+        expSeriesField_zero_ofWithZeroValuation, sub_self, x]
     exact False.elim (hbne hbzero)
   · have hge :
         (n : ℤ) ≤
           (ofWithZeroValuation v).val (Units.mk0 x hx) := by
-      simpa [F, x] using
+      simpa only [ofWithZeroValuation_val, Units.val_mk0] using
         ofWithZeroValuation_val_ge_of_mem_maximalIdeal_pow
           (v := v) (π := π) hπ hπval n (a := a) ha hx
     have hthreshold :
@@ -1187,7 +1190,7 @@ theorem
         (v := v) (p := p) e (x := x) hx hnKlog hnvalLog hnKexp
         hnvalExp hthreshold hcomplete
     have hb_lt : v (b : K) < v x := by
-      simpa [x, hb] using hlt
+      simpa only [hb] using hlt
     have hval_lt :
         (ofWithZeroValuation v).val (Units.mk0 x hx) <
           (ofWithZeroValuation v).val (Units.mk0 (b : K) hbne) :=

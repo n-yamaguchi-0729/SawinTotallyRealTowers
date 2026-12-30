@@ -590,15 +590,14 @@ theorem maximalIdealPowSuccQuotMulUniformizerPowMap_surjective (F : DVF.{u, v} K
   intro a
   have ha_span : (a : F.valuationSubring) ∈
       Ideal.span ({pi ^ n} : Set F.valuationSubring) := by
-    simpa [F.maximalIdeal_pow_eq_span_uniformizer_pow hpi n] using a.2
+    simpa [F.maximalIdeal_pow_eq_span_uniformizer_pow hpi n] using a.property
   rcases (Ideal.mem_span_singleton.mp ha_span) with ⟨r, hr⟩
   refine ⟨r, ?_⟩
   change F.maximalIdealPowSuccQuotMk n
       (F.maximalIdealPowMulUniformizerPowMap hpi n r) =
     F.maximalIdealPowSuccQuotMk n a
   have hrep : F.maximalIdealPowMulUniformizerPowMap hpi n r = a := by
-    ext
-    simp [maximalIdealPowMulUniformizerPowMap, hr, mul_comm]
+    exact Subtype.ext ((mul_comm r (pi ^ n)).trans hr.symm)
   rw [hrep]
 
 /-- Principal-ideal scaling: multiplication by `pi^n` identifies

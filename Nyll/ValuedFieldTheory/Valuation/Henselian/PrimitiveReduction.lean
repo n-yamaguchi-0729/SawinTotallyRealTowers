@@ -10,6 +10,8 @@ public import Nyll.ValuedFieldTheory.Valuation.Henselian.Core
 public import Mathlib.RingTheory.Polynomial.GaussLemma
 public import Mathlib.RingTheory.Polynomial.ContentIdeal
 
+import Nyll.ValuedFieldTheory.Valuation.Subring.Integral.PrimitiveNormalization
+
 /-!
 # Primitive polynomials detected by reduction
 
@@ -216,48 +218,7 @@ theorem exists_primitive_irreducible_lift_of_irreducible
     ∃ q : Polynomial V,
       q.IsPrimitive ∧ Irreducible q ∧
         Associated (q.map V.subtype) p := by
-  classical
-  have hp0 : p ≠ 0 := hp.ne_zero
-  obtain ⟨i, hi, himax⟩ :=
-    p.support.exists_max_image (fun n => V.valuation (p.coeff n))
-      (Polynomial.support_nonempty.mpr hp0)
-  let a : K := p.coeff i
-  have ha : a ≠ 0 := by
-    simpa [a, Polynomial.mem_support_iff] using hi
-  let coeffV : ℕ → V := fun n =>
-    if hn : n ∈ p.support then
-      ⟨p.coeff n / a, by
-        obtain ⟨z, hz⟩ :=
-          (V.valuation_le_iff (p.coeff n) a).mp (himax n hn)
-        have hzdiv : p.coeff n / a = (z : K) := by
-          rw [← hz]
-          simp [ha]
-        rw [hzdiv]
-        exact z.2⟩
-    else 0
-  let q : Polynomial V :=
-    ∑ n ∈ p.support, Polynomial.monomial n (coeffV n)
-  have hqcoeffV (n : ℕ) : q.coeff n = coeffV n := by
-    dsimp only [q]
-    rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single n]
-    · exact Polynomial.coeff_monomial_same n (coeffV n)
-    · intro j _ hj
-      exact Polynomial.coeff_monomial_of_ne _ hj.symm
-    · intro hn
-      simp only [Polynomial.coeff_monomial_same, coeffV, dite_eq_right hn]
-  have hqcoeff (n : ℕ) :
-      ((q.coeff n : V) : K) = p.coeff n / a := by
-    rw [hqcoeffV]
-    by_cases hn : n ∈ p.support
-    · have hcoeffne : p.coeff n ≠ 0 :=
-        Polynomial.mem_support_iff.mp hn
-      simp [coeffV, hcoeffne]
-    · have hcoeffzero : p.coeff n = 0 :=
-        Polynomial.notMem_support_iff.mp hn
-      simp [coeffV, hcoeffzero]
-  have hqcoeffi : q.coeff i = 1 := by
-    apply V.subtype_injective
-    simpa [a, ha] using hqcoeff i
+  obtain ⟨q, i, ha, hqcoeffi, hqmap, -⟩ := V.exists_lift_with_unit_coefficient_of_ne_zero hp.ne_zero
   have hqprim : q.IsPrimitive := by
     rw [Polynomial.isPrimitive_iff_isUnit_of_C_dvd]
     intro r hr
@@ -268,17 +229,10 @@ theorem exists_primitive_irreducible_lift_of_irreducible
         (Polynomial.coeff_C_mul s).symm
       _ = q.coeff i := by rw [← hs]
       _ = 1 := hqcoeffi
-  have hqmap : q.map V.subtype = Polynomial.C a⁻¹ * p := by
-    ext n
-    rw [Polynomial.coeff_map]
-    change ((q.coeff n : V) : K) = _
-    rw [hqcoeff]
-    rw [Polynomial.coeff_C_mul, div_eq_mul_inv, mul_comm]
-  have hunitC : IsUnit (Polynomial.C a⁻¹) :=
+  have hunitC : IsUnit (Polynomial.C (p.coeff i)⁻¹) :=
     Polynomial.isUnit_C.mpr (isUnit_iff_ne_zero.mpr (inv_ne_zero ha))
   have hqassoc : Associated (q.map V.subtype) p :=
-    (Associated.of_eq hqmap).trans
-      (associated_unit_mul_left p (Polynomial.C a⁻¹) hunitC)
+    (Associated.of_eq hqmap).trans (associated_unit_mul_left p (Polynomial.C (p.coeff i)⁻¹) hunitC)
   have hqirrMap : Irreducible (q.map V.subtype) :=
     hqassoc.symm.irreducible hp
   have hqirr : Irreducible q :=
@@ -310,23 +264,23 @@ theorem primitive_associated_prod_primitive_irreducible_map_factors
     exact exists_primitive_irreducible_lift_of_irreducible V hqirr
   choose lift hlift_prim hlift_irr hlift_assoc using hlift
   let factors : Multiset (Polynomial V) :=
-    S.attach.map (fun q => lift q.1 q.2)
+    S.attach.map (fun q => lift q.val q.property)
   have hfactors : ∀ Q ∈ factors,
       Q.IsPrimitive ∧ Irreducible (Q.map V.subtype) := by
     intro Q hQ
     rcases Multiset.mem_map.mp hQ with ⟨q, hq, rfl⟩
-    have hqmem : q.1 ∈ S := q.2
-    have hqS : q.1 ∈ normalizedFactors fk := by
+    have hqmem : q.val ∈ S := q.property
+    have hqS : q.val ∈ normalizedFactors fk := by
       simpa [S] using hqmem
-    exact ⟨hlift_prim q.1 hqmem,
-      (hlift_assoc q.1 hqmem).symm.irreducible
+    exact ⟨hlift_prim q.val hqmem,
+      (hlift_assoc q.val hqmem).symm.irreducible
         ((Polynomial.mem_normalizedFactors_iff hfk0).1 hqS |>.1)⟩
   have hmapAssoc :
       Associated
         (factors.map (Polynomial.map V.subtype)).prod S.prod := by
     have h := associated_multiset_map_prod_of_forall S.attach
-      (fun q => (lift q.1 q.2).map V.subtype) (fun q => q.1)
-      (fun q _ => hlift_assoc q.1 q.2)
+      (fun q => (lift q.val q.property).map V.subtype) (fun q => q.val)
+      (fun q _ => hlift_assoc q.val q.property)
     simpa [factors] using h
   have hprodMapAssoc :
       Associated (factors.prod.map V.subtype) S.prod := by

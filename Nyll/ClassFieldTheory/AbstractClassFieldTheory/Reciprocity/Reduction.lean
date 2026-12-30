@@ -235,7 +235,7 @@ theorem lowerInclusionHom_mk (L : FiniteGaloisSubextension K)
     L.lowerInclusionHom S (QuotientGroup.mk m) =
       (QuotientGroup.mk'
         (extensionSubgroup K L.field L.below))
-          ⟨m.1, L.intermediateField_le_base S m.property⟩ := by
+          ⟨m.val, L.intermediateField_le_base S m.property⟩ := by
   exact L.lowerQuotientEquiv_mk_coe S m
 
 /-- The lower inclusion is injective. -/
@@ -323,8 +323,8 @@ theorem intermediateGalois_exact (L : FiniteGaloisSubextension K)
   intro q
   constructor
   · intro hq
-    have hres : L.upperRestrictionHom S q.toMul = 1 := by
-      exact Additive.ofMul.injective (by simpa using hq)
+    have hres : L.upperRestrictionHom S q.toMul = 1 :=
+      ofMul_eq_zero.mp hq
     have hmem : q.toMul ∈ S :=
       (L.upperRestrictionHom_eq_one_iff S q.toMul).1 hres
     let s : S := ⟨q.toMul, hmem⟩
@@ -537,12 +537,13 @@ theorem maximalUnramifiedSubextension_isTotallyRamified
   obtain ⟨i, hiI, hi⟩ := hxP
   have hiH : i⁻¹ * xK ∈ extensionSubgroup K L.field L.below :=
     QuotientGroup.eq.mp hi
-  have hiL : i.1⁻¹ * x ∈ L.field.toSubgroup := by
+  have hiL : i.val⁻¹ * x ∈ L.field.toSubgroup := by
     exact (mem_extensionSubgroup_iff K L.field L.below (i⁻¹ * xK)).1 hiH
-  refine ⟨i.1⁻¹ * x, hiL, ?_⟩
-  have hdegree : D.degree i.1 = 1 :=
+  refine ⟨i.val⁻¹ * x, hiL, ?_⟩
+  have hdegree : D.degree i.val = 1 :=
     (D.mem_fieldInertiaWithin_iff K i).1 hiI
-  simp [hdegree]
+  simp only [ContinuousMonoidHom.coe_toMonoidHom, MonoidHom.coe_ofClass, map_mul, map_inv,
+    hdegree, inv_one, one_mul]
 
 /-- Maximality: every unramified intermediate extension of `L/K` is
 contained in the field cut out by the inertia image.  In subgroup order this
@@ -566,18 +567,18 @@ theorem maximalUnramifiedSubextension_le_of_isUnramified
   obtain ⟨i, hiI, hi⟩ := hkP
   have hiH : i⁻¹ * k ∈ extensionSubgroup K L.field L.below :=
     QuotientGroup.eq.mp hi
-  have hikL : i.1⁻¹ * k.1 ∈ L.field.toSubgroup :=
+  have hikL : i.val⁻¹ * k.val ∈ L.field.toSubgroup :=
     (mem_extensionSubgroup_iff K L.field L.below (i⁻¹ * k)).1 hiH
-  have hiDegree : D.degree i.1 = 1 :=
+  have hiDegree : D.degree i.val = 1 :=
     (D.mem_fieldInertiaWithin_iff K i).1 hiI
-  have hiKN : i.1 ∈ N.toSubgroup := by
+  have hiKN : i.val ∈ N.toSubgroup := by
     apply ((DegreeData.AbstractExtension.mk N K hNK).isUnramified_iff_inertia_le D).1
       hNunramified
     exact ⟨i.property, hiDegree⟩
-  have hikN : i.1⁻¹ * k.1 ∈ N.toSubgroup := hLN hikL
-  have hmul : i.1 * (i.1⁻¹ * k.1) ∈ N.toSubgroup :=
+  have hikN : i.val⁻¹ * k.val ∈ N.toSubgroup := hLN hikL
+  have hmul : i.val * (i.val⁻¹ * k.val) ∈ N.toSubgroup :=
     N.toSubgroup.mul_mem hiKN hikN
-  simpa [mul_assoc] using hmul
+  simpa only [Subgroup.subtype_apply, mul_inv_cancel_left] using hmul
 
 end FiniteGaloisSubextension
 
@@ -719,7 +720,7 @@ theorem abstractReciprocity_bijective_of_exact_diagram
     exact hpzero
   have hpQzero : pQ q = 0 := by
     apply hr₁.1
-    simpa using hr₁zero
+    simpa only [map_zero] using hr₁zero
   obtain ⟨q₀, hq₀⟩ := (hexactQ q).mp hpQzero
   have hiBzero : iB (r₀ q₀) = 0 := by
     calc
@@ -728,10 +729,10 @@ theorem abstractReciprocity_bijective_of_exact_diagram
       _ = 0 := hq
   have hr₀zero : r₀ q₀ = 0 := by
     apply hiB
-    simpa using hiBzero
+    simpa only [map_zero] using hiBzero
   have hq₀zero : q₀ = 0 := by
     apply hr₀.1
-    simpa using hr₀zero
+    simpa only [map_zero] using hr₀zero
   rw [← hq₀, hq₀zero, map_zero]
 
 /-- Every additive homomorphism from a group into an abelian group kills
@@ -749,7 +750,7 @@ theorem abstractReciprocity_commutator_mem_kernel
   have hker : q ∈ rMul.ker :=
     Group.Abelianization.commutator_le_ker rMul hq
   change Multiplicative.ofAdd (r (Additive.ofMul q)) = 1 at hker
-  exact Multiplicative.ofAdd.injective (by simpa using hker)
+  exact ofAdd_eq_one.mp hker
 
 /-- Exact remaining kernel calculation in the first reduction.  For the
 actual maximal abelian intermediate field, commutativity of the right square
@@ -780,9 +781,9 @@ theorem abstractReciprocity_abelianReduction_kernel
     have hresAdd :
         Additive.ofMul (L.abelianRestrictionHom q) = 0 := by
       apply hrAb
-      simpa using hzero
-    have hres : L.abelianRestrictionHom q = 1 := by
-      exact Additive.ofMul.injective (by simpa using hresAdd)
+      simpa only [map_zero] using hzero
+    have hres : L.abelianRestrictionHom q = 1 :=
+      ofMul_eq_zero.mp hresAdd
     exact (L.abelianRestrictionHom_eq_one_iff q).1 hres
   · exact abstractReciprocity_commutator_mem_kernel r q
 
@@ -816,19 +817,18 @@ theorem abstractReciprocity_cyclicFactors_injective
   intro q hq
   have hres (i : I) :
       L.upperRestrictionHom (MonoidHom.ker (f i)) q.toMul = 1 := by
-    have hrq : r (Additive.ofMul q.toMul) = 0 := by
-      simpa using hq
+    have hrq : r (Additive.ofMul q.toMul) = 0 := hq
     have hzero : rFactor i (Additive.ofMul
         (L.upperRestrictionHom (MonoidHom.ker (f i)) q.toMul)) = 0 := by
       rw [← hright i q.toMul, hrq, map_zero]
     have hadd : Additive.ofMul
         (L.upperRestrictionHom (MonoidHom.ker (f i)) q.toMul) = 0 := by
       apply hinjective i
-      simpa using hzero
-    exact Additive.ofMul.injective (by simpa using hadd)
+      simpa only [map_zero] using hzero
+    exact ofMul_eq_zero.mp hadd
   have hqone : q.toMul = 1 :=
     (L.upperRestrictionHom_jointlyFaithful f hfaithful q.toMul).1 hres
-  exact Additive.toMul.injective (by simpa using hqone)
+  exact toMul_eq_one.mp hqone
 
 end Representation
 

@@ -62,7 +62,7 @@ theorem ambientEmbeddedAbsoluteQuotientFinite
   let Bbase : Bases :=
     ⟨baseField G, le_baseField H₀⟩
   let Q : Bases → Type u := fun B =>
-    B.1.toSubgroup ⧸ extensionSubgroup B.1 H₀ B.2
+    B.val.toSubgroup ⧸ extensionSubgroup B.val H₀ B.property
   have hBase : Bfix = Bbase := by
     apply Subtype.ext
     exact closedFixingSubgroup_bot_eq_baseField
@@ -91,7 +91,7 @@ theorem intrinsicBase_normalizedDegree_eq_localResidueDegree
     (localResidueDatum F).normalizedDegree
         ((intrinsicFiniteAbstractBase F).toFiniteResidueAbstractField
           (localResidueDatum F)) τ =
-      localResidueDegree F τ.1 := by
+      localResidueDegree F τ.val := by
   apply Multiplicative.ext
   have h :=
     (localResidueDatum F).residueDegree_nsmul_normalizedDegree
@@ -131,7 +131,7 @@ theorem intrinsicBase_normalizedDegree_eq_ambientFixedField
         (H.toFiniteResidueAbstractField (localResidueDatum K))
         ((abstractSubgroupEquivGaloisGroup
           K (SeparableClosure K) H.field).symm
-            (AlgEquiv.autCongr e τ.1)) := by
+            (AlgEquiv.autCongr e τ.val)) := by
   intro F reusedStructure2 e τ
   let : FiniteDimensional K F :=
     abstractFixedField_finiteDimensional
@@ -145,7 +145,7 @@ theorem intrinsicBase_normalizedDegree_eq_ambientFixedField
   rw [intrinsicBase_normalizedDegree_eq_localResidueDegree F τ]
   exact
     localResidueDegree_eq_normalizedDegree_abstractFixedFieldEquiv
-      K H e τ.1
+      K H e τ.val
 
 /-- A separable-closure equivalence identifies the intrinsic base subgroup of a
 finite fixed field with its defining subgroup in the ambient Galois group. -/
@@ -180,13 +180,50 @@ theorem intrinsicBaseEquivAmbientFixedField_apply_val
       (separableClosure F (AlgebraicClosure F)).algebra
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K)
       (τ : (intrinsicAbstractBase F).toSubgroup),
-      (intrinsicBaseEquivAmbientFixedField K H e τ).1 =
+      (intrinsicBaseEquivAmbientFixedField K H e τ).val =
         ((AlgEquiv.autCongr e).trans
           (abstractSubgroupEquivGaloisGroup
-            K (SeparableClosure K) H.field).symm) τ.1 := by
+            K (SeparableClosure K) H.field).symm) τ.val := by
   dsimp only
   rintro e τ
   rfl
+
+/-- Conjugation by a semilinear field equivalence identifies the two automorphism groups. -/
+def semilinearAutEquiv
+    {F : Type v} {F₀ : Type u} {Ω : Type u₁} {Ω₀ : Type u₂}
+    [Field F] [Field F₀] [Field Ω] [Field Ω₀] [Algebra F Ω] [Algebra F₀ Ω₀]
+    (phi : F ≃+* F₀) (c : Ω ≃+* Ω₀)
+    (hc : ∀ x, c (algebraMap F Ω x) = algebraMap F₀ Ω₀ (phi x)) :
+    Gal(Ω / F) ≃* Gal(Ω₀ / F₀) where
+    toFun := fun sigma =>
+      AlgEquiv.ofCommutes (e := c.symm.trans (sigma.toRingEquiv.trans c))
+        (semilinearConjugate_commutes phi c hc sigma)
+    invFun := fun tau =>
+      AlgEquiv.ofCommutes (e := c.trans (tau.toRingEquiv.trans c.symm)) fun x => by
+        change c.symm (tau (c
+          (algebraMap F Ω x))) =
+            algebraMap F Ω x
+        rw [hc, tau.commutes]
+        apply c.injective
+        rw [c.apply_symm_apply, hc]
+    left_inv := fun sigma => by
+      apply AlgEquiv.ext
+      intro x
+      change c.symm
+          (c (sigma (c.symm (c x)))) = sigma x
+      rw [c.symm_apply_apply, c.symm_apply_apply]
+    right_inv := fun tau => by
+      apply AlgEquiv.ext
+      intro x
+      change c
+          (c.symm (tau (c (c.symm x)))) = tau x
+      rw [c.apply_symm_apply, c.apply_symm_apply]
+    map_mul' := fun sigma tau => by
+      apply AlgEquiv.ext
+      intro x
+      change c (sigma (tau (c.symm x))) =
+        c (sigma (c.symm (c (tau (c.symm x)))))
+      rw [c.symm_apply_apply]
 
 /-- For an embedded finite separable extension, transport through a
 separable-closure equivalence identifies its intrinsic base subgroup with the
@@ -208,31 +245,8 @@ noncomputable def
   let H₀ :=
     closedFixingSubgroup K (SeparableClosure K)
       (AlgHom.fieldRange i)
-  letI hHabsolute : Finite
-      ((baseField
-        Gal(SeparableClosure K / K)).toSubgroup ⧸
-        extensionSubgroup
-          (baseField Gal(SeparableClosure K / K))
-          H₀ (le_baseField H₀)) := by
-    exact ambientEmbeddedAbsoluteQuotientFinite K F i
-  let H : FiniteAbstractField
-      Gal(SeparableClosure K / K) :=
-    ⟨H₀, hHabsolute⟩
   let F₀ :=
     abstractFixedField K (SeparableClosure K) H₀
-  letI : FiniteDimensional K F₀ :=
-    abstractFixedField_finiteDimensional
-      K (SeparableClosure K) H₀ hHabsolute
-  letI : Algebra.IsSeparable F₀ (SeparableClosure K) :=
-    Algebra.isSeparable_tower_top_of_isSeparable
-      K F₀ (SeparableClosure K)
-  letI : IsSepClosure F₀ (SeparableClosure K) :=
-    ⟨inferInstance, inferInstance⟩
-  letI : Algebra F₀ (SeparableClosure F₀) :=
-    (separableClosure F₀ (AlgebraicClosure F₀)).algebra
-  let e₀ : SeparableClosure F₀ ≃ₐ[F₀] SeparableClosure K :=
-    IsSepClosure.equiv F₀
-      (SeparableClosure F₀) (SeparableClosure K)
   have hfixed :
       F₀ = AlgHom.fieldRange i :=
     InfiniteGalois.fixedField_fixingSubgroup
@@ -241,66 +255,9 @@ noncomputable def
     (i.equivFieldRange).trans
       (IntermediateField.equivOfEq hfixed.symm)
   let phi : F ≃+* F₀ := phiAlg.toRingEquiv
-  let c : SeparableClosure F ≃+* SeparableClosure F₀ :=
-    e.toRingEquiv.trans e₀.symm.toRingEquiv
-  have hc (x : F) :
-      c (algebraMap F (SeparableClosure F) x) =
-        algebraMap F₀ (SeparableClosure F₀) (phi x) := by
-    change e₀.symm
-        (e (algebraMap F (SeparableClosure F) x)) =
-      algebraMap F₀ (SeparableClosure F₀) (phi x)
-    apply e₀.injective
-    rw [e₀.apply_symm_apply, e.commutes, e₀.commutes]
-    rfl
-  let theta :
-      Gal(SeparableClosure F / F) ≃*
-        Gal(SeparableClosure F₀ / F₀) := {
-    toFun := fun sigma =>
-      { c.symm.trans (sigma.toRingEquiv.trans c) with
-        commutes' := fun x => by
-          change c (sigma (c.symm
-            (algebraMap F₀ (SeparableClosure F₀) x))) =
-              algebraMap F₀ (SeparableClosure F₀) x
-          have hpre :
-              c.symm
-                  (algebraMap F₀ (SeparableClosure F₀) x) =
-                algebraMap F (SeparableClosure F) (phi.symm x) := by
-            apply c.injective
-            rw [c.apply_symm_apply, hc, phi.apply_symm_apply]
-          rw [hpre, sigma.commutes, hc, phi.apply_symm_apply] }
-    invFun := fun tau =>
-      { c.trans (tau.toRingEquiv.trans c.symm) with
-        commutes' := fun x => by
-          change c.symm (tau (c
-            (algebraMap F (SeparableClosure F) x))) =
-              algebraMap F (SeparableClosure F) x
-          rw [hc, tau.commutes]
-          apply c.injective
-          rw [c.apply_symm_apply, hc] }
-    left_inv := fun sigma => by
-      apply AlgEquiv.ext
-      intro x
-      change c.symm
-          (c (sigma (c.symm (c x)))) = sigma x
-      rw [c.symm_apply_apply, c.symm_apply_apply]
-    right_inv := fun tau => by
-      apply AlgEquiv.ext
-      intro x
-      change c
-          (c.symm (tau (c (c.symm x)))) = tau x
-      rw [c.apply_symm_apply, c.apply_symm_apply]
-    map_mul' := fun sigma tau => by
-      apply AlgEquiv.ext
-      intro x
-      change c (sigma (tau (c.symm x))) =
-        c (sigma (c.symm (c (tau (c.symm x)))))
-      rw [c.symm_apply_apply] }
-  let psi₀ :=
-    intrinsicBaseEquivAmbientFixedField K H e₀
-  exact
-    (intrinsicAbstractBaseEquivAbsolute F).trans
-      (theta.trans
-        ((intrinsicAbstractBaseEquivAbsolute F₀).symm.trans psi₀))
+  exact (intrinsicAbstractBaseEquivAbsolute F).trans
+    ((semilinearAutEquiv phi e.toRingEquiv (fun x => e.commutes x)).trans
+      (abstractSubgroupEquivGaloisGroup K (SeparableClosure K) H₀).symm)
 
 /-- The intrinsic-to-ambient equivalence is the fixed-field subgroup element
 obtained by conjugating the intrinsic automorphism through the chosen
@@ -339,102 +296,14 @@ theorem
         ((i.equivFieldRange).trans
           (IntermediateField.equivOfEq hfixed.symm)).toRingEquiv
       let rho : Gal(SeparableClosure K / F₀) :=
-        { e.symm.toRingEquiv.trans
-            (tau.1.toRingEquiv.trans e.toRingEquiv) with
-          commutes' := fun x => by
-            change e (tau.1 (e.symm
-              (algebraMap F₀ (SeparableClosure K) x))) =
-                algebraMap F₀ (SeparableClosure K) x
-            have hpre :
-                e.symm
-                    (algebraMap F₀ (SeparableClosure K) x) =
-                  algebraMap F (SeparableClosure F) (phi.symm x) := by
-              apply e.injective
-              rw [e.apply_symm_apply, e.commutes]
-              change (x : SeparableClosure K) =
-                i (phi.symm x)
-              rw [← show
-                ((phi (phi.symm x) : F₀) :
-                    SeparableClosure K) =
-                  i (phi.symm x) by rfl,
-                phi.apply_symm_apply]
-            rw [hpre, tau.1.commutes, e.commutes]
-            change i (phi.symm x) = (x : SeparableClosure K)
-            rw [← show
-              ((phi (phi.symm x) : F₀) :
-                  SeparableClosure K) =
-                i (phi.symm x) by rfl,
-              phi.apply_symm_apply] }
+        AlgEquiv.ofCommutes
+          (e := e.toRingEquiv.symm.trans (tau.val.toRingEquiv.trans e.toRingEquiv))
+          (semilinearConjugate_commutes phi e.toRingEquiv (fun x => e.commutes x) tau.val)
       intrinsicBaseEquivAmbientEmbeddedField K F i e tau =
         (abstractSubgroupEquivGaloisGroup
           K (SeparableClosure K) H₀).symm rho := by
-  intro sharedOwner1 sharedOwner2 e tau H₀ hHabsolute H F₀ hfixed phi rho
-  let : FiniteDimensional K F₀ :=
-    abstractFixedField_finiteDimensional
-      K (SeparableClosure K) H₀ hHabsolute
-  let : Algebra.IsSeparable F₀ (SeparableClosure K) :=
-    Algebra.isSeparable_tower_top_of_isSeparable
-      K F₀ (SeparableClosure K)
-  let : IsSepClosure F₀ (SeparableClosure K) :=
-    ⟨inferInstance, inferInstance⟩
-  let : Algebra F₀ (SeparableClosure F₀) :=
-    (separableClosure F₀ (AlgebraicClosure F₀)).algebra
-  let e₀ : SeparableClosure F₀ ≃ₐ[F₀] SeparableClosure K :=
-    IsSepClosure.equiv F₀
-      (SeparableClosure F₀) (SeparableClosure K)
-  let c : SeparableClosure F ≃+* SeparableClosure F₀ :=
-    e.toRingEquiv.trans e₀.symm.toRingEquiv
-  have hc (x : F) :
-      c (algebraMap F (SeparableClosure F) x) =
-        algebraMap F₀ (SeparableClosure F₀) (phi x) := by
-    change e₀.symm
-        (e (algebraMap F (SeparableClosure F) x)) =
-      algebraMap F₀ (SeparableClosure F₀) (phi x)
-    apply e₀.injective
-    rw [e₀.apply_symm_apply, e.commutes, e₀.commutes]
-    rfl
-  let thetaTau : Gal(SeparableClosure F₀ / F₀) :=
-    { c.symm.trans (tau.1.toRingEquiv.trans c) with
-      commutes' := fun x => by
-        change c (tau.1 (c.symm
-          (algebraMap F₀ (SeparableClosure F₀) x))) =
-            algebraMap F₀ (SeparableClosure F₀) x
-        have hpre :
-            c.symm
-                (algebraMap F₀ (SeparableClosure F₀) x) =
-              algebraMap F (SeparableClosure F) (phi.symm x) := by
-          apply c.injective
-          rw [c.apply_symm_apply, hc, phi.apply_symm_apply]
-        rw [hpre, tau.1.commutes, hc, phi.apply_symm_apply] }
-  have hrho :
-      AlgEquiv.autCongr e₀ thetaTau = rho := by
-    apply AlgEquiv.ext
-    intro x
-    simp only [AlgEquiv.autCongr_apply]
-    change
-      e₀
-          (c (tau.1 (c.symm (e₀.symm x)))) =
-        e (tau.1 (e.symm x))
-    rw [show c.symm (e₀.symm x) = e.symm x by
-      simp [c]]
-    change e₀ (e₀.symm (e (tau.1 (e.symm x)))) =
-      e (tau.1 (e.symm x))
-    rw [e₀.apply_symm_apply]
-  change
-    intrinsicBaseEquivAmbientFixedField K H e₀
-        ⟨thetaTau, by
-          rw [intrinsicAbstractBase,
-            closedFixingSubgroup_bot_eq_baseField]
-          trivial⟩ =
-      (abstractSubgroupEquivGaloisGroup
-        K (SeparableClosure K) H₀).symm rho
-  change
-    (abstractSubgroupEquivGaloisGroup
-      K (SeparableClosure K) H₀).symm
-        (AlgEquiv.autCongr e₀ thetaTau) =
-      (abstractSubgroupEquivGaloisGroup
-        K (SeparableClosure K) H₀).symm rho
-  rw [hrho]
+  intro _ _ e tau
+  rfl
 
 /-- The embedded-field base equivalence acts on the ambient separable closure
 by conjugating the intrinsic automorphism through the chosen equivalence. -/
@@ -451,8 +320,8 @@ theorem
       (tau : (intrinsicAbstractBase F).toSubgroup)
       (x : SeparableClosure K),
       (intrinsicBaseEquivAmbientEmbeddedField
-        K F i e tau).1.1 x =
-        e (tau.1 (e.symm x)) := by
+        K F i e tau).val.toEquiv x =
+        e (tau.val (e.symm x)) := by
   intro intrinsicClosureAlgebra embeddedClosureAlgebra e tau x
   let H₀ :=
     closedFixingSubgroup K (SeparableClosure K)
@@ -477,32 +346,9 @@ theorem
     ((i.equivFieldRange).trans
       (IntermediateField.equivOfEq hfixed.symm)).toRingEquiv
   let rho : Gal(SeparableClosure K / F₀) :=
-    { e.symm.toRingEquiv.trans
-        (tau.1.toRingEquiv.trans e.toRingEquiv) with
-      commutes' := fun y => by
-        change e (tau.1 (e.symm
-          (algebraMap F₀ (SeparableClosure K) y))) =
-            algebraMap F₀ (SeparableClosure K) y
-        have hpre :
-            e.symm
-                (algebraMap F₀ (SeparableClosure K) y) =
-              algebraMap F (SeparableClosure F) (phi.symm y) := by
-          apply e.injective
-          rw [e.apply_symm_apply, e.commutes]
-          change (y : SeparableClosure K) =
-            i (phi.symm y)
-          rw [← show
-            ((phi (phi.symm y) : F₀) :
-                SeparableClosure K) =
-              i (phi.symm y) by rfl,
-            phi.apply_symm_apply]
-        rw [hpre, tau.1.commutes, e.commutes]
-        change i (phi.symm y) = (y : SeparableClosure K)
-        rw [← show
-          ((phi (phi.symm y) : F₀) :
-              SeparableClosure K) =
-            i (phi.symm y) by rfl,
-          phi.apply_symm_apply] }
+    AlgEquiv.ofCommutes
+      (e := e.toRingEquiv.symm.trans (tau.val.toRingEquiv.trans e.toRingEquiv))
+      (semilinearConjugate_commutes phi e.toRingEquiv (fun x => e.commutes x) tau.val)
   have happly :=
     intrinsicBaseEquivAmbientEmbeddedField_apply
       K F i e tau
@@ -510,7 +356,7 @@ theorem
   rw [happly]
   calc
     ((abstractSubgroupEquivGaloisGroup
-        K (SeparableClosure K) H₀).symm rho).1.1 x =
+        K (SeparableClosure K) H₀).symm rho).val.toEquiv x =
         abstractSubgroupEquivGaloisGroup
           K (SeparableClosure K) H₀
           ((abstractSubgroupEquivGaloisGroup
@@ -518,7 +364,7 @@ theorem
     _ = rho x := by
       rw [(abstractSubgroupEquivGaloisGroup
         K (SeparableClosure K) H₀).apply_symm_apply]
-    _ = e (tau.1 (e.symm x)) := rfl
+    _ = e (tau.val (e.symm x)) := rfl
 
 /-- The embedded-field base equivalence preserves normalized degree between
 the intrinsic local residue datum and the ambient finite abstract field. -/
@@ -562,7 +408,7 @@ theorem
   rw [intrinsicBase_normalizedDegree_eq_localResidueDegree F tau]
   have hdegree :=
     localResidueDegree_eq_normalizedDegree_finiteExtensionEquiv
-      K F i e tau.1
+      K F i e tau.val
   have hpsi :=
     intrinsicBaseEquivAmbientEmbeddedField_apply
       K F i e tau

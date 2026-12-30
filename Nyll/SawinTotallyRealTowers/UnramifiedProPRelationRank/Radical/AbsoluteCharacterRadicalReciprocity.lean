@@ -62,7 +62,7 @@ under the associated global idele character. -/
 theorem globalReciprocityIdeleCharacter_integral_eq_one_of_inertia
     (v : HeightOneSpectrum (𝓞 F))
     (hchi : ∀ sigma : finitePlaceAbsoluteInertiaSubgroup F v,
-      chi (finitePlaceAbsoluteDecompositionInclusion F v sigma.1) = 1)
+      chi (finitePlaceAbsoluteDecompositionInclusion F v sigma.val) = 1)
     (a : (v.adicCompletion F)ˣ) (ha : a ∈ (v.adicCompletionIntegers F).units) :
     globalReciprocityIdeleCharacter F (n : ℕ) chi (IdeleGroup.finitePlaceIdele v a) = 1 := by
   rw [← localReciprocityUnitCharacter_absoluteCharacter]
@@ -81,35 +81,35 @@ theorem absoluteCharacter_finiteSupport_radical_annihilator
     (hpOdd : Odd (n : ℕ)) (S : Finset (HeightOneSpectrum (𝓞 F)))
     (houtside : ∀ v : HeightOneSpectrum (𝓞 F), v ∉ S →
       ∀ sigma : finitePlaceAbsoluteInertiaSubgroup F v,
-        chi (finitePlaceAbsoluteDecompositionInclusion F v sigma.1) = 1) :
+        chi (finitePlaceAbsoluteDecompositionInclusion F v sigma.val) = 1) :
     absolutePowerClassDualRestriction F (n : ℕ)
       (finiteSupportLocalReciprocityPowerClassFunctional F (n : ℕ) S
         (fun v => finitePlaceAbsoluteH1AdicRestriction
-          F (n : ℕ) v.1 (Additive.ofMul chi))) = 0 := by
+          F (n : ℕ) v.val (Additive.ofMul chi))) = 0 := by
   ext x
   change finiteSupportLocalReciprocityPowerClassFunctional F (n : ℕ) S
-    (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.1 (Additive.ofMul chi))
+    (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.val (Additive.ofMul chi))
     (idealPowerRadicalToAbsolutePowerClassLinearMap F (n : ℕ) x) = 0
   obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (Additive.toMul x)
   have hx : Additive.ofMul (QuotientGroup.mk a) = x := congrArg Additive.ofMul ha
   rw [← hx]
   let qa : absolutePowerClassModP F (n : ℕ) :=
     Additive.ofMul
-      (QuotientGroup.mk' (powMonoidHom (n : ℕ) : Fˣ →* Fˣ).range a.1)
+      (QuotientGroup.mk' (powMonoidHom (n : ℕ) : Fˣ →* Fˣ).range a.val)
   change finiteSupportLocalReciprocityPowerClassFunctional F (n : ℕ) S
-    (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.1 (Additive.ofMul chi))
+    (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.val (Additive.ofMul chi))
     qa = 0
   have hprincipal :
       (finiteSupportLocalReciprocityIdeleCharacter F (n : ℕ) S
-        (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.1 (Additive.ofMul chi))
-        (IdeleGroup.principalIdele F a.1)).toAdd =
+        (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.val (Additive.ofMul chi))
+        (IdeleGroup.principalIdele F a.val)).toAdd =
         finiteSupportLocalReciprocityPowerClassFunctional F (n : ℕ) S
-          (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.1 (Additive.ofMul chi))
+          (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.val (Additive.ofMul chi))
           qa :=
     finiteSupportLocalReciprocityIdeleCharacter_principal_functional
       F (n : ℕ) S
-        (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.1 (Additive.ofMul chi))
-        a.1
+        (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.val (Additive.ofMul chi))
+        a.val
   rw [← hprincipal]
   have hprod := principalTrivialIdeleCharacter_finite_product_radical F n hpOdd S
     (globalReciprocityIdeleCharacter F (n : ℕ) chi)
@@ -117,8 +117,8 @@ theorem absoluteCharacter_finiteSupport_radical_annihilator
     (fun v hv a ha => globalReciprocityIdeleCharacter_integral_eq_one_of_inertia
       F n chi v (houtside v hv) a ha) a
   have heq : finiteSupportLocalReciprocityIdeleCharacter F (n : ℕ) S
-      (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.1 (Additive.ofMul chi))
-      (IdeleGroup.principalIdele F a.1) = 1 := by
+      (fun v => finitePlaceAbsoluteH1AdicRestriction F (n : ℕ) v.val (Additive.ofMul chi))
+      (IdeleGroup.principalIdele F a.val) = 1 := by
     rw [finiteSupportLocalReciprocityIdeleCharacter_apply]
     convert hprod using 1
     apply Finset.prod_congr rfl

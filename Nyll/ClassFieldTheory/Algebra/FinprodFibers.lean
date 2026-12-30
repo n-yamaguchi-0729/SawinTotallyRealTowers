@@ -25,24 +25,24 @@ theorem finprod_fibers_eq_sigma
     (g : α → β) (f : α → G)
     (hf : HasFiniteMulSupport f) :
     (∏ᶠ b : β,
-        ∏ᶠ x : {x : α // g x = b}, f x.1) =
+        ∏ᶠ x : {x : α // g x = b}, f x.val) =
       ∏ᶠ x : α, f x := by
   classical
   let s := hf.toFinset
   have hFiber (b : β) :
-      (∏ᶠ x : {x : α // g x = b}, f x.1) =
+      (∏ᶠ x : {x : α // g x = b}, f x.val) =
         ∏ x ∈ s with g x = b, f x := by
     rw [finprod_eq_prod_of_mulSupport_subset
-      (fun x : {x : α // g x = b} => f x.1)
+      (fun x : {x : α // g x = b} => f x.val)
       (s := s.subtype fun x => g x = b)]
     · simp only [Finset.prod_subtype_eq_prod_filter]
     · intro x hx
       change x ∈ s.subtype (fun x => g x = b)
-      change f x.1 ≠ 1 at hx
+      change f x.val ≠ 1 at hx
       exact Finset.mem_subtype.mpr (hf.mem_toFinset.2 hx)
   calc
     (∏ᶠ b : β,
-        ∏ᶠ x : {x : α // g x = b}, f x.1) =
+        ∏ᶠ x : {x : α // g x = b}, f x.val) =
         ∏ᶠ b : β,
           ∏ x ∈ s with g x = b, f x :=
       finprod_congr hFiber

@@ -46,7 +46,7 @@ theorem equalCharacteristicPowerSeriesTail_coeff
     {k : Type*} [Semiring k] (a : k⟦X⟧) (i : ℕ) :
     PowerSeries.coeff i (equalCharacteristicPowerSeriesTail a) =
       PowerSeries.coeff (i + 1) a := by
-  simp [equalCharacteristicPowerSeriesTail]
+  simp only [equalCharacteristicPowerSeriesTail, PowerSeries.coeff_mk]
 
 /-- Split a power series into its constant coefficient and shifted tail. -/
 theorem equalCharacteristicPowerSeries_eq_X_mul_tail_add_C
@@ -207,7 +207,8 @@ theorem equalCharacteristicLubinTatePiIterate_one
     (x : F.residueField⸨X⸩) :
     equalCharacteristicLubinTatePiIterate F 1 x =
       equalCharacteristicLubinTatePiEnd F x := by
-  simp [equalCharacteristicLubinTatePiIterate]
+  simp only [equalCharacteristicLubinTatePiIterate, pow_one,
+    equalCharacteristicLubinTatePiEnd_apply]
 
 /-- The distinguished endomorphism commutes with all of its iterates. -/
 theorem equalCharacteristicLubinTatePiEnd_iterate
@@ -335,7 +336,8 @@ theorem equalCharacteristicLubinTateBracket_mul_apply_of_torsion
         (equalCharacteristicLubinTateBracket F n b x) := by
   induction n generalizing a b x with
   | zero =>
-      simp [equalCharacteristicLubinTateBracket_apply]
+      simp only [equalCharacteristicLubinTateBracket_apply, Finset.range_zero, Finset.sum_empty,
+        map_zero]
   | succ n ih =>
       have hxpred :
           IsEqualCharacteristicLubinTateTorsion F n

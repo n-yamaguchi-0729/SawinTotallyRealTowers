@@ -40,8 +40,8 @@ variable {K : Type*} [Field K] [NumberField K]
 /-- A finite local family is the product of its one-place ideles. -/
 theorem prod_finitePlaceIdele_eq_ideleOfFiniteLocalFamily
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ) :
-    (∏ v : ↥S, finitePlaceIdele v.1 (a v)) =
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ) :
+    (∏ v : ↥S, finitePlaceIdele v.val (a v)) =
       IdeleGroup.ideleOfFiniteLocalFamily S a := by
   classical
   apply IdeleGroup.ext_parts
@@ -49,16 +49,16 @@ theorem prod_finitePlaceIdele_eq_ideleOfFiniteLocalFamily
     funext w
     change
       IdeleGroup.infiniteComponent w
-          (∏ v : ↥S, finitePlaceIdele v.1 (a v)) =
+          (∏ v : ↥S, finitePlaceIdele v.val (a v)) =
         IdeleGroup.infiniteComponent w
           (IdeleGroup.ideleOfFiniteLocalFamily S a)
     rw [map_prod]
     have hfactor :
         ∀ v : ↥S,
           IdeleGroup.infiniteComponent w
-              (finitePlaceIdele v.1 (a v)) = 1 := by
+              (finitePlaceIdele v.val (a v)) = 1 := by
       intro v
-      exact finitePlaceIdele_infiniteComponent v.1 w (a v)
+      exact finitePlaceIdele_infiniteComponent v.val w (a v)
     have hright :
         IdeleGroup.infiniteComponent w
             (IdeleGroup.ideleOfFiniteLocalFamily S a) = 1 := by
@@ -71,7 +71,7 @@ theorem prod_finitePlaceIdele_eq_ideleOfFiniteLocalFamily
     intro w
     change
       IdeleGroup.finiteComponent w
-          (∏ v : ↥S, finitePlaceIdele v.1 (a v)) =
+          (∏ v : ↥S, finitePlaceIdele v.val (a v)) =
         IdeleGroup.finiteCoordinates (IdeleGroup.ideleOfFiniteLocalFamily S a) w
     rw [map_prod]
     by_cases hw : w ∈ S
@@ -79,7 +79,7 @@ theorem prod_finitePlaceIdele_eq_ideleOfFiniteLocalFamily
       rw [Finset.prod_eq_single vw]
       · calc
           IdeleGroup.finiteComponent w
-              (finitePlaceIdele vw.1 (a vw)) =
+              (finitePlaceIdele vw.val (a vw)) =
               a vw := by
                 simpa [vw] using
                   finitePlaceIdele_finiteComponent_same
@@ -99,7 +99,7 @@ theorem prod_finitePlaceIdele_eq_ideleOfFiniteLocalFamily
     · calc
         ∏ v : ↥S,
             IdeleGroup.finiteComponent w
-              (finitePlaceIdele v.1 (a v)) =
+              (finitePlaceIdele v.val (a v)) =
             1 := by
               apply Finset.prod_eq_one
               intro v _
@@ -107,7 +107,7 @@ theorem prod_finitePlaceIdele_eq_ideleOfFiniteLocalFamily
               intro h
               apply hw
               rw [h]
-              exact v.2
+              exact v.property
         _ = IdeleGroup.finiteCoordinates (IdeleGroup.ideleOfFiniteLocalFamily S a) w :=
           by
             rw [IdeleGroup.ideleOfFiniteLocalFamily, IdeleGroup.finiteCoordinates_ofComponents,
@@ -119,9 +119,9 @@ theorem map_ideleOfFiniteLocalFamily_eq_prod_local
     {A : Type*} [CommGroup A]
     (f : IdeleGroup K →* A)
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ) :
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ) :
     f (IdeleGroup.ideleOfFiniteLocalFamily S a) =
-      ∏ v : ↥S, f (finitePlaceIdele v.1 (a v)) := by
+      ∏ v : ↥S, f (finitePlaceIdele v.val (a v)) := by
   rw [← map_prod,
     prod_finitePlaceIdele_eq_ideleOfFiniteLocalFamily]
 
@@ -134,12 +134,12 @@ variable
 norm-quotient symbol. -/
 theorem globalNormClass_finiteLocalFamily
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ) :
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ) :
     globalNormClassFromIdele K L
         (IdeleGroup.ideleOfFiniteLocalFamily S a) =
       ∏ v : ↥S,
         globalNormClassFromIdele K L
-          (finitePlaceIdele v.1 (a v)) :=
+          (finitePlaceIdele v.val (a v)) :=
   map_ideleOfFiniteLocalFamily_eq_prod_local
     (globalNormClassFromIdele K L) S a
 

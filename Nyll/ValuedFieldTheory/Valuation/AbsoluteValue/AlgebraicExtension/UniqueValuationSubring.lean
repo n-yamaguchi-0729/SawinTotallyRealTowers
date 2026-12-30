@@ -62,66 +62,34 @@ theorem normFormula_extension_valuationSubring_eq_integralClosure_of_mem_or_inv
     integralClosureValuationSubringOfMemOrInv_le_valuationSubring_of_hasExtension
       (L := L) V.valuation wL hval
   let i : V.valuation.valuationSubring →+* B :=
-    { toFun := fun a =>
-        ⟨algebraMap K L (a : K),
-          (integralClosureValuationSubringOfMemOrInv_pullback
-            (L := L) V.valuation hval (a : K)).2 a.2⟩
-      map_zero' := Subtype.ext (map_zero (algebraMap K L))
-      map_one' := Subtype.ext (map_one (algebraMap K L))
-      map_add' := fun a b => Subtype.ext (map_add (algebraMap K L) (a : K) (b : K))
-      map_mul' := fun a b => Subtype.ext (map_mul (algebraMap K L) (a : K) (b : K)) }
+    (algebraMap K L).restrict V.valuation.valuationSubring.toSubring B.toSubring
+      (fun a ha => (integralClosureValuationSubringOfMemOrInv_pullback
+        (L := L) V.valuation hval a).2 ha)
   let : Algebra V.valuation.valuationSubring B := i.toAlgebra
   let : IsScalarTower V.valuation.valuationSubring B L :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
   let P : Ideal B :=
     ValuationSubring.idealOfLE B wL.valuationSubring hBW
+  have hcomp : (B.inclusion wL.valuationSubring hBW).comp i =
+      algebraMap V.valuation.valuationSubring wL.valuationSubring :=
+    RingHom.ext fun _ => Subtype.ext rfl
   have hPcomap :
-      P.comap i =
+      P.under V.valuation.valuationSubring =
         IsLocalRing.maximalIdeal V.valuation.valuationSubring := by
-    apply Ideal.ext
-    intro a
-    rw [Ideal.mem_comap]
-    change
-      B.inclusion wL.valuationSubring hBW (i a) ∈
-          IsLocalRing.maximalIdeal wL.valuationSubring ↔
-        a ∈ IsLocalRing.maximalIdeal V.valuation.valuationSubring
-    rw [Valuation.mem_maximalIdeal_iff (v := wL)]
-    rw [Valuation.mem_maximalIdeal_iff (v := V.valuation)]
-    have hcoe :
-        ((B.inclusion wL.valuationSubring hBW (i a) :
-          wL.valuationSubring) : L) = algebraMap K L (a : K) := by
-      rfl
-    rw [hcoe]
-    exact
-      _root_.Valuation.HasExtension.val_map_lt_one_iff
-        V.valuation wL (a : K)
-  have hBClosure :
-      IsIntegralClosure B V.valuation.valuationSubring L := by
-    simpa [B] using
-      (integralClosureValuationSubringOfMemOrInv_isIntegralClosure
-        (L := L) V.valuation hval)
-  let : IsIntegralClosure B V.valuation.valuationSubring L := hBClosure
-  have hBIntegral :
-      Algebra.IsIntegral V.valuation.valuationSubring B :=
+    change ((IsLocalRing.maximalIdeal wL.valuationSubring).comap
+      (B.inclusion wL.valuationSubring hBW)).comap i = _
+    rw [Ideal.comap_comap, hcomp]
+    exact _root_.Valuation.HasExtension.maximalIdeal_comap_algebraMap_eq_maximalIdeal
+      V.valuation wL
+  have : IsIntegralClosure B V.valuation.valuationSubring L :=
+    integralClosureValuationSubringOfMemOrInv_isIntegralClosure (L := L) V.valuation hval
+  have : Algebra.IsIntegral V.valuation.valuationSubring B :=
     IsIntegralClosure.isIntegral_algebra V.valuation.valuationSubring L
-  let : Algebra.IsIntegral V.valuation.valuationSubring B := hBIntegral
-  have hPmax : P.IsMaximal := by
-    have hcomapMax :
-        (P.comap (algebraMap V.valuation.valuationSubring B)).IsMaximal := by
-      change (P.comap i).IsMaximal
-      rw [hPcomap]
-      exact
-        IsLocalRing.maximalIdeal.isMaximal
-          V.valuation.valuationSubring
-    exact Ideal.isMaximal_of_isIntegral_of_isMaximal_comap i
-      (fun x => Algebra.IsIntegral.isIntegral x) P hcomapMax
-  have hP :
-      ValuationSubring.idealOfLE B wL.valuationSubring hBW =
-        IsLocalRing.maximalIdeal B :=
-    IsLocalRing.eq_maximalIdeal hPmax
-  exact
-    valuationSubring_eq_of_le_of_idealOfLE_eq_maximalIdeal
-      B wL.valuationSubring hBW hP
+  have hPmax : P.IsMaximal :=
+    Ideal.isMaximal_of_isIntegral_of_isMaximal_under P
+      (hPcomap.symm ▸ IsLocalRing.maximalIdeal.isMaximal V.valuation.valuationSubring)
+  exact valuationSubring_eq_of_le_of_idealOfLE_eq_maximalIdeal
+    B wL.valuationSubring hBW (IsLocalRing.eq_maximalIdeal hPmax)
 
 end Valuation
 end DiscreteValuationField

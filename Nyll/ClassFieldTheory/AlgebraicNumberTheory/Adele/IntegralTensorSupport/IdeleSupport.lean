@@ -61,7 +61,8 @@ theorem mem_relativeIdeleLocalTensorDecompositionSupport_iff
           (K := K) (L := L) z ∨
         w ∈ integralTensorBadPlaces
           (K := K) (L := L) := by
-  simp [relativeIdeleLocalTensorDecompositionSupport]
+  simp only [relativeIdeleLocalTensorDecompositionSupport, Finset.mem_union,
+    mem_relativeIdeleCoefficientSupport_iff, mem_integralTensorBadPlaces_iff]
 
 /-- Outside one explicit finite support, the actual finite component of
 a relative idele and its inverse are units in every valuation-ring

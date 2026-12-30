@@ -12,8 +12,6 @@ public import Nyll.GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDeco
 # Finite-order local coordinates of profinite units
 -/
 
-
-
 @[expose] public section
 
 open scoped Topology
@@ -35,39 +33,12 @@ theorem zHatUnit_padicCoordinate_isOfFinOrder_of_freeCoordinate_eq_zero
             (zHatUnitsDecomposition u).1) = 0) :
     IsOfFinOrder
       (zHatUnitsContinuousMulEquivPrimeProduct u p) := by
-  let a :=
-    ((padicUnitDecomposition p.1).symm
-      (zHatUnitsContinuousMulEquivPrimeProduct u p)).1
-  have hsecond :
-      ((padicUnitDecomposition p.1).symm
-        (zHatUnitsContinuousMulEquivPrimeProduct u p)).2 = 1 := by
+  let e := (padicUnitDecomposition p.val).symm
+  have h : (e (zHatUnitsContinuousMulEquivPrimeProduct u p)).2 = 1 := by
     apply Multiplicative.ext
-    simpa using
-      (zHatUnitsDecomposition_freeCoordinate u p).symm.trans hfree
-  have hpair :
-      IsOfFinOrder
-        (a, (1 : Multiplicative ℤ_[p.1])) := by
-    apply isOfFinOrder_iff_pow_eq_one.mpr
-    refine ⟨orderOf a, orderOf_pos a, ?_⟩
-    apply Prod.ext
-    · exact pow_orderOf_eq_one a
-    · exact one_pow (orderOf a)
-  have hsource :
-      (a, (1 : Multiplicative ℤ_[p.1])) =
-        (padicUnitDecomposition p.1).symm
-          (zHatUnitsContinuousMulEquivPrimeProduct u p) := by
-    apply Prod.ext
-    · rfl
-    · exact hsecond.symm
-  have himage :
-      IsOfFinOrder
-        (padicUnitDecomposition p.1
-          (a, (1 : Multiplicative ℤ_[p.1]))) :=
-    (Function.Injective.isOfFinOrder_iff
-      (f := (padicUnitDecomposition p.1).toMonoidHom)
-      (padicUnitDecomposition p.1).injective).2 hpair
-  rw [hsource,
-    (padicUnitDecomposition p.1).apply_symm_apply] at himage
-  exact himage
+    exact (zHatUnitsDecomposition_freeCoordinate u p).symm.trans hfree
+  apply (Function.Injective.isOfFinOrder_iff (f := e.toMonoidHom) e.injective).mp
+  refine IsOfFinOrder.prod_iff.mpr ⟨isOfFinOrder_of_finite _, ?_⟩
+  exact h.symm ▸ IsOfFinOrder.one
 
 end KummerTheory

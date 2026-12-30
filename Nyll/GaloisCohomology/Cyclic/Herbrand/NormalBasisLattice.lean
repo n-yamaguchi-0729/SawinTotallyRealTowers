@@ -309,16 +309,9 @@ theorem exists_chosenBaseUniformizerPowSubmodule_le_of_fg_of_field_span_eq_top
     ∃ n : Nat, chosenBaseUniformizerPowSubmodule K L n N ≤ M := by
   rcases Submodule.fg_def.mp hN with ⟨S, hSfinite, hSspan⟩
   let t : Finset L := hSfinite.toFinset
-  let nOf : L → Nat := fun y =>
-    Classical.choose
-      (exists_chosenBaseUniformizerPow_mul_mem_of_field_span_eq_top
-        (K := K) (L := L) hMspan y)
+  obtain ⟨nOf, hnOf_spec⟩ := Classical.axiomOfChoice (fun y : L =>
+    exists_chosenBaseUniformizerPow_mul_mem_of_field_span_eq_top (K := K) (L := L) hMspan y)
   let n : Nat := t.sup nOf
-  have hnOf_spec (y : L) :
-      algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ nOf y) * y ∈ M :=
-    Classical.choose_spec
-      (exists_chosenBaseUniformizerPow_mul_mem_of_field_span_eq_top
-        (K := K) (L := L) hMspan y)
   have hpow_mono {m : Nat} {y : L} (hmn : m ≤ n)
       (hy : algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ m) * y ∈ M) :
       algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ n) * y ∈ M := by
@@ -783,7 +776,7 @@ theorem exists_chosenBaseUniformizerPow_mul_mem_integerRing_of_valuationExtensio
       _ = ((c * ↑ub⁻¹ * a : 𝒪[L]) : L) :=
             congrArg (fun z : L => (c : L) * z * (a : L)) hub_inv.symm
   rw [hclear]
-  exact (c * ↑ub⁻¹ * a : 𝒪[L]).2
+  exact (c * ↑ub⁻¹ * a : 𝒪[L]).property
 
 /-- The inclusion `𝒪_L -> L` as an `𝒪_K`-linear map, using the valuation-extension
 map `𝒪_K -> 𝒪_L` for the scalar action. -/
@@ -813,7 +806,7 @@ def integerRingFieldSubmodule : Submodule 𝒪[K] L where
     rw [Algebra.smul_def]
     have ha : algebraMap 𝒪[K] L a ∈ 𝒪[L] := by
       change algebraMap K L (a : K) ∈ 𝒪[L]
-      exact (integerRingMapOfValuationExtension K L a).2
+      exact (integerRingMapOfValuationExtension K L a).property
     exact mul_mem ha hx
 
 omit [FiniteDimensional K L] [IsGalois K L] [TopologicalSpace K]
@@ -829,7 +822,7 @@ omit [FiniteDimensional K L] [IsGalois K L] [TopologicalSpace K]
 /-- Every integer-ring element lies in the corresponding field submodule. -/
 theorem integerRing_mem_integerRingFieldSubmodule (x : 𝒪[L]) :
     (x : L) ∈ integerRingFieldSubmodule K L :=
-  x.2
+  x.property
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 /-- A base-uniformizer multiple of `𝒪_L` is a zero-neighborhood in `L`. -/
@@ -924,16 +917,9 @@ theorem exists_chosenBaseUniformizerPowSubmodule_le_integerRingFieldSubmodule_of
       chosenBaseUniformizerPowSubmodule K L n N ≤ integerRingFieldSubmodule K L := by
   rcases Submodule.fg_def.mp hN with ⟨S, hSfinite, hSspan⟩
   let t : Finset L := hSfinite.toFinset
-  let nOf : L → Nat := fun y =>
-    Classical.choose
-      (exists_chosenBaseUniformizerPow_mul_mem_integerRing_of_valuationExtension
-        (K := K) (L := L) y)
+  obtain ⟨nOf, hnOf_spec⟩ := Classical.axiomOfChoice (fun y : L =>
+    exists_chosenBaseUniformizerPow_mul_mem_integerRing_of_valuationExtension (K := K) (L := L) y)
   let n : Nat := t.sup nOf
-  have hnOf_spec (y : L) :
-      algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ nOf y) * y ∈ 𝒪[L] :=
-    Classical.choose_spec
-      (exists_chosenBaseUniformizerPow_mul_mem_integerRing_of_valuationExtension
-        (K := K) (L := L) y)
   have hpow_mono {m : Nat} {y : L} (hmn : m ≤ n)
       (hy : algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ m) * y ∈ 𝒪[L]) :
       algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ n) * y ∈ 𝒪[L] := by
@@ -942,7 +928,7 @@ theorem exists_chosenBaseUniformizerPowSubmodule_le_integerRingFieldSubmodule_of
         algebraMap 𝒪[K] L (chosenIntegerRingUniformizer K ^ d) ∈ 𝒪[L] := by
       change algebraMap K L ((chosenIntegerRingUniformizer K ^ d : 𝒪[K]) : K) ∈ 𝒪[L]
       exact (integerRingMapOfValuationExtension K L
-        (chosenIntegerRingUniformizer K ^ d)).2
+        (chosenIntegerRingUniformizer K ^ d)).property
     rw [hd]
     rw [pow_add, map_mul]
     simpa [mul_assoc, mul_comm, mul_left_comm] using mul_mem hd_mem hy
@@ -963,7 +949,7 @@ theorem exists_chosenBaseUniformizerPowSubmodule_le_integerRingFieldSubmodule_of
     · intro a y _ hy
       have ha_mem : algebraMap 𝒪[K] L a ∈ 𝒪[L] := by
         change algebraMap K L (a : K) ∈ 𝒪[L]
-        exact (integerRingMapOfValuationExtension K L a).2
+        exact (integerRingMapOfValuationExtension K L a).property
       simpa [Algebra.smul_def, mul_assoc, mul_comm, mul_left_comm] using
         mul_mem ha_mem hy
   refine ⟨n, ?_⟩
@@ -1335,7 +1321,7 @@ theorem chosenNormalBasisPrincipalUnitSet_inverseCorrectionProduct_tendsto_one
   have hresL :
       Tendsto (fun d : Nat => ((((-x𝒪) ^ (d + 1) : 𝒪[L]) : L)))
         atTop (nhds (0 : L)) :=
-    (continuous_subtype_val.tendsto (0 : 𝒪[L])).comp hres𝒪
+    (continuous_subtypeVal.tendsto (0 : 𝒪[L])).comp hres𝒪
   have htarget :
       Tendsto (fun d : Nat => (1 : L) - ((((-x𝒪) ^ (d + 1) : 𝒪[L]) : L)))
         atTop (nhds (1 : L)) := by
@@ -1507,7 +1493,7 @@ theorem integerRingToFieldLinearMap_range_eq :
   ext x
   constructor
   · rintro ⟨y, rfl⟩
-    exact y.2
+    exact y.property
   · intro hx
     exact ⟨⟨x, hx⟩, rfl⟩
 
@@ -2144,10 +2130,10 @@ def chosenNormalBasisPrincipalUnitToLatticeSuccQuotHom (n : Nat)
     Multiplicative.ofAdd
       (chosenNormalBasisPrincipalUnitLatticeClass K L n (u : 𝒪[L]ˣ)
         (by
-          exact hVn ▸ u.2))
+          exact hVn ▸ u.property))
   map_one' := by
     change chosenNormalBasisPrincipalUnitLatticeClass K L n
-      (1 : 𝒪[L]ˣ) (by exact hVn ▸ (1 : Vn).2) = 0
+      (1 : 𝒪[L]ˣ) (by exact hVn ▸ (1 : Vn).property) = 0
     rw [chosenNormalBasisPrincipalUnitLatticeClass_eq_zero_iff]
     change ((((1 : 𝒪[L]ˣ) : 𝒪[L]) - 1 : 𝒪[L]) : L) ∈
       chosenBaseUniformizerPowSubmodule K L (n + 1) (chosenNormalBasisIntegerLattice K L)
@@ -2156,11 +2142,11 @@ def chosenNormalBasisPrincipalUnitToLatticeSuccQuotHom (n : Nat)
   map_mul' := by
     intro u v
     have hu : (u : 𝒪[L]ˣ) ∈ chosenNormalBasisPrincipalUnitSet K L n := by
-      exact hVn ▸ u.2
+      exact hVn ▸ u.property
     have hv : (v : 𝒪[L]ˣ) ∈ chosenNormalBasisPrincipalUnitSet K L n := by
-      exact hVn ▸ v.2
+      exact hVn ▸ v.property
     have huv : ((u * v : Vn) : 𝒪[L]ˣ) ∈ chosenNormalBasisPrincipalUnitSet K L n := by
-      exact hVn ▸ (u * v).2
+      exact hVn ▸ (u * v).property
     have hclass :=
       chosenNormalBasisPrincipalUnitLatticeClass_mul_eq_add
         (K := K) (L := L) hmul_error (u : 𝒪[L]ˣ) (v : 𝒪[L]ˣ) hu hv huv
@@ -2185,7 +2171,7 @@ theorem chosenNormalBasisPrincipalUnitToLatticeSuccQuotHom_mem_ker_of_mem_succ
       K L n hVn hmul_error).ker := by
   rw [MonoidHom.mem_ker]
   have hu_n : (u : 𝒪[L]ˣ) ∈ chosenNormalBasisPrincipalUnitSet K L n := by
-    exact hVn ▸ u.2
+    exact hVn ▸ u.property
   have hu_succ : (u : 𝒪[L]ˣ) ∈ chosenNormalBasisPrincipalUnitSet K L (n + 1) := by
     exact hVsucc ▸ hu
   have hzero :
@@ -2282,7 +2268,7 @@ theorem exists_chosenNormalBasisPrincipalUnitSuccQuotToLatticeSuccQuotHom
                     Multiplicative.ofAdd
                       (chosenNormalBasisPrincipalUnitLatticeClass K L n
                         (u : 𝒪[L]ˣ) (by
-                          exact hVn ▸ u.2)) := by
+                          exact hVn ▸ u.property)) := by
   rcases exists_chosenNormalBasisPrincipalUnitSubgroupSuccPair (K := K) (L := L) with
     ⟨c₁, hc₁⟩
   rcases exists_chosenNormalBasisPrincipalUnitSet_mul_error_mem_succ (K := K) (L := L) with

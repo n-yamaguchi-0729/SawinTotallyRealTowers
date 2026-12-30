@@ -50,7 +50,7 @@ private theorem valuationAt_coe_eq_of_closedSubgroup_eq
     (hHH' : H.field = H'.field)
     (x : ambientFixedAddSubgroup A H.field)
     (x' : ambientFixedAddSubgroup A H'.field)
-    (hxx' : x.1 = x'.1) :
+    (hxx' : x.val = x'.val) :
     ((v.valuationAt H x : v.valueGroup) : ZHat) =
       ((v.valuationAt H' x' : v.valueGroup) : ZHat) := by
   have hH : H = H' := by
@@ -175,10 +175,10 @@ theorem finiteUnramifiedNormSubgroup_map_le_unramifiedNormSubgroup
       ((baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).symm
         (relativeNorm A K₀ U.field U.below a)) := by
     apply Subtype.ext
-    change (relativeNorm A K₀ U.field U.below a).1 =
+    change (relativeNorm A K₀ U.field U.below a).val =
       ((baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K))
         ((baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).symm
-          (relativeNorm A K₀ U.field U.below a))).1
+          (relativeNorm A K₀ U.field U.below a))).val
     exact congrArg Subtype.val
       ((baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).apply_symm_apply
         (relativeNorm A K₀ U.field U.below a)).symm

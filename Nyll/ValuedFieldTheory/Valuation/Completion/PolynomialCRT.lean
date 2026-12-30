@@ -35,11 +35,8 @@ noncomputable def quotientInfAlgEquivPiQuotient
     {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     {ι : Type*} [Finite ι]
     (I : ι → Ideal A) (hI : Pairwise (IsCoprime on I)) :
-    (A ⧸ ⨅ i, I i) ≃ₐ[R] ∀ i, A ⧸ I i where
-  __ := Ideal.quotientInfRingEquivPiQuotient I hI
-  commutes' r := by
-    ext i
-    rfl
+    (A ⧸ ⨅ i, I i) ≃ₐ[R] ∀ i, A ⧸ I i :=
+  AlgEquiv.ofCommutes (Ideal.quotientInfRingEquivPiQuotient I hI) fun _ => rfl
 
 /-- Chinese remainder equivalence for a finite family of pairwise coprime
 polynomials.  It is canonical: every polynomial class is sent to the family

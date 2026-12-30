@@ -28,37 +28,37 @@ namespace KummerTheory
 
 open ClassFormation
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+local instance (p : Nat.Primes) : Fact p.val.Prime :=
+  ⟨p.property⟩
 
 /-- The `p ^ k` reduction of the cyclotomic character can be read from
 any finite cyclotomic level whose order is divisible by `p ^ k`. -/
 theorem rationalCyclotomicCharacterPrimeProduct_toZModPow_of_dvd
     (σ : rationalCyclotomicField ≃ₐ[ℚ] rationalCyclotomicField)
     (p : Nat.Primes) (k : ℕ) (n : ℕ+)
-    (h : p.1 ^ k ∣ (n : ℕ)) :
+    (h : p.val ^ k ∣ (n : ℕ)) :
     Units.map (PadicInt.toZModPow k).toMonoidHom
         (rationalCyclotomicCharacterPrimeProduct σ p) =
       ZMod.unitsMap h
         (IsCyclotomicExtension.Rat.galEquivZMod
           (n : ℕ) (rationalCyclotomicLevel n)
           (σ.restrictNormal (rationalCyclotomicLevel n))) := by
-  let m : ℕ+ := ⟨p.1 ^ k, pow_pos p.2.pos k⟩
+  let m : ℕ+ := ⟨p.val ^ k, pow_pos p.property.pos k⟩
   let F := rationalCyclotomicLevel m
   let K := rationalCyclotomicLevel n
-  let : IsCyclotomicExtension {p.1 ^ k} ℚ F := by
+  let : IsCyclotomicExtension {p.val ^ k} ℚ F := by
     change IsCyclotomicExtension {(m : ℕ)} ℚ
       (rationalCyclotomicLevel m)
     exact rationalCyclotomicLevel_isCyclotomicExtension m
   have hFK : F ≤ K :=
     rationalCyclotomicLevel_mono h
   let ζ : F :=
-    IsCyclotomicExtension.zeta (p.1 ^ k) ℚ F
-  have hζ : IsPrimitiveRoot ζ (p.1 ^ k) :=
-    IsCyclotomicExtension.zeta_spec (p.1 ^ k) ℚ F
+    IsCyclotomicExtension.zeta (p.val ^ k) ℚ F
+  have hζ : IsPrimitiveRoot ζ (p.val ^ k) :=
+    IsCyclotomicExtension.zeta_spec (p.val ^ k) ℚ F
   let x : rationalCyclotomicField :=
     algebraMap F rationalCyclotomicField ζ
-  have hζx : IsPrimitiveRoot x (p.1 ^ k) :=
+  have hζx : IsPrimitiveRoot x (p.val ^ k) :=
     hζ.map_of_injective
       (algebraMap F rationalCyclotomicField).injective
   let y : K :=
@@ -69,7 +69,7 @@ theorem rationalCyclotomicCharacterPrimeProduct_toZModPow_of_dvd
     exact (hζx.pow_eq_one_iff_dvd _).2 h
   let a :=
     IsCyclotomicExtension.Rat.galEquivZMod
-      (p.1 ^ k) F (σ.restrictNormal F)
+      (p.val ^ k) F (σ.restrictNormal F)
   let b :=
     IsCyclotomicExtension.Rat.galEquivZMod
       (n : ℕ) K (σ.restrictNormal K)
@@ -78,7 +78,7 @@ theorem rationalCyclotomicCharacterPrimeProduct_toZModPow_of_dvd
         ζ ^ a.val.val := by
     exact
       IsCyclotomicExtension.Rat.galEquivZMod_apply_of_pow_eq
-        (p.1 ^ k) F (σ.restrictNormal F) hζ.pow_eq_one
+        (p.val ^ k) F (σ.restrictNormal F) hζ.pow_eq_one
   have hb :
       (σ.restrictNormal K) y =
         y ^ b.val.val := by
@@ -137,16 +137,16 @@ theorem rationalCyclotomicCharacterPrimeProduct_injective :
         (n : ℕ) K).injective
     apply Units.ext
     let e :=
-      ZMod.equivPi (n := (n : ℕ)) n.2.ne'
+      ZMod.equivPi (n := (n : ℕ)) n.property.ne'
     apply e.injective
     funext q
-    have hqPrime : q.1.Prime :=
-      Nat.prime_of_mem_primeFactors q.2
-    let p : Nat.Primes := ⟨q.1, hqPrime⟩
-    let k := (n : ℕ).factorization q.1
+    have hqPrime : q.val.Prime :=
+      Nat.prime_of_mem_primeFactors q.property
+    let p : Nat.Primes := ⟨q.val, hqPrime⟩
+    let k := (n : ℕ).factorization q.val
     have hpow :
-        p.1 ^ k ∣ (n : ℕ) :=
-      (hqPrime.pow_dvd_iff_le_factorization n.2.ne').2 le_rfl
+        p.val ^ k ∣ (n : ℕ) :=
+      (hqPrime.pow_dvd_iff_le_factorization n.property.ne').2 le_rfl
     have hpCoordinate :=
       congrArg (fun z => z p) hστ
     have hpReduction :=
@@ -159,20 +159,20 @@ theorem rationalCyclotomicCharacterPrimeProduct_injective :
         τ p k n hpow] at hpReduction
     have heval (z : ZMod (n : ℕ)) :
         e z q =
-          ZMod.castHom hpow (ZMod (p.1 ^ k)) z := by
+          ZMod.castHom hpow (ZMod (p.val ^ k)) z := by
       change
         ((Pi.evalRingHom
             (fun r : (n : ℕ).primeFactors =>
-              ZMod (r.1 ^ (n : ℕ).factorization r.1)) q).comp
+              ZMod (r.val ^ (n : ℕ).factorization r.val)) q).comp
           e.toRingHom) z =
-            ZMod.castHom hpow (ZMod (p.1 ^ k)) z
+            ZMod.castHom hpow (ZMod (p.val ^ k)) z
       exact RingHom.congr_fun (Subsingleton.elim _ _) z
     rw [heval, heval]
     simpa only [p, k, ZMod.unitsMap_val,
       ZMod.castHom_apply] using
       congrArg
-        (fun u : (ZMod (p.1 ^ k))ˣ =>
-          (u : ZMod (p.1 ^ k)))
+        (fun u : (ZMod (p.val ^ k))ˣ =>
+          (u : ZMod (p.val ^ k)))
         hpReduction
   let E : IntermediateField ℚ rationalCyclotomicField :=
     { AlgHom.equalizer σ.toAlgHom τ.toAlgHom with
@@ -236,7 +236,7 @@ theorem rationalCyclotomicCharacter_surjective :
     (IsCyclotomicExtension.Rat.galEquivZMod
       (n : ℕ) (rationalCyclotomicLevel n)).symm
         (Units.map
-          (zHatReductionRingHom (n : ℕ) n.2) u)
+          (zHatReductionRingHom (n : ℕ) n.property) u)
   let C (n : ℕ+) :
       Set
         (rationalCyclotomicField ≃ₐ[ℚ]
@@ -268,7 +268,7 @@ theorem rationalCyclotomicCharacter_surjective :
       (⋂ n ∈ s, C n).Nonempty := by
     let N : ℕ+ :=
       ⟨∏ n ∈ s, (n : ℕ),
-        Finset.prod_pos fun n _ => n.2⟩
+        Finset.prod_pos fun n _ => n.property⟩
     obtain ⟨σ, hσN⟩ :=
       (AlgEquiv.restrictNormalHom_surjective
         (F := ℚ)
@@ -319,11 +319,11 @@ theorem rationalCyclotomicCharacter_surjective :
       apply Units.ext
       change
         ZMod.castHom hnN (ZMod (n : ℕ))
-            (zHatReduction (N : ℕ) N.2 (u : ZHat)) =
-          zHatReduction (n : ℕ) n.2 (u : ZHat)
+            (zHatReduction (N : ℕ) N.property (u : ZHat)) =
+          zHatReduction (n : ℕ) n.property (u : ZHat)
       exact
         zHatReduction_transition
-          n.2 N.2 hnN (u : ZHat)
+          n.property N.property hnN (u : ZHat)
     change σ.restrictNormal F = τ n
     calc
       σ.restrictNormal F =
@@ -354,7 +354,7 @@ theorem rationalCyclotomicCharacter_surjective :
   apply PadicInt.ext_of_toZModPow.mp
   intro k
   let n : ℕ+ :=
-    ⟨p.1 ^ k, pow_pos p.2.pos k⟩
+    ⟨p.val ^ k, pow_pos p.property.pos k⟩
   have hσn : σ ∈ C n :=
     Set.mem_iInter.mp hσ n
   change
@@ -372,7 +372,7 @@ theorem rationalCyclotomicCharacter_surjective :
         ((IsCyclotomicExtension.Rat.galEquivZMod
           (n : ℕ) (rationalCyclotomicLevel n)).symm
           (Units.map
-            (zHatReductionRingHom (n : ℕ) n.2).toMonoidHom u))
+            (zHatReductionRingHom (n : ℕ) n.property).toMonoidHom u))
       at hleft
   rw [MulEquiv.apply_symm_apply] at hleft
   have hright :
@@ -380,14 +380,14 @@ theorem rationalCyclotomicCharacter_surjective :
           (zHatUnitsContinuousMulEquivPrimeProduct u p) =
         Units.map
           (zHatReductionRingHom
-            (p.1 ^ k) (pow_pos p.2.pos k)) u := by
+            (p.val ^ k) (pow_pos p.property.pos k)) u := by
     apply Units.ext
     change
       PadicInt.toZModPow k
           (zHatUnitsContinuousMulEquivPrimeProduct u p :
-            ℤ_[p.1]) =
-        zHatReduction (p.1 ^ k)
-          (pow_pos p.2.pos k) (u : ZHat)
+            ℤ_[p.val]) =
+        zHatReduction (p.val ^ k)
+          (pow_pos p.property.pos k) (u : ZHat)
     rw [
       zHatUnitsContinuousMulEquivPrimeProduct_coe_apply]
     simpa only [RingHom.comp_apply, zHatPadicReduction,
@@ -396,8 +396,8 @@ theorem rationalCyclotomicCharacter_surjective :
         (toZModPow_zHatToPadicInt p k) (u : ZHat)
   exact
     congrArg
-      (fun z : (ZMod (p.1 ^ k))ˣ =>
-        (z : ZMod (p.1 ^ k)))
+      (fun z : (ZMod (p.val ^ k))ˣ =>
+        (z : ZMod (p.val ^ k)))
       (hleft.trans hright.symm)
 
 /-- The canonical topological equivalence

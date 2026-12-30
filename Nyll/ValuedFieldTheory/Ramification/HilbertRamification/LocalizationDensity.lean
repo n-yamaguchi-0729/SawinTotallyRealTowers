@@ -96,27 +96,27 @@ section Localization
 variable (vK : AbsoluteValue K ℝ)
 variable (w : AbsoluteValueExtension vK L)
 
-local instance completionBaseAlgebra : Algebra K w.1.Completion :=
-  AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
+local instance completionBaseAlgebra : Algebra K w.val.Completion :=
+  AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
 
-local instance completionBaseSMul : SMul K w.1.Completion :=
-  (AbsoluteValue.extensionCompletionAlgebra (K := K) w.1).toSMul
+local instance completionBaseSMul : SMul K w.val.Completion :=
+  (AbsoluteValue.extensionCompletionAlgebra (K := K) w.val).toSMul
 
-local instance completionAlgebra : Algebra vK.Completion w.1.Completion :=
-  AbsoluteValue.completionAlgebra vK w.1 w.2
+local instance completionAlgebra : Algebra vK.Completion w.val.Completion :=
+  AbsoluteValue.completionAlgebra vK w.val w.property
 
 /-- The algebraic localization of the extension at the chosen absolute value. -/
-abbrev localization : IntermediateField vK.Completion w.1.Completion :=
-  AbsoluteValue.algebraicLocalization vK w.1 w.2
+abbrev localization : IntermediateField vK.Completion w.val.Completion :=
+  AbsoluteValue.algebraicLocalization vK w.val w.property
 
 /-- The canonical embedding of the extension field into its algebraic localization. -/
 abbrev toLocalization : L →+* localization vK w :=
-  AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+  AbsoluteValue.toAlgebraicLocalization vK w.val w.property
 
 /-- The absolute value on the algebraic localization induced by the completion. -/
 abbrev localizationAbsoluteValue :
     AbsoluteValue (localization vK w) ℝ :=
-  AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+  AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
 
 /-- The dense copy of `L` approximates every element of the algebraic
 localization.  This is the common source for residue and principal-unit
@@ -126,34 +126,35 @@ theorem algebraicLocalizationDensity_localization_exists_close
     ∃ x : L,
       localizationAbsoluteValue vK w (z - toLocalization vK w x) < epsilon := by
   obtain ⟨x, hx⟩ :=
-    (AbsoluteValue.denseRange_toCompletion w.1).exists_dist_lt
-      (z : w.1.Completion) hepsilon
+    (AbsoluteValue.denseRange_toCompletion w.val).exists_dist_lt
+      (z : w.val.Completion) hepsilon
   refine ⟨x, ?_⟩
-  change ‖(z : w.1.Completion) -
-      AbsoluteValue.toCompletion w.1 x‖ < epsilon
+  change ‖(z : w.val.Completion) -
+      AbsoluteValue.toCompletion w.val x‖ < epsilon
   simpa only [dist_eq_norm] using hx
 
 /-- Nonarchimedeanness passes from `w` to the absolute value on `L K_v`.
 The bounded-natural-number definition makes this a direct consequence of
 the restriction formula on the dense copy of `L`. -/
 theorem algebraicLocalizationDensity_localization_nonarchimedean
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1) :
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val) :
     LubinTate.Valuations.NonarchimedeanAbsoluteValue (localizationAbsoluteValue vK w) := by
   rcases hw with ⟨C, hC⟩
   refine ⟨C, fun n ↦ ?_⟩
   have hrestrict :=
-    AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 (n : L)
+    AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val w.property
+      (n : L)
   simpa using hrestrict.trans_le (hC n)
 
 /-- The valuation subring defined by the chosen nonarchimedean absolute value. -/
 abbrev extensionValuationSubring
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1) :
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val) :
     _root_.ValuationSubring L :=
-  absoluteValueValuationSubring w.1 hw
+  absoluteValueValuationSubring w.val hw
 
 /-- The valuation subring of the algebraic localization. -/
 abbrev localizationValuationSubring
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1) :
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val) :
     _root_.ValuationSubring (localization vK w) :=
   absoluteValueValuationSubring
     (localizationAbsoluteValue vK w)
@@ -163,7 +164,7 @@ abbrev localizationValuationSubring
 `L`.  This is the concrete valuation-ring square used by the conjugation and base-change law in
 the localization specialization. -/
 theorem algebraicLocalizationDensity_localizationValuationSubring_comap
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1) :
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val) :
     (localizationValuationSubring vK w hw).comap (toLocalization vK w) =
       extensionValuationSubring vK w hw := by
   ext x
@@ -185,7 +186,7 @@ theorem algebraicLocalizationDensity_localizationAbsoluteValue_algEquiv
   let aK := AbsoluteValue.completionAbsoluteValue vK
   let aE := localizationAbsoluteValue vK w
   let : Algebra.IsAlgebraic vK.Completion (localization vK w) :=
-    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.1 w.2
+    AbsoluteValue.algebraicLocalization_isAlgebraic vK w.val w.property
   let R := AbsoluteValue.uniqueAlgebraicExtension
     (K := vK.Completion) (L := localization vK w)
     aK
@@ -193,14 +194,14 @@ theorem algebraicLocalizationDensity_localizationAbsoluteValue_algEquiv
     (AbsoluteValue.completionAbsoluteValue_isNontrivial vK hvK)
   have haE : aE = R.extension := by
     apply R.unique
-    exact AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.1 w.2
+    exact AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.val w.property
   have htau :
       aE.comp (f := tau.toRingEquiv.toRingHom) tau.injective = R.extension := by
     apply R.unique
     intro x
     change aE (tau (algebraMap vK.Completion (localization vK w) x)) = aK x
     rw [tau.commutes]
-    exact AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.1 w.2 x
+    exact AbsoluteValue.algebraicLocalizationAbsoluteValue_extends vK w.val w.property x
   calc
     aE (tau z) =
         (aE.comp (f := tau.toRingEquiv.toRingHom) tau.injective) z := rfl
@@ -211,7 +212,7 @@ theorem algebraicLocalizationDensity_localizationAbsoluteValue_algEquiv
 element from `L`.  The displayed strict inequality is the source form of
 surjectivity on residue fields and avoids choosing a quotient model. -/
 theorem algebraicLocalizationDensity_localization_exists_residueRepresentative
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1)
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val)
     (z : localizationValuationSubring vK w hw) :
     ∃ x : extensionValuationSubring vK w hw,
       localizationAbsoluteValue vK w
@@ -241,13 +242,14 @@ theorem algebraicLocalizationDensity_localization_exists_residueRepresentative
           (aE ((z : localization vK w) - toLocalization vK w x)) := by
         rw [AbsoluteValue.map_neg]
       _ ≤ 1 := max_le hz hx.le
-  have hxGlobal : w.1 x ≤ 1 := by
-    rw [← AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 x]
+  have hxGlobal : w.val x ≤ 1 := by
+    rw [← AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val
+      w.property x]
     exact hxLocal
   let xA : extensionValuationSubring vK w hw :=
     ⟨x,
       (mem_absoluteValueValuationSubring_iff
-        w.1 hw x).mpr hxGlobal⟩
+        w.val hw x).mpr hxGlobal⟩
   exact ⟨xA, hx⟩
 
 /-- The difficult direction of inertia transport in the localization and decomposition comparison.
@@ -257,7 +259,7 @@ each residue class. -/
 theorem algebraicLocalizationDensity_localization_mem_inertia_of_commutes
     [Algebra.IsAlgebraic K L]
     (hvK : vK.IsNontrivial)
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1)
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val)
     (tau : RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup vK.Completion
       (localizationValuationSubring vK w hw))
     (sigma : RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup K
@@ -297,8 +299,8 @@ theorem algebraicLocalizationDensity_localization_mem_inertia_of_commutes
         (extensionValuationSubring vK w hw).nonunits :=
     (ValuationSubring.mem_inertiaGroup_iff_sub_mem_nonunits
       (extensionValuationSubring vK w hw) sigma).mp hsigma x
-  have hglobal : w.1 (sigmaL (x : L) - (x : L)) < 1 :=
-    (algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one w.1 hw _).mp hglobalNonunit
+  have hglobal : w.val (sigmaL (x : L) - (x : L)) < 1 :=
+    (algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one w.val hw _).mp hglobalNonunit
   have hmain :
       aE (tauE (toLocalization vK w (x : L)) -
         toLocalization vK w (x : L)) < 1 := by
@@ -311,8 +313,9 @@ theorem algebraicLocalizationDensity_localization_mem_inertia_of_commutes
           (sigmaL (x : L) - (x : L))) := by
         congr 1
         exact (map_sub (toLocalization vK w) (sigmaL (x : L)) (x : L)).symm
-      _ = w.1 (sigmaL (x : L) - (x : L)) :=
-        AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 _
+      _ = w.val (sigmaL (x : L) - (x : L)) :=
+        AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val w.property
+          _
       _ < 1 := hglobal
   have hdecomp :
       tauE (z : localization vK w) - (z : localization vK w) =
@@ -329,7 +332,7 @@ theorem algebraicLocalizationDensity_localization_mem_inertia_of_commutes
 an element from `Lˣ`.  The equality of absolute values is included because
 it is the value-group transport used in the ramification argument. -/
 theorem algebraicLocalizationDensity_localization_exists_principalUnitRepresentative_abs
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1)
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val)
     (z : (localization vK w)ˣ) :
     ∃ x : Lˣ,
       localizationAbsoluteValue vK w
@@ -384,7 +387,7 @@ theorem algebraicLocalizationDensity_localization_exists_principalUnitRepresenta
 `Lˣ / U_L¹ → (L K_v)ˣ / U_{L K_v}¹` is surjective on
 representatives. -/
 theorem algebraicLocalizationDensity_localization_exists_principalUnitRepresentative
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1)
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val)
     (z : (localization vK w)ˣ) :
     ∃ x : Lˣ,
       z / Units.map (toLocalization vK w) x ∈
@@ -399,13 +402,13 @@ theorem algebraicLocalizationDensity_localization_exists_principalUnitRepresenta
 /-- The dense embedding `L → L K_v` sends global principal units to
 local principal units. -/
 theorem algebraicLocalizationDensity_localization_principalUnit_map
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1)
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val)
     (x : Lˣ)
     (hx : x ∈ (extensionValuationSubring vK w hw).principalUnitGroup) :
     Units.map (toLocalization vK w) x ∈
       (localizationValuationSubring vK w hw).principalUnitGroup := by
-  have hxAbs : w.1 ((x : L) - 1) < 1 :=
-    (algebraicLocalizationDensity_mem_principalUnitGroup_iff_abs_lt_one w.1 hw x).mp hx
+  have hxAbs : w.val ((x : L) - 1) < 1 :=
+    (algebraicLocalizationDensity_mem_principalUnitGroup_iff_abs_lt_one w.val hw x).mp hx
   rw [algebraicLocalizationDensity_mem_principalUnitGroup_iff_abs_lt_one]
   calc
     localizationAbsoluteValue vK w
@@ -417,8 +420,8 @@ theorem algebraicLocalizationDensity_localization_principalUnit_map
           change toLocalization vK w (x : L) - 1 =
             toLocalization vK w ((x : L) - 1)
           rw [map_sub, map_one]
-    _ = w.1 ((x : L) - 1) :=
-      AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 _
+    _ = w.val ((x : L) - 1) :=
+      AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val w.property _
     _ < 1 := hxAbs
 
 /-- The difficult direction of ramification transport in the localization and decomposition
@@ -429,7 +432,7 @@ Surjectivity modulo principal units is the essential density input. -/
 theorem algebraicLocalizationDensity_localization_mem_ramification_of_commutes
     [Algebra.IsAlgebraic K L]
     (hvK : vK.IsNontrivial)
-    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1)
+    (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val)
     (tau : RamificationTheory.HilbertRamification.ValuationSubring.inertiaGroup vK.Completion
       (localizationValuationSubring vK w hw))
     (sigma : RamificationTheory.HilbertRamification.ValuationSubring.inertiaGroup K
@@ -511,9 +514,10 @@ theorem algebraicLocalizationDensity_localization_mem_ramification_of_commutes
           Units.map j
             (RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient K
               AL sigmaD x) := by
-      ext
-      simp [RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient, xE,
-        tauD, sigmaD, j, hcomm]
+      unfold RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient
+      rw [map_div]
+      refine congrArg₂ (· / ·) ?_ rfl
+      exact Units.ext (hcomm x.val)
     rw [heq]
     exact hxMapped
   have hzFactor : u * xE = z := by
@@ -526,10 +530,8 @@ theorem algebraicLocalizationDensity_localization_mem_ramification_of_commutes
           vK.Completion AE tauD u *
           RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient
             vK.Completion AE tauD xE := by
-    ext
-    simp [RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient,
-      div_eq_mul_inv]
-    ac_rfl
+    unfold RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient
+    rw [map_mul, mul_div_mul_comm]
   rw [hquotMul]
   exact AE.principalUnitGroup.mul_mem hquotU hquotX
 

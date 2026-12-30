@@ -205,12 +205,7 @@ noncomputable instance localFiniteUnramifiedField_isUnramifiedValuedExtension
     have hfund :=
       maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank K
         (localFiniteUnramifiedField K d hd)
-    have hmax : (𝓂[K] : Ideal 𝒪[K]) ≠ ⊥ :=
-      Ring.ne_bot_of_isMaximal_of_not_isField
-        (IsLocalRing.maximalIdeal.isMaximal 𝒪[K])
-        (IsDiscreteValuationRing.not_isField 𝒪[K])
-    rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ hmax,
-      localFiniteUnramifiedField_residue_finrank K d hd,
+    rw [localFiniteUnramifiedField_residue_finrank K d hd,
       localFiniteUnramifiedField_finrank K d hd] at hfund
     apply Nat.eq_of_mul_eq_mul_right hd
     simpa only [one_mul] using hfund

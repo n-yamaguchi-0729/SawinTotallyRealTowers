@@ -61,7 +61,7 @@ family. -/
 noncomputable def localBlockFamilyLocalAction
     {ι : Type w} (d : ι → LocalPlaceDatum K L) :
     ∀ i, MulDistribMulAction
-      (absoluteValueDecompositionGroup K (d i).extension.1)
+      (absoluteValueDecompositionGroup K (d i).extension.val)
       (LocalizedCompletion
         (d i).base (d i).extension)ˣ :=
   fun i =>
@@ -81,7 +81,7 @@ noncomputable def localBlockFamilyBlockAction
   exact fun i =>
     inducedMulDistribMulAction
       (absoluteValueDecompositionGroup K
-        (d i).extension.1)
+        (d i).extension.val)
 
 /-- Canonical componentwise action on the product of a local-block family. -/
 @[reducible]
@@ -104,7 +104,7 @@ noncomputable def localBlockFamilyDecompositionFintype
     {ι : Type w} (d : ι → LocalPlaceDatum K L) :
     ∀ i, Fintype
       (absoluteValueDecompositionGroup K
-        (d i).extension.1) :=
+        (d i).extension.val) :=
   fun _ => Fintype.ofFinite _
 
 end LocalClassFieldTheory

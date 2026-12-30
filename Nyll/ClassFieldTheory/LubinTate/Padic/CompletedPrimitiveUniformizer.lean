@@ -63,6 +63,40 @@ private noncomputable local instance
   have hadic : IsAdic target.maximalIdeal := rfl
   exact (hadic.isAdicComplete_iff.mp target.isAdicComplete).2
 
+private theorem addVal_of_primitive_relation {A B : Type*} [CommRing A] [CommRing B]
+    [IsDomain B] [IsDiscreteValuationRing B] (j : A →+* B) (R : Polynomial A) (x : B)
+    {d e : ℕ} (hd : d ≠ 0) (he : e ≤ d) (hx : x ∈ IsLocalRing.maximalIdeal B)
+    (hroot : x ^ d + R.eval₂ j x = 0)
+    (hconst : IsDiscreteValuationRing.addVal B (j (R.coeff 0)) = (e : ℕ∞))
+    (htail : x * R.divX.eval₂ j x ∈ IsLocalRing.maximalIdeal B ^ (e + 1)) :
+    IsDiscreteValuationRing.addVal B x = 1 ∧ e = d := by
+  let v := IsDiscreteValuationRing.addVal B
+  have hlt : (e : ℕ∞) < v (x * R.divX.eval₂ j x) :=
+    (show (e : ℕ∞) < ((e + 1 : ℕ) : ℕ∞) by exact_mod_cast Nat.lt_succ_self e).trans_le
+      ((IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_addVal_ge _ _).mp htail)
+  have hv : v (R.eval₂ j x) = (e : ℕ∞) := by
+    have h := congrArg (Polynomial.eval₂ j x) (Polynomial.X_mul_divX_add R)
+    rw [Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_X, Polynomial.eval₂_C] at h
+    have hne : v (j (R.coeff 0)) ≠ v (x * R.divX.eval₂ j x) :=
+      hconst.trans_lt hlt |>.ne
+    rw [← h, add_comm, v.map_add_of_distinct_val hne, show v (j (R.coeff 0)) = _ from hconst,
+      min_eq_left hlt.le]
+  have hmul : (d : ℕ∞) * v x = (e : ℕ∞) := by
+    rw [← nsmul_eq_mul, show d • v x = v (x ^ d) from
+      (IsDiscreteValuationRing.addVal_pow x d).symm, eq_neg_of_add_eq_zero_left hroot,
+      v.map_neg, hv]
+  have hx₁ : 1 ≤ v x := by
+    simpa using (IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_addVal_ge x 1).mp
+      (by simpa only [pow_one] using hx)
+  have hx₂ : v x ≤ 1 := by
+    apply (ENat.mul_le_mul_left_iff (by exact_mod_cast hd : (d : ℕ∞) ≠ 0)
+      (ENat.natCast_ne_top d)).mp
+    rw [hmul, mul_one]
+    exact_mod_cast he
+  have hval := le_antisymm hx₂ hx₁
+  rw [hval, mul_one] at hmul
+  exact ⟨hval, by exact_mod_cast hmul.symm⟩
+
 private theorem
     padicCompletedPrimitiveRootInteger_addVal_and_ramificationIndex
     (p : ℕ) [Fact p.Prime] (n : ℕ) :
@@ -239,101 +273,9 @@ private theorem
       addVal_integerMap_eq_ramificationIndex_nsmul base target πA,
       IsDiscreteValuationRing.addVal_uniformizer hπAIrreducible]
     simp only [e, nsmul_eq_mul, mul_one]
-  have hR_eval :
-      R.eval₂ j root = j (R.coeff 0) + root * tail := by
-    have h :=
-      congrArg (Polynomial.eval₂ j root)
-        (Polynomial.X_mul_divX_add R)
-    rw [Polynomial.eval₂_add, Polynomial.eval₂_mul,
-      Polynomial.eval₂_X, Polynomial.eval₂_C] at h
-    calc
-      R.eval₂ j root = root * tail + j (R.coeff 0) := by
-        simpa only [tail] using h.symm
-      _ = j (R.coeff 0) + root * tail := add_comm _ _
-  have htailVal :
-      ((e + 1 : ℕ) : ℕ∞) ≤
-        IsDiscreteValuationRing.addVal target.valuationSubring
-          (root * tail) :=
-    (IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_addVal_ge
-      (root * tail) (e + 1)).1 hrootTailMem
-  have heCastLt :
-      (e : ℕ∞) <
-        IsDiscreteValuationRing.addVal target.valuationSubring
-          (root * tail) := by
-    exact
-      (show (e : ℕ∞) < ((e + 1 : ℕ) : ℕ∞) by
-        exact_mod_cast Nat.lt_succ_self e).trans_le htailVal
-  have hdistinct :
-      IsDiscreteValuationRing.addVal target.valuationSubring
-          (j (R.coeff 0)) ≠
-        IsDiscreteValuationRing.addVal target.valuationSubring
-          (root * tail) := by
-    rw [hconst]
-    exact ne_of_lt heCastLt
-  have hRval :
-      IsDiscreteValuationRing.addVal target.valuationSubring
-          (R.eval₂ j root) = (e : ℕ∞) := by
-    rw [hR_eval,
-      (IsDiscreteValuationRing.addVal
-        target.valuationSubring).map_add_of_distinct_val hdistinct,
-      hconst, min_eq_left]
-    exact heCastLt.le
-  have hpowEq : root ^ d = -(R.eval₂ j root) :=
-    eq_neg_of_add_eq_zero_left hrootDecomp
-  have hmul :
-      (d : ℕ∞) *
-          IsDiscreteValuationRing.addVal target.valuationSubring root =
-        (e : ℕ∞) := by
-    calc
-      (d : ℕ∞) *
-          IsDiscreteValuationRing.addVal target.valuationSubring root =
-          d • IsDiscreteValuationRing.addVal
-            target.valuationSubring root := by rw [nsmul_eq_mul]
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (root ^ d) := by
-        symm
-        exact IsDiscreteValuationRing.addVal_pow root d
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (-(R.eval₂ j root)) := by rw [hpowEq]
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (R.eval₂ j root) :=
-        (IsDiscreteValuationRing.addVal target.valuationSubring).map_neg _
-      _ = (e : ℕ∞) := hRval
-  have honele :
-      1 ≤ IsDiscreteValuationRing.addVal
-        target.valuationSubring root := by
-    simpa using
-      (IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_addVal_ge
-        root 1).1
-        (by simpa only [pow_one] using hrootMem)
-  have hdcoe : (d : ℕ∞) ≠ 0 := by
-    exact_mod_cast hdne
-  have hmul_le :
-      (d : ℕ∞) *
-          IsDiscreteValuationRing.addVal target.valuationSubring root ≤
-        (d : ℕ∞) * 1 := by
-    rw [hmul]
-    have hcast : (e : ℕ∞) ≤ (d : ℕ∞) := by
-      exact_mod_cast hele
-    simpa using hcast
-  have hvle :
-      IsDiscreteValuationRing.addVal target.valuationSubring root ≤ 1 :=
-    (ENat.mul_le_mul_left_iff hdcoe (ENat.natCast_ne_top d)).1 hmul_le
-  have hrootVal :
-      IsDiscreteValuationRing.addVal target.valuationSubring root = 1 :=
-    le_antisymm hvle honele
-  have hed : e = d := by
-    rw [hrootVal, mul_one] at hmul
-    exact_mod_cast hmul.symm
-  have heramDegree :
-      ramificationIndex
-          (padicCompletedUnramifiedCompleteDVF p).toDVF
-          (padicCompletedLevelCompleteDVF p n).toDVF =
-        degree
-          (padicCompletedUnramifiedCompleteDVF p).toDVF
-          (padicCompletedLevelCompleteDVF p n).toDVF := by
-    simpa only [base, target, e] using hed.trans hdegree.symm
-  exact ⟨hrootVal, heramDegree⟩
+  obtain ⟨hrootVal, hed⟩ := addVal_of_primitive_relation j R root hdne hele
+    hrootMem hrootDecomp hconst hrootTailMem
+  exact ⟨hrootVal, hed.trans hdegree.symm⟩
 
 /-- The chosen completed primitive point has normalized additive valuation
 one in the completed-level valuation ring. -/
@@ -579,87 +521,7 @@ private theorem
       addVal_integerMap_eq_ramificationIndex_nsmul base target πuA,
       IsDiscreteValuationRing.addVal_uniformizer hπuAIrreducible]
     simp only [e, nsmul_eq_mul, mul_one]
-  have hR_eval :
-      R.eval₂ j θ = j (R.coeff 0) + θ * tail := by
-    have h :=
-      congrArg (Polynomial.eval₂ j θ)
-        (Polynomial.X_mul_divX_add R)
-    rw [Polynomial.eval₂_add, Polynomial.eval₂_mul,
-      Polynomial.eval₂_X, Polynomial.eval₂_C] at h
-    calc
-      R.eval₂ j θ = θ * tail + j (R.coeff 0) := by
-        simpa only [tail] using h.symm
-      _ = j (R.coeff 0) + θ * tail := add_comm _ _
-  have htailVal :
-      ((e + 1 : ℕ) : ℕ∞) ≤
-        IsDiscreteValuationRing.addVal target.valuationSubring
-          (θ * tail) :=
-    (IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_addVal_ge
-      (θ * tail) (e + 1)).1 hθtail_mem
-  have heCastLt :
-      (e : ℕ∞) <
-        IsDiscreteValuationRing.addVal target.valuationSubring
-          (θ * tail) := by
-    exact
-      (show (e : ℕ∞) < ((e + 1 : ℕ) : ℕ∞) by
-        exact_mod_cast Nat.lt_succ_self e).trans_le htailVal
-  have hdistinct :
-      IsDiscreteValuationRing.addVal target.valuationSubring
-          (j (R.coeff 0)) ≠
-        IsDiscreteValuationRing.addVal target.valuationSubring
-          (θ * tail) := by
-    rw [hconst]
-    exact ne_of_lt heCastLt
-  have hRval :
-      IsDiscreteValuationRing.addVal target.valuationSubring
-          (R.eval₂ j θ) = (e : ℕ∞) := by
-    rw [hR_eval,
-      (IsDiscreteValuationRing.addVal
-        target.valuationSubring).map_add_of_distinct_val hdistinct,
-      hconst, min_eq_left]
-    exact heCastLt.le
-  have hpowEq : θ ^ d = -(R.eval₂ j θ) :=
-    eq_neg_of_add_eq_zero_left hrootDecomp
-  have hmul :
-      (d : ℕ∞) *
-          IsDiscreteValuationRing.addVal target.valuationSubring θ =
-        (e : ℕ∞) := by
-    calc
-      (d : ℕ∞) *
-          IsDiscreteValuationRing.addVal target.valuationSubring θ =
-          d • IsDiscreteValuationRing.addVal
-            target.valuationSubring θ := by rw [nsmul_eq_mul]
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (θ ^ d) := by
-        symm
-        exact IsDiscreteValuationRing.addVal_pow θ d
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (-(R.eval₂ j θ)) := by rw [hpowEq]
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (R.eval₂ j θ) :=
-        (IsDiscreteValuationRing.addVal target.valuationSubring).map_neg _
-      _ = (e : ℕ∞) := hRval
-  have honele :
-      1 ≤ IsDiscreteValuationRing.addVal
-        target.valuationSubring θ := by
-    simpa using
-      (IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_addVal_ge
-        θ 1).1
-        (by simpa only [pow_one] using hθmem)
-  have hdcoe : (d : ℕ∞) ≠ 0 := by
-    exact_mod_cast hdne
-  have hmul_le :
-      (d : ℕ∞) *
-          IsDiscreteValuationRing.addVal target.valuationSubring θ ≤
-        (d : ℕ∞) * 1 := by
-    rw [hmul, hed, mul_one]
-  have hvle :
-      IsDiscreteValuationRing.addVal target.valuationSubring θ ≤ 1 :=
-    (ENat.mul_le_mul_left_iff hdcoe (ENat.natCast_ne_top d)).1 hmul_le
-  have hθval :
-      IsDiscreteValuationRing.addVal target.valuationSubring θ = 1 :=
-    le_antisymm hvle honele
-  exact ⟨hθval, hed⟩
+  exact addVal_of_primitive_relation j R θ hdne hed.le hθmem hrootDecomp hconst hθtail_mem
 
 /-- The genuine changed-uniformizer theta point has normalized additive
 valuation one in the completed standard level. -/

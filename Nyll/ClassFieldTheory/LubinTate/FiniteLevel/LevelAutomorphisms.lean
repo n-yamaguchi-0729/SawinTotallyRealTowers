@@ -93,8 +93,7 @@ theorem standardLubinTateUnitParameterLevelRoot_coe
     (standardLubinTateUnitParameterLevelRoot F hπ n a :
       SeparableClosure K) =
         standardLubinTateUnitParameterRoot F hπ n a := by
-  simp [standardLubinTateUnitParameterLevelRoot,
-    standardLubinTateUnitParameterRoot]
+  rfl
 
 /-- Distinct finite unit parameters give distinct roots inside the standard
 level field. -/
@@ -124,12 +123,12 @@ theorem standardLubinTateUnitParameterLevelRoot_injective
       hπ n u w).mp hroot
   calc
     a = standardLubinTateUnitParameterClass F n u := by
-      simp [u]
+      simp only [standardLubinTateUnitParameterChosenRepresentative_spec, u]
     _ = standardLubinTateUnitParameterClass F n w :=
       (standardLubinTateUnitParameterClass_eq_iff_div_mem
         F n u w).2 hdiv
     _ = b := by
-      simp [w]
+      simp only [standardLubinTateUnitParameterChosenRepresentative_spec, w]
 
 /-- The identity parameter gives the chosen power-basis generator. -/
 @[simp]
@@ -431,9 +430,7 @@ theorem standardLubinTateUnitParameterAlgEquiv_apply_levelRoot
     apply Subtype.ext
     rw [standardLubinTateLevelAutomorphismIntegerRingEquiv_apply,
       standardLubinTatePrimitivePointInteger_coe]
-    simp [σ, u, standardLubinTateLevelGenerator,
-      standardLubinTateUnitParameterLevelRoot,
-      standardLubinTatePrimitiveLevelAction]
+    exact standardLubinTateUnitParameterAlgEquiv_apply_gen F hπ n a
   have hrw :
       r (standardLubinTatePrimitivePointIntegerAction hπ n w) =
         standardLubinTatePrimitivePointIntegerAction hπ n (w * u) := by
@@ -463,10 +460,10 @@ theorem standardLubinTateUnitParameterAlgEquiv_apply_levelRoot
       standardLubinTateUnitParameterClass F n (w * u) =
           b * a := by
             rw [map_mul]
-            simp [u, w]
+            simp only [standardLubinTateUnitParameterChosenRepresentative_spec, w, u]
       _ = a * b := mul_comm b a
       _ = standardLubinTateUnitParameterClass F n z := by
-        simp [z]
+        simp only [standardLubinTateUnitParameterChosenRepresentative_spec, z]
   have hdiv :
       w * u / z ∈
         CompleteDVF.higherPrincipalUnitGroup F.toCompleteDVF (n + 1) :=

@@ -52,7 +52,7 @@ theorem isValuativeTopology_of_valued_ofValuation
     apply hδ
     exact
       (ValuativeRel.valuation_lt_symm_orderMonoidIso
-        v δ.1 z).1
+        v δ.val z).1
         (by simpa using hz)
   · rintro ⟨γ, hγ⟩
     refine
@@ -63,10 +63,10 @@ theorem isValuativeTopology_of_valued_ofValuation
     have hz' :
         v.restrict z <
           (ValuativeRel.ValueGroupWithZero.orderMonoidIso v)
-            γ.1 := by
+            γ.val := by
       exact hz
     exact
       (ValuativeRel.restrict_lt_orderMonoidIso
-        v γ.1 z).1 hz'
+        v γ.val z).1 hz'
 
 end LocalFieldTheory

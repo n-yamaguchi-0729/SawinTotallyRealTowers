@@ -76,7 +76,7 @@ private theorem discreteKernel_chosenUnramified
   apply chosenFinitePlaceIsUnramified_of_absoluteInertiaFixes F
     (absoluteDiscreteKernelField F s) v
   intro σ x
-  have hFixed : (σ.1.1 : Gal(AlgebraicClosure F/F)) ∈
+  have hFixed : (σ.val.val : Gal(AlgebraicClosure F/F)) ∈
       (absoluteDiscreteKernelField F s).fixingSubgroup := by
     rw [absoluteDiscreteKernelField_fixingSubgroup]
     exact hs σ
@@ -145,7 +145,7 @@ theorem exists_maximalRealProPOutside_factor_of_inertia_and_infiniteArtin_trivia
     ProCGroups.QuotientGroup.liftₜ
       (absoluteToMaximalRealProPOutside p T).toMonoidHom.ker s hKer
   let e := absoluteRealProPOutsideQuotientEquiv p T
-  refine ⟨q.comp e.symm, ?_⟩
+  refine ⟨q.comp e.symm.toContinuousMonoidHom, ?_⟩
   ext σ
   change q (e.symm (absoluteToMaximalRealProPOutside p T σ)) = s σ
   rw [← absoluteRealProPOutsideQuotientEquiv_mk p T σ, e.symm_apply_apply]

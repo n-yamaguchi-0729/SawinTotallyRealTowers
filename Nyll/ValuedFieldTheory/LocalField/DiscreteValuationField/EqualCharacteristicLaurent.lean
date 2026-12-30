@@ -90,8 +90,7 @@ noncomputable def teichmullerRepresentativeSystem [Finite F.residueField]
         (F := F) p hcard
     simpa [coeffSubringHom, RingHom.comp_apply] using
       congrFun (congrArg DFunLike.coe hcomp) a
-  repr_zero := by
-    simp [coeffSubringHom]
+  repr_zero := map_zero (coeffSubringHom (F := F) p hcard)
 
 /-- The field-valued coefficient embedding is the valuation-ring coefficient
 section followed by the valuation-subring inclusion. -/
@@ -569,18 +568,18 @@ theorem adicPowerSeriesEvalSubringHom_surjective
       term d =
         LubinTate.Valuations.coeff F R π hπ u d * π ^ d := by
     intro d
-    simp [term, f, R, teichmullerRepresentativeSystem,
-      LubinTate.Valuations.coeff]
+    exact congrArg (fun z => coeffSubringHom (F := F) p hcard z * π ^ d)
+      (PowerSeries.coeff_mk d (fun i => F.residueMap (LubinTate.Valuations.remainder F R π hπ u i)))
   have hpartial : ∀ N : ℕ,
       (∑ d ∈ Finset.range N, term d) =
         LubinTate.Valuations.partialSum F R π hπ u N := by
     intro N
     induction N with
     | zero =>
-        simp [term, LubinTate.Valuations.partialSum]
+        exact Finset.sum_range_zero term
     | succ N ih =>
         rw [Finset.sum_range_succ, ih, hterm N]
-        simp [LubinTate.Valuations.partialSum]
+        rfl
   have hhas :
       HasSum term
         (PowerSeries.eval₂ (coeffSubringHom (F := F) p hcard) π f) := by

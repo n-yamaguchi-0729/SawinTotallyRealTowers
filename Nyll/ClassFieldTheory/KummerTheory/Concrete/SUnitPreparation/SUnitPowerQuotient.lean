@@ -134,9 +134,8 @@ theorem finsuppModHom_ker (d n : ℕ) :
   · intro hx
     rw [LocalFieldTheory.mem_nsmulAddSubgroup_iff] at hx
     obtain ⟨y, rfl⟩ := hx
-    rw [AddMonoidHom.mem_ker]
-    ext i
-    simp [finsuppModHom]
+    rw [AddMonoidHom.mem_ker, map_nsmul]
+    exact ZModModule.char_nsmul_eq_zero n _
 
 /-- The finite-free quotient `(ℤ^d) / n(ℤ^d)` is `(ZMod n)^d`. -/
 noncomputable def finsuppNsmulQuotientEquivPiZMod
@@ -460,7 +459,7 @@ def sUnitToFullSUnitKummerSubgroup
     (n : ℕ+)
     (S : Finset (HeightOneSpectrum (𝓞 K))) :
     SUnitGroup (K := K) S →*
-      (fullSUnitKummerSubgroup (K := K) n S).1 :=
+      (fullSUnitKummerSubgroup (K := K) n S).val :=
   Subgroup.inclusion le_sup_left
 
 /-- Map an `S`-unit to its class in
@@ -547,7 +546,7 @@ theorem sUnitNthPowerQuotientToFullSUnitRadicalQuotient_surjective
   apply
     (KummerTheory.restrictedRadicalQuotientMk_eq_iff
       n (fullSUnitKummerSubgroup (K := K) n S) _ _).2
-  change y / x.1 ∈ KummerTheory.unitNthPowersSubgroup K n
+  change y / x.val ∈ KummerTheory.unitNthPowersSubgroup K n
   rw [← hyz]
   simpa using
     (KummerTheory.unitNthPowersSubgroup K n).inv_mem hz

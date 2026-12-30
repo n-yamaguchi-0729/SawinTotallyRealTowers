@@ -34,7 +34,7 @@ theorem relativeNorm_eq_mapped_sum (A : Rep.{v} ℤ G)
     (x : ambientFixedAddSubgroup A J) (i : B →+ A.V)
     (e : (H.toSubgroup ⧸ extensionSubgroup H J hJH) ≃ S) (f : S → B)
     (hf : ∀ q, relativeCosetAction A H J hJH x q = i (f (e q))) :
-    (relativeNorm A H J hJH x).1 = i (∑ s, f s) := by
+    (relativeNorm A H J hJH x).val = i (∑ s, f s) := by
   let Q := H.toSubgroup ⧸ extensionSubgroup H J hJH
   let hQ : Fintype Q := Fintype.ofFinite Q
   change (∑ q : Q, relativeCosetAction A H J hJH x q) = i (∑ s, f s)
@@ -48,7 +48,7 @@ variable {G' : Type u'} [Group G'] [TopologicalSpace G']
   {H J : ClosedSubgroup G} {H' J' : ClosedSubgroup G'}
   (hJH : J.toSubgroup ≤ H.toSubgroup) (hJ'H' : J'.toSubgroup ≤ H'.toSubgroup)
   (e : H.toSubgroup ≃* H'.toSubgroup)
-  (he : ∀ s : H.toSubgroup, s.1 ∈ J.toSubgroup ↔ (e s).1 ∈ J'.toSubgroup)
+  (he : ∀ s : H.toSubgroup, s.val ∈ J.toSubgroup ↔ (e s).val ∈ J'.toSubgroup)
 
 /-- A comparison of lower groups preserving upper subgroup membership
 transports their relative cosets, including for nonnormal extensions. -/
@@ -58,7 +58,7 @@ def relativeCosetEquivOfMulEquiv :
   Quotient.congr e.toEquiv (by
     intro x y
     rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply]
-    change (x⁻¹ * y).1 ∈ J.toSubgroup ↔ ((e x)⁻¹ * e y).1 ∈ J'.toSubgroup
+    change (x⁻¹ * y).val ∈ J.toSubgroup ↔ ((e x)⁻¹ * e y).val ∈ J'.toSubgroup
     simpa only [map_mul, map_inv] using he (x⁻¹ * y))
 
 /-- The relative coset comparison transports the actual automorphism representative. -/
@@ -73,18 +73,18 @@ their corresponding smaller subgroups. -/
 def relativeFixedCoefficientsMap
     (A : Rep.{v} ℤ G) (A' : Rep.{v'} ℤ G')
     (f : A.V →+ A'.V)
-    (hf : ∀ (s : H.toSubgroup) (a : A.V), f (A.ρ s.1 a) = A'.ρ (e s).1 (f a)) :
+    (hf : ∀ (s : H.toSubgroup) (a : A.V), f (A.ρ s.val a) = A'.ρ (e s).val (f a)) :
     ambientFixedAddSubgroup A J →+ ambientFixedAddSubgroup A' J' where
-  toFun x := ⟨f x.1, by
+  toFun x := ⟨f x.val, by
     intro s'
-    let t : H'.toSubgroup := ⟨s'.1, hJ'H' s'.2⟩
+    let t : H'.toSubgroup := ⟨s'.val, hJ'H' s'.property⟩
     obtain ⟨s, hs⟩ := e.surjective t
-    have hsJ : s.1 ∈ J.toSubgroup := (he s).2 (hs.symm ▸ s'.2)
-    have h := hf s x.1
-    rw [x.2 ⟨s.1, hsJ⟩, hs] at h
+    have hsJ : s.val ∈ J.toSubgroup := (he s).2 (hs.symm ▸ s'.property)
+    have h := hf s x.val
+    rw [x.property ⟨s.val, hsJ⟩, hs] at h
     exact h.symm⟩
   map_zero' := Subtype.ext (map_zero f)
-  map_add' x y := Subtype.ext (map_add f x.1 y.1)
+  map_add' x y := Subtype.ext (map_add f x.val y.val)
 
 include he in
 /-- An equivariant coefficient map commutes with relative norms when the
@@ -94,10 +94,10 @@ theorem relativeNorm_map_of_equivariant
     [Finite (H.toSubgroup ⧸ extensionSubgroup H J hJH)]
     [Finite (H'.toSubgroup ⧸ extensionSubgroup H' J' hJ'H')]
     (f : A.V →+ A'.V)
-    (hf : ∀ (s : H.toSubgroup) (a : A.V), f (A.ρ s.1 a) = A'.ρ (e s).1 (f a))
+    (hf : ∀ (s : H.toSubgroup) (a : A.V), f (A.ρ s.val a) = A'.ρ (e s).val (f a))
     (x : ambientFixedAddSubgroup A J) (x' : ambientFixedAddSubgroup A' J')
-    (hx : f x.1 = x'.1) :
-    f (relativeNorm A H J hJH x).1 = (relativeNorm A' H' J' hJ'H' x').1 := by
+    (hx : f x.val = x'.val) :
+    f (relativeNorm A H J hJH x).val = (relativeNorm A' H' J' hJ'H' x').val := by
   let Q := H.toSubgroup ⧸ extensionSubgroup H J hJH
   let Q' := H'.toSubgroup ⧸ extensionSubgroup H' J' hJ'H'
   let eQ := relativeCosetEquivOfMulEquiv hJH hJ'H' e he
@@ -108,7 +108,7 @@ theorem relativeNorm_map_of_equivariant
   rw [map_sum]
   refine (Finset.sum_congr rfl (fun q _ => ?_)).trans
     (eQ.sum_comp (relativeCosetAction A' H' J' hJ'H' x'))
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro s
   change f (relativeCosetAction A H J hJH x (QuotientGroup.mk s)) =
     relativeCosetAction A' H' J' hJ'H' x' (QuotientGroup.mk (e s))

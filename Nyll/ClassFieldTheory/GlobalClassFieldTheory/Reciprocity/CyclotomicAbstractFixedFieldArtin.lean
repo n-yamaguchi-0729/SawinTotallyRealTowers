@@ -82,7 +82,7 @@ theorem extensionSubgroup_rationalCyclotomicFieldInertia
     mem_extensionSubgroup_iff,
     rationalCyclotomicDegreeData.mem_fieldInertiaWithin_iff,
     rationalCyclotomicDegreeData.mem_fieldInertia_iff]
-  exact and_iff_right σ.2
+  exact and_iff_right σ.property
 
 /-- The actual Galois group of the cyclotomic maximal-unramified
 extension of an abstract fixed field, in its normalized `ZHat`
@@ -213,21 +213,12 @@ theorem abstractFixedFieldCyclotomicGalEquivZHat_quotientClass
       rationalCyclotomicDegreeData.maximalUnramifiedDegreeEquiv
         (H.toFiniteResidueAbstractField
           rationalCyclotomicDegreeData) q := by
-  intro hI hnormal
+  intro hI hnormal qInertia
   let qField :=
     LocalClassFieldTheory.abstractExtensionQuotientEquivGaloisGroup
       ℚ (SeparableClosure ℚ) H.field
       (rationalCyclotomicDegreeData.fieldInertia H.field)
       hI hnormal
-  let qInertia :
-      H.field.toSubgroup ⧸
-          CyclicCohomology.extensionSubgroup H.field
-            (rationalCyclotomicDegreeData.fieldInertia H.field)
-            hI ≃*
-        H.field.toSubgroup ⧸
-          rationalCyclotomicDegreeData.fieldInertiaWithin H.field :=
-    QuotientGroup.quotientMulEquivOfEq
-      (extensionSubgroup_rationalCyclotomicFieldInertia H.field)
   change
     (rationalCyclotomicDegreeData.maximalUnramifiedDegreeEquiv
       (H.toFiniteResidueAbstractField
@@ -338,8 +329,7 @@ instance abstractFixedFieldCyclotomicCompositum_baseScalarTower
         ℚ (SeparableClosure ℚ) H.field)
       (LocalClassFieldTheory.abstractRelativeFixedField
         ℚ (SeparableClosure ℚ) hI) := by
-  let hI :=
-    rationalCyclotomicFieldInertia_le H.field
+  intro hI
   apply IsScalarTower.of_algebraMap_eq
   intro x
   apply Subtype.ext
@@ -395,7 +385,7 @@ theorem abstractFixedFieldCyclotomicRestriction_extensionClass
           hI hnormal
           (QuotientGroup.mk σ)) =
       AlgEquiv.restrictNormalHom
-        rationalCyclotomicZHatField σ.1 := by
+        rationalCyclotomicZHatField σ.val := by
   intro hI hnormal
   let τ :=
     LocalClassFieldTheory.abstractExtensionQuotientEquivGaloisGroup
@@ -478,25 +468,25 @@ theorem abstractFixedFieldCyclotomicRestriction_extensionClass
             (rationalCyclotomicZHatFieldEmbeddingInAbstractFixedFieldCompositum
               H x) : U) : SeparableClosure ℚ) := by
           rw [halgebraMap_eq_embedding]
-    _ = σ.1 (x : SeparableClosure ℚ) := by
+    _ = σ.val (x : SeparableClosure ℚ) := by
       calc
         ((τ
             (rationalCyclotomicZHatFieldEmbeddingInAbstractFixedFieldCompositum
               H x) : U) : SeparableClosure ℚ) =
-            σ.1
+            σ.val
               ((rationalCyclotomicZHatFieldEmbeddingInAbstractFixedFieldCompositum
                 H x : U) : SeparableClosure ℚ) := by
           simpa only [τ, U] using hambient.symm
-        _ = σ.1 (x : SeparableClosure ℚ) := by
+        _ = σ.val (x : SeparableClosure ℚ) := by
           rw [hembedding_coe]
     _ =
         (((AlgEquiv.restrictNormalHom
-          rationalCyclotomicZHatField σ.1) x :
+          rationalCyclotomicZHatField σ.val) x :
           rationalCyclotomicZHatField) :
           SeparableClosure ℚ) := by
       exact
         (AlgEquiv.restrictNormal_commutes
-          σ.1 rationalCyclotomicZHatField x).symm
+          σ.val rationalCyclotomicZHatField x).symm
 
 /-- Raw cyclotomic restriction is residue-degree multiplication of
 the normalized actual Galois coordinate. -/
@@ -529,7 +519,7 @@ theorem
       (rationalCyclotomicDegreeData.fieldInertia H.field)
       hI hnormal
   obtain ⟨q, rfl⟩ := qField.surjective τ
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro σ
   rw [
     abstractFixedFieldCyclotomicRestriction_extensionClass,
@@ -784,8 +774,7 @@ noncomputable def abstractFixedFieldCyclotomicFiniteLayer
         ℚ (SeparableClosure ℚ) hI) :=
   (abstractFixedFieldCyclotomicFiniteCompositumInclusionOverBase H E).fieldRange
 
-/-- The base algebra on the finite field range, obtained from the
-explicit base embedding followed by the field-range equivalence. -/
+/-- The base algebra inherited from the intermediate field. -/
 noncomputable instance
     abstractFixedFieldCyclotomicFiniteLayer_baseAlgebra
     (H : FiniteAbstractField
@@ -797,14 +786,7 @@ noncomputable instance
       (LocalClassFieldTheory.abstractFixedField
         ℚ (SeparableClosure ℚ) H.field)
       (abstractFixedFieldCyclotomicFiniteLayer H E) :=
-  RingHom.toAlgebra
-    ((AlgHom.toRingHom
-      (AlgEquiv.toAlgHom
-        (AlgHom.equivFieldRange
-          (abstractFixedFieldCyclotomicFiniteCompositumInclusionOverBase
-            H E)))).comp
-      (AlgHom.toRingHom
-        (abstractFixedFieldCyclotomicFiniteCompositumBaseEmbedding H E)))
+  (abstractFixedFieldCyclotomicFiniteLayer H E).algebra'
 
 /-- The scalar action belonging to the canonical base algebra on the
 finite field range. -/
@@ -842,8 +824,7 @@ noncomputable instance
     _ _
     (abstractFixedFieldCyclotomicFiniteLayer_baseAlgebra H E)
 
-/-- The field-range equivalence rebuilt over the explicit base
-algebras.  Its underlying ring equivalence is the canonical one. -/
+/-- The canonical equivalence between the compositum and its range. -/
 noncomputable def
     abstractFixedFieldCyclotomicFiniteCompositumEquivFiniteLayer
     (H : FiniteAbstractField
@@ -855,12 +836,7 @@ noncomputable def
       LocalClassFieldTheory.abstractFixedField
         ℚ (SeparableClosure ℚ) H.field]
       abstractFixedFieldCyclotomicFiniteLayer H E :=
-  AlgEquiv.ofRingEquiv
-    (f :=
-      (AlgHom.equivFieldRange
-        (abstractFixedFieldCyclotomicFiniteCompositumInclusionOverBase
-          H E)).toRingEquiv)
-    (fun _ => rfl)
+  (abstractFixedFieldCyclotomicFiniteCompositumInclusionOverBase H E).equivFieldRange
 
 noncomputable instance
     abstractFixedFieldCyclotomicFiniteLayer_finiteDimensional
@@ -909,14 +885,7 @@ noncomputable instance
       (LocalClassFieldTheory.abstractRelativeFixedField
         ℚ (SeparableClosure ℚ) hI) :=
     abstractFixedFieldCyclotomic_isAbelianGalois H
-  exact
-    IsAbelianGalois.of_algHom
-      ((abstractFixedFieldCyclotomicFiniteCompositumInclusionOverBase
-          H E).comp
-        (AlgEquiv.toAlgHom
-          (AlgEquiv.symm
-            (abstractFixedFieldCyclotomicFiniteCompositumEquivFiniteLayer
-              H E))))
+  exact IsAbelianGalois.of_algHom (abstractFixedFieldCyclotomicFiniteLayer H E).val
 
 instance
     abstractFixedFieldCyclotomicFiniteLayer_baseScalarTower
@@ -928,31 +897,8 @@ instance
     IsScalarTower ℚ
       (LocalClassFieldTheory.abstractFixedField
         ℚ (SeparableClosure ℚ) H.field)
-      (abstractFixedFieldCyclotomicFiniteLayer H E) := by
-  let hI :=
-    rationalCyclotomicFieldInertia_le H.field
-  apply IsScalarTower.of_algebraMap_eq
-  intro x
-  apply Subtype.ext
-  change
-    algebraMap ℚ
-        (LocalClassFieldTheory.abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ) hI) x =
-      algebraMap
-        (LocalClassFieldTheory.abstractFixedField
-          ℚ (SeparableClosure ℚ) H.field)
-        (LocalClassFieldTheory.abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ) hI)
-        (algebraMap ℚ
-          (LocalClassFieldTheory.abstractFixedField
-            ℚ (SeparableClosure ℚ) H.field) x)
-  exact
-    IsScalarTower.algebraMap_apply
-      ℚ
-      (LocalClassFieldTheory.abstractFixedField
-        ℚ (SeparableClosure ℚ) H.field)
-      (LocalClassFieldTheory.abstractRelativeFixedField
-        ℚ (SeparableClosure ℚ) hI) x
+      (abstractFixedFieldCyclotomicFiniteLayer H E) :=
+  IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
 
 /-- The finite rational layer embedded into its corresponding
 intermediate field over the abstract fixed field. -/
@@ -1044,10 +990,7 @@ theorem abstractFixedFieldCyclotomicFiniteLayer_baseAlgebra_eq_algebra'
       FiniteGaloisIntermediateField
         ℚ rationalCyclotomicZHatField) :
     abstractFixedFieldCyclotomicFiniteLayer_baseAlgebra H E =
-      (abstractFixedFieldCyclotomicFiniteGaloisLayer H E).algebra' := by
-  apply Algebra.algebra_ext
-  intro x
-  apply Subtype.ext
+      (abstractFixedFieldCyclotomicFiniteGaloisLayer H E).algebra' :=
   rfl
 
 /-- The finite Galois layer uses its canonical inclusion into the full
@@ -1065,23 +1008,8 @@ instance
       (abstractFixedFieldCyclotomicFiniteGaloisLayer H E).toIntermediateField
       (LocalClassFieldTheory.abstractRelativeFixedField
         ℚ (SeparableClosure ℚ)
-        (rationalCyclotomicFieldInertia_le H.field)) := by
-  let i :
-      (abstractFixedFieldCyclotomicFiniteGaloisLayer
-          H E).toIntermediateField →ₐ[
-        LocalClassFieldTheory.abstractFixedField
-          ℚ (SeparableClosure ℚ) H.field]
-        LocalClassFieldTheory.abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ)
-          (rationalCyclotomicFieldInertia_le H.field) :=
-    { (abstractFixedFieldCyclotomicFiniteGaloisLayer
-          H E).toIntermediateField.val.toRingHom with
-      commutes' := by
-        intro x
-        rfl }
-  exact
-    IsScalarTower.of_algebraMap_eq'
-      (AlgHom.comp_algebraMap i).symm
+        (rationalCyclotomicFieldInertia_le H.field)) :=
+  (abstractFixedFieldCyclotomicFiniteGaloisLayer H E).toIntermediateField.isScalarTower_mid'
 
 /-- The canonical inclusion of the finite cyclotomic layer into the
 full abstract-fixed-field compositum. -/
@@ -1137,10 +1065,9 @@ private theorem
       (abstractFixedFieldCyclotomicRestriction H σ)) z :
         rationalCyclotomicZHatField) =
       (abstractFixedFieldCyclotomicRestriction H σ)
-        (z : rationalCyclotomicZHatField) := by
-  exact
-    AlgEquiv.restrictNormal_commutes
-      (abstractFixedFieldCyclotomicRestriction H σ) E z
+        (z : rationalCyclotomicZHatField) :=
+  AlgEquiv.restrictNormalHom_apply E.toIntermediateField
+    (abstractFixedFieldCyclotomicRestriction H σ) z
 
 /-- The raw cyclotomic restriction commutes with the canonical embedding
 of the full rational cyclotomic tower. -/
@@ -1190,19 +1117,8 @@ private theorem
     abstractFixedFieldCyclotomicFiniteLayerInclusion H E
         (AlgEquiv.restrictNormalHom
           (abstractFixedFieldCyclotomicFiniteLayer H E) σ z) =
-      σ (abstractFixedFieldCyclotomicFiniteLayerInclusion H E z) := by
-  let F :=
-    LocalClassFieldTheory.abstractFixedField
-      ℚ (SeparableClosure ℚ) H.field
-  let U :=
-    LocalClassFieldTheory.abstractRelativeFixedField
-      ℚ (SeparableClosure ℚ)
-      (rationalCyclotomicFieldInertia_le H.field)
-  let P : IntermediateField F U :=
-    abstractFixedFieldCyclotomicFiniteLayer H E
-  exact
-    AlgEquiv.restrictNormal_commutes
-      (MulSemiringAction.toAlgEquiv F U σ) P z
+      σ (abstractFixedFieldCyclotomicFiniteLayerInclusion H E z) :=
+  AlgEquiv.restrictNormalHom_apply (abstractFixedFieldCyclotomicFiniteLayer H E) σ z
 
 /-- Restricting the finite-compositum action further to `E` commutes
 with the explicit embedding of `E` into that finite layer. -/
@@ -1589,7 +1505,7 @@ private noncomputable local instance
     Algebra
       (cyclotomicAbstractFixedFieldArtinCoordinateBase H)
       (cyclotomicAbstractFixedFieldArtinCoordinateLayer H E) :=
-  (abstractFixedFieldCyclotomicFiniteGaloisLayer H E).algebra'
+  abstractFixedFieldCyclotomicFiniteLayer_baseAlgebra H E
 
 private noncomputable local instance
     cyclotomicAbstractFixedFieldArtinCoordinateLayerRatAlgebra
@@ -1611,30 +1527,8 @@ private local instance
         ℚ rationalCyclotomicZHatField) :
     IsScalarTower ℚ
       (cyclotomicAbstractFixedFieldArtinCoordinateBase H)
-      (cyclotomicAbstractFixedFieldArtinCoordinateLayer H E) := by
-  let hI := rationalCyclotomicFieldInertia_le H.field
-  apply IsScalarTower.of_algebraMap_eq
-  intro x
-  apply Subtype.ext
-  change
-    algebraMap ℚ
-        (LocalClassFieldTheory.abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ) hI) x =
-      algebraMap
-        (LocalClassFieldTheory.abstractFixedField
-          ℚ (SeparableClosure ℚ) H.field)
-        (LocalClassFieldTheory.abstractRelativeFixedField
-          ℚ (SeparableClosure ℚ) hI)
-        (algebraMap ℚ
-          (LocalClassFieldTheory.abstractFixedField
-            ℚ (SeparableClosure ℚ) H.field) x)
-  exact
-    IsScalarTower.algebraMap_apply
-      ℚ
-      (LocalClassFieldTheory.abstractFixedField
-        ℚ (SeparableClosure ℚ) H.field)
-      (LocalClassFieldTheory.abstractRelativeFixedField
-        ℚ (SeparableClosure ℚ) hI) x
+      (cyclotomicAbstractFixedFieldArtinCoordinateLayer H E) :=
+  abstractFixedFieldCyclotomicFiniteLayer_baseScalarTower H E
 
 private noncomputable local instance
     cyclotomicAbstractFixedFieldArtinCoordinateLayerNumberField
@@ -1825,7 +1719,7 @@ private noncomputable def cyclotomicAbstractFixedFieldArtinCoordinateMap
     Gal(abstractFixedFieldCyclotomicFiniteGaloisLayer H E /
         cyclotomicAbstractFixedFieldArtinCoordinateBase H) →*
       Gal(E / ℚ) :=
-  (cyclotomicAbstractFixedFieldArtinCoordinateMapData H E).1
+  (cyclotomicAbstractFixedFieldArtinCoordinateMapData H E).val
 
 /-- Naturality of the named coordinate map, kept at the hom level so later
 pointwise rewrites match the opaque map without unfolding its data package. -/
@@ -1842,7 +1736,7 @@ private theorem cyclotomicAbstractFixedFieldArtinCoordinateMap_naturality
       (globalArtinMonoidHom (K := ℚ) (L := E)).comp
         (IdeleGroup.norm ℚ
           (cyclotomicAbstractFixedFieldArtinCoordinateBase H)) :=
-  (cyclotomicAbstractFixedFieldArtinCoordinateMapData H E).2
+  (cyclotomicAbstractFixedFieldArtinCoordinateMapData H E).property
 
 /-- Pointwise identification of the named coordinate map with the concrete
 two-stage restriction used by the abstract fixed-field comparison. -/
@@ -1927,7 +1821,7 @@ private noncomputable def
       FiniteGaloisIntermediateField
         ℚ rationalCyclotomicZHatField) :
     Gal(E / ℚ) :=
-  (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).1.1
+  (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).val.1
 
 /-- The finite relative Artin symbol mapped to one rational coordinate. -/
 private noncomputable def
@@ -1940,7 +1834,7 @@ private noncomputable def
       FiniteGaloisIntermediateField
         ℚ rationalCyclotomicZHatField) :
     Gal(E / ℚ) :=
-  (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).1.2.1
+  (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).val.2.1
 
 /-- The rational endpoint after projection to one finite coordinate. -/
 private noncomputable def
@@ -1953,7 +1847,7 @@ private noncomputable def
       FiniteGaloisIntermediateField
         ℚ rationalCyclotomicZHatField) :
     Gal(E / ℚ) :=
-  (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).1.2.2
+  (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).val.2.2
 
 /-- The abstract restriction map projected to the concrete finite layer. -/
 private theorem
@@ -1998,7 +1892,7 @@ private theorem
         ℚ rationalCyclotomicZHatField) :
     cyclotomicAbstractFixedFieldArtinRestrictedLayerCoordinate H a E =
       cyclotomicAbstractFixedFieldArtinFiniteCoordinate H a E :=
-  (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).2.1
+  (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).property.1
 
 /-- The rational cyclotomic Artin map projected to the same finite
 coordinate. -/
@@ -2014,7 +1908,7 @@ private theorem
     cyclotomicAbstractFixedFieldArtinRationalEndpointCoordinate H a E =
       cyclotomicAbstractFixedFieldArtinFiniteCoordinate H a E := by
   exact
-    (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).2.2.symm
+    (cyclotomicAbstractFixedFieldArtinCoordinateBridgeData H a E).property.2.symm
 
 /-- Equality of the two full endpoints at one opaque finite coordinate. -/
 private theorem
@@ -2206,14 +2100,7 @@ theorem
         numberFieldSeparableClosureAlgebra ℚ :=
     Subsingleton.elim _ _
   cases hSeparableClosureAlgebra
-  let F :=
-    LocalClassFieldTheory.abstractFixedField
-      ℚ (SeparableClosure ℚ) H.field
-  let hI :=
-    rationalCyclotomicFieldInertia_le H.field
-  let U :=
-    LocalClassFieldTheory.abstractRelativeFixedField
-      ℚ (SeparableClosure ℚ) hI
+  intro F hI U
   let : IsAbelianGalois F U :=
     abstractFixedFieldCyclotomic_isAbelianGalois H
   calc
@@ -2373,7 +2260,7 @@ theorem
         numberFieldSeparableClosureAlgebra ℚ :=
     Subsingleton.elim _ _
   cases hSeparableClosureAlgebra
-  refine Quotient.inductionOn' c ?_
+  refine Quotient.inductionOn c ?_
   intro a
   let hI :=
     rationalCyclotomicFieldInertia_le H.field

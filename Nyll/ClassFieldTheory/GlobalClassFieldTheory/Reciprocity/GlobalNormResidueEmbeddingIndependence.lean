@@ -58,8 +58,8 @@ variable (K : Type u) (L : Type v) [Field K] [NumberField K] [Field L] [NumberFi
 private theorem numberFieldEmbeddedIdeleClassEquivAmbientFixed_conjugate
     (i j : L →ₐ[ℚ] Ω) (s : Γ) (hs : ∀ x : L, s (j x) = i x) (c : IdeleClassGroup K) :
     (ideleClassRepresentation ℚ).ρ s⁻¹
-        (numberFieldEmbeddedIdeleClassEquivAmbientFixed K L i (Additive.ofMul c)).1 =
-      (numberFieldEmbeddedIdeleClassEquivAmbientFixed K L j (Additive.ofMul c)).1 := by
+        (numberFieldEmbeddedIdeleClassEquivAmbientFixed K L i (Additive.ofMul c)).val =
+      (numberFieldEmbeddedIdeleClassEquivAmbientFixed K L j (Additive.ofMul c)).val := by
   let H := numberFieldEmbeddedBaseSubgroup K L i
   let H' := numberFieldEmbeddedBaseSubgroup K L j
   let eH := numberFieldEmbeddedAbstractBaseFieldEquiv K L i
@@ -93,7 +93,7 @@ private theorem numberFieldEmbeddedIdeleClassEquivAmbientFixed_conjugate
   have hRight := rationalAbstractFixedFieldIdeleClassEquivFixed_coe H' (Additive.ofMul y)
   have hAction := rationalIdeleClassEquivFixed_ambientAlgEquiv s.symm e he x
   let f (z : IdeleClassGroup (abstractFixedField ℚ Ω H')) :=
-    (rationalIdeleClassEquivFixed (abstractFixedField ℚ Ω H') (Additive.ofMul z)).1
+    (rationalIdeleClassEquivFixed (abstractFixedField ℚ Ω H') (Additive.ofMul z)).val
   exact (congrArg rho hLeft).trans (hAction.trans ((congrArg f hclass).trans hRight.symm))
 
 variable [FiniteDimensional K L] [IsAbelianGalois K L]
@@ -178,18 +178,18 @@ theorem globalNormResidueMonoidHomOfEmbedding_eq (i j : L →ₐ[ℚ] Ω) :
     apply AlgEquiv.ext
     intro x
     apply j.injective
-    have hi : i (qi (QuotientGroup.mk g) x) = g.1 (i x) := by
+    have hi : i (qi (QuotientGroup.mk g) x) = g.val (i x) := by
       let : Algebra K Ω := numberFieldEmbeddedSeparableClosureAlgebra K L i
       exact ambientEmbeddedExtensionQuotientEquivGaloisGroup_mk_apply ℚ K L i
         (numberFieldEmbeddedSeparableClosureEquiv K L i) g x
-    have hj : j (qj (QuotientGroup.mk g') x) = g'.1 (j x) := by
+    have hj : j (qj (QuotientGroup.mk g') x) = g'.val (j x) := by
       let : Algebra K Ω := numberFieldEmbeddedSeparableClosureAlgebra K L j
       exact ambientEmbeddedExtensionQuotientEquivGaloisGroup_mk_apply ℚ K L j
         (numberFieldEmbeddedSeparableClosureEquiv K L j) g' x
     calc
-      j (qj (QuotientGroup.mk g') x) = g'.1 (j x) := hj
-      _ = s.symm (g.1 (s (j x))) := rfl
-      _ = s.symm (g.1 (i x)) := congrArg (fun z => s.symm (g.1 z)) (hs x)
+      j (qj (QuotientGroup.mk g') x) = g'.val (j x) := hj
+      _ = s.symm (g.val (s (j x))) := rfl
+      _ = s.symm (g.val (i x)) := congrArg (fun z => s.symm (g.val z)) (hs x)
       _ = s.symm (i (qi (QuotientGroup.mk g) x)) := congrArg s.symm hi.symm
       _ = j (qi (QuotientGroup.mk g) x) :=
         (congrArg s.symm (hs _)).symm.trans (s.symm_apply_apply _)

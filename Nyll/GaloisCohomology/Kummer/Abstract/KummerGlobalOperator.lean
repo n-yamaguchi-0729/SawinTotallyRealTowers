@@ -57,12 +57,12 @@ noncomputable def extensionFixedKernelElement
     (A : Rep.{v} ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     [hnormal : (extensionSubgroup K L hLK).Normal]
-    (xi : A.V) (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi) :
+    (xi : A.V) (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi) :
     (extensionFixedRepresentation A K L hLK hnormal).V :=
   ⟨xi, by
     intro s
-    change A.ρ s.1.1 xi = xi
-    exact hxi_fixed s.1⟩
+    change A.ρ s.val.val xi = xi
+    exact hxi_fixed s.val⟩
 
 /-- The underlying value of the fixed kernel element is the selected global kernel element. -/
 @[simp]
@@ -71,8 +71,8 @@ theorem extensionFixedKernelElement_val
     (A : Rep.{v} ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     [hnormal : (extensionSubgroup K L hLK).Normal]
-    (xi : A.V) (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi) :
-    (extensionFixedKernelElement A K L hLK xi hxi_fixed).1 = xi := rfl
+    (xi : A.V) (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi) :
+    (extensionFixedKernelElement A K L hLK xi hxi_fixed).val = xi := rfl
 
 /-- The extension-fixed endomorphism acts on underlying values by the global operator. -/
 @[simp]
@@ -82,7 +82,7 @@ theorem extensionFixedEndomorphism_apply_val
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     [hnormal : (extensionSubgroup K L hLK).Normal]
     (wp : A ⟶ A) (x : (extensionFixedRepresentation A K L hLK hnormal).V) :
-    ((extensionFixedEndomorphism A K L hLK wp).hom x).1 = wp.hom x.1 := by
+    ((extensionFixedEndomorphism A K L hLK wp).hom x).val = wp.hom x.val := by
   rfl
 
 /-- The additive order of the fixed kernel element is inherited from its ambient value. -/
@@ -91,10 +91,10 @@ theorem extensionFixedKernelElement_addOrderOf
     (A : Rep.{v} ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     [hnormal : (extensionSubgroup K L hLK).Normal]
-    (xi : A.V) (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi) :
+    (xi : A.V) (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi) :
     addOrderOf (extensionFixedKernelElement A K L hLK xi hxi_fixed) = addOrderOf xi := by
   let incl : (extensionFixedRepresentation A K L hLK hnormal).V →+ A.V :=
-    { toFun := fun x => x.1
+    { toFun := fun x => x.val
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
   calc
@@ -111,7 +111,7 @@ theorem extensionFixedKernelElement_in_kernel
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     [hnormal : (extensionSubgroup K L hLK).Normal]
     (wp : A ⟶ A) (xi : A.V)
-    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi)
+    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi)
     (hxi_kernel : wp.hom xi = 0) :
     (extensionFixedEndomorphism A K L hLK wp).hom
       (extensionFixedKernelElement A K L hLK xi hxi_fixed) = 0 := by
@@ -125,7 +125,7 @@ theorem extensionFixedKernelElement_fixed
     (A : Rep.{v} ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     [hnormal : (extensionSubgroup K L hLK).Normal]
-    (xi : A.V) (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi)
+    (xi : A.V) (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi)
     (q : K.toSubgroup ⧸ extensionSubgroup K L hLK) :
     (extensionFixedRepresentation A K L hLK hnormal).ρ q
         (extensionFixedKernelElement A K L hLK xi hxi_fixed) =
@@ -149,7 +149,7 @@ theorem cyclicGlobalOperator_singleRadical
     (wp : A ⟶ A) (n : ℕ+) (xi : A.V)
     (hxi_order : addOrderOf xi = (n : ℕ))
     (hxi_kernel : wp.hom xi = 0)
-    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.1 xi = xi)
+    (hxi_fixed : ∀ k : K.toSubgroup, A.ρ k.val xi = xi)
     (hexponent : ∀ q : K.toSubgroup ⧸ extensionSubgroup K L hLK,
       q ^ (n : ℕ) = 1) :
     ∃ a : (extensionFixedRepresentation A K L hLK hnormal).V,

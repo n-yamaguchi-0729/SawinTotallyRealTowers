@@ -86,7 +86,7 @@ theorem rankOneDiscreteValuationSubring_isAdic
     have h_preimage_open : IsOpen
         {x : val.valuationSubring |
           val (x : K) ≤ val (((pi ^ n : val.valuationSubring) : K))} :=
-      h_open_ball.preimage continuous_subtype_val
+      h_open_ball.preimage continuous_subtypeVal
     convert h_preimage_open using 1
     ext x
     exact
@@ -108,7 +108,7 @@ theorem rankOneDiscreteValuationSubring_isAdic
     intro x hx
     apply hts
     apply hgamma_t
-    change val.restrict (x : K) < gamma.1
+    change val.restrict (x : K) < gamma.val
     have hx_le :=
       (DiscreteValuationField.Valuation.mem_maximalIdeal_pow_iff_valuation_le_uniformizer_pow
         (val := val) (pi := pi) hpi n).mp hx
@@ -116,7 +116,7 @@ theorem rankOneDiscreteValuationSubring_isAdic
       val.restrict (x : K) ≤ val.restrict (((pi ^ n : val.valuationSubring) : K)) :=
         val.restrict_le_iff.mpr hx_le
       _ = val.restrict (pi : K) ^ n := map_pow val.restrict (pi : K) n
-      _ < gamma.1 := hn
+      _ < gamma.val := hn
 
 /-- Completeness of a rank-one discrete valued field produces adic
 completeness of its valuation ring; no adic-completeness assumption is

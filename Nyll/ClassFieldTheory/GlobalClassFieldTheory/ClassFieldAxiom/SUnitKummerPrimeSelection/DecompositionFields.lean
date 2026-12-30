@@ -108,7 +108,7 @@ theorem sUnitKummerKernelGenerator_mem_decompositionGroup
       (K := K) (Omega := Omega) E n hmu
       p v hp hv hn r eG S i
   let sigma : Gal(N/K) :=
-    sigmaKer.1
+    sigmaKer.val
   let P : Subgroup Gal(N/K) :=
     Subgroup.zpowers sigma
   let Ni := IntermediateField.fixedField P
@@ -124,7 +124,7 @@ theorem sUnitKummerKernelGenerator_mem_decompositionGroup
     IntermediateField.isScalarTower_mid Ni
   let : IsMulCommutative Gal(N/K) :=
     KummerTheory.kummerRadicalExtension_isMulCommutative
-      n hmu (fullSUnitKummerSubgroup (K := K) n S').1
+      n hmu (fullSUnitKummerSubgroup (K := K) n S').val
   let q : HeightOneSpectrum (𝓞 Ni) :=
     sUnitKummerCoordinatePlace
       (K := K) (Omega := Omega) E n hmu
@@ -242,7 +242,7 @@ theorem sUnitKummerChosenDecompositionGroup_eq_zpowers
       (K := K) (Omega := Omega) E n hmu
       p v hp hv hn r eG S i
   let sigma : Gal(N/K) :=
-    sigmaKer.1
+    sigmaKer.val
   let : Finite Gal(N/K) :=
     finite_fullSUnitKummerExtension_galois
       (K := K) (Omega := Omega) n
@@ -281,7 +281,7 @@ theorem sUnitKummerChosenDecompositionGroup_eq_zpowers
     apply Subtype.ext
     exact
       fullSUnitKummerExtension_galois_pow_eq_one
-        (K := K) (Omega := Omega) n hmu S' g.1
+        (K := K) (Omega := Omega) n hmu S' g.val
   have hupper : Nat.card D ≤ (n : ℕ) := by
     classical
     rw [Nat.card_eq_fintype_card]

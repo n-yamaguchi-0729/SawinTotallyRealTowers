@@ -1108,17 +1108,7 @@ theorem numberFieldEmbeddedTopSubgroup_le_of_tower
       j.comp (IsScalarTower.toAlgHom ℚ L L')
     (numberFieldEmbeddedTopSubgroup K' L' j).toSubgroup ≤
       (numberFieldEmbeddedTopSubgroup K L jLower).toSubgroup := by
-  dsimp only
-  change
-    j.fieldRange.fixingSubgroup ≤
-      (j.comp
-        (IsScalarTower.toAlgHom ℚ L L')).fieldRange.fixingSubgroup
-  apply
-    (j.comp
-      (IsScalarTower.toAlgHom ℚ L L')).fieldRange.fixingSubgroup_le
-  intro x hx
-  rcases hx with ⟨y, rfl⟩
-  exact ⟨algebraMap L L' y, rfl⟩
+  exact numberFieldEmbeddedTopSubgroup_le_baseSubgroup L L' j
 
 end EmbeddedNumberFieldRestriction
 

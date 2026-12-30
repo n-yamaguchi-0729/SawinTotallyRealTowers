@@ -160,7 +160,7 @@ private theorem representativeIntermediateCoset_isClosed
     IsClosed (representativeIntermediateCoset L q) := by
   exact isClosedMap_mul_right
     (Quotient.out (L.extensionQuotientMulEquiv q)) _
-    (L.field.isClosed'.preimage continuous_subtype_val)
+    (L.field.isClosed'.preimage continuous_subtypeVal)
 
 /-- Every coset in the preceding union is closed: it is the image of the
 closed subgroup `G_L ≤ G_K` under right translation. -/
@@ -187,7 +187,7 @@ def intermediateField (L : FiniteGaloisSubextension K)
     change IsClosed
       ((fun x : K.toSubgroup => (x : G)) ''
         (L.intermediateSubgroup S : Set K.toSubgroup))
-    exact K.isClosed'.isClosedMap_subtype_val _
+    exact K.isClosed'.isClosedMap_subtypeVal _
       (intermediateSubgroup_isClosed L S)
 
 /-- The constructed intermediate field lies over `K`. -/
@@ -351,13 +351,13 @@ theorem lowerRestrictionHom_surjective (L : FiniteGaloisSubextension K)
     (S : Subgroup L.extensionQuotient) :
     Function.Surjective (L.lowerRestrictionHom S) := by
   intro s
-  rcases L.extensionQuotientMk_surjective s.1 with ⟨k, hk⟩
+  rcases L.extensionQuotientMk_surjective s.val with ⟨k, hk⟩
   have hkP : k ∈ L.intermediateSubgroup S := by
     apply (L.mem_intermediateSubgroup_iff S k).2
     rw [hk]
     exact s.property
   let m : (L.intermediateField S).toSubgroup :=
-    ⟨k.1, ⟨k, hkP, rfl⟩⟩
+    ⟨k.val, ⟨k, hkP, rfl⟩⟩
   refine ⟨m, ?_⟩
   apply Subtype.ext
   rw [lowerRestrictionHom_apply_coe]
@@ -374,7 +374,7 @@ theorem lowerRestrictionHom_ker (L : FiniteGaloisSubextension K)
   constructor
   · intro hm
     let mK : K.toSubgroup :=
-      ⟨m.1, L.intermediateField_le_base S m.property⟩
+      ⟨m.val, L.intermediateField_le_base S m.property⟩
     have hq :
         ((L.lowerRestrictionHom S m : S) : L.extensionQuotient) = 1 :=
       congrArg Subtype.val hm
@@ -384,7 +384,7 @@ theorem lowerRestrictionHom_ker (L : FiniteGaloisSubextension K)
     exact hH
   · intro hm
     let mK : K.toSubgroup :=
-      ⟨m.1, L.intermediateField_le_base S m.property⟩
+      ⟨m.val, L.intermediateField_le_base S m.property⟩
     have hH : mK ∈ (L.field.toSubgroup.subgroupOf K.toSubgroup) :=
       hm
     have hq : L.extensionQuotientMk mK = 1 :=
@@ -434,7 +434,7 @@ theorem lowerQuotientEquiv_mk_coe (L : FiniteGaloisSubextension K)
         ((L.lowerFiniteGalois S).extensionQuotientMk m) : S) :
           L.extensionQuotient) =
       L.extensionQuotientMk
-        ⟨m.1, L.intermediateField_le_base S m.property⟩ := by
+        ⟨m.val, L.intermediateField_le_base S m.property⟩ := by
   rw [lowerQuotientEquiv_mk, lowerRestrictionHom_apply_coe]
   apply congrArg L.extensionQuotientMk
   exact Subtype.ext (by rfl)

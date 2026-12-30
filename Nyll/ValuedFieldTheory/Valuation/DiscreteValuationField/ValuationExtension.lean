@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.FiniteExtension.DVRLocalExtension
 public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Extensions
 
 /-!
@@ -72,16 +73,8 @@ theorem hasExtension_comap_of_algebraMap_compatible
     [vK.HasExtension vM] :
     vK.HasExtension (vM.comap ι) where
   val_isEquiv_comap := by
-    rw [_root_.Valuation.isEquiv_iff_val_le_one]
-    intro a
-    change
-      vK a ≤ 1 ↔
-        vM (ι (algebraMap K L a)) ≤ 1
-    rw [show ι (algebraMap K L a) = algebraMap K M a by
-      exact DFunLike.congr_fun hι a]
-    exact
-      (_root_.Valuation.HasExtension.val_map_le_one_iff
-        (vR := vK) (vA := vM) a).symm
+    rw [← _root_.Valuation.comap_comp, hι]
+    exact _root_.Valuation.HasExtension.val_isEquiv_comap
 
 end ComapAlongCompatibleEmbedding
 
@@ -89,81 +82,11 @@ section LocalValuationSubringMap
 
 variable (base : CompleteDVF.{u, v} K) (target : CompleteDVF.{w, x} L)
 
-/-- A local map between the valuation rings, whose map on fraction fields is
-the given algebra map, determines an extension of valuations.
-
-The locality hypothesis is the essential point: if an element of the base
-field is not integral, its inverse lies in the maximal ideal.  Locality sends
-that inverse into the target maximal ideal, so the image of the original
-element cannot be integral. -/
-theorem valuation_hasExtension_of_local_valuationSubring_map
-    (f : base.valuationSubring →+* target.valuationSubring)
-    [IsLocalHom f]
-    (hcoe : ∀ z : base.valuationSubring,
-      ((f z : target.valuationSubring) : L) =
-        algebraMap K L (z : K)) :
-    base.valuation.HasExtension target.valuation := by
-  apply _root_.Valuation.HasExtension.ofComapInteger
-  ext z
-  change
-    algebraMap K L z ∈ target.valuation.valuationSubring ↔
-      z ∈ base.valuation.valuationSubring
-  constructor
-  · intro hzTarget
-    by_contra hzBase
-    have hz_ne : z ≠ 0 := by
-      intro hz
-      subst z
-      exact hzBase base.valuation.valuationSubring.zero_mem
-    have hinvNonunit :
-        z⁻¹ ∈ base.valuation.valuationSubring.nonunits :=
-      (base.valuation.valuationSubring.inv_mem_nonunits_iff).2
-        (Or.inr hzBase)
-    let zinverse : base.valuationSubring :=
-      ⟨z⁻¹,
-        base.valuation.valuationSubring.nonunits_subset hinvNonunit⟩
-    have hzinverseMaximal :
-        zinverse ∈ IsLocalRing.maximalIdeal base.valuationSubring := by
-      apply
-        base.valuation.valuationSubring.coe_mem_nonunits_iff.mp
-      exact hinvNonunit
-    have hmapMaximal :
-        f zinverse ∈ IsLocalRing.maximalIdeal target.valuationSubring :=
-      map_nonunit f zinverse hzinverseMaximal
-    let ztarget : target.valuationSubring :=
-      ⟨algebraMap K L z, hzTarget⟩
-    have hproduct : f zinverse * ztarget = 1 := by
-      apply Subtype.ext
-      change
-        ((f zinverse : target.valuationSubring) : L) *
-            algebraMap K L z =
-          1
-      rw [hcoe]
-      change algebraMap K L (z⁻¹) * algebraMap K L z = 1
-      rw [← map_mul, inv_mul_cancel₀ hz_ne, map_one]
-    have hone :
-        (1 : target.valuationSubring) ∈
-          IsLocalRing.maximalIdeal target.valuationSubring := by
-      rw [← hproduct]
-      exact
-        (IsLocalRing.maximalIdeal target.valuationSubring).mul_mem_right
-          ztarget hmapMaximal
-    exact
-      (IsLocalRing.maximalIdeal.isMaximal target.valuationSubring).isPrime.one_notMem
-        hone
-  · intro hzBase
-    let zbase : base.valuationSubring := ⟨z, hzBase⟩
-    have hzMap :
-        ((f zbase : target.valuationSubring) : L) ∈
-          target.valuation.valuationSubring :=
-      (f zbase).property
-    rwa [hcoe] at hzMap
-
 /-- An equivalence of valuation subrings whose underlying field map is the
 given algebra map determines an extension of valuations.  Surjectivity makes
 the induced ring homomorphism local, so this is the source-producing
 equivalence form of
-`valuation_hasExtension_of_local_valuationSubring_map`. -/
+`hasExtension_of_local_valuationSubring_map`. -/
 theorem valuation_hasExtension_of_valuationSubring_equiv
     (e : base.valuationSubring ≃+* target.valuationSubring)
     (hcoe : ∀ z : base.valuationSubring,
@@ -173,8 +96,8 @@ theorem valuation_hasExtension_of_valuationSubring_equiv
   let : IsLocalHom e.toRingHom :=
     IsLocalHom.of_surjective e.toRingHom e.surjective
   exact
-    valuation_hasExtension_of_local_valuationSubring_map
-      base target e.toRingHom hcoe
+    hasExtension_of_local_valuationSubring_map
+      base.valuation target.valuation e.toRingHom hcoe
 
 end LocalValuationSubringMap
 

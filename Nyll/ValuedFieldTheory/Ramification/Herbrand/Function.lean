@@ -60,14 +60,14 @@ noncomputable def herbrandValueNat (n : ℕ) : ℝ :=
 omit [Finite G] in
 /-- States the theorem `herbrandValueNat_zero`. -/
 @[simp] theorem herbrandValueNat_zero : (herbrandValueNat F) 0 = 0 := by
-  simp [herbrandValueNat]
+  simp only [herbrandValueNat, Finset.range_zero, Finset.sum_empty]
 
 omit [Finite G] in
 /-- States the theorem `herbrandValueNat_succ`. -/
 theorem herbrandValueNat_succ (n : ℕ) :
     (herbrandValueNat F) (n + 1) =
       (herbrandValueNat F) n + (herbrandSlope F) n := by
-  simp [herbrandValueNat, Finset.sum_range_succ]
+  simp only [herbrandValueNat, Finset.sum_range_succ]
 
 /-- States the theorem `herbrandSlope_pos`. -/
 theorem herbrandSlope_pos (i : ℕ) :
@@ -102,7 +102,8 @@ theorem nat_div_card_le_herbrandValueNat (n : ℕ) :
   calc
     (n : ℝ) / Nat.card (F.lower 0) =
         ∑ _i ∈ Finset.range n, (1 : ℝ) / Nat.card (F.lower 0) := by
-          simp [div_eq_mul_inv]
+          simp only [Nat.card_eq_fintype_card, div_eq_mul_inv, one_mul, Finset.sum_const,
+            Finset.card_range, nsmul_eq_mul]
     _ ≤ ∑ i ∈ Finset.range n, (herbrandSlope F) i := by
       exact Finset.sum_le_sum fun i _ => (one_div_card_le_herbrandSlope F) i
 
@@ -149,7 +150,8 @@ omit [Finite G] in
 theorem herbrandFunction_of_nonpos {s : ℝ} (hs : s ≤ 0) :
     (herbrandFunction F) s = s := by
   rcases hs.eq_or_lt with rfl | hs
-  · simp [herbrandFunction]
+  · simp only [herbrandFunction, Std.le_refl, ↓reduceIte, Nat.floor_zero, herbrandValueNat_zero,
+      CharP.cast_eq_zero, sub_self, zero_mul, add_zero]
   · have hns : ¬ 0 ≤ s := not_le.mpr hs
     simp only [herbrandFunction, hns, ↓reduceIte]
 
@@ -169,13 +171,14 @@ theorem herbrandFunction_of_floor {s : ℝ} (hs : 0 ≤ s) (m : ℕ)
     (hm : ⌊s⌋₊ = m) :
     (herbrandFunction F) s = (herbrandValueNat F) m +
       (s - (m : ℝ)) * (herbrandSlope F) m := by
-  simp [herbrandFunction, hs, hm]
+  simp only [herbrandFunction, hs, ↓reduceIte, hm]
 
 omit [Finite G] in
 /-- States the theorem `herbrandFunction_nat`. -/
 @[simp] theorem herbrandFunction_nat (n : ℕ) :
     (herbrandFunction F) (n : ℝ) = (herbrandValueNat F) n := by
-  simp [herbrandFunction]
+  simp only [herbrandFunction, Nat.cast_nonneg, ↓reduceIte, Nat.floor_natCast, sub_self, zero_mul,
+    add_zero]
 
 omit [Finite G] in
 /-- The first Herbrand value is the ratio of the first two lower-group orders. -/
@@ -185,7 +188,7 @@ theorem herbrandFunction_one_eq :
   rw [show (1 : ℝ) = ((1 : ℕ) : ℝ) by norm_num,
     herbrandFunction_nat, show (1 : ℕ) = 0 + 1 by omega,
     herbrandValueNat_succ]
-  simp [herbrandValueNat_zero, herbrandSlope]
+  simp only [herbrandValueNat_zero, herbrandSlope, zero_add]
 
 /-- The first Herbrand value lies strictly above zero and at most one. -/
 theorem herbrandFunction_one_pos_le_one :
@@ -195,7 +198,7 @@ theorem herbrandFunction_one_pos_le_one :
   have hnum : (0 : ℝ) < Nat.card (F.lower 1) := by
     exact_mod_cast (show 0 < Nat.card (F.lower 1) from Finite.card_pos)
   have hsub : F.lower 1 ≤ F.lower 0 := F.antitone (by omega)
-  let incl : F.lower 1 → F.lower 0 := fun x => ⟨x.1, hsub x.2⟩
+  let incl : F.lower 1 → F.lower 0 := fun x => ⟨x.val, hsub x.property⟩
   have hincl : Function.Injective incl := by
     intro x y h
     have hval : (x : G) = (y : G) :=
@@ -522,7 +525,7 @@ theorem herbrandValueNat_eq_depth_sum (n : ℕ) :
   intro σ _
   rw [show (truncatedLowerDepth F) n σ =
       ∑ i ∈ Finset.range n, if (σ : G) ∈ F.lower (i + 1) then 1 else 0 by
-    simp [truncatedLowerDepth]]
+    simp only [truncatedLowerDepth, Finset.sum_boole, Nat.cast_id]]
   push_cast
   rfl
 

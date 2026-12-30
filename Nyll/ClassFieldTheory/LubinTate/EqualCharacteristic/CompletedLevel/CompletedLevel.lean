@@ -373,18 +373,8 @@ theorem equalCharacteristicCompletedBase_algebraMap_uniformizer
         (algebraMap F.residueField (AlgebraicClosure F.residueField))
         (equalCharacteristicLaurentUniformizer F) =
       HahnSeries.single 1 1
-  ext m
-  cases m with
-  | ofNat i =>
-      by_cases hi : i = 1
-      · subst i
-        simp [equalCharacteristicLaurentUniformizer,
-          laurentSeriesCoefficientMap]
-      · simp [equalCharacteristicLaurentUniformizer,
-          laurentSeriesCoefficientMap, HahnSeries.coeff_single_of_ne, hi]
-  | negSucc i =>
-    simp [equalCharacteristicLaurentUniformizer,
-      laurentSeriesCoefficientMap]
+  rw [equalCharacteristicLaurentUniformizer, LaurentSeries.coe_algebraMap,
+    HahnSeries.ofPowerSeries_X, laurentSeriesCoefficientMap_single_one]
 
 /-- The completed-base Laurent parameter has norm strictly less than one.
 -/

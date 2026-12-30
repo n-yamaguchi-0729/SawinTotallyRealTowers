@@ -34,7 +34,7 @@ irreducible factors. -/
 theorem separable_monic_eq_prod_distinctNormalizedFactors
     {F : Type u} [Field F] (p : F[X])
     (hpmonic : p.Monic) (hpsep : p.Separable) :
-    p = ∏ g : DistinctNormalizedFactors p, (g.1 : F[X]) := by
+    p = ∏ g : DistinctNormalizedFactors p, (g.val : F[X]) := by
   classical
   let : NormalizationMonoid F := inferInstance
   let : NormalizationMonoid F[X] := Polynomial.instNormalizationMonoid
@@ -46,38 +46,38 @@ theorem separable_monic_eq_prod_distinctNormalizedFactors
       (Polynomial.leadingCoeff_mul_prod_normalizedFactors p)
   calc
     p = (normalizedFactors p).prod := hprod.symm
-    _ = ∏ g : DistinctNormalizedFactors p, (g.1 : F[X]) := by
+    _ = ∏ g : DistinctNormalizedFactors p, (g.val : F[X]) := by
       change (normalizedFactors p).prod =
-        ∏ g : {g : F[X] // g ∈ (normalizedFactors p).toFinset}, g.1
+        ∏ g : {g : F[X] // g ∈ (normalizedFactors p).toFinset}, g.val
       rw [Finset.univ_eq_attach,
         Finset.prod_attach (f := fun x : F[X] ↦ x)]
       change (normalizedFactors p).prod =
-        ((normalizedFactors p).toFinset.1.map id).prod
+        ((normalizedFactors p).toFinset.val.map id).prod
       rw [Multiset.toFinset_val, hnodup.dedup, Multiset.map_id]
 
 /-- Distinct normalized irreducible factors are pairwise coprime. -/
 theorem distinctNormalizedFactors_pairwise_coprime
     {F : Type u} [Field F] (p : F[X]) :
     ∀ i j : DistinctNormalizedFactors p, i ≠ j →
-      IsCoprime (i.1 : F[X]) j.1 := by
+      IsCoprime (i.val : F[X]) j.val := by
   classical
   let : NormalizationMonoid F := inferInstance
   let : NormalizationMonoid F[X] := Polynomial.instNormalizationMonoid
   intro i j hij
   have hnorm : polynomialNormalizedFactors p = normalizedFactors p := by
     rfl
-  have hi : i.1 ∈ normalizedFactors p := by
+  have hi : i.val ∈ normalizedFactors p := by
     rw [← hnorm]
-    exact Multiset.mem_toFinset.mp i.2
-  have hj : j.1 ∈ normalizedFactors p := by
+    exact Multiset.mem_toFinset.mp i.property
+  have hj : j.val ∈ normalizedFactors p := by
     rw [← hnorm]
-    exact Multiset.mem_toFinset.mp j.2
-  rcases (prime_of_normalized_factor i.1 hi).irreducible.isCoprime_or_dvd j.1 with h | h
+    exact Multiset.mem_toFinset.mp j.property
+  rcases (prime_of_normalized_factor i.val hi).irreducible.isCoprime_or_dvd j.val with h | h
   · exact h
   · exfalso
     apply hij
     apply Subtype.ext
-    exact normalizedFactors_eq_of_dvd p i.1 hi j.1 hj h
+    exact normalizedFactors_eq_of_dvd p i.val hi j.val hj h
 
 end Completion
 end ValuationTheory

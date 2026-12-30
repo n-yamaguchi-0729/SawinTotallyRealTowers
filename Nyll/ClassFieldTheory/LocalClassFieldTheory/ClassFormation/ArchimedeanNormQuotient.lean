@@ -55,23 +55,23 @@ extension format used by the algebraic-localization API. -/
 def infinitePlaceAbsoluteValueExtension
     (v : InfinitePlace K) (w : InfinitePlace L)
     (hw : w.comap (algebraMap K L) = v) :
-    AbsoluteValueExtension v.1 L :=
-  ⟨w.1, fun x =>
+    AbsoluteValueExtension v.val L :=
+  ⟨w.val, fun x =>
     congrArg
-      (fun q : InfinitePlace K => q.1 x) hw⟩
+      (fun q : InfinitePlace K => q.val x) hw⟩
 
 /-- The underlying absolute-value completion of a real infinite place
 is the real numbers. -/
 def absoluteCompletionRingEquivReal
     (v : InfinitePlace K) (hv : v.IsReal) :
-    v.1.Completion ≃+* ℝ :=
+    v.val.Completion ≃+* ℝ :=
   InfinitePlace.Completion.ringEquivRealOfIsReal hv
 
 /-- The underlying absolute-value completion of a complex infinite
 place is the complex numbers. -/
 def absoluteCompletionRingEquivComplex
     (v : InfinitePlace K) (hv : v.IsComplex) :
-    v.1.Completion ≃+* ℂ :=
+    v.val.Completion ≃+* ℂ :=
   InfinitePlace.Completion.ringEquivComplexOfIsComplex hv
 
 omit [NumberField K] [NumberField L] [FiniteDimensional K L]
@@ -80,14 +80,14 @@ omit [NumberField K] [NumberField L] [FiniteDimensional K L]
 group is the ordinary Galois stabilizer of that place. -/
 theorem absoluteValueDecompositionGroup_eq_infinitePlaceStabilizer
     (w : InfinitePlace L) :
-    absoluteValueDecompositionGroup K w.1 =
+    absoluteValueDecompositionGroup K w.val =
       MulAction.stabilizer (L ≃ₐ[K] L) w := by
   ext σ
   constructor
   · intro hσ
     have hσi :
-        σ⁻¹ ∈ absoluteValueDecompositionGroup K w.1 :=
-      (absoluteValueDecompositionGroup K w.1).inv_mem hσ
+        σ⁻¹ ∈ absoluteValueDecompositionGroup K w.val :=
+      (absoluteValueDecompositionGroup K w.val).inv_mem hσ
     rw [mem_absoluteValueDecompositionGroup_iff_equivalent,
       LubinTate.Valuations.equivalentAbsoluteValues_iff_isEquiv] at hσi
     rw [MulAction.mem_stabilizer_iff]
@@ -98,14 +98,14 @@ theorem absoluteValueDecompositionGroup_eq_infinitePlaceStabilizer
   · intro hσ
     rw [MulAction.mem_stabilizer_iff] at hσ
     have hσi :
-        σ⁻¹ ∈ absoluteValueDecompositionGroup K w.1 := by
+        σ⁻¹ ∈ absoluteValueDecompositionGroup K w.val := by
       rw [mem_absoluteValueDecompositionGroup_iff_equivalent,
         LubinTate.Valuations.equivalentAbsoluteValues_iff_isEquiv]
       exact
         (InfinitePlace.eq_iff_isEquiv
           (w := σ • w) (v := w)).1 hσ
     simpa using
-      (absoluteValueDecompositionGroup K w.1).inv_mem hσi
+      (absoluteValueDecompositionGroup K w.val).inv_mem hσi
 
 /-- Compatibility of a square of ring equivalences is symmetric. -/
 theorem ringEquiv_compat_symm
@@ -230,7 +230,7 @@ theorem herbrandH0_card_eq_one_of_group_card_eq_one
         classical
         have huniv : (Finset.univ : Finset G) = {1} := by
           ext g
-          simp [Subsingleton.elim g 1]
+          simp only [Subsingleton.elim g 1, Finset.mem_univ, Finset.mem_singleton]
         rw [huniv]
         simp only [Finset.prod_singleton, one_smul])
   exact Nat.card_unique
@@ -241,10 +241,10 @@ def infiniteCompletionNormQuotientEquivRealComplex
     (v : InfinitePlace K) (w : InfinitePlace L)
     (hw : w.comap (algebraMap K L) = v)
     (hv : v.IsReal) (hwc : w.IsComplex) :
-    let _ : w.1.LiesOver v.1 :=
-      ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+    let _ : w.val.LiesOver v.val :=
+      ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
     let _ : Algebra v.Completion w.Completion :=
-      AbsoluteValue.Completion.algebraOfLiesOver v.1 w.1
+      AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
     NormQuotient v.Completion w.Completion ≃*
       NormQuotient ℝ ℂ := by
   intro placeLiesOver completionAlgebra
@@ -279,27 +279,27 @@ def localizedCompletionNormQuotientEquivAbsoluteCompletions
       infinitePlaceAbsoluteValueExtension v w hw
     let hL :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) u.1
-    let : SMul K u.1.Completion := hL.toSMul
-    let : Algebra v.1.Completion u.1.Completion :=
-      AbsoluteValue.completionAlgebra v.1 u.1 u.2
-    let : Algebra v.1.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra v.1 w.1
-        (infinitePlaceAbsoluteValueExtension v w hw).2
-    NormQuotient v.1.Completion
-        (LocalizedCompletion v.1 u) ≃*
-      NormQuotient v.1.Completion w.1.Completion := by
+        (K := K) u.val
+    let : SMul K u.val.Completion := hL.toSMul
+    let : Algebra v.val.Completion u.val.Completion :=
+      AbsoluteValue.completionAlgebra v.val u.val u.property
+    let : Algebra v.val.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra v.val w.val
+        (infinitePlaceAbsoluteValueExtension v w hw).property
+    NormQuotient v.val.Completion
+        (LocalizedCompletion v.val u) ≃*
+      NormQuotient v.val.Completion w.val.Completion := by
   intro u hL sharedOwner3 sharedOwner4 sharedOwner5
   let eLAlg :
-      LocalizedCompletion v.1 u ≃ₐ[v.1.Completion]
-        w.1.Completion :=
+      LocalizedCompletion v.val u ≃ₐ[v.val.Completion]
+        w.val.Completion :=
     localizedCompletionEquivCompletion
-      v.1 v.isNontrivial u
-  let eL : LocalizedCompletion v.1 u ≃+* w.1.Completion :=
+      v.val v.isNontrivial u
+  let eL : LocalizedCompletion v.val u ≃+* w.val.Completion :=
     eLAlg.toRingEquiv
   exact
     normQuotientEquivOfRingEquiv
-      (RingEquiv.refl v.1.Completion) eL
+      (RingEquiv.refl v.val.Completion) eL
       (by
         ext x
         exact eLAlg.commutes x)
@@ -315,47 +315,48 @@ def absoluteCompletionNormQuotientEquivRealComplex
       infinitePlaceAbsoluteValueExtension v w hw
     let hL :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) u.1
-    let : SMul K u.1.Completion := hL.toSMul
-    let : Algebra v.1.Completion u.1.Completion :=
-      AbsoluteValue.completionAlgebra v.1 u.1 u.2
-    let : Algebra v.1.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra v.1 w.1
-        (infinitePlaceAbsoluteValueExtension v w hw).2
-    NormQuotient v.1.Completion w.1.Completion ≃*
+        (K := K) u.val
+    let : SMul K u.val.Completion := hL.toSMul
+    let : Algebra v.val.Completion u.val.Completion :=
+      AbsoluteValue.completionAlgebra v.val u.val u.property
+    let : Algebra v.val.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra v.val w.val
+        (infinitePlaceAbsoluteValueExtension v w hw).property
+    NormQuotient v.val.Completion w.val.Completion ≃*
       NormQuotient ℝ ℂ := by
   intro u hL sharedOwner3 sharedOwner4 sharedOwner5
-  letI : w.1.LiesOver v.1 :=
-    ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+  letI : w.val.LiesOver v.val :=
+    ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
   have hEmbedding :
       w.embedding.comp (algebraMap K L) =
         v.embedding :=
     (InfinitePlace.LiesOver.embedding_liesOver_of_isReal
       w hv).over
-  have hCompletionEmbedding (x : v.1.Completion) :
+  have hCompletionEmbedding (x : v.val.Completion) :
       InfinitePlace.Completion.extensionEmbedding w
-          (AbsoluteValue.completionMap v.1 w.1
-            (infinitePlaceAbsoluteValueExtension v w hw).2 x) =
+          (AbsoluteValue.completionMap v.val w.val
+            (infinitePlaceAbsoluteValueExtension v w hw).property x) =
         InfinitePlace.Completion.extensionEmbedding v x := by
     refine AbsoluteValue.Completion.induction_on x ?_ ?_
     · exact isClosed_eq
         ((InfinitePlace.Completion.isometry_extensionEmbedding w).continuous.comp
-          (AbsoluteValue.completionMap_isometry v.1 w.1
-            (infinitePlaceAbsoluteValueExtension v w hw).2).continuous)
+          (AbsoluteValue.completionMap_isometry v.val w.val
+            (infinitePlaceAbsoluteValueExtension v w hw).property).continuous)
         (InfinitePlace.Completion.isometry_extensionEmbedding v).continuous
     · intro y
-      have hy : (y : v.1.Completion) = algebraMap K v.1.Completion (WithAbs.equiv v.1 y) := by
+      have hy : (y : v.val.Completion) = algebraMap K v.val.Completion (WithAbs.equiv v.val y) := by
         rw [← AbsoluteValue.toCompletion_eq_algebraMap, AbsoluteValue.toCompletion_apply,
           RingEquiv.symm_apply_apply]
-      have hmap := (congrArg (AbsoluteValue.completionMap v.1 w.1
-        (infinitePlaceAbsoluteValueExtension v w hw).2) hy).trans
-        (AbsoluteValue.completionMap_coe v.1 w.1 (infinitePlaceAbsoluteValueExtension v w hw).2
-          (WithAbs.equiv v.1 y))
+      have hmap := (congrArg (AbsoluteValue.completionMap v.val w.val
+        (infinitePlaceAbsoluteValueExtension v w hw).property) hy).trans
+        (AbsoluteValue.completionMap_coe v.val w.val
+          (infinitePlaceAbsoluteValueExtension v w hw).property
+          (WithAbs.equiv v.val y))
       rw [hmap, AbsoluteValue.toCompletion_apply, InfinitePlace.Completion.extensionEmbedding_coe w,
         InfinitePlace.Completion.extensionEmbedding_coe v]
-      exact (congrArg w.embedding ((WithAbs.equiv w.1).apply_symm_apply
-        (algebraMap K L (WithAbs.equiv v.1 y)))).trans
-        (DFunLike.congr_fun hEmbedding (WithAbs.equiv v.1 y))
+      exact (congrArg w.embedding ((WithAbs.equiv w.val).apply_symm_apply
+        (algebraMap K L (WithAbs.equiv v.val y)))).trans
+        (DFunLike.congr_fun hEmbedding (WithAbs.equiv v.val y))
   exact normQuotientEquivOfRingEquiv
     (absoluteCompletionRingEquivReal v hv) (absoluteCompletionRingEquivComplex w hwc) (by
       ext x
@@ -381,10 +382,10 @@ theorem realUnitsSign_surjective :
     Function.Surjective realUnitsSign := by
   intro u
   rcases Int.units_eq_one_or u with rfl | rfl
-  · exact ⟨1, by simp [realUnitsSign]⟩
-  · exact ⟨-1, by
-      apply Units.ext
-      simp [realUnitsSign]⟩
+  · exact ⟨1, map_one realUnitsSign⟩
+  · refine ⟨-1, Units.ext ?_⟩
+    change (SignType.sign (-1 : ℝ) : ℤ) = -1
+    rw [sign_neg (neg_lt_zero.mpr zero_lt_one), SignType.coe_neg, SignType.coe_one]
 
 /-- A nonzero real unit has trivial sign precisely when it is positive. -/
 @[simp]
@@ -395,12 +396,13 @@ theorem mem_realUnitsSign_ker_iff (x : ℝˣ) :
   · intro hx
     have hxv := congrArg Units.val hx
     have hs : SignType.sign (x : ℝ) = 1 := by
-      cases hsign : SignType.sign (x : ℝ) <;>
-        simp [realUnitsSign_coe, hsign] at hxv ⊢
+      change (SignType.sign (x : ℝ) : ℤ) = 1 at hxv
+      revert hxv
+      cases SignType.sign (x : ℝ) <;> decide
     exact sign_eq_one_iff.mp hs
   · intro hx
     apply Units.ext
-    simp [realUnitsSign, sign_pos hx]
+    rw [realUnitsSign_coe, sign_pos hx, SignType.coe_one, Units.val_one]
 
 /-- The sign homomorphism is continuous for the native topology on
 real units and the discrete topology on `ℤˣ`. -/
@@ -493,29 +495,29 @@ theorem infinitePlaceLocalHerbrandH0_card_eq_localDegree
       infinitePlaceAbsoluteValueExtension v w hw
     let hL :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) u.1
-    let : SMul K u.1.Completion := hL.toSMul
-    let : Algebra v.1.Completion u.1.Completion :=
-      AbsoluteValue.completionAlgebra v.1 u.1 u.2
-    let := localizedCompletionGlobalAlgebra v.1 u
-    let := localizedCompletionIsScalarTower v.1 u
-    let : FiniteDimensional v.1.Completion
-        (LocalizedCompletion v.1 u) :=
-      localizedCompletionModuleFinite v.1 v.isNontrivial u
-    let : IsGalois v.1.Completion
-        (LocalizedCompletion v.1 u) :=
-      HilbertRamification.algebraicLocalization_isGalois v.1 u
-    let : Fintype (absoluteValueDecompositionGroup K w.1) :=
+        (K := K) u.val
+    let : SMul K u.val.Completion := hL.toSMul
+    let : Algebra v.val.Completion u.val.Completion :=
+      AbsoluteValue.completionAlgebra v.val u.val u.property
+    let := localizedCompletionGlobalAlgebra v.val u
+    let := localizedCompletionIsScalarTower v.val u
+    let : FiniteDimensional v.val.Completion
+        (LocalizedCompletion v.val u) :=
+      localizedCompletionModuleFinite v.val v.isNontrivial u
+    let : IsGalois v.val.Completion
+        (LocalizedCompletion v.val u) :=
+      HilbertRamification.algebraicLocalization_isGalois v.val u
+    let : Fintype (absoluteValueDecompositionGroup K w.val) :=
       Fintype.ofFinite _
     let : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1)
-        (LocalizedCompletion v.1 u)ˣ :=
+        (absoluteValueDecompositionGroup K w.val)
+        (LocalizedCompletion v.val u)ˣ :=
       decompositionGroupLocalUnitsAction
-        v.1 v.isNontrivial u
+        v.val v.isNontrivial u
     Nat.card
         (HerbrandH0
-          (absoluteValueDecompositionGroup K w.1)
-          (LocalizedCompletion v.1 u)ˣ) =
+          (absoluteValueDecompositionGroup K w.val)
+          (LocalizedCompletion v.val u)ˣ) =
       if w.IsUnramified K then 1 else 2 := by
   intro u hL sharedOwner3 sharedOwner4 sharedOwner5 sharedOwner6 sharedOwner7 sharedOwner8
     sharedOwner9 sharedOwner10
@@ -533,7 +535,7 @@ theorem infinitePlaceLocalHerbrandH0_card_eq_localDegree
       hRamified.isComplex
     let eH0 :=
       localHerbrandH0EquivNormQuotient
-        v.1 v.isNontrivial u
+        v.val v.isNontrivial u
     let eCompletion :=
       localizedCompletionNormQuotientEquivAbsoluteCompletions
         v w hw
@@ -543,8 +545,8 @@ theorem infinitePlaceLocalHerbrandH0_card_eq_localDegree
     calc
       Nat.card
           (HerbrandH0
-            (absoluteValueDecompositionGroup K w.1)
-            (LocalizedCompletion v.1 u)ˣ) =
+            (absoluteValueDecompositionGroup K w.val)
+            (LocalizedCompletion v.val u)ˣ) =
           Nat.card (NormQuotient ℝ ℂ) :=
         Nat.card_congr
           (eH0.trans
@@ -566,42 +568,42 @@ theorem infinitePlaceLocalClassAxiom_cards
       infinitePlaceAbsoluteValueExtension v w hw
     let hL :=
       AbsoluteValue.extensionCompletionAlgebra
-        (K := K) u.1
-    let : SMul K u.1.Completion := hL.toSMul
-    let : Algebra v.1.Completion u.1.Completion :=
-      AbsoluteValue.completionAlgebra v.1 u.1 u.2
-    let := localizedCompletionGlobalAlgebra v.1 u
-    let := localizedCompletionIsScalarTower v.1 u
-    let : FiniteDimensional v.1.Completion
-        (LocalizedCompletion v.1 u) :=
-      localizedCompletionModuleFinite v.1 v.isNontrivial u
-    let : IsGalois v.1.Completion
-        (LocalizedCompletion v.1 u) :=
-      HilbertRamification.algebraicLocalization_isGalois v.1 u
-    let : Fintype (absoluteValueDecompositionGroup K w.1) :=
+        (K := K) u.val
+    let : SMul K u.val.Completion := hL.toSMul
+    let : Algebra v.val.Completion u.val.Completion :=
+      AbsoluteValue.completionAlgebra v.val u.val u.property
+    let := localizedCompletionGlobalAlgebra v.val u
+    let := localizedCompletionIsScalarTower v.val u
+    let : FiniteDimensional v.val.Completion
+        (LocalizedCompletion v.val u) :=
+      localizedCompletionModuleFinite v.val v.isNontrivial u
+    let : IsGalois v.val.Completion
+        (LocalizedCompletion v.val u) :=
+      HilbertRamification.algebraicLocalization_isGalois v.val u
+    let : Fintype (absoluteValueDecompositionGroup K w.val) :=
       Fintype.ofFinite _
     let : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1)
-        (LocalizedCompletion v.1 u)ˣ :=
+        (absoluteValueDecompositionGroup K w.val)
+        (LocalizedCompletion v.val u)ˣ :=
       decompositionGroupLocalUnitsAction
-        v.1 v.isNontrivial u
+        v.val v.isNontrivial u
     Nat.card
         (HerbrandHMinusOne
-          (absoluteValueDecompositionGroup K w.1)
-          (LocalizedCompletion v.1 u)ˣ
+          (absoluteValueDecompositionGroup K w.val)
+          (LocalizedCompletion v.val u)ˣ
           (subgroupGeneratorOfGenerator
-            (absoluteValueDecompositionGroup K w.1)
+            (absoluteValueDecompositionGroup K w.val)
             σ hgen)) = 1 ∧
       Nat.card
           (HerbrandH0
-            (absoluteValueDecompositionGroup K w.1)
-            (LocalizedCompletion v.1 u)ˣ) =
+            (absoluteValueDecompositionGroup K w.val)
+            (LocalizedCompletion v.val u)ˣ) =
         if w.IsUnramified K then 1 else 2 := by
   intro u hL sharedOwner3 sharedOwner4 sharedOwner5 sharedOwner6 sharedOwner7 sharedOwner8
     sharedOwner9 sharedOwner10
   exact
     ⟨localHerbrandHMinusOne_card_eq_one_of_absoluteValue
-        v.1 v.isNontrivial u σ hgen,
+        v.val v.isNontrivial u σ hgen,
       infinitePlaceLocalHerbrandH0_card_eq_localDegree
         v w hw⟩
 
@@ -613,59 +615,59 @@ theorem infinitePlaceLocalHerbrandH0Finite
     (hw : w.comap (algebraMap K L) = v) :
     let u :=
       infinitePlaceAbsoluteValueExtension v w hw
-    letI : Fintype (absoluteValueDecompositionGroup K w.1) :=
+    letI : Fintype (absoluteValueDecompositionGroup K w.val) :=
       Fintype.ofFinite _
     letI : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1)
-        (LocalizedCompletion v.1 u)ˣ :=
+        (absoluteValueDecompositionGroup K w.val)
+        (LocalizedCompletion v.val u)ˣ :=
       decompositionGroupLocalUnitsAction
-        v.1 v.isNontrivial u
+        v.val v.isNontrivial u
     Finite
       (HerbrandH0
-        (absoluteValueDecompositionGroup K w.1)
-        (LocalizedCompletion v.1 u)ˣ) := by
+        (absoluteValueDecompositionGroup K w.val)
+        (LocalizedCompletion v.val u)ˣ) := by
   intro u
   let hL :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) u.1
-  let : SMul K u.1.Completion := hL.toSMul
-  let : Algebra v.1.Completion u.1.Completion :=
-    AbsoluteValue.completionAlgebra v.1 u.1 u.2
-  let := localizedCompletionGlobalAlgebra v.1 u
-  let := localizedCompletionIsScalarTower v.1 u
-  let : FiniteDimensional v.1.Completion
-      (LocalizedCompletion v.1 u) :=
-    localizedCompletionModuleFinite v.1 v.isNontrivial u
-  let : IsGalois v.1.Completion
-      (LocalizedCompletion v.1 u) :=
-    HilbertRamification.algebraicLocalization_isGalois v.1 u
-  let : Fintype (absoluteValueDecompositionGroup K w.1) :=
+      (K := K) u.val
+  let : SMul K u.val.Completion := hL.toSMul
+  let : Algebra v.val.Completion u.val.Completion :=
+    AbsoluteValue.completionAlgebra v.val u.val u.property
+  let := localizedCompletionGlobalAlgebra v.val u
+  let := localizedCompletionIsScalarTower v.val u
+  let : FiniteDimensional v.val.Completion
+      (LocalizedCompletion v.val u) :=
+    localizedCompletionModuleFinite v.val v.isNontrivial u
+  let : IsGalois v.val.Completion
+      (LocalizedCompletion v.val u) :=
+    HilbertRamification.algebraicLocalization_isGalois v.val u
+  let : Fintype (absoluteValueDecompositionGroup K w.val) :=
     Fintype.ofFinite _
   let : MulDistribMulAction
-      (absoluteValueDecompositionGroup K w.1)
-      (LocalizedCompletion v.1 u)ˣ :=
+      (absoluteValueDecompositionGroup K w.val)
+      (LocalizedCompletion v.val u)ˣ :=
     decompositionGroupLocalUnitsAction
-      v.1 v.isNontrivial u
+      v.val v.isNontrivial u
   change
     Finite
       (HerbrandH0
-        (absoluteValueDecompositionGroup K w.1)
-        (LocalizedCompletion v.1 u)ˣ)
+        (absoluteValueDecompositionGroup K w.val)
+        (LocalizedCompletion v.val u)ˣ)
   by_cases hUnramified : w.IsUnramified K
   · have hGroup :
-        Nat.card (absoluteValueDecompositionGroup K w.1) = 1 := by
+        Nat.card (absoluteValueDecompositionGroup K w.val) = 1 := by
       rw [absoluteValueDecompositionGroup_eq_infinitePlaceStabilizer w,
         InfinitePlace.card_stabilizer, ite_eq_left hUnramified]
-    let : Subsingleton (absoluteValueDecompositionGroup K w.1) :=
+    let : Subsingleton (absoluteValueDecompositionGroup K w.val) :=
       (Nat.card_eq_one_iff_unique.mp hGroup).1
     let :
         Subsingleton
           (HerbrandH0
-            (absoluteValueDecompositionGroup K w.1)
-            (LocalizedCompletion v.1 u)ˣ) :=
+            (absoluteValueDecompositionGroup K w.val)
+            (LocalizedCompletion v.val u)ˣ) :=
       herbrandH0_subsingleton_of_fixed_le_tateNormSubgroup
-        (G := absoluteValueDecompositionGroup K w.1)
-        (A := (LocalizedCompletion v.1 u)ˣ) (by
+        (G := absoluteValueDecompositionGroup K w.val)
+        (A := (LocalizedCompletion v.val u)ˣ) (by
           intro a ha
           refine ⟨a, ?_⟩
           rw [tateNormHom_apply]
@@ -673,18 +675,18 @@ theorem infinitePlaceLocalHerbrandH0Finite
           classical
           have huniv :
               (Finset.univ :
-                Finset (absoluteValueDecompositionGroup K w.1)) =
+                Finset (absoluteValueDecompositionGroup K w.val)) =
                 {1} := by
             ext g
-            simp [Subsingleton.elim g 1]
+            simp only [Subsingleton.elim g 1, Finset.mem_univ, Finset.mem_singleton]
           rw [huniv]
           simp only [Finset.prod_singleton, one_smul])
     exact
       Finite.of_injective
         (fun _ :
           HerbrandH0
-            (absoluteValueDecompositionGroup K w.1)
-            (LocalizedCompletion v.1 u)ˣ => false)
+            (absoluteValueDecompositionGroup K w.val)
+            (LocalizedCompletion v.val u)ˣ => false)
         (fun x y _ => Subsingleton.elim x y)
   · have hRamified : w.IsRamified K := hUnramified
     have hvReal : v.IsReal := by
@@ -694,7 +696,7 @@ theorem infinitePlaceLocalHerbrandH0Finite
       hRamified.isComplex
     let eH0 :=
       localHerbrandH0EquivNormQuotient
-        v.1 v.isNontrivial u
+        v.val v.isNontrivial u
     let eCompletion :=
       localizedCompletionNormQuotientEquivAbsoluteCompletions
         v w hw
@@ -718,60 +720,60 @@ theorem infinitePlaceLocalHerbrandHMinusOneFinite
       τ ∈ Subgroup.zpowers σ) :
     let u :=
       infinitePlaceAbsoluteValueExtension v w hw
-    letI : Fintype (absoluteValueDecompositionGroup K w.1) :=
+    letI : Fintype (absoluteValueDecompositionGroup K w.val) :=
       Fintype.ofFinite _
     letI : MulDistribMulAction
-        (absoluteValueDecompositionGroup K w.1)
-        (LocalizedCompletion v.1 u)ˣ :=
+        (absoluteValueDecompositionGroup K w.val)
+        (LocalizedCompletion v.val u)ˣ :=
       decompositionGroupLocalUnitsAction
-        v.1 v.isNontrivial u
+        v.val v.isNontrivial u
     Finite
       (HerbrandHMinusOne
-        (absoluteValueDecompositionGroup K w.1)
-        (LocalizedCompletion v.1 u)ˣ
+        (absoluteValueDecompositionGroup K w.val)
+        (LocalizedCompletion v.val u)ˣ
         (subgroupGeneratorOfGenerator
-          (absoluteValueDecompositionGroup K w.1)
+          (absoluteValueDecompositionGroup K w.val)
           σ hgen)) := by
   intro u
   let hL :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) u.1
-  let : SMul K u.1.Completion := hL.toSMul
-  let : Algebra v.1.Completion u.1.Completion :=
-    AbsoluteValue.completionAlgebra v.1 u.1 u.2
-  let := localizedCompletionGlobalAlgebra v.1 u
-  let := localizedCompletionIsScalarTower v.1 u
-  let : FiniteDimensional v.1.Completion
-      (LocalizedCompletion v.1 u) :=
-    localizedCompletionModuleFinite v.1 v.isNontrivial u
-  let : IsGalois v.1.Completion
-      (LocalizedCompletion v.1 u) :=
-    HilbertRamification.algebraicLocalization_isGalois v.1 u
-  let : Fintype (absoluteValueDecompositionGroup K w.1) :=
+      (K := K) u.val
+  let : SMul K u.val.Completion := hL.toSMul
+  let : Algebra v.val.Completion u.val.Completion :=
+    AbsoluteValue.completionAlgebra v.val u.val u.property
+  let := localizedCompletionGlobalAlgebra v.val u
+  let := localizedCompletionIsScalarTower v.val u
+  let : FiniteDimensional v.val.Completion
+      (LocalizedCompletion v.val u) :=
+    localizedCompletionModuleFinite v.val v.isNontrivial u
+  let : IsGalois v.val.Completion
+      (LocalizedCompletion v.val u) :=
+    HilbertRamification.algebraicLocalization_isGalois v.val u
+  let : Fintype (absoluteValueDecompositionGroup K w.val) :=
     Fintype.ofFinite _
   let : MulDistribMulAction
-      (absoluteValueDecompositionGroup K w.1)
-      (LocalizedCompletion v.1 u)ˣ :=
+      (absoluteValueDecompositionGroup K w.val)
+      (LocalizedCompletion v.val u)ˣ :=
     decompositionGroupLocalUnitsAction
-      v.1 v.isNontrivial u
+      v.val v.isNontrivial u
   change
     Finite
       (HerbrandHMinusOne
-        (absoluteValueDecompositionGroup K w.1)
-        (LocalizedCompletion v.1 u)ˣ
+        (absoluteValueDecompositionGroup K w.val)
+        (LocalizedCompletion v.val u)ˣ
         (subgroupGeneratorOfGenerator
-          (absoluteValueDecompositionGroup K w.1)
+          (absoluteValueDecompositionGroup K w.val)
           σ hgen))
   let :
       Subsingleton
         (HerbrandHMinusOne
-          (absoluteValueDecompositionGroup K w.1)
-          (LocalizedCompletion v.1 u)ˣ
+          (absoluteValueDecompositionGroup K w.val)
+          (LocalizedCompletion v.val u)ˣ
           (subgroupGeneratorOfGenerator
-            (absoluteValueDecompositionGroup K w.1)
+            (absoluteValueDecompositionGroup K w.val)
             σ hgen)) :=
     localHerbrandHMinusOne_subsingleton
-      v.1 v.isNontrivial u σ hgen
+      v.val v.isNontrivial u σ hgen
   exact
     Finite.of_injective
       (fun _ => false)

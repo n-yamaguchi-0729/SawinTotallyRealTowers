@@ -66,7 +66,7 @@ theorem
     localBlockFamilyDecompositionFintype d
   let localFinite : ∀ i, Finite
       (HerbrandH0
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ) :=
     fun i =>
@@ -80,7 +80,7 @@ theorem
         (∀ i,
           HerbrandH0
             (absoluteValueDecompositionGroup K
-              (d i).extension.1)
+              (d i).extension.val)
             (LocalizedCompletion
               (d i).base (d i).extension)ˣ) :=
       Nat.card_congr
@@ -89,7 +89,7 @@ theorem
     _ = ∏ i, Nat.card
         (HerbrandH0
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ) :=
       Nat.card_pi
@@ -128,12 +128,12 @@ theorem
     localBlockFamilyDecompositionFintype d
   let localFinite : ∀ i, Finite
       (HerbrandHMinusOne
-        (absoluteValueDecompositionGroup K (d i).extension.1)
+        (absoluteValueDecompositionGroup K (d i).extension.val)
         (LocalizedCompletion
           (d i).base (d i).extension)ˣ
         (subgroupGeneratorOfGenerator
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           σ hgen)) :=
     fun i =>
       relativeUnrestrictedLocalHerbrandHMinusOneFinite
@@ -146,12 +146,12 @@ theorem
         (∀ i,
           HerbrandHMinusOne
             (absoluteValueDecompositionGroup K
-              (d i).extension.1)
+              (d i).extension.val)
             (LocalizedCompletion
               (d i).base (d i).extension)ˣ
             (subgroupGeneratorOfGenerator
               (absoluteValueDecompositionGroup K
-                (d i).extension.1)
+                (d i).extension.val)
               σ hgen)) :=
       Nat.card_congr
         (localBlockFamilyHerbrandHMinusOneEquiv
@@ -159,12 +159,12 @@ theorem
     _ = ∏ i, Nat.card
         (HerbrandHMinusOne
           (absoluteValueDecompositionGroup K
-            (d i).extension.1)
+            (d i).extension.val)
           (LocalizedCompletion
             (d i).base (d i).extension)ˣ
           (subgroupGeneratorOfGenerator
             (absoluteValueDecompositionGroup K
-              (d i).extension.1)
+              (d i).extension.val)
             σ hgen)) :=
       Nat.card_pi
     _ = ∏ _i :

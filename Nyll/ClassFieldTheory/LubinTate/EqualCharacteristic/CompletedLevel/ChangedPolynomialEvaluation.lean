@@ -47,7 +47,8 @@ theorem equalCharacteristicChangedPiPolynomial_eval₂
       equalCharacteristicLubinTateAmbientPiEnd F
         (φ (equalCharacteristicChangedLaurentUniformizer F a)) x := by
   rw [equalCharacteristicChangedPiPolynomial_eq]
-  simp [equalCharacteristicLubinTateAmbientPiEnd_apply]
+  simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_mul,
+    Polynomial.eval₂_C, Polynomial.eval₂_X, equalCharacteristicLubinTateAmbientPiEnd_apply]
 
 /-- Evaluation commutes with every compositional iterate of the changed
 Lubin--Tate polynomial. -/

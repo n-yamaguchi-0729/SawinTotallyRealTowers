@@ -179,7 +179,7 @@ def frobeniusLiftDifference (D : DegreeData G)
   let nτ := D.frobeniusExponent K L hLK τ
   let m := nτ - nσ
   have hm : 0 < m := Nat.sub_pos_of_lt hdegree
-  refine ⟨σ.1⁻¹ * τ.1, m, hm, ?_⟩
+  refine ⟨σ.val⁻¹ * τ.val, m, hm, ?_⟩
   rw [map_mul, map_inv,
     D.extensionNormalizedDegree_frobenius_eq_pow K L hLK σ,
     D.extensionNormalizedDegree_frobenius_eq_pow K L hLK τ]
@@ -188,7 +188,7 @@ def frobeniusLiftDifference (D : DegreeData G)
       (Multiplicative.ofAdd (1 : ZHat) : ZHatMul) ^ nτ =
     (Multiplicative.ofAdd (1 : ZHat) : ZHatMul) ^ m
   rw [← Nat.add_sub_of_le hle, pow_add]
-  simp [m]
+  simp only [inv_mul_cancel_left, m]
 
 /-- The difference of two Frobenius lifts coerces to their ambient quotient difference. -/
 @[simp]
@@ -199,9 +199,9 @@ theorem frobeniusLiftDifference_coe (D : DegreeData G)
     (σ τ : D.FrobeniusElements K L hLK)
     (hdegree : D.frobeniusExponent K L hLK σ <
       D.frobeniusExponent K L hLK τ) :
-    (D.frobeniusLiftDifference K L hLK σ τ hdegree).1 =
-      σ.1⁻¹ * τ.1 :=
-  by simp [frobeniusLiftDifference]
+    (D.frobeniusLiftDifference K L hLK σ τ hdegree).val =
+      σ.val⁻¹ * τ.val :=
+  by simp only [frobeniusLiftDifference]
 
 /-- Multiplying the smaller lift by its quotient recovers the larger lift. -/
 theorem mul_frobeniusLiftDifference (D : DegreeData G)
@@ -229,7 +229,7 @@ theorem frobeniusRestriction_frobeniusLiftDifference (D : DegreeData G)
     D.frobeniusRestriction K L hLK
       (D.frobeniusLiftDifference K L hLK σ τ hdegree) = 1 := by
   change D.extensionRestriction K.field L hLK
-    (D.frobeniusLiftDifference K L hLK σ τ hdegree).1 = 1
+    (D.frobeniusLiftDifference K L hLK σ τ hdegree).val = 1
   rw [D.frobeniusLiftDifference_coe K L hLK σ τ hdegree]
   rw [map_mul, map_inv]
   change (D.frobeniusRestriction K L hLK σ)⁻¹ *

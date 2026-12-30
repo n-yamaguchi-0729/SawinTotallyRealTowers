@@ -840,12 +840,12 @@ theorem herbrandH0_subsingleton_of_fixed_le_tateNormSubgroup
     refine HerbrandH0.inductionOn (motive := fun z => z = 1) q ?_
     intro a
     apply (HerbrandH0.mk_eq_one_iff (G := G) (A := A) a).2
-    exact h a.2
+    exact h a.property
   have hr : r = 1 := by
     refine HerbrandH0.inductionOn (motive := fun z => z = 1) r ?_
     intro a
     apply (HerbrandH0.mk_eq_one_iff (G := G) (A := A) a).2
-    exact h a.2
+    exact h a.property
   rw [hq, hr]
 
 /-- Degree-zero Herbrand cohomology is trivial exactly when every fixed
@@ -874,13 +874,13 @@ theorem herbrandHMinusOne_subsingleton_of_normKernel_le_augmentationSubgroup
       (motive := fun z => z = 1) q ?_
     intro a
     apply (HerbrandHMinusOne.mk_eq_one_iff (G := G) (A := A) σ a).2
-    exact h a.2
+    exact h a.property
   have hr : r = 1 := by
     refine HerbrandHMinusOne.inductionOn σ
       (motive := fun z => z = 1) r ?_
     intro a
     apply (HerbrandHMinusOne.mk_eq_one_iff (G := G) (A := A) σ a).2
-    exact h a.2
+    exact h a.property
   rw [hq, hr]
 
 /-- Degree-minus-one Herbrand cohomology is trivial exactly when every
@@ -1101,7 +1101,7 @@ cyclic generator. -/
 noncomputable def rightRegularCyclicIndex
     (σ : G) (hgen : ∀ g : G, g ∈ Subgroup.zpowers σ) (x : G) :
     ZMod (Fintype.card G) :=
-  Classical.choose (IsCyclic.unique_zpow_zmod (a := σ) hgen x)
+  Classical.choose (IsCyclic.unique_npow_zmod (a := σ) hgen x)
 
 omit [CommGroup A] [CommGroup B] [CommGroup C]
     [MulDistribMulAction G A] [MulDistribMulAction G B]
@@ -1111,7 +1111,7 @@ theorem rightRegularCyclicIndex_spec
     (σ : G) (hgen : ∀ g : G, g ∈ Subgroup.zpowers σ) (x : G) :
     x = σ ^ (rightRegularCyclicIndex (G := G) σ hgen x).val := by
   simpa [rightRegularCyclicIndex] using
-    (Classical.choose_spec (IsCyclic.unique_zpow_zmod (a := σ) hgen x)).1
+    (Classical.choose_spec (IsCyclic.unique_npow_zmod (a := σ) hgen x)).1
 
 omit [CommGroup A] [CommGroup B] [CommGroup C]
     [MulDistribMulAction G A] [MulDistribMulAction G B]
@@ -1122,7 +1122,7 @@ theorem rightRegularCyclicIndex_eq_of_repr
     (σ : G) (hgen : ∀ g : G, g ∈ Subgroup.zpowers σ)
     {x : G} {m : ZMod (Fintype.card G)} (hm : x = σ ^ m.val) :
     rightRegularCyclicIndex (G := G) σ hgen x = m := by
-  exact ((Classical.choose_spec (IsCyclic.unique_zpow_zmod (a := σ) hgen x)).2 m hm).symm
+  exact ((Classical.choose_spec (IsCyclic.unique_npow_zmod (a := σ) hgen x)).2 m hm).symm
 
 omit [CommGroup A] [CommGroup B] [CommGroup C]
     [MulDistribMulAction G A] [MulDistribMulAction G B]

@@ -93,9 +93,9 @@ def galoisGroupResidueAlgEquivOfIsIntegralClosure (K : Type u) (L : Type v)
     [Field K] [ValuativeRel K] [Field L] [ValuativeRel L] [Algebra K L]
     [Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation L)]
     [IsIntegralClosure 𝒪[L] 𝒪[K] L] (σ : Gal(L/K)) :
-    𝓀[L] ≃ₐ[𝓀[K]] 𝓀[L] where
-  __ := galoisGroupResidueFieldEquivOfIsIntegralClosure K L σ
-  commutes' := galoisGroupResidueFieldEquivOfIsIntegralClosure_algebraMap K L σ
+    𝓀[L] ≃ₐ[𝓀[K]] 𝓀[L] :=
+  AlgEquiv.ofCommutes (galoisGroupResidueFieldEquivOfIsIntegralClosure K L σ)
+    (galoisGroupResidueFieldEquivOfIsIntegralClosure_algebraMap K L σ)
 
 /-- The residue action of the restriction to a normal intermediate field
 commutes with the literal residue-field inclusion. -/
@@ -170,7 +170,7 @@ theorem galoisGroup_sum_residue_eq_residueAlgEquiv_sum_of_isIntegralClosure
   rw [map_sum]
   refine Finset.sum_congr rfl ?_
   intro σ _
-  simp [galoisGroupResidueAlgEquivOfIsIntegralClosure]
+  exact (galoisGroupResidueFieldEquivOfIsIntegralClosure_residue K L σ a).symm
 
 /-- The mathlib stabilizer action on the residue field, specialized to the
 actual integral-closure action of `Gal(L / K)` on `𝒪[L]`. -/

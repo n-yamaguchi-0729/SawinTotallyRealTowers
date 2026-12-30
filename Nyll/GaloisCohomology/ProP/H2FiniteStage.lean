@@ -39,7 +39,7 @@ theorem exists_openNormalSubgroupInClass_inflation_eq_degree_two
     (x : continuousCohomologyZModPLifted p G 2) :
     ∃ U : OpenNormalSubgroupInClass (FiniteGroupClass.pGroup p) G,
       ∃ xU : continuousCohomologyZModPLifted p
-          (G ⧸ (U.1 : Subgroup G)) 2,
+          (G ⧸ (U.val : Subgroup G)) 2,
         continuousCohomologyZModPMapLifted p
           (OpenNormalSubgroupInClass.quotientProj U) 2 xU = x := by
   let z := ProP.PresentationH2Aux.targetCocycleSection x
@@ -57,9 +57,9 @@ theorem exists_openNormalSubgroupInClass_inflation_eq_degree_two
           OpenNormalSubgroupInClass.quotientProj U (b (coordinateIndex i))) :
       cocycleTupleMap z a = cocycleTupleMap z b :=
     map_eq_of_coordinate_quotients W (cocycleTupleMap z) rhoW hfac a b hab
-  let Q := G ⧸ (U.1 : Subgroup G)
+  let Q := G ⧸ (U.val : Subgroup G)
   let : DiscreteTopology Q :=
-    QuotientGroup.discreteTopology (openNormalSubgroup_isOpen (G := G) U.1)
+    QuotientGroup.discreteTopology (openNormalSubgroup_isOpen (G := G) U.val)
   let cU : (trivialZModPCochainsLifted p Q).X 2 :=
     descendedHomogeneousCochain W z heq
   have hcU : ((trivialZModPCochainsLifted p Q).d 2 3).hom cU = 0 :=

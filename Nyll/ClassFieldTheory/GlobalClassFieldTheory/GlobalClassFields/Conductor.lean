@@ -76,13 +76,13 @@ namespace ConductorialSubgroup
 noncomputable def chosenDefiningModulus
     (H : ConductorialSubgroup K) :
     RayClass.Modulus K :=
-  Classical.choose H.2
+  Classical.choose H.property
 
 /-- The chosen full defining modulus has the advertised defining property. -/
 theorem chosenDefiningModulus_spec
     (H : ConductorialSubgroup K) :
-    IsDefiningModulus H.1 H.chosenDefiningModulus :=
-  Classical.choose_spec H.2
+    IsDefiningModulus H.val H.chosenDefiningModulus :=
+  Classical.choose_spec H.property
 
 /-- The finite part of one chosen defining modulus, used to bound the
 support of the narrow finite conductor. -/
@@ -95,7 +95,7 @@ noncomputable def narrowFiniteConductorBoundingModulus
 theorem narrowFiniteConductorBoundingModulus_spec
     (H : ConductorialSubgroup K) :
     ∃ m : RayClass.Modulus K,
-      IsDefiningModulus H.1 m ∧
+      IsDefiningModulus H.val m ∧
         m.finitePart = H.narrowFiniteConductorBoundingModulus :=
   ⟨H.chosenDefiningModulus, H.chosenDefiningModulus_spec, rfl⟩
 
@@ -105,7 +105,7 @@ moduli. -/
 noncomputable def narrowFiniteConductorExponent
   (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K)) : ℕ :=
-  Nat.find (exists_definingFiniteExponent H.1 H.2 v)
+  Nat.find (exists_definingFiniteExponent H.val H.property v)
 
 open scoped Classical in
 /-- The least narrow finite conductor exponent is attained by an actual
@@ -114,9 +114,9 @@ theorem narrowFiniteConductorExponent_spec
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K)) :
     ∃ m : RayClass.Modulus K,
-      IsDefiningModulus H.1 m ∧
+      IsDefiningModulus H.val m ∧
         m.finitePart v = H.narrowFiniteConductorExponent v :=
-  Nat.find_spec (exists_definingFiniteExponent H.1 H.2 v)
+  Nat.find_spec (exists_definingFiniteExponent H.val H.property v)
 
 open scoped Classical in
 /-- The narrow finite conductor exponent is no larger than the exponent in
@@ -124,11 +124,11 @@ any defining modulus. -/
 theorem narrowFiniteConductorExponent_le
     (H : ConductorialSubgroup K)
     {m : RayClass.Modulus K}
-    (hm : IsDefiningModulus H.1 m)
+    (hm : IsDefiningModulus H.val m)
     (v : HeightOneSpectrum (𝓞 K)) :
     H.narrowFiniteConductorExponent v ≤ m.finitePart v := by
   exact Nat.find_min'
-    (exists_definingFiniteExponent H.1 H.2 v)
+    (exists_definingFiniteExponent H.val H.property v)
     ⟨m, hm, rfl⟩
 
 open scoped Classical in
@@ -172,7 +172,7 @@ theorem narrowFiniteConductor_apply
 theorem narrowFiniteConductor_le
     (H : ConductorialSubgroup K)
     {m : RayClass.Modulus K}
-    (hm : IsDefiningModulus H.1 m) :
+    (hm : IsDefiningModulus H.val m) :
     H.narrowFiniteConductor ≤ m.finitePart := by
   intro v
   exact H.narrowFiniteConductorExponent_le hm v
@@ -182,7 +182,7 @@ theorem le_narrowFiniteConductor_iff
     (H : ConductorialSubgroup K)
     (d : RayClass.FiniteModulus K) :
     d ≤ H.narrowFiniteConductor ↔
-      ∀ m, IsDefiningModulus H.1 m → d ≤ m.finitePart := by
+      ∀ m, IsDefiningModulus H.val m → d ≤ m.finitePart := by
   constructor
   · intro hd m hm
     exact hd.trans (H.narrowFiniteConductor_le hm)
@@ -197,29 +197,29 @@ theorem le_narrowFiniteConductor_iff
 subgroup. -/
 theorem isOpen
     (H : ConductorialSubgroup K) :
-    IsOpen (H.1 : Set (NumberField.IdeleClassGroup (𝓞 K) K)) := by
-  obtain ⟨m, hm⟩ := H.2
+    IsOpen (H.val : Set (NumberField.IdeleClassGroup (𝓞 K) K)) := by
+  obtain ⟨m, hm⟩ := H.property
   exact Subgroup.isOpen_mono hm (RayClass.isOpen_congruenceSubgroup m)
 
 /-- A conductorial subgroup is closed. -/
 theorem isClosed
     (H : ConductorialSubgroup K) :
-    IsClosed (H.1 : Set (NumberField.IdeleClassGroup (𝓞 K) K)) :=
-  H.1.isClosed_of_isOpen H.isOpen
+    IsClosed (H.val : Set (NumberField.IdeleClassGroup (𝓞 K) K)) :=
+  H.val.isClosed_of_isOpen H.isOpen
 
 /-- A conductorial subgroup has finite index. -/
 instance finiteIndex
     (H : ConductorialSubgroup K) :
-    H.1.FiniteIndex := by
-  obtain ⟨m, hm⟩ := H.2
+    H.val.FiniteIndex := by
+  obtain ⟨m, hm⟩ := H.property
   exact Subgroup.finiteIndex_of_le hm
 
 /-- The narrow finite conductor is the gcd of the finite parts of the
 defining full moduli. -/
 theorem narrowFiniteConductor_is_gcd
     (H : ConductorialSubgroup K) :
-    (∀ m, IsDefiningModulus H.1 m → H.narrowFiniteConductor ≤ m.finitePart) ∧
-      (∀ d, (∀ m, IsDefiningModulus H.1 m → d ≤ m.finitePart) →
+    (∀ m, IsDefiningModulus H.val m → H.narrowFiniteConductor ≤ m.finitePart) ∧
+      (∀ d, (∀ m, IsDefiningModulus H.val m → d ≤ m.finitePart) →
         d ≤ H.narrowFiniteConductor) := by
   constructor
   · intro m hm

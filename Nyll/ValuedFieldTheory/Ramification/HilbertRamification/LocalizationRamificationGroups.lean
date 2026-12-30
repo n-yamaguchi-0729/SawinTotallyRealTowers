@@ -41,34 +41,34 @@ section
 
 variable (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial)
   (w : AbsoluteValueExtension vK L)
-  (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.1)
+  (hw : LubinTate.Valuations.NonarchimedeanAbsoluteValue w.val)
 
-local instance irCompletionBaseAlgebra : Algebra K w.1.Completion :=
-  AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
+local instance irCompletionBaseAlgebra : Algebra K w.val.Completion :=
+  AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
 
-local instance irCompletionBaseSMul : SMul K w.1.Completion :=
-  (AbsoluteValue.extensionCompletionAlgebra (K := K) w.1).toSMul
+local instance irCompletionBaseSMul : SMul K w.val.Completion :=
+  (AbsoluteValue.extensionCompletionAlgebra (K := K) w.val).toSMul
 
-local instance irCompletionAlgebra : Algebra vK.Completion w.1.Completion :=
-  AbsoluteValue.completionAlgebra vK w.1 w.2
+local instance irCompletionAlgebra : Algebra vK.Completion w.val.Completion :=
+  AbsoluteValue.completionAlgebra vK w.val w.property
 
 /-- The algebraic localization `L K_v` occurring in the localization and decomposition
 comparison. -/
 abbrev localizationRamificationGroups_localization :
-    IntermediateField vK.Completion w.1.Completion :=
-  AbsoluteValue.algebraicLocalization vK w.1 w.2
+    IntermediateField vK.Completion w.val.Completion :=
+  AbsoluteValue.algebraicLocalization vK w.val w.property
 
 /-- The valuation subring of `L` defined by `w`. -/
 abbrev absoluteValueExtensionValuationSubring :
     _root_.ValuationSubring L :=
-  absoluteValueValuationSubring w.1 hw
+  absoluteValueValuationSubring w.val hw
 
 /-- The valuation subring of the algebraic localization defined by the
 extended absolute value. -/
 abbrev algebraicLocalizationValuationSubring :
     _root_.ValuationSubring (localizationRamificationGroups_localization vK w) :=
   absoluteValueValuationSubring
-    (AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2)
+    (AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property)
     (algebraicLocalizationDensity_localization_nonarchimedean vK w hw)
 
 include hvK
@@ -76,7 +76,7 @@ include hvK
 omit [IsGalois K L] in
 /-- The absolute-value decomposition group preserves its valuation subring. -/
 theorem mem_extensionValuationSubring_smul
-    (sigma : absoluteValueDecompositionGroup K w.1) :
+    (sigma : absoluteValueDecompositionGroup K w.val) :
     (sigma : L ≃ₐ[K] L) •
         absoluteValueExtensionValuationSubring vK w hw =
       absoluteValueExtensionValuationSubring vK w hw := by
@@ -87,15 +87,15 @@ theorem mem_extensionValuationSubring_smul
   have h := absoluteValueDecompositionGroup_preserves_absoluteValue
     vK hvK w sigma ((sigma : L ≃ₐ[K] L)⁻¹ x)
   calc
-    w.1 ((sigma : L ≃ₐ[K] L)⁻¹ x) ≤ 1 ↔
-        w.1 ((sigma : L ≃ₐ[K] L)
+    w.val ((sigma : L ≃ₐ[K] L)⁻¹ x) ≤ 1 ↔
+        w.val ((sigma : L ≃ₐ[K] L)
           ((sigma : L ≃ₐ[K] L)⁻¹ x)) ≤ 1 := by rw [h]
-    _ ↔ w.1 x ≤ 1 := by rw [AlgEquiv.aut_inv, (sigma : L ≃ₐ[K] L).apply_symm_apply]
+    _ ↔ w.val x ≤ 1 := by rw [AlgEquiv.aut_inv, (sigma : L ≃ₐ[K] L).apply_symm_apply]
 
 /-- The chosen-valuation decomposition group is the valuation-subring decomposition
 group attached to the same absolute value. -/
 def localizationRamificationGroups_absoluteValueDecompositionGroupEquiv :
-    absoluteValueDecompositionGroup K w.1 ≃*
+    absoluteValueDecompositionGroup K w.val ≃*
       RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup K
         (absoluteValueExtensionValuationSubring vK w hw) where
   toFun sigma :=
@@ -104,8 +104,8 @@ def localizationRamificationGroups_absoluteValueDecompositionGroupEquiv :
   invFun sigma := by
     refine ⟨(sigma : L ≃ₐ[K] L), ?_⟩
     intro x
-    rw [← algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one w.1 hw,
-      ← algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one w.1 hw]
+    rw [← algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one w.val hw,
+      ← algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one w.val hw]
     rw [_root_.ValuationSubring.mem_nonunits_iff_or,
       _root_.ValuationSubring.mem_nonunits_iff_or]
     have hmem (y : L) :
@@ -157,10 +157,10 @@ theorem local_mem_localizationValuationSubring_smul
     mem_absoluteValueValuationSubring_iff]
   have h := localizationAbsoluteValue_algEquiv vK hvK w tau (tau⁻¹ z)
   calc
-    AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2 (tau⁻¹ z) ≤ 1 ↔
-        AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+    AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property (tau⁻¹ z) ≤ 1 ↔
+        AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
           (tau (tau⁻¹ z)) ≤ 1 := by rw [h]
-    _ ↔ AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2 z ≤ 1 := by
+    _ ↔ AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property z ≤ 1 := by
       rw [AlgEquiv.aut_inv, tau.apply_symm_apply]
 
 /-- Every automorphism of the localization over `K_v` belongs to its
@@ -204,8 +204,8 @@ def localizationRamificationGroups_valuationDecompositionGroupEquiv :
           (algebraicLocalizationValuationSubring vK w hw)) :
         localizationRamificationGroups_localization vK w ≃ₐ[vK.Completion]
           localizationRamificationGroups_localization vK w)
-      (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x)) =
-      AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+      (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x)) =
+      AbsoluteValue.toAlgebraicLocalization vK w.val w.property
         ((sigma : L ≃ₐ[K] L) x) := by
   exact localizationRamificationGroups_decompositionGroupEquiv_toLocalization
     vK hvK w
@@ -230,19 +230,19 @@ theorem localizationRamificationGroups_valuationDecompositionGroupEquiv_mem_iner
     intro x
     rw [algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one]
     let xLocal : algebraicLocalizationValuationSubring vK w hw :=
-      ⟨AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 (x : L), by
+      ⟨AbsoluteValue.toAlgebraicLocalization vK w.val w.property (x : L), by
         rw [mem_absoluteValueValuationSubring_iff,
           AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization]
         exact
           (mem_absoluteValueValuationSubring_iff
-            w.1 hw (x : L)).mp x.property⟩
+            w.val hw (x : L)).mp x.property⟩
     have hlocalNonunit :=
       (ValuationSubring.mem_inertiaGroup_iff_sub_mem_nonunits
         (algebraicLocalizationValuationSubring vK w hw)
         (localizationRamificationGroups_valuationDecompositionGroupEquiv
           vK (hvK := hvK) w hw sigma)).mp hsigma xLocal
     have hlocal :
-        AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+        AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
           (((localizationRamificationGroups_valuationDecompositionGroupEquiv
               vK (hvK := hvK) w hw sigma :
                 (open _root_.RamificationTheory.HilbertRamification.ValuationSubring in
@@ -253,15 +253,16 @@ theorem localizationRamificationGroups_valuationDecompositionGroupEquiv_mem_iner
             (xLocal : localizationRamificationGroups_localization vK w) -
               (xLocal : localizationRamificationGroups_localization vK w)) < 1 :=
       (algebraicLocalizationDensity_mem_nonunits_iff_abs_lt_one
-        (AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2)
+        (AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property)
         (algebraicLocalizationDensity_localization_nonarchimedean vK w hw) _).mp hlocalNonunit
     calc
-      w.1 (((sigma : L ≃ₐ[K] L) (x : L)) - (x : L)) =
-          AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
-            (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+      w.val (((sigma : L ≃ₐ[K] L) (x : L)) - (x : L)) =
+          AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
+            (AbsoluteValue.toAlgebraicLocalization vK w.val w.property
               (((sigma : L ≃ₐ[K] L) (x : L)) - (x : L))) :=
-        (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 _).symm
-      _ = AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+        (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val
+          w.property _).symm
+      _ = AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
           (((localizationRamificationGroups_valuationDecompositionGroupEquiv
               vK (hvK := hvK) w hw sigma :
                 (open _root_.RamificationTheory.HilbertRamification.ValuationSubring in
@@ -304,7 +305,7 @@ def inertiaGroupEquivAlgebraicLocalization :
     refine ⟨sigma, ?_⟩
     apply (localizationRamificationGroups_valuationDecompositionGroupEquiv_mem_inertia_iff
       vK hvK w hw sigma).mp
-    simp [sigma, tau.property]
+    simp only [MulEquiv.apply_symm_apply, tau.property, sigma]
   left_inv sigma := by
     apply Subtype.ext
     exact (localizationRamificationGroups_valuationDecompositionGroupEquiv
@@ -333,8 +334,8 @@ def inertiaGroupEquivAlgebraicLocalization :
             (algebraicLocalizationValuationSubring vK w hw)) :
           localizationRamificationGroups_localization vK w ≃ₐ[vK.Completion]
             localizationRamificationGroups_localization vK w)
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x)) =
-      AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x)) =
+      AbsoluteValue.toAlgebraicLocalization vK w.val w.property
         (((sigma : RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup K
           (absoluteValueExtensionValuationSubring vK w hw)) :
             L ≃ₐ[K] L) x) :=
@@ -358,7 +359,7 @@ theorem localizationRamificationGroups_inertiaGroupEquiv_mem_ramification_iff
     intro x
     rw [algebraicLocalizationDensity_mem_principalUnitGroup_iff_abs_lt_one]
     let j : L →+* localizationRamificationGroups_localization vK w :=
-      AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+      AbsoluteValue.toAlgebraicLocalization vK w.val w.property
     let xLocal : (localizationRamificationGroups_localization vK w)ˣ := Units.map j x
     let sigmaGlobal : RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup K
         (absoluteValueExtensionValuationSubring vK w hw) := sigma
@@ -376,9 +377,11 @@ theorem localizationRamificationGroups_inertiaGroupEquiv_mem_ramification_iff
               (algebraicLocalizationValuationSubring vK w hw)
               sigmaLocal xLocal) :=
       open _root_.RamificationTheory.HilbertRamification.ValuationSubring in by
-        ext
-        simp [automorphismUnitQuotient, sigmaGlobal, sigmaLocal, xLocal, j,
-          localizationRamificationGroups_inertiaGroupEquiv_toLocalization]
+        unfold automorphismUnitQuotient
+        rw [map_div]
+        refine congrArg₂ (· / ·) ?_ rfl
+        have h := localizationRamificationGroups_inertiaGroupEquiv_toLocalization vK hvK w hw
+        exact Units.ext (h sigma x.val).symm
     have hlocalPrincipal :=
       ((open _root_.RamificationTheory.HilbertRamification.ValuationSubring in
         mem_ramificationGroup_iff vK.Completion
@@ -386,7 +389,7 @@ theorem localizationRamificationGroups_inertiaGroupEquiv_mem_ramification_iff
           (inertiaGroupEquivAlgebraicLocalization vK hvK w hw sigma))).mp
           hsigma xLocal
     have hlocal :
-        AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+        AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
           ((((open _root_.RamificationTheory.HilbertRamification.ValuationSubring in
             automorphismUnitQuotient vK.Completion
               (algebraicLocalizationValuationSubring vK w hw)
@@ -394,19 +397,20 @@ theorem localizationRamificationGroups_inertiaGroupEquiv_mem_ramification_iff
                 (localizationRamificationGroups_localization vK w)ˣ) :
               localizationRamificationGroups_localization vK w) - 1) < 1 :=
       (algebraicLocalizationDensity_mem_principalUnitGroup_iff_abs_lt_one
-        (AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2)
+        (AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property)
         (algebraicLocalizationDensity_localization_nonarchimedean vK w hw) _).mp
           hlocalPrincipal
     calc
-      w.1 (((RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient K
+      w.val (((RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient K
           (absoluteValueExtensionValuationSubring vK w hw)
           sigmaGlobal x : Lˣ) : L) - 1) =
-        AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+        AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
           (j (((RamificationTheory.HilbertRamification.ValuationSubring.automorphismUnitQuotient K
             (absoluteValueExtensionValuationSubring vK w hw)
             sigmaGlobal x : Lˣ) : L) - 1)) :=
-        (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 _).symm
-      _ = AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+        (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val
+          w.property _).symm
+      _ = AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
           ((((open _root_.RamificationTheory.HilbertRamification.ValuationSubring in
             automorphismUnitQuotient vK.Completion
               (algebraicLocalizationValuationSubring vK w hw)
@@ -415,7 +419,7 @@ theorem localizationRamificationGroups_inertiaGroupEquiv_mem_ramification_iff
               localizationRamificationGroups_localization vK w) - 1) := by
         congr 1
         rw [← hquotient]
-        simp [j]
+        simp only [map_sub, map_one, Units.coe_map, MonoidHom.coe_ofClass, j]
       _ < 1 := hlocal
   · intro hsigma
     apply algebraicLocalizationDensity_localization_mem_ramification_of_commutes
@@ -443,7 +447,7 @@ def localizationRamificationGroups_ramificationGroupEquiv :
     refine ⟨sigma, ?_⟩
     apply (localizationRamificationGroups_inertiaGroupEquiv_mem_ramification_iff
       vK hvK w hw sigma).mp
-    simp [sigma, tau.property]
+    simp only [MulEquiv.apply_symm_apply, tau.property, sigma]
   left_inv sigma := by
     apply Subtype.ext
     exact (inertiaGroupEquivAlgebraicLocalization
@@ -473,8 +477,8 @@ def localizationRamificationGroups_ramificationGroupEquiv :
               (algebraicLocalizationValuationSubring vK w hw)) :
             RamificationTheory.HilbertRamification.ValuationSubring.decompositionGroup vK.Completion
               (algebraicLocalizationValuationSubring vK w hw)))
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x)) =
-      AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x)) =
+      AbsoluteValue.toAlgebraicLocalization vK w.val w.property
         ((show L ≃ₐ[K] L from
           ((sigma : RamificationTheory.HilbertRamification.ValuationSubring.inertiaGroup K
             (absoluteValueExtensionValuationSubring vK w hw)) :

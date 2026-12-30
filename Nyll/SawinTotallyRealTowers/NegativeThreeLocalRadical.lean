@@ -51,6 +51,8 @@ open ClassFieldTower.Martinet.Shafarevich
 
 attribute [local instance] ZMod.addCommGroup
 
+local instance : Fact ((2 : ℕ+) : ℕ).Prime := ⟨Nat.prime_two⟩
+
 /-- The character of the actual field ℚ(√−3), evaluated through global
 reciprocity on the three-adic unit −1, is nontrivial. -/
 theorem negativeThreeCharacter_three_neg_one_ne_one :
@@ -126,15 +128,15 @@ theorem negativeThreeCharacter_three_neg_one_ne_one :
     exact (integralFiniteIdeleContinuousHom_split ℚ P hIntegral).trans
       (congrArg (· * integralFiniteIdeleContinuousHom ℚ u) hArch)
   have hrInfinite : r (IdeleGroup.infinitePlaceIdele Rat.infinitePlace (-1)) = 1 := by
-    change (∏ v : ↥S, ψ (IdeleGroup.finitePlaceIdele v.1
-      (IdeleGroup.finiteComponent v.1
+    change (∏ v : ↥S, ψ (IdeleGroup.finitePlaceIdele v.val
+      (IdeleGroup.finiteComponent v.val
         (IdeleGroup.infinitePlaceIdele Rat.infinitePlace (-1))))) = 1
     apply Finset.prod_eq_one
     intro v hv
     rw [IdeleGroup.infinitePlaceIdele_finiteComponent, map_one, map_one]
   have hrP : r P = ψ (IdeleGroup.finitePlaceIdele v₃ (-1)) := by
     change (∏ v : ↥({v₃} : Finset (HeightOneSpectrum (𝓞 ℚ))),
-      ψ (IdeleGroup.finitePlaceIdele v.1 (IdeleGroup.finiteComponent v.1 P))) = _
+      ψ (IdeleGroup.finitePlaceIdele v.val (IdeleGroup.finiteComponent v.val P))) = _
     rw [Fintype.prod_subsingleton _ (⟨v₃, Finset.mem_singleton_self v₃⟩ :
       ↥({v₃} : Finset (HeightOneSpectrum (𝓞 ℚ))))]
     have he : IdeleGroup.finiteComponent v₃ P = (-1 : (v₃.adicCompletion ℚ)ˣ) := by

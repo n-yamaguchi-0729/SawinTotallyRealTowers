@@ -49,7 +49,7 @@ theorem exists_principalUnits_le_chosenNormalBasisPrincipalUnitSet :
       (chosenNormalBasisIntegerLattice K L) : Set L)
   have hS : S ∈ nhds (0 : L) := hc n hcn
   have hSO : {x : 𝒪[L] | (x : L) ∈ S} ∈ nhds (0 : 𝒪[L]) := by
-    exact continuous_subtype_val.continuousAt hS
+    exact continuous_subtypeVal.continuousAt hS
   rcases exists_maximalIdeal_pow_subset_nhds_zero L
       {x : 𝒪[L] | (x : L) ∈ S} hSO with ⟨m, hm⟩
   refine ⟨m, ?_⟩
@@ -78,7 +78,7 @@ theorem integerUnitsModPrincipalUnitsToSubgroupQuotient_surjective
     Function.Surjective
       (integerUnitsModPrincipalUnitsToSubgroupQuotient L m V h) := by
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro a
   refine ⟨integerUnitsPrincipalQuotMk L m a, ?_⟩
   rfl

@@ -82,6 +82,19 @@ private theorem ramifiedInfinitePlaceConjugation_isConj
       ((InfinitePlace.mk_embedding w).symm ▸ hRamified))
 
 omit [NumberField K] [NumberField L] in
+private theorem eq_ramifiedInfinitePlaceConjugation
+    {w : InfinitePlace L} {φ : L →+* ℂ} {σ : L ≃ₐ[K] L}
+    (hφ : NumberField.ComplexEmbedding.IsConj φ σ)
+    (hw : InfinitePlace.mk φ = w) (hram : w.IsRamified K) :
+    σ = ramifiedInfinitePlaceConjugation w hram := by
+  have hne : σ ≠ 1 := fun h => hram (hw ▸ hφ.isUnramified_mk_iff.mpr h)
+  have hmem : σ ∈ MulAction.stabilizer (L ≃ₐ[K] L) w := by
+    rw [← hw, InfinitePlace.mem_stabilizer_mk_iff]
+    exact Or.inr hφ
+  rw [← InfinitePlace.mk_embedding w, InfinitePlace.mem_stabilizer_mk_iff] at hmem
+  exact (hmem.resolve_left hne).ext (ramifiedInfinitePlaceConjugation_isConj w hram)
+
+omit [NumberField K] [NumberField L] in
 private theorem ramifiedInfinitePlaceConjugation_sq
     (w : InfinitePlace L) (hRamified : w.IsRamified K) :
     ramifiedInfinitePlaceConjugation
@@ -122,9 +135,8 @@ noncomputable def infinitePlaceArtinMonoidHomOfPlace
           · simp only [one_mul, ite_true]
           rcases Int.units_eq_one_or y with rfl | rfl
           · simp only [mul_one, ite_true]
-          · simp [
-              ramifiedInfinitePlaceConjugation_sq
-                (K := K) w hRamified] }
+          · simp only [mul_neg, mul_one, neg_neg, ↓reduceIte, neg_units_ne_self,
+              ramifiedInfinitePlaceConjugation_sq (K := K) w hRamified] }
     let completionUnitsEquivRealUnits :
         v.Completionˣ ≃* ℝˣ :=
       Units.mapEquiv
@@ -218,7 +230,9 @@ theorem chosenInfinitePlaceArtinMonoidHom_neg_one_isConj_of_ramified
             (-1 : v.Completionˣ)) =
         (-1 : ℤˣ) := by
     apply Units.ext
-    simp [LocalClassFieldTheory.realUnitsSign]
+    change (SignType.sign
+      (InfinitePlace.Completion.ringEquivRealOfIsReal hvReal (-1)) : ℤ) = -1
+    rw [RingEquiv.map_neg_one, sign_neg (neg_one_lt_zero : (-1 : ℝ) < 0), SignType.coe_neg_one]
   have hConj :=
     ramifiedInfinitePlaceConjugation_isConj
       (K := K) w hRamified
@@ -474,8 +488,8 @@ theorem infinitePlace_normUnits_real_complex_pos
     (hW : W.comap (algebraMap K K') = v)
     (hvReal : v.IsReal) (hWComplex : W.IsComplex)
     (x : W.Completionˣ) :
-    let : W.1.LiesOver v.1 :=
-      ⟨congrArg (fun q : InfinitePlace K => q.1) hW⟩
+    let : W.val.LiesOver v.val :=
+      ⟨congrArg (fun q : InfinitePlace K => q.val) hW⟩
     0 <
       InfinitePlace.Completion.ringEquivRealOfIsReal
         hvReal
@@ -502,7 +516,9 @@ theorem infinitePlace_normUnits_real_complex_pos
         RingHom.comp eComplex
           (algebraMap v.Completion W.Completion) := by
     ext z
-    simp [eReal, eComplex]
+    exact (InfinitePlace.Completion.extensionEmbeddingOfIsReal_apply hvReal z).trans
+      (InfinitePlace.Completion.liesOver_extensionEmbedding_apply W v
+        (φ := InfinitePlace.Completion.extensionEmbedding W) (x := z)).symm
   have hNorm :=
     LocalFieldTheory.normUnits_map_ringEquiv
       eReal eComplex hCompatible x
@@ -529,8 +545,8 @@ theorem infinitePlace_normUnits_real_real
     (hW : W.comap (algebraMap K K') = v)
     (hvReal : v.IsReal) (hWReal : W.IsReal)
     (x : W.Completionˣ) :
-    let : W.1.LiesOver v.1 :=
-      ⟨congrArg (fun q : InfinitePlace K => q.1) hW⟩
+    let : W.val.LiesOver v.val :=
+      ⟨congrArg (fun q : InfinitePlace K => q.val) hW⟩
     Units.mapEquiv
         (InfinitePlace.Completion.ringEquivRealOfIsReal
           hvReal).toMulEquiv
@@ -600,8 +616,8 @@ theorem infinitePlaceArtinMonoidHomOfPlace_norm_restriction
         ← IsScalarTower.algebraMap_eq K L L',
         IsScalarTower.algebraMap_eq K K' L',
         InfinitePlace.comap_comp, hw', hW]
-    let : W.1.LiesOver v.1 :=
-      ⟨congrArg (fun q : InfinitePlace K => q.1) hW⟩
+    let : W.val.LiesOver v.val :=
+      ⟨congrArg (fun q : InfinitePlace K => q.val) hW⟩
     ((AlgEquiv.restrictNormalHom L).comp
         (AlgEquiv.restrictScalarsHom K)).comp
         (infinitePlaceArtinMonoidHomOfPlace
@@ -759,36 +775,8 @@ theorem infinitePlaceArtinMonoidHomOfPlace_norm_restriction
       let sigmaLower :=
         ramifiedInfinitePlaceConjugation
           (K := K) w hLowerRamified
-      have hSigmaLower :=
-        ramifiedInfinitePlaceConjugation_isConj
-          (K := K) w hLowerRamified
-      have hSigmaRestrictedNe :
-          sigmaRestricted ≠ 1 := by
-        intro hSigmaRestricted
-        have :
-            (InfinitePlace.mk phi).IsUnramified K :=
-          hphi.isUnramified_mk_iff.mpr
-            hSigmaRestricted
-        exact hLowerUnramified (hmk ▸ this)
-      have hSigmaRestrictedMem :
-          sigmaRestricted ∈
-            MulAction.stabilizer
-              (L ≃ₐ[K] L) w := by
-        rw [← hmk,
-          InfinitePlace.mem_stabilizer_mk_iff]
-        exact Or.inr hphi
-      have hSigmaRestrictedAtW :
-          NumberField.ComplexEmbedding.IsConj
-            (InfinitePlace.embedding w)
-            sigmaRestricted := by
-        rw [← InfinitePlace.mk_embedding w,
-          InfinitePlace.mem_stabilizer_mk_iff] at hSigmaRestrictedMem
-        exact
-          hSigmaRestrictedMem.resolve_left
-            hSigmaRestrictedNe
-      have hSigmaEq :
-          sigmaRestricted = sigmaLower :=
-        hSigmaRestrictedAtW.ext hSigmaLower
+      have hSigmaEq : sigmaRestricted = sigmaLower :=
+        eq_ramifiedInfinitePlaceConjugation hphi hmk hLowerRamified
       apply MonoidHom.ext
       intro x
       simp only [MonoidHom.comp_apply,
@@ -861,7 +849,7 @@ theorem chosenInfinitePlaceArtinMonoidHom_norm_restriction
     [IsAbelianGalois K' L']
     (W : InfinitePlace K') :
     let v := infinitePlaceBelow (K := K) W
-    letI : W.1.LiesOver v.1 := ⟨rfl⟩
+    letI : W.val.LiesOver v.val := ⟨rfl⟩
     ((AlgEquiv.restrictNormalHom L).comp
         (AlgEquiv.restrictScalarsHom K)).comp
         (chosenInfinitePlaceArtinMonoidHom
@@ -888,7 +876,7 @@ theorem chosenInfinitePlaceArtinMonoidHom_norm_restriction
       ← IsScalarTower.algebraMap_eq K L L',
       IsScalarTower.algebraMap_eq K K' L',
       InfinitePlace.comap_comp, hw', hW]
-  let : W.1.LiesOver v.1 := ⟨rfl⟩
+  let : W.val.LiesOver v.val := ⟨rfl⟩
   calc
     ((AlgEquiv.restrictNormalHom L).comp
         (AlgEquiv.restrictScalarsHom K)).comp
@@ -1080,8 +1068,8 @@ theorem chosenInfinitePlaceArtinMonoidHom_ker
       w.comap (algebraMap K L) = v :=
     chosenInfinitePlaceAbove_comap
       (L := L) v
-  let : w.1.LiesOver v.1 :=
-    ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+  let : w.val.LiesOver v.val :=
+    ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
   rw [
     infiniteTensorNormSubgroup_eq_localNormSubgroup
       (K := K) (L := L) v w hw]
@@ -1138,7 +1126,7 @@ theorem chosenInfinitePlaceArtinMonoidHom_ker
           · simp only [one_mul, ite_true]
           rcases Int.units_eq_one_or y with rfl | rfl
           · simp only [mul_one, ite_true]
-          · simp [hσsq] }
+          · simp only [mul_neg, mul_one, neg_neg, ↓reduceIte, neg_units_ne_self, hσsq] }
     have hσne : σ ≠ 1 :=
       (NumberField.ComplexEmbedding.isConj_ne_one_iff
         hσ).2
@@ -1187,7 +1175,9 @@ theorem chosenInfinitePlaceArtinMonoidHom_ker
           RingHom.comp eComplexField
             (algebraMap v.Completion w.Completion) := by
       ext x
-      simp [eRealField, eComplexField]
+      exact (InfinitePlace.Completion.extensionEmbeddingOfIsReal_apply hvReal x).trans
+        (InfinitePlace.Completion.liesOver_extensionEmbedding_apply w v
+          (φ := InfinitePlace.Completion.extensionEmbedding w) (x := x)).symm
     have hCompletionCompatibleSymm :=
       LocalClassFieldTheory.ringEquiv_compat_symm
         eRealField eComplexField hCompletionCompatible
@@ -1312,8 +1302,8 @@ theorem infinitePlaceGlobalArtinMonoidHom_norm_eq_prod
     [Field M] [NumberField M] [Algebra K M]
     (a : IdeleGroup M) :
     let : ∀ W : InfinitePlace M,
-        W.1.LiesOver
-          (infinitePlaceBelow (K := K) W).1 :=
+        W.val.LiesOver
+          (infinitePlaceBelow (K := K) W).val :=
       fun _ => ⟨rfl⟩
     infinitePlaceGlobalArtinMonoidHom
         (K := K) (L := L)
@@ -1360,7 +1350,7 @@ theorem infinitePlaceGlobalArtinMonoidHom_norm_eq_prod
             factor W := by
       apply Finset.prod_congr rfl
       intro v _
-      let vK := v.1
+      let vK := v.val
       let hvK : vK.IsNontrivial := v.isNontrivial
       let eAbove :=
         infinitePlaceAboveEquivExtension
@@ -1375,9 +1365,9 @@ theorem infinitePlaceGlobalArtinMonoidHom_norm_eq_prod
           eAbove.symm
       let : ∀ W : {W : InfinitePlace M //
           infinitePlaceBelow (K := K) W = v},
-          W.1.1.LiesOver v.1 :=
+          W.val.val.LiesOver v.val :=
         fun W =>
-          ⟨congrArg (fun q : InfinitePlace K => q.1) W.2⟩
+          ⟨congrArg (fun q : InfinitePlace K => q.val) W.property⟩
       rw [IdeleGroup.infiniteComponent_norm_eq_prod]
       rw [map_prod]
       symm
@@ -1421,9 +1411,9 @@ theorem infinitePlaceGlobalArtinMonoidHom_norm_restriction
   apply MonoidHom.ext
   intro a
   let : ∀ W : InfinitePlace K',
-      W.1.LiesOver
+      W.val.LiesOver
         (infinitePlaceBelow
-          (K := K) W).1 :=
+          (K := K) W).val :=
     fun _ => ⟨rfl⟩
   change
     ((AlgEquiv.restrictNormalHom L).comp

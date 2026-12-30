@@ -53,8 +53,9 @@ theorem map_intrinsicExtensionInertia_eq_ambientFixedField
     [hJfinite : Finite
       (H.field.toSubgroup ⧸ extensionSubgroup H.field J hJH)] :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K),
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
     letI : FiniteDimensional K F :=
@@ -81,7 +82,7 @@ theorem map_intrinsicExtensionInertia_eq_ambientFixedField
         ψ.toMonoidHom =
       (localResidueDatum K).extensionInertiaWithin
         H.field J hJH := by
-  intro F reusedStructure2 e
+  intro F reusedStructure2 smulF e
   let E := abstractRelativeFixedField K (SeparableClosure K) hJH
   let : FiniteDimensional K F :=
     abstractFixedField_finiteDimensional
@@ -132,23 +133,24 @@ theorem intrinsicBaseEquivAmbientFixedField_continuous
     (H : FiniteAbstractField
       Gal(SeparableClosure K/K)) :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K),
       Continuous (intrinsicBaseEquivAmbientFixedField K H e) := by
-  intro F reusedStructure2 e
+  intro F reusedStructure2 smulF e
   let : FiniteDimensional K F :=
     abstractFixedField_finiteDimensional
       K (SeparableClosure K) H.field H.finite
   apply continuous_induced_rng.mpr
   change Continuous fun τ :
       (intrinsicAbstractBase F).toSubgroup =>
-    (AlgEquiv.autCongr e τ.1).restrictScalars K
+    (AlgEquiv.autCongr e τ.val).restrictScalars K
   exact
     (Field.absoluteGaloisGroup.ofIntermediateFieldInExtension_continuous
       F).comp
       ((Field.absoluteGaloisGroup.algEquiv_autCongr_continuous e).comp
-        continuous_subtype_val)
+        continuous_subtypeVal)
 
 /-- The intrinsic absolute Galois equivalence induced by an embedding into the
 ambient separable closure is continuous. -/
@@ -188,8 +190,9 @@ theorem
       K F₀ (SeparableClosure K)
   let : IsSepClosure F₀ (SeparableClosure K) :=
     ⟨inferInstance, inferInstance⟩
-  let : Algebra F₀ (SeparableClosure F₀) :=
+  let algF₀ : Algebra F₀ (SeparableClosure F₀) :=
     (separableClosure F₀ (AlgebraicClosure F₀)).algebra
+  let : SMul F₀ (SeparableClosure F₀) := algF₀.toSMul
   let e₀ : SeparableClosure F₀ ≃ₐ[F₀] SeparableClosure K :=
     IsSepClosure.equiv F₀
       (SeparableClosure F₀) (SeparableClosure K)
@@ -216,8 +219,7 @@ theorem
       Gal(SeparableClosure F / F) ≃*
         Gal(SeparableClosure F₀ / F₀) := {
     toFun := fun sigma =>
-      { c.symm.trans (sigma.toRingEquiv.trans c) with
-        commutes' := fun x => by
+      AlgEquiv.ofCommutes (c.symm.trans (sigma.toRingEquiv.trans c)) fun x => by
           change c (sigma (c.symm
             (algebraMap F₀ (SeparableClosure F₀) x))) =
               algebraMap F₀ (SeparableClosure F₀) x
@@ -227,16 +229,15 @@ theorem
                 algebraMap F (SeparableClosure F) (phi.symm x) := by
             apply c.injective
             rw [c.apply_symm_apply, hc, phi.apply_symm_apply]
-          rw [hpre, sigma.commutes, hc, phi.apply_symm_apply] }
+          rw [hpre, sigma.commutes, hc, phi.apply_symm_apply]
     invFun := fun tau =>
-      { c.trans (tau.toRingEquiv.trans c.symm) with
-        commutes' := fun x => by
+      AlgEquiv.ofCommutes (c.trans (tau.toRingEquiv.trans c.symm)) fun x => by
           change c.symm (tau (c
             (algebraMap F (SeparableClosure F) x))) =
               algebraMap F (SeparableClosure F) x
           rw [hc, tau.commutes]
           apply c.injective
-          rw [c.apply_symm_apply, hc] }
+          rw [c.apply_symm_apply, hc]
     left_inv := fun sigma => by
       apply AlgEquiv.ext
       intro x
@@ -274,15 +275,21 @@ theorem
           (intrinsicAbstractBase F₀).toSubgroup)) := by
     apply continuous_induced_rng.mpr
     exact continuous_id
-  change Continuous
-    (fun tau : (intrinsicAbstractBase F).toSubgroup =>
-      psi₀
-        ⟨theta tau.1, by
-          rw [intrinsicAbstractBase,
-            closedFixingSubgroup_bot_eq_baseField]
-          trivial⟩)
+  have hcomp : (⇑(intrinsicBaseEquivAmbientEmbeddedField K F i e)) =
+      fun tau : (intrinsicAbstractBase F).toSubgroup =>
+        psi₀ ⟨theta tau.val, by
+          rw [intrinsicAbstractBase, closedFixingSubgroup_bot_eq_baseField]
+          trivial⟩ := by
+    funext tau
+    apply Subtype.ext
+    apply AlgEquiv.ext
+    intro x
+    change e (tau.val (e.symm x)) =
+      e₀ (e₀.symm (e (tau.val (e.symm (e₀ (e₀.symm x))))))
+    rw [e₀.apply_symm_apply, e₀.apply_symm_apply]
+  rw [hcomp]
   exact hpsi₀.comp
-    (hlift.comp (htheta.comp continuous_subtype_val))
+    (hlift.comp (htheta.comp continuous_subtypeVal))
 
 /-- Bundles the intrinsic-to-ambient absolute Galois equivalence as a continuous
 multiplicative equivalence. -/
@@ -338,7 +345,7 @@ noncomputable def
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -439,7 +446,7 @@ theorem
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -500,7 +507,7 @@ theorem
             RF EI.field EI.below q := by
   intro i intrinsicClosureAlgebra embeddedClosureAlgebra e jF jI EI H₀ J₀ hJH hSourceNormal
       hSourceFinite hTargetNormal hTargetFinite q RF hHabsolute H RH
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro tau
   have hquotientMk :
       intrinsicFrobeniusQuotientContinuousEquivAmbientEmbeddedField
@@ -510,9 +517,7 @@ theorem
     exact
       ProCGroups.QuotientGroup.congrₜ_mk
         _ _ _ _ tau
-  rw [hquotientMk,
-    (localResidueDatum K).extensionNormalizedDegree_mk,
-    (localResidueDatum F).extensionNormalizedDegree_mk]
+  rw [hquotientMk]
   exact (intrinsicBase_normalizedDegree_eq_ambientEmbeddedField K F i e tau).symm
 
 /-- Transports a positive Frobenius lift for an embedded extension from the
@@ -539,7 +544,7 @@ noncomputable def
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -596,8 +601,8 @@ noncomputable def
       hSourceFinite hTargetNormal hTargetFinite RF hHabsolute H RH sigma
   refine
     ⟨intrinsicFrobeniusQuotientContinuousEquivAmbientEmbeddedField
-        K F E j e sigma.1, ?_⟩
-  rcases sigma.2 with ⟨n, hn, hdegree⟩
+        K F E j e sigma.val, ?_⟩
+  rcases sigma.property with ⟨n, hn, hdegree⟩
   refine ⟨n, hn, ?_⟩
   rw [
     intrinsicFrobeniusQuotientContinuousEquivAmbientEmbeddedField_normalizedDegree]
@@ -627,7 +632,7 @@ theorem
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -677,7 +682,7 @@ theorem
               (intrinsicAbstractBase F) EI.field EI.below q) := by
   intro i intrinsicClosureAlgebra embeddedClosureAlgebra e jF jI EI H₀ J₀ hJH hSourceNormal
       hSourceFinite hTargetNormal hTargetFinite q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro tau
   have hquotientMk :
       intrinsicFrobeniusQuotientContinuousEquivAmbientEmbeddedField
@@ -759,7 +764,7 @@ theorem
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -825,7 +830,7 @@ theorem
   intro e sigma
   exact
     intrinsicExtensionRestriction_compatibility_ambientEmbeddedField
-      K F E j e sigma.1
+      K F E j e sigma.val
 
 section EmbeddedFrobeniusTransport
 
@@ -854,7 +859,7 @@ theorem
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -924,15 +929,15 @@ theorem
     intrinsicFrobeniusQuotientContinuousEquivAmbientEmbeddedField
       K F E j e
   let xiHom :=
-    ContinuousMonoidHom.toContinuousMonoidHom xi
+    ContinuousMonoidHom.ofClass xi
   let xiInvHom :=
-    ContinuousMonoidHom.toContinuousMonoidHom xi.symm
+    ContinuousMonoidHom.ofClass xi.symm
   constructor
   · intro hq
     change
       q ∈
         (closedSubgroupGenerated
-          (Set.range (fun _ : Unit => sigma.1) : Set
+          (Set.range (fun _ : Unit => sigma.val) : Set
             ((intrinsicAbstractBase F).toSubgroup ⧸
               (localResidueDatum F).extensionInertiaWithin
                 (intrinsicAbstractBase F) EI.field EI.below)) :
@@ -943,19 +948,19 @@ theorem
         hq
     have hgenerators :
         xiHom ''
-            Set.range (fun _ : Unit => sigma.1) =
-          Set.range (fun _ : Unit => xiHom sigma.1) := by
+            Set.range (fun _ : Unit => sigma.val) =
+          Set.range (fun _ : Unit => xiHom sigma.val) := by
       ext y
       constructor
       · rintro ⟨x, ⟨u, rfl⟩, rfl⟩
         exact ⟨u, rfl⟩
       · rintro ⟨u, rfl⟩
-        exact ⟨sigma.1, ⟨u, rfl⟩, rfl⟩
+        exact ⟨sigma.val, ⟨u, rfl⟩, rfl⟩
     rw [hgenerators] at hmap
     change
       xiHom q ∈
         (closedSubgroupGenerated
-          (Set.range (fun _ : Unit => xiHom sigma.1) : Set
+          (Set.range (fun _ : Unit => xiHom sigma.val) : Set
             (H₀.toSubgroup ⧸
               (localResidueDatum K).extensionInertiaWithin
                 H₀ J₀ hJH)) :
@@ -965,7 +970,7 @@ theorem
     change
       xiHom q ∈
         (closedSubgroupGenerated
-          (Set.range (fun _ : Unit => xiHom sigma.1) : Set
+          (Set.range (fun _ : Unit => xiHom sigma.val) : Set
             (H₀.toSubgroup ⧸
               (localResidueDatum K).extensionInertiaWithin
                 H₀ J₀ hJH)) :
@@ -976,16 +981,16 @@ theorem
         hq
     have hgenerators :
         xiInvHom ''
-            Set.range (fun _ : Unit => xiHom sigma.1) =
-          Set.range (fun _ : Unit => sigma.1) := by
+            Set.range (fun _ : Unit => xiHom sigma.val) =
+          Set.range (fun _ : Unit => sigma.val) := by
       ext y
       constructor
       · rintro ⟨x, ⟨u, rfl⟩, rfl⟩
-        exact ⟨u, (xi.symm_apply_apply sigma.1).symm⟩
+        exact ⟨u, (xi.symm_apply_apply sigma.val).symm⟩
       · rintro ⟨u, rfl⟩
         exact
-          ⟨xiHom sigma.1, ⟨u, rfl⟩,
-            xi.symm_apply_apply sigma.1⟩
+          ⟨xiHom sigma.val, ⟨u, rfl⟩,
+            xi.symm_apply_apply sigma.val⟩
     rw [hgenerators] at hmap
     have hvalue : xiInvHom (xiHom q) = q :=
       xi.symm_apply_apply q
@@ -993,7 +998,7 @@ theorem
     change
       q ∈
         (closedSubgroupGenerated
-          (Set.range (fun _ : Unit => sigma.1) : Set
+          (Set.range (fun _ : Unit => sigma.val) : Set
             ((intrinsicAbstractBase F).toSubgroup ⧸
               (localResidueDatum F).extensionInertiaWithin
                 (intrinsicAbstractBase F) EI.field EI.below)) :
@@ -1013,7 +1018,7 @@ theorem
       i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=
@@ -1102,226 +1107,152 @@ theorem
 /-- Restricting the ambient separable-closure equivalence gives an
 `F`-algebra equivalence between the intrinsic and ambient Frobenius fixed
 fields. -/
-noncomputable def
-    intrinsicFrobeniusFixedFieldEquivAmbientEmbeddedField
+noncomputable def intrinsicFrobeniusFixedFieldEquivAmbientEmbeddedField
     (j : E →ₐ[K] SeparableClosure K) :
-    let i :=
-      j.comp (IsScalarTower.toAlgHom K F E)
-    let : Algebra F (SeparableClosure F) :=
-      (separableClosure F (AlgebraicClosure F)).algebra
-    let : Algebra F (SeparableClosure K) :=
-      i.toRingHom.toAlgebra
+    let i := j.comp (IsScalarTower.toAlgHom K F E)
+    let : Algebra F (SeparableClosure F) := (separableClosure F (AlgebraicClosure F)).algebra
+    let : Algebra F (SeparableClosure K) := i.toRingHom.toAlgebra
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
-      let jI : E →ₐ[F] SeparableClosure F :=
-        e.symm.toAlgHom.comp jF
-      let EI :=
-        finiteGaloisAbstractExtensionOfEmbedding F E jI
-      let H₀ :=
-        closedFixingSubgroup K (SeparableClosure K)
-          (AlgHom.fieldRange i)
-      let J₀ :=
-        closedFixingSubgroup K (SeparableClosure K)
-          (AlgHom.fieldRange j)
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
+      let jI : E →ₐ[F] SeparableClosure F := e.symm.toAlgHom.comp jF
+      let EI := finiteGaloisAbstractExtensionOfEmbedding F E jI
+      let H₀ := closedFixingSubgroup K (SeparableClosure K) (AlgHom.fieldRange i)
+      let J₀ := closedFixingSubgroup K (SeparableClosure K) (AlgHom.fieldRange j)
       let hJH : J₀.toSubgroup ≤ H₀.toSubgroup := by
-        change
-          (AlgHom.fieldRange j).fixingSubgroup ≤
-            (AlgHom.fieldRange i).fixingSubgroup
+        change (AlgHom.fieldRange j).fixingSubgroup ≤ (AlgHom.fieldRange i).fixingSubgroup
         apply (AlgHom.fieldRange i).fixingSubgroup_le
         intro x hx
         rcases hx with ⟨y, rfl⟩
         exact ⟨algebraMap F E y, rfl⟩
-      let _hSourceNormal :
-          (extensionSubgroup
+      let _hSourceNormal : (extensionSubgroup
             (intrinsicAbstractBase F) EI.field EI.below).Normal :=
         EI.normal
       let _hSourceFinite : Finite
           ((intrinsicAbstractBase F).toSubgroup ⧸
-            extensionSubgroup
-              (intrinsicAbstractBase F) EI.field EI.below) :=
+            extensionSubgroup (intrinsicAbstractBase F) EI.field EI.below) :=
         EI.finite
-      let _hTargetNormal :
-          (extensionSubgroup H₀ J₀ hJH).Normal :=
+      let _hTargetNormal : (extensionSubgroup H₀ J₀ hJH).Normal :=
         ambientEmbeddedExtensionSubgroup_normal K F E j e
       let _hTargetFinite : Finite
           (H₀.toSubgroup ⧸ extensionSubgroup H₀ J₀ hJH) :=
         ambientEmbeddedExtensionQuotient_finite K F E j e
-      let RF :=
-        (intrinsicFiniteAbstractBase F).toFiniteResidueAbstractField
+      let RF := (intrinsicFiniteAbstractBase F).toFiniteResidueAbstractField
           (localResidueDatum F)
       let hHabsolute : Finite
-          ((baseField
-            Gal(SeparableClosure K / K)).toSubgroup ⧸
-            extensionSubgroup
-              (baseField Gal(SeparableClosure K / K))
+          ((baseField Gal(SeparableClosure K / K)).toSubgroup ⧸
+            extensionSubgroup (baseField Gal(SeparableClosure K / K))
               H₀ (le_baseField H₀)) := by
         exact ambientEmbeddedAbsoluteQuotientFinite K F i
       let H : FiniteAbstractField
           Gal(SeparableClosure K / K) :=
         ⟨H₀, hHabsolute⟩
-      let RH :=
-        H.toFiniteResidueAbstractField (localResidueDatum K)
-      ∀ sigma :
-          (localResidueDatum F).FrobeniusElements
+      let RH := H.toFiniteResidueAbstractField (localResidueDatum K)
+      ∀ sigma : (localResidueDatum F).FrobeniusElements
             RF EI.field EI.below,
-        let sigmaH :=
-          intrinsicFrobeniusElementToAmbientEmbeddedField
+        let sigmaH := intrinsicFrobeniusElementToAmbientEmbeddedField
             K F E j e sigma
-        let SF :=
-          (localResidueDatum F).frobeniusFixedField
-            RF EI.field EI.below sigma
-        let SH :=
-          (localResidueDatum K).frobeniusFixedField
-            RH J₀ hJH sigmaH
-        let hSHH :=
-          (localResidueDatum K).frobeniusFixedField_le
-            RH J₀ hJH sigmaH
-        let LH :=
-          abstractRelativeFixedField K (SeparableClosure K) hSHH
-        let iLH : F →ₐ[K] LH :=
-          i.codRestrict (LH.restrictScalars K).toSubalgebra (fun x => by
-            change
-              i x ∈ IntermediateField.fixedField SH.toSubgroup
+        let SF := (localResidueDatum F).frobeniusFixedField RF EI.field EI.below sigma
+        let SH := (localResidueDatum K).frobeniusFixedField RH J₀ hJH sigmaH
+        let hSHH := (localResidueDatum K).frobeniusFixedField_le RH J₀ hJH sigmaH
+        let LH := abstractRelativeFixedField K (SeparableClosure K) hSHH
+        let iLH : F →ₐ[K] LH := i.codRestrict (LH.restrictScalars K).toSubalgebra (fun x => by
+            change i x ∈ IntermediateField.fixedField SH.toSubgroup
             rw [IntermediateField.mem_fixedField_iff]
             intro rho hrho
-            have hrhoH : rho ∈ H₀.toSubgroup :=
-              hSHH hrho
+            have hrhoH : rho ∈ H₀.toSubgroup := hSHH hrho
             change rho (i x) = i x
-            change
-              rho ∈ (AlgHom.fieldRange i).fixingSubgroup at hrhoH
+            change rho ∈ (AlgHom.fieldRange i).fixingSubgroup at hrhoH
             rw [IntermediateField.mem_fixingSubgroup_iff] at hrhoH
             exact hrhoH (i x) ⟨x, rfl⟩)
-        let : Algebra F LH :=
-          iLH.toRingHom.toAlgebra
+        let : Algebra F LH := iLH.toRingHom.toAlgebra
         abstractFixedField F (SeparableClosure F) SF ≃ₐ[F] LH := by
   intro i intrinsicClosureAlgebra embeddedClosureAlgebra e jF jI EI H₀ J₀ hJH hSourceNormal
       hSourceFinite hTargetNormal hTargetFinite RF hHabsolute H RH sigma sigmaH SF SH hSHH LH iLH
       fixedFieldAlgebra
-  let hSFB :=
-    (localResidueDatum F).frobeniusFixedField_le
-      RF EI.field EI.below sigma
-  let psi :=
-    intrinsicBaseEquivAmbientEmbeddedField K F i e
-  have hmem (x : SeparableClosure F) :
-      x ∈ IntermediateField.fixedField SF.toSubgroup ↔
+  let hSFB := (localResidueDatum F).frobeniusFixedField_le RF EI.field EI.below sigma
+  let psi := intrinsicBaseEquivAmbientEmbeddedField K F i e
+  have hmem (x : SeparableClosure F) : x ∈ IntermediateField.fixedField SF.toSubgroup ↔
         e x ∈ IntermediateField.fixedField SH.toSubgroup := by
     constructor
     · intro hx
       rw [IntermediateField.mem_fixedField_iff]
       intro rho hrho
       let rhoH : H₀.toSubgroup := ⟨rho, hSHH hrho⟩
-      have hrhoExtension :
-          rhoH ∈ extensionSubgroup RH.field SH hSHH := by
+      have hrhoExtension : rhoH ∈ extensionSubgroup RH.field SH hSHH := by
         exact hrho
-      have hrhoInternal :
-          rhoH ∈ (localResidueDatum K).frobeniusFixedSubgroupWithin
+      have hrhoInternal : rhoH ∈ (localResidueDatum K).frobeniusFixedSubgroupWithin
             RH J₀ hJH sigmaH := by
-        rw [← (localResidueDatum K).extensionSubgroup_frobeniusFixedField
-          RH J₀ hJH sigmaH]
+        rw [← (localResidueDatum K).extensionSubgroup_frobeniusFixedField RH J₀ hJH sigmaH]
         exact hrhoExtension
-      let tau :
-          (intrinsicAbstractBase F).toSubgroup :=
-        psi.symm rhoH
-      have htauInternal :
-          tau ∈ (localResidueDatum F).frobeniusFixedSubgroupWithin
+      let tau : (intrinsicAbstractBase F).toSubgroup := psi.symm rhoH
+      have htauInternal : tau ∈ (localResidueDatum F).frobeniusFixedSubgroupWithin
             RF EI.field EI.below sigma :=
         (intrinsicFrobeniusFixedSubgroup_iff_ambientEmbeddedField
           K F E j e sigma tau).2 (by
-            have hpsiApply :
-                intrinsicBaseEquivAmbientEmbeddedField K F i e tau =
+            have hpsiApply : intrinsicBaseEquivAmbientEmbeddedField K F i e tau =
                   rhoH :=
               psi.apply_symm_apply rhoH
             rw [hpsiApply]
             exact hrhoInternal)
-      have htauExtension :
-          tau ∈ extensionSubgroup
-            RF.field SF hSFB := by
+      have htauExtension : tau ∈ extensionSubgroup RF.field SF hSFB := by
         change tau ∈ SF.toSubgroup.subgroupOf RF.field.toSubgroup
         rw [(localResidueDatum F).extensionSubgroup_frobeniusFixedField
           RF EI.field EI.below sigma]
         exact htauInternal
-      have hxfix : tau.1 x = x :=
-        (IntermediateField.mem_fixedField_iff SF.toSubgroup x).1
-          hx tau.1 htauExtension
-      have hpsi : psi tau = rhoH :=
-        psi.apply_symm_apply rhoH
-      have hrhoeq : (psi tau).1 = rho :=
-        congrArg Subtype.val hpsi
+      have hxfix : tau.val x = x := (IntermediateField.mem_fixedField_iff SF.toSubgroup x).1
+          hx tau.val htauExtension
+      have hpsi : psi tau = rhoH := psi.apply_symm_apply rhoH
+      have hrhoeq : (psi tau).val = rho := congrArg Subtype.val hpsi
       calc
-        rho (e x) = (psi tau).1.1 (e x) := by
+        rho (e x) = (psi tau).val.toEquiv (e x) := by
           exact congrArg
             (fun g : Gal(SeparableClosure K / K) => g (e x))
             hrhoeq.symm
-        _ = e (tau.1 x) := by
+        _ = e (tau.val x) := by
           rw [intrinsicBaseEquivAmbientEmbeddedField_apply_val,
             e.symm_apply_apply]
         _ = e x := congrArg e hxfix
     · intro hx
       rw [IntermediateField.mem_fixedField_iff]
       intro tau₀ htau₀
-      let tau :
-          (intrinsicAbstractBase F).toSubgroup :=
-        ⟨tau₀, by
+      let tau : (intrinsicAbstractBase F).toSubgroup := ⟨tau₀, by
           rw [intrinsicAbstractBase,
             closedFixingSubgroup_bot_eq_baseField]
           exact Subgroup.mem_top _⟩
-      have htauExtension :
-          tau ∈ extensionSubgroup
-            RF.field SF hSFB := by
+      have htauExtension : tau ∈ extensionSubgroup RF.field SF hSFB := by
         exact htau₀
-      have htauInternal :
-          tau ∈ (localResidueDatum F).frobeniusFixedSubgroupWithin
+      have htauInternal : tau ∈ (localResidueDatum F).frobeniusFixedSubgroupWithin
             RF EI.field EI.below sigma := by
         rw [← (localResidueDatum F).extensionSubgroup_frobeniusFixedField
           RF EI.field EI.below sigma]
         exact htauExtension
-      have hrhoInternal :
-          psi tau ∈ (localResidueDatum K).frobeniusFixedSubgroupWithin
+      have hrhoInternal : psi tau ∈ (localResidueDatum K).frobeniusFixedSubgroupWithin
             RH J₀ hJH sigmaH :=
         (intrinsicFrobeniusFixedSubgroup_iff_ambientEmbeddedField
           K F E j e sigma tau).1 htauInternal
-      have hrhoExtension :
-          psi tau ∈ extensionSubgroup RH.field SH hSHH := by
+      have hrhoExtension : psi tau ∈ extensionSubgroup RH.field SH hSHH := by
         change psi tau ∈ SH.toSubgroup.subgroupOf RH.field.toSubgroup
-        rw [(localResidueDatum K).extensionSubgroup_frobeniusFixedField
-          RH J₀ hJH sigmaH]
+        rw [(localResidueDatum K).extensionSubgroup_frobeniusFixedField RH J₀ hJH sigmaH]
         exact hrhoInternal
-      have hxfix : (psi tau).1.1 (e x) = e x :=
+      have hxfix : (psi tau).val.toEquiv (e x) = e x :=
         (IntermediateField.mem_fixedField_iff SH.toSubgroup (e x)).1
-          hx (psi tau).1 hrhoExtension
+          hx (psi tau).val hrhoExtension
       apply e.injective
       calc
-        e (tau₀ x) = e (tau.1 x) := rfl
-        _ = (psi tau).1.1 (e x) := by
+        e (tau₀ x) = e (tau.val x) := rfl
+        _ = (psi tau).val.toEquiv (e x) := by
           rw [intrinsicBaseEquivAmbientEmbeddedField_apply_val,
             e.symm_apply_apply]
         _ = e x := hxfix
   exact {
-    toFun := fun x =>
-      ⟨e (x : SeparableClosure F),
-        (hmem (x : SeparableClosure F)).1 x.property⟩
-    invFun := fun y =>
-      ⟨e.symm (y : SeparableClosure K),
-        (hmem (e.symm (y : SeparableClosure K))).2
-          (by
-            rw [e.apply_symm_apply]
-            exact y.property)⟩
-    left_inv := fun x => by
-      apply Subtype.ext
-      exact e.symm_apply_apply (x : SeparableClosure F)
-    right_inv := fun y => by
-      apply Subtype.ext
-      exact e.apply_symm_apply (y : SeparableClosure K)
-    map_mul' := fun x y => by
-      apply Subtype.ext
-      exact e.map_mul (x : SeparableClosure F) (y : SeparableClosure F)
-    map_add' := fun x y => by
-      apply Subtype.ext
-      exact e.map_add (x : SeparableClosure F) (y : SeparableClosure F)
-    commutes' := fun x => by
-      apply Subtype.ext
-      exact e.commutes x }
+    toFun := fun x => ⟨e x, (hmem x).mp x.property⟩
+    invFun := fun y => ⟨e.symm y, (hmem _).mpr (by rw [e.apply_symm_apply]; exact y.property)⟩
+    left_inv := fun x => Subtype.ext (e.symm_apply_apply x.val)
+    right_inv := fun y => Subtype.ext (e.apply_symm_apply y.val)
+    map_mul' := fun x y => Subtype.ext (e.map_mul x.val y.val)
+    map_add' := fun x y => Subtype.ext (e.map_add x.val y.val)
+    map_smul' := fun r x => Subtype.ext (map_smul e r x.val) }
 
 /-- After coercion to `SeparableClosure K`, the Frobenius fixed-field
 equivalence acts as the original separable-closure equivalence. -/
@@ -1338,7 +1269,7 @@ theorem
     ∀ (e : SeparableClosure F ≃ₐ[F] SeparableClosure K)
       (sigma :
         let jF : E →ₐ[F] SeparableClosure K :=
-          { j with commutes' := fun x => rfl }
+          { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
         let jI : E →ₐ[F] SeparableClosure F :=
           e.symm.toAlgHom.comp jF
         let EI :=
@@ -1351,7 +1282,7 @@ theorem
           RF EI.field EI.below)
       (x :
         let jF : E →ₐ[F] SeparableClosure K :=
-          { j with commutes' := fun x => rfl }
+          { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
         let jI : E →ₐ[F] SeparableClosure F :=
           e.symm.toAlgHom.comp jF
         let EI :=
@@ -1365,7 +1296,7 @@ theorem
             RF EI.field EI.below sigma
         abstractFixedField F (SeparableClosure F) SF),
       let jF : E →ₐ[F] SeparableClosure K :=
-        { j with commutes' := fun x => rfl }
+        { toRingHom := j.toRingHom, commutes' := fun _ => rfl }
       let jI : E →ₐ[F] SeparableClosure F :=
         e.symm.toAlgHom.comp jF
       let EI :=

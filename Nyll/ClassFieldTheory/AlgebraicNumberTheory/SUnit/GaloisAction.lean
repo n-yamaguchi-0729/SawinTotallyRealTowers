@@ -43,17 +43,17 @@ equivalence. -/
 noncomputable def idealMapMulEquiv
     {R : Type*} [CommRing R]
     (e : R ≃+* R) : Ideal R ≃* Ideal R where
-  toFun I := I.map e
-  invFun I := I.map e.symm
-  left_inv _ := Ideal.map_of_equiv e
-  right_inv _ := Ideal.map_of_equiv e.symm
-  map_mul' I J := Ideal.map_mul e I J
+  toFun I := I.map e.toRingHom
+  invFun I := I.map e.symm.toRingHom
+  left_inv I := Ideal.map_of_equiv (I := I) e
+  right_inv I := Ideal.map_of_equiv (I := I) e.symm
+  map_mul' I J := Ideal.map_mul e.toRingHom I J
 
 @[simp]
 theorem idealMapMulEquiv_apply
     {R : Type*} [CommRing R]
     (e : R ≃+* R) (I : Ideal R) :
-    idealMapMulEquiv e I = I.map e :=
+    idealMapMulEquiv e I = I.map e.toRingHom :=
   rfl
 
 omit [NumberField K] in
@@ -82,7 +82,8 @@ theorem intValuation_finitePlaceEquiv
   have hspan :
       Ideal.span ({e r} : Set (𝓞 L)) =
         idealMapMulEquiv e (Ideal.span ({r} : Set (𝓞 L))) := by
-    simp [idealMapMulEquiv, Ideal.map_span]
+    rw [idealMapMulEquiv_apply, Ideal.map_span, Set.image_singleton]
+    rfl
   rw [finitePlaceEquiv_asIdeal, hspan]
   norm_cast
   exact multiplicity_map_eq (idealMapMulEquiv e)
@@ -120,11 +121,11 @@ theorem absNorm_map_ringEquiv
     {R : Type*} [CommRing R] [IsDedekindDomain R]
     [Module.Free ℤ R] [Infinite R]
     (e : R ≃+* R) (I : Ideal R) :
-    Ideal.absNorm (I.map e) = Ideal.absNorm I := by
+    Ideal.absNorm (I.map e.toRingHom) = Ideal.absNorm I := by
   rw [Ideal.absNorm_apply, Ideal.absNorm_apply,
     Submodule.cardQuot_apply, Submodule.cardQuot_apply]
   exact Nat.card_congr
-    (Ideal.quotientEquiv I (I.map e) e rfl).toEquiv.symm
+    (Ideal.quotientEquiv I (I.map e.toRingHom) e rfl).toEquiv.symm
 
 private theorem toNNReal_apply_congr
     {e f : NNReal} (he : e ≠ 0) (hf : f ≠ 0)
@@ -150,7 +151,8 @@ theorem adicAbv_finitePlaceEquiv
   have hnorm :
       Ideal.absNorm (finitePlaceEquiv K L σ v).asIdeal =
         Ideal.absNorm v.asIdeal := by
-    rw [finitePlaceEquiv_asIdeal, absNorm_map_ringEquiv]
+    rw [finitePlaceEquiv_asIdeal]
+    exact absNorm_map_ringEquiv (NumberField.RingOfIntegers.mapAlgEquiv σ).toRingEquiv v.asIdeal
   have hnorm_nnreal :
       (Ideal.absNorm
           (finitePlaceEquiv K L σ v).asIdeal : NNReal) =
@@ -573,26 +575,16 @@ theorem fullLogSpaceSplit_surjective
   let z : SUnitGroup.FullLogSpace (K := L) S :=
     (q.1 : SUnitGroup.FullLogSpace (K := L) S) +
       q.2 • normalizedLogDiagonal L S
-  refine ⟨z, ?_⟩
-  apply Prod.ext
-  · apply Subtype.ext
-    change
-      z -
-          SUnitGroup.coordinateSum (K := L) S z •
-            normalizedLogDiagonal L S =
-        (q.1 : SUnitGroup.FullLogSpace (K := L) S)
-    have hq :
-        SUnitGroup.coordinateSum (K := L) S
-            (q.1 : SUnitGroup.FullLogSpace (K := L) S) = 0 :=
-      LinearMap.mem_ker.mp q.1.property
-    simp [z, hq, coordinateSum_normalizedLogDiagonal]
-  · change
-      SUnitGroup.coordinateSum (K := L) S z = q.2
-    have hq :
-        SUnitGroup.coordinateSum (K := L) S
-            (q.1 : SUnitGroup.FullLogSpace (K := L) S) = 0 :=
-      LinearMap.mem_ker.mp q.1.property
-    simp [z, hq, coordinateSum_normalizedLogDiagonal]
+  have hq : SUnitGroup.coordinateSum (K := L) S q.1.val = 0 :=
+    LinearMap.mem_ker.mp q.1.property
+  have hz : SUnitGroup.coordinateSum (K := L) S z = q.2 := by
+    unfold z
+    rw [map_add, hq, map_smul, coordinateSum_normalizedLogDiagonal, smul_eq_mul,
+      mul_one, zero_add]
+  refine ⟨z, Prod.ext (Subtype.ext ?_) hz⟩
+  change z - SUnitGroup.coordinateSum (K := L) S z • normalizedLogDiagonal L S = q.1.val
+  rw [hz]
+  exact add_sub_cancel_right _ _
 
 /-- Linear coordinate splitting used to adjoin one invariant diagonal
 direction to the logarithmic lattice. -/

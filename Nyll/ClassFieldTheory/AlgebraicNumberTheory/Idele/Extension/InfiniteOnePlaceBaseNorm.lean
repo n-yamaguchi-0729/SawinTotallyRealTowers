@@ -47,13 +47,13 @@ noncomputable def infinitePlaceBaseUnitExtension
     (W : InfinitePlace L) :
     ((_root_.infinitePlaceBelow (K := K) W).Completion)ˣ →*
       W.Completionˣ := by
-  letI : W.1.LiesOver
-      (_root_.infinitePlaceBelow (K := K) W).1 :=
+  letI : W.val.LiesOver
+      (_root_.infinitePlaceBelow (K := K) W).val :=
     ⟨rfl⟩
   exact
     Units.map
       (AbsoluteValue.Completion.map
-        (_root_.infinitePlaceBelow (K := K) W).1 W.1).toMonoidHom
+        (_root_.infinitePlaceBelow (K := K) W).val W.val).toMonoidHom
 
 /-- The actual completion map carries negative one to negative one. -/
 @[simp]
@@ -64,20 +64,21 @@ theorem infinitePlaceBaseUnitExtension_neg_one
         (-1 :
           ((_root_.infinitePlaceBelow (K := K) W).Completion)ˣ) =
       (-1 : W.Completionˣ) := by
-  let : W.1.LiesOver
-      (_root_.infinitePlaceBelow (K := K) W).1 :=
+  let : W.val.LiesOver
+      (_root_.infinitePlaceBelow (K := K) W).val :=
     ⟨rfl⟩
   apply Units.ext
-  simp [infinitePlaceBaseUnitExtension]
+  simp only [infinitePlaceBaseUnitExtension, RingHom.toMonoidHom_eq_coe, Units.map_neg, map_one,
+    Units.val_neg, Units.val_one]
 
 /-- The degree of the completed extension at `W` over the completion
 at the place below it. -/
 noncomputable def infinitePlaceCompletionDegree
     (W : InfinitePlace L) : ℕ := by
   let v := _root_.infinitePlaceBelow (K := K) W
-  letI : W.1.LiesOver v.1 := ⟨rfl⟩
+  letI : W.val.LiesOver v.val := ⟨rfl⟩
   letI : Algebra v.Completion W.Completion :=
-    AbsoluteValue.Completion.algebraOfLiesOver v.1 W.1
+    AbsoluteValue.Completion.algebraOfLiesOver v.val W.val
   exact Module.finrank v.Completion W.Completion
 
 /-- The idele norm of a base-completion unit supported at one
@@ -120,17 +121,17 @@ theorem norm_infinitePlaceIdele_infinitePlaceBaseUnitExtension
         infinitePlaceIdele_infiniteComponent_same]
       rw [Finset.prod_eq_single W₀]
       · rw [infinitePlaceIdele_infiniteComponent_same]
-        let : W.1.LiesOver v.1 := ⟨rfl⟩
+        let : W.val.LiesOver v.val := ⟨rfl⟩
         let : Algebra v.Completion W.Completion :=
-          AbsoluteValue.Completion.algebraOfLiesOver v.1 W.1
+          AbsoluteValue.Completion.algebraOfLiesOver v.val W.val
         have hmap :
             algebraMap v.Completion W.Completion =
-              AbsoluteValue.Completion.map v.1 W.1 :=
-          AbsoluteValue.Completion.algebraMap_eq_of_liesOver v.1 W.1
+              AbsoluteValue.Completion.map v.val W.val :=
+          AbsoluteValue.Completion.algebraMap_eq_of_liesOver v.val W.val
         change
           LocalFieldTheory.normUnits v.Completion W.Completion
               (Units.map
-                (AbsoluteValue.Completion.map v.1 W.1).toMonoidHom
+                (AbsoluteValue.Completion.map v.val W.val).toMonoidHom
                 x) =
             x ^ Module.finrank v.Completion W.Completion
         rw [← hmap]
@@ -140,24 +141,24 @@ theorem norm_infinitePlaceIdele_infinitePlaceBaseUnitExtension
           (LocalFieldTheory.IsNonarchimedeanLocalField.normUnits_algebraMap_base
             (K := v.Completion) (L := W.Completion) x)
       · intro U _ hU
-        have hUW : U.1 ≠ W := by
+        have hUW : U.val ≠ W := by
           intro h
           apply hU
           exact Subtype.ext h
         rw [
           infinitePlaceIdele_infiniteComponent_of_ne
-            W U.1
+            W U.val
             (infinitePlaceBaseUnitExtension
               (K := K) (L := L) W x)
             hUW,
           map_one]
       · intro h
-        let : Fintype (AbsoluteValueExtension v.1 L) :=
+        let : Fintype (AbsoluteValueExtension v.val L) :=
           completionTensorDecomposition_extensionFintype
-            (K := K) (L := L) v.1 v.isNontrivial
+            (K := K) (L := L) v.val v.isNontrivial
         let : Fintype {U : InfinitePlace L //
             _root_.infinitePlaceBelow (K := K) U = v} :=
-          Fintype.ofEquiv (AbsoluteValueExtension v.1 L)
+          Fintype.ofEquiv (AbsoluteValueExtension v.val L)
             (_root_.infinitePlaceAboveEquivExtension (K := K) (L := L) v).symm
         exact (h (Finset.mem_univ W₀)).elim
     · rw [
@@ -169,16 +170,16 @@ theorem norm_infinitePlaceIdele_infinitePlaceBaseUnitExtension
           hr]
       apply Finset.prod_eq_one
       intro U _
-      have hUW : U.1 ≠ W := by
+      have hUW : U.val ≠ W := by
         intro h
         apply hr
         calc
-          r = _root_.infinitePlaceBelow (K := K) U.1 :=
-            U.2.symm
+          r = _root_.infinitePlaceBelow (K := K) U.val :=
+            U.property.symm
           _ = v := by rw [h]
       rw [
         infinitePlaceIdele_infiniteComponent_of_ne
-          W U.1
+          W U.val
           (infinitePlaceBaseUnitExtension
             (K := K) (L := L) W x)
           hUW,
@@ -216,9 +217,9 @@ theorem norm_infinitePlaceIdele_infinitePlaceBaseUnitExtension_of_isUnramified
       infinitePlaceIdele
         (_root_.infinitePlaceBelow (K := K) W) x := by
   let v := _root_.infinitePlaceBelow (K := K) W
-  let : W.1.LiesOver v.1 := ⟨rfl⟩
+  let : W.val.LiesOver v.val := ⟨rfl⟩
   let : Algebra v.Completion W.Completion :=
-    AbsoluteValue.Completion.algebraOfLiesOver v.1 W.1
+    AbsoluteValue.Completion.algebraOfLiesOver v.val W.val
   have hDegree :
       Module.finrank v.Completion W.Completion = 1 :=
     InfinitePlace.IsUnramified.finrank_eq_one

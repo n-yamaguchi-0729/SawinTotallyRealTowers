@@ -36,7 +36,7 @@ variable {D : DegreeData G} {A : Rep.{v} ℤ G}
 def fixedFieldInclusion (A : Rep.{v} ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup) :
     ambientFixedAddSubgroup A K →+ ambientFixedAddSubgroup A L where
-  toFun a := ⟨a.1, fun l => a.2 ⟨l.1, hLK l.2⟩⟩
+  toFun a := ⟨a.val, fun l => a.property ⟨l.val, hLK l.property⟩⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -48,7 +48,7 @@ Establishes the identity `((fixedFieldInclusion A K L hLK a : ambientFixedAddSub
 theorem fixedFieldInclusion_coe (A : Rep.{v} ℤ G) (K L : ClosedSubgroup G)
     (hLK : L.toSubgroup ≤ K.toSubgroup)
     (a : ambientFixedAddSubgroup A K) :
-    ((fixedFieldInclusion A K L hLK a : ambientFixedAddSubgroup A L) : A.V) = a.1 :=
+    ((fixedFieldInclusion A K L hLK a : ambientFixedAddSubgroup A L) : A.V) = a.val :=
   rfl
 
 /-- The norm of an element already fixed over `K` is its `[L:K]`-fold sum. -/
@@ -64,18 +64,18 @@ theorem relativeNorm_fixedFieldInclusion
   have hterm : ∀ q : E.base.toSubgroup ⧸
       extensionSubgroup E.base E.field E.below,
       relativeCosetAction A E.base E.field E.below
-        (fixedFieldInclusion A E.base E.field E.below a) q = a.1 := by
+        (fixedFieldInclusion A E.base E.field E.below a) q = a.val := by
     intro q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro k
     rw [relativeCosetAction_mk, fixedFieldInclusion_coe]
-    exact a.2 k
+    exact a.property k
   simp only [relativeNorm_apply_coe, relativeNormValue]
   simp_rw [hterm]
   rw [Finset.sum_const, Finset.card_univ]
   change Fintype.card
-      (E.base.toSubgroup ⧸ extensionSubgroup E.base E.field E.below) • a.1 =
-    (E.degree : ℕ) • a.1
+      (E.base.toSubgroup ⧸ extensionSubgroup E.base E.field E.below) • a.val =
+    (E.degree : ℕ) • a.val
   rw [← E.extensionSubgroup_index_eq_degree,
     Subgroup.index, Nat.card_eq_fintype_card]
 
@@ -90,12 +90,12 @@ theorem relativeNorm_self
   let := Fintype.ofFinite
     (K.toSubgroup ⧸ extensionSubgroup K K le_rfl)
   have hterm : ∀ q : K.toSubgroup ⧸ extensionSubgroup K K le_rfl,
-      relativeCosetAction A K K le_rfl a q = a.1 := by
+      relativeCosetAction A K K le_rfl a q = a.val := by
     intro q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro k
     rw [relativeCosetAction_mk]
-    exact a.2 k
+    exact a.property k
   simp only [relativeNorm_apply_coe, relativeNormValue]
   simp_rw [hterm]
   rw [Finset.sum_const, Finset.card_univ]

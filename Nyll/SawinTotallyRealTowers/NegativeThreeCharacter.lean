@@ -121,15 +121,15 @@ private theorem quadraticAbsoluteCharacter_inertia
     apply hUnramified P
     rw [finitePlaceBelow_finitePlaceExtensionCentre v w]
     exact hv
-  have hmem : (σ.1.1 : Gal(AlgebraicClosure F/F)).restrictNormal E ∈
+  have hmem : (σ.val.val : Gal(AlgebraicClosure F/F)).restrictNormal E ∈
       HilbertRamification.Dedekind.inertiaGroup P.asIdeal Gal(E/F) :=
     finitePlaceAbsoluteInertia_restrictNormal_mem_finiteInertia F E.toIntermediateField v σ
   have hbot : HilbertRamification.Dedekind.inertiaGroup P.asIdeal Gal(E/F) = ⊥ :=
     HilbertRamification.Dedekind.inertiaGroup_eq_bot_of_isUnramifiedAt P.asIdeal hP
-  have hRestricted : (σ.1.1 : Gal(AlgebraicClosure F/F)).restrictNormal E = 1 := by
+  have hRestricted : (σ.val.val : Gal(AlgebraicClosure F/F)).restrictNormal E = 1 := by
     simpa only [hbot, Subgroup.mem_bot] using hmem
   rw [finitePlaceAbsoluteInertiaInclusion_apply, finitePlaceAbsoluteDecompositionInclusion_apply]
-  change (σ.1.1 : Gal(AlgebraicClosure F/F)).restrictNormal E.toIntermediateField = 1
+  change (σ.val.val : Gal(AlgebraicClosure F/F)).restrictNormal E.toIntermediateField = 1
   exact hRestricted
 
 private theorem quadraticAbsoluteCharacter_infinite

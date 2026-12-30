@@ -7,6 +7,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 module
 
 public import Nyll.ValuedFieldTheory.Valuation.AbsoluteValue.Extension
+public import Nyll.ValuedFieldTheory.Valuation.AbsoluteValue.RealPower
 public import Nyll.ValuedFieldTheory.Valuation.AbsoluteValue.Ostrowski
 public import Nyll.ValuedFieldTheory.Valuation.AbsoluteValue.SpectralExtension
 public import Mathlib.RingTheory.Complex
@@ -62,59 +63,6 @@ theorem rpow_apply
     (s : ℝ) (hs0 : 0 < s) (hs1 : s ≤ 1) (x : F) :
     rpow v s hs0 hs1 x = v x ^ s :=
   rfl
-
-/-- A positive real power of a nonarchimedean absolute value is again an
-absolute value.
-
-Unlike `AbsoluteValue.rpow`, no upper bound on the exponent is needed here:
-the ultrametric inequality is preserved by every strictly increasing positive
-power.  This is the normalization operation for a nonarchimedean valuation
-class. -/
-noncomputable def nonarchimedeanRpow
-    {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
-    (hv : IsNonarchimedean (v : F → ℝ))
-    (s : ℝ) (hs : 0 < s) : AbsoluteValue F ℝ where
-  toFun x := v x ^ s
-  map_mul' x y := by
-    rw [v.map_mul, Real.mul_rpow (v.nonneg x) (v.nonneg y)]
-  nonneg' x := Real.rpow_nonneg (v.nonneg x) s
-  eq_zero' x := by
-    rw [Real.rpow_eq_zero (v.nonneg x) hs.ne']
-    exact v.eq_zero
-  add_le' x y := by
-    rcases le_total (v x) (v y) with hxy | hyx
-    · calc
-        v (x + y) ^ s ≤ v y ^ s := by
-          apply Real.rpow_le_rpow (v.nonneg _)
-          · simpa [max_eq_right hxy] using hv x y
-          · exact hs.le
-        _ ≤ v x ^ s + v y ^ s :=
-          le_add_of_nonneg_left (Real.rpow_nonneg (v.nonneg x) s)
-    · calc
-        v (x + y) ^ s ≤ v x ^ s := by
-          apply Real.rpow_le_rpow (v.nonneg _)
-          · simpa [max_eq_left hyx] using hv x y
-          · exact hs.le
-        _ ≤ v x ^ s + v y ^ s :=
-          le_add_of_nonneg_right (Real.rpow_nonneg (v.nonneg y) s)
-
-@[simp]
-theorem nonarchimedeanRpow_apply
-    {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
-    (hv : IsNonarchimedean (v : F → ℝ))
-    (s : ℝ) (hs : 0 < s) (x : F) :
-    nonarchimedeanRpow v hv s hs x = v x ^ s :=
-  rfl
-
-/-- Positive-power normalization does not change the underlying
-nonarchimedean valuation class. -/
-theorem isEquiv_nonarchimedeanRpow
-    {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
-    (hv : IsNonarchimedean (v : F → ℝ))
-    (s : ℝ) (hs : 0 < s) :
-    v.IsEquiv (nonarchimedeanRpow v hv s hs) := by
-  rw [AbsoluteValue.isEquiv_iff_exists_rpow_eq]
-  exact ⟨s, hs, rfl⟩
 
 /-- The usual complex absolute value restricts to the usual real absolute value. -/
 theorem algebraicExtension_standardComplexAbsoluteValue_extends_standardReal
@@ -236,12 +184,12 @@ theorem algebraicExtension_real_algEquiv_complex_unique_rpow_extension
   change w x = ‖e x‖ ^ s
   calc
     w x = ‖y‖ := by
-      simp [y, WithAbs.norm_eq_apply_ofAbs]
+      simp only [WithAbs.norm_eq_apply_ofAbs, y]
     _ = ‖e'.symm (e' y)‖ := congrArg norm (e'.symm_apply_apply y).symm
     _ = ‖e' y‖ ^ s :=
       AlgEquiv.norm_symm_apply_eq_norm_rpow
         (F := WithAbs w) (s := s) hs0 hnorm e' (e' y)
-    _ = ‖e x‖ ^ s := by simp [y, e']
+    _ = ‖e x‖ ^ s := by simp only [AlgEquiv.trans_apply, WithAbs.algEquiv_apply, e', y]
 
 /-- Over `ℂ`, an absolute value extending the `s`-power of the usual complex
 absolute value is the transported `s`-power. -/
@@ -366,7 +314,7 @@ theorem algebraicExtension_isAlgebraic_of_base_ringEquiv
   have : IsScalarTower E K L :=
     IsScalarTower.of_algebraMap_eq (fun r => by
       rfl)
-  let e : K ≃ₐ[E] E := AlgEquiv.ofRingEquiv (f := σ) (by
+  let e : K ≃ₐ[E] E := AlgEquiv.ofCommutes (e := σ) (by
     intro r
     exact σ.apply_symm_apply r)
   have : Algebra.IsAlgebraic E K := e.symm.isAlgebraic

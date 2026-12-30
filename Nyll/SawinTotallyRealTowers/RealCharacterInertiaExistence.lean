@@ -104,6 +104,7 @@ private theorem localRadicalValue_absoluteCharacter
     apply Units.ext
     change algebraMap F (v.adicCompletion F) (-1) = -1
     rw [map_neg, map_one]
+  let : Fact ((2 : ℕ+) : ℕ).Prime := ⟨Nat.prime_two⟩
   have hArtin := (congrArg (fun u : (v.adicCompletion F)ˣ =>
     localReciprocityUnitCharacter (v.adicCompletion F) 2 χv u) hUnit).trans
       (localReciprocityUnitCharacter_absoluteCharacter F (2 : ℕ+) χ v (-1))
@@ -142,13 +143,13 @@ private theorem localRadicalValue_zero (v : HeightOneSpectrum (𝓞 F)) :
 private theorem radicalFamily_negOne_eq_sum
     (S : Finset (HeightOneSpectrum (𝓞 F)))
     (χ : ∀ v : ↥S, ContinuousH1ZMod (p := 2)
-      (G := finitePlaceAbsoluteDecompositionGroup F v.1)) :
+      (G := finitePlaceAbsoluteDecompositionGroup F v.val)) :
     (absolutePowerClassDualRestriction F 2
       (finiteSupportLocalReciprocityPowerClassFunctional F 2 S
-        (fun v => finitePlaceDecompositionH1ToAdic F 2 v.1 (χ v)))) (radicalNegOne F) =
-      ∑ v : ↥S, localRadicalValue F v.1 (χ v) := by
+        (fun v => finitePlaceDecompositionH1ToAdic F 2 v.val (χ v)))) (radicalNegOne F) =
+      ∑ v : ↥S, localRadicalValue F v.val (χ v) := by
   exact finiteSupportLocalReciprocityPowerClassFunctional_apply F 2 S
-    (fun v => finitePlaceDecompositionH1ToAdic F 2 v.1 (χ v))
+    (fun v => finitePlaceDecompositionH1ToAdic F 2 v.val (χ v))
     (idealPowerRadicalToAbsolutePowerClassLinearMap F 2 (radicalNegOne F))
 
 end LocalValues
@@ -174,17 +175,17 @@ three so that its actual reciprocity functional annihilates the rational
 ideal-square radical. -/
 theorem exists_localFamily_radical_annihilator_adjusted_at_three
     (S : Finset (HeightOneSpectrum (𝓞 ℚ)))
-    (χ : ∀ v : ↥S, finitePlaceAbsoluteDecompositionGroup ℚ v.1 →ₜ*
+    (χ : ∀ v : ↥S, finitePlaceAbsoluteDecompositionGroup ℚ v.val →ₜ*
       Multiplicative (ZMod 2)) :
     let v₃ := (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm
       (⟨3, Nat.prime_three⟩ : Nat.Primes)
-    ∃ ψ : ∀ v : ↥(insert v₃ S), finitePlaceAbsoluteDecompositionGroup ℚ v.1 →ₜ*
+    ∃ ψ : ∀ v : ↥(insert v₃ S), finitePlaceAbsoluteDecompositionGroup ℚ v.val →ₜ*
       Multiplicative (ZMod 2),
       (absolutePowerClassDualRestriction ℚ 2
         (finiteSupportLocalReciprocityPowerClassFunctional ℚ 2 (insert v₃ S)
-          (fun v => finitePlaceDecompositionH1ToAdic ℚ 2 v.1 (h1OfCharacter (ψ v)))) = 0) ∧
-      (∀ (v : ↥S) (_hv : v.1 ≠ v₃),
-        ψ ⟨v.1, Finset.mem_insert_of_mem v.property⟩ = χ v) := by
+          (fun v => finitePlaceDecompositionH1ToAdic ℚ 2 v.val (h1OfCharacter (ψ v)))) = 0) ∧
+      (∀ (v : ↥S) (_hv : v.val ≠ v₃),
+        ψ ⟨v.val, Finset.mem_insert_of_mem v.property⟩ = χ v) := by
   let v₃ : HeightOneSpectrum (𝓞 ℚ) :=
     (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm
       (⟨3, Nat.prime_three⟩ : Nat.Primes)
@@ -203,8 +204,8 @@ theorem exists_localFamily_radical_annihilator_adjusted_at_three
   let fχ : ∀ v : HeightOneSpectrum (𝓞 ℚ),
       ContinuousH1ZMod (p := 2) (G := finitePlaceAbsoluteDecompositionGroup ℚ v) :=
     fun v => bχ v - if v = v₃ then a • nχ v else 0
-  let ψ : ∀ v : ↥U, finitePlaceAbsoluteDecompositionGroup ℚ v.1 →ₜ*
-      Multiplicative (ZMod 2) := fun v => characterOfH1 (fχ v.1)
+  let ψ : ∀ v : ↥U, finitePlaceAbsoluteDecompositionGroup ℚ v.val →ₜ*
+      Multiplicative (ZMod 2) := fun v => characterOfH1 (fχ v.val)
   have hValue (v : HeightOneSpectrum (𝓞 ℚ)) :
       localRadicalValue ℚ v (fχ v) = localRadicalValue ℚ v (bχ v) -
         if v = v₃ then a * localRadicalValue ℚ v (nχ v) else 0 := by
@@ -226,9 +227,9 @@ theorem exists_localFamily_radical_annihilator_adjusted_at_three
     rw [Finset.sum_sub_distrib, hCorrection]
     change c - (c / d) * d = 0
     rw [div_mul_cancel₀ c hd, sub_self]
-  have hSumSubtype : (∑ v : ↥U, localRadicalValue ℚ v.1 (fχ v.1)) = 0 :=
+  have hSumSubtype : (∑ v : ↥U, localRadicalValue ℚ v.val (fχ v.val)) = 0 :=
     (Finset.sum_coe_sort U (fun v => localRadicalValue ℚ v (fχ v))).trans hSum
-  have hRoundTrip : ∀ v : ↥U, h1OfCharacter (ψ v) = fχ v.1 := by
+  have hRoundTrip : ∀ v : ↥U, h1OfCharacter (ψ v) = fχ v.val := by
     intro v
     ext σ
     rfl
@@ -243,7 +244,7 @@ theorem exists_localFamily_radical_annihilator_adjusted_at_three
   · intro v hv
     apply ContinuousMonoidHom.ext
     intro σ
-    change Multiplicative.ofAdd ((fχ v.1) (Additive.ofMul σ)) = χ v σ
+    change Multiplicative.ofAdd ((fχ v.val) (Additive.ofMul σ)) = χ v σ
     dsimp only [fχ]
     rw [ite_eq_right hv, sub_zero]
     dsimp only [bχ]
@@ -258,18 +259,18 @@ theorem exists_absoluteCharacter_with_prescribed_inertia_and_real_value
     (hThree : (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm
       (⟨3, Nat.prime_three⟩ : Nat.Primes) ∈ T)
     (S : Finset (HeightOneSpectrum (𝓞 ℚ)))
-    (χ : ∀ v : ↥S, finitePlaceAbsoluteDecompositionGroup ℚ v.1 →ₜ*
+    (χ : ∀ v : ↥S, finitePlaceAbsoluteDecompositionGroup ℚ v.val →ₜ*
       Multiplicative (ZMod 2))
     (ε : Multiplicative (ZMod 2)) :
     ∃ γ : Field.absoluteGaloisGroup ℚ →ₜ* Multiplicative (ZMod 2),
       (∀ v : InfinitePlace ℚ,
         γ (absoluteInfinitePlaceArtinNegOne ℚ v) = ε) ∧
-      (∀ (v : ↥S), v.1 ∉ T →
-        ∀ σ : finitePlaceAbsoluteInertiaSubgroup ℚ v.1,
-          χ v σ.1 = γ (finitePlaceAbsoluteDecompositionInclusion ℚ v.1 σ.1)) ∧
+      (∀ (v : ↥S), v.val ∉ T →
+        ∀ σ : finitePlaceAbsoluteInertiaSubgroup ℚ v.val,
+          χ v σ.val = γ (finitePlaceAbsoluteDecompositionInclusion ℚ v.val σ.val)) ∧
       (∀ (v : HeightOneSpectrum (𝓞 ℚ)), v ∉ S → v ∉ T →
         ∀ σ : finitePlaceAbsoluteInertiaSubgroup ℚ v,
-          γ (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.1) = 1) := by
+          γ (finitePlaceAbsoluteDecompositionInclusion ℚ v σ.val) = 1) := by
   classical
   let v₃ : HeightOneSpectrum (𝓞 ℚ) :=
     (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm
@@ -280,8 +281,8 @@ theorem exists_absoluteCharacter_with_prescribed_inertia_and_real_value
       T hThree (insert v₃ S) ψ hψ ε
   refine ⟨γ, hReal, ?_, ?_⟩
   · intro v hv σ
-    have hNe : v.1 ≠ v₃ := fun he => hv (he.symm ▸ hThree)
-    have h := hInside ⟨v.1, Finset.mem_insert_of_mem v.property⟩ hv σ
+    have hNe : v.val ≠ v₃ := fun he => hv (he.symm ▸ hThree)
+    have h := hInside ⟨v.val, Finset.mem_insert_of_mem v.property⟩ hv σ
     rw [hKeep v hNe] at h
     exact h
   · intro v hv hT σ

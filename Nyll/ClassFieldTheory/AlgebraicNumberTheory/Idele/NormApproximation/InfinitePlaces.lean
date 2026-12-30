@@ -175,10 +175,10 @@ theorem chosenFinitePlaceLocalNormSubgroup_eq_top_of_splitsCompletely
     RayClass.adicAbv_isNontrivial v
   let hK :=
     AbsoluteValue.extensionCompletionAlgebra
-      (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+      (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E :=
     AlgebraicNumberTheory.Valuations.LocalizedCompletion vK w
   let : FiniteDimensional vK.Completion E :=
@@ -216,11 +216,11 @@ theorem exists_principal_quotient_mem_localNormSubgroups
     (a : IdeleGroup K) :
     ∃ x : Kˣ,
       (∀ v : ↥S,
-        IdeleGroup.finiteComponent v.1 a *
-            (IdeleGroup.finiteComponent v.1
+        IdeleGroup.finiteComponent v.val a *
+            (IdeleGroup.finiteComponent v.val
               (IdeleGroup.principalIdele K x))⁻¹ ∈
           chosenFinitePlaceLocalNormSubgroup
-            (K := K) (L := L) v.1) ∧
+            (K := K) (L := L) v.val) ∧
       (∀ w : InfinitePlace K,
         IdeleGroup.infiniteComponent w a *
             (IdeleGroup.infiniteComponent w
@@ -232,11 +232,11 @@ theorem exists_principal_quotient_mem_localNormSubgroups
       S a
       (fun v =>
         chosenFinitePlaceLocalNormSubgroup
-          (K := K) (L := L) v.1)
+          (K := K) (L := L) v.val)
       (fun w => RayClass.infinitePositiveSubgroup w)
       (fun v =>
         chosenFinitePlaceLocalNormSubgroup_isOpen
-          (K := K) (L := L) v.1)
+          (K := K) (L := L) v.val)
       (fun w => RayClass.isOpen_infinitePositiveSubgroup w)
   refine ⟨x, hfinite, ?_⟩
   intro w
@@ -245,7 +245,7 @@ theorem exists_principal_quotient_mem_localNormSubgroups
       (K := K) (L := L) w (hinfinite w)
 
 private theorem forall_of_finset_and_complement {α : Type*}
-    (s : Finset α) (P : α → Prop) (inside : ∀ a : ↥s, P a.1)
+    (s : Finset α) (P : α → Prop) (inside : ∀ a : ↥s, P a.val)
     (outside : ∀ a ∉ s, P a) (a : α) : P a := by
   classical
   by_cases ha : a ∈ s
@@ -283,7 +283,7 @@ theorem exists_principal_quotient_locallyNormEverywhere_of_splitsOutside
     IdeleGroup.finiteComponent v a *
       (IdeleGroup.finiteComponent v (IdeleGroup.principalIdele K x))⁻¹ ∈
         chosenFinitePlaceLocalNormSubgroup (K := K) (L := L) v
-  have hsubset : ∀ v : ↥S, locallyNorm v.1 := hfinite
+  have hsubset : ∀ v : ↥S, locallyNorm v.val := hfinite
   refine ⟨x, forall_of_finset_and_complement S locallyNorm hsubset ?_, hinfinite⟩
   intro v hv
   dsimp only [locallyNorm]

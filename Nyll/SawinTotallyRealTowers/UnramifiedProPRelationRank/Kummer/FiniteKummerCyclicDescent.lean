@@ -56,7 +56,7 @@ theorem finiteKummerCup_H2pi_eq_map_finiteCyclicCarry
     (hpow : (p : ℕ) • alpha = a)
     (ha : ∀ sigma : Gal(M / K),
       (Rep.ofAlgebraAutOnUnits K M).ρ sigma a = a)
-    (hca : f.hom c.1 = a) :
+    (hca : f.hom c.val = a) :
     groupCohomology.H2π (Rep.ofAlgebraAutOnUnits K M)
         (finiteKummerCupCoefficientTwoCocycle K M p hmu chi psi) =
       groupCohomology.map q f 2

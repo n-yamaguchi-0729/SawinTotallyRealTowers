@@ -28,7 +28,7 @@ noncomputable def globalMaximalAbelianRestriction :
      continuous_toFun := InfiniteGalois.restrictNormalHom_continuous
        (_root_.maximalAbelianExtension F) } :
       Gal(SeparableClosure F / F) →ₜ* Gal(_root_.maximalAbelianExtension F / F)).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
       (RamificationTheory.Field.absoluteGaloisGroup.separableClosureContinuousMulEquiv F))
 
 @[simp]

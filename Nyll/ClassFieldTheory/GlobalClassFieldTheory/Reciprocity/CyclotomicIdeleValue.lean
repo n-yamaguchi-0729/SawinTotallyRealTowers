@@ -55,7 +55,7 @@ open ClassFormation
 `Multiplicative ZHat` coordinate supplied by the cyclotomic Galois equivalence. -/
 noncomputable def rationalCyclotomicZHatIdeleValue :
     IdeleGroup ℚ →ₜ* Multiplicative ZHat :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     rationalCyclotomicZHatFieldGalEquivZHat).comp
       rationalCyclotomicZHatGlobalArtin
 
@@ -220,8 +220,7 @@ theorem
 theorem cyclotomicZHatIntersectionDegree_rat :
     cyclotomicZHatIntersectionDegree ℚ = 1 :=
   Nat.dvd_one.mp (by
-    simpa using
-      (cyclotomicZHatIntersectionDegree_dvd_finrank ℚ))
+    simpa only [Module.finrank_self] using cyclotomicZHatIntersectionDegree_dvd_finrank ℚ)
 
 /-- The unnormalized composite
 `v_ℚ ∘ N_{K/ℚ}`, in additive notation. -/
@@ -507,7 +506,7 @@ theorem
   rw [isOpen_induced_iff] at hU
   obtain ⟨U₀, hU₀open, hUeq⟩ := hU
   have hσU₀ :
-      σ.1 ∈ U₀ := by
+      σ.val ∈ U₀ := by
     have hσpre :
         σ ∈
           Subtype.val ⁻¹' U₀ := by
@@ -518,20 +517,20 @@ theorem
         (rationalCyclotomicZHatField ≃ₐ[ℚ]
           rationalCyclotomicZHatField) :=
     (Homeomorph.mulLeft
-      σ.1) ⁻¹' U₀
+      σ.val) ⁻¹' U₀
   have hVopen : IsOpen V :=
     hU₀open.preimage
       (Homeomorph.mulLeft
-        σ.1).continuous
-  have hVone : ((1 : F.fixingSubgroup).1) ∈ V := by
+        σ.val).continuous
+  have hVone : ((1 : F.fixingSubgroup).val) ∈ V := by
     change
-      σ.1 * (1 : F.fixingSubgroup).1 ∈ U₀
+      σ.val * (1 : F.fixingSubgroup).val ∈ U₀
     rw [show
-      σ.1 * (1 : F.fixingSubgroup).1 = σ.1 by
+      σ.val * (1 : F.fixingSubgroup).val = σ.val by
         exact congrArg Subtype.val (mul_one σ)]
     exact hσU₀
   have hVnhds :
-      V ∈ 𝓝 ((1 : F.fixingSubgroup).1) :=
+      V ∈ 𝓝 ((1 : F.fixingSubgroup).val) :=
     hVopen.mem_nhds hVone
   have hkrull :=
     InfiniteGalois.krullTopology_mem_nhds_one_iff_of_isGalois
@@ -547,13 +546,13 @@ theorem
   have hσfix :
       ∀ x : rationalCyclotomicZHatField,
         x ∈ F →
-          σ.1 x = x := by
+          σ.val x = x := by
     exact
-      (IntermediateField.mem_fixingSubgroup_iff F σ.1).1
+      (IntermediateField.mem_fixingSubgroup_iff F σ.val).1
         σ.property
   have hrestrictFix :
       AlgEquiv.restrictNormalHom E
-          σ.1 ∈
+          σ.val ∈
         (numberFieldCyclotomicZHatFiniteIntersection K E).fixingSubgroup := by
     rw [IntermediateField.mem_fixingSubgroup_iff]
     intro x hx
@@ -568,17 +567,17 @@ theorem
           K E x hx
     calc
       (((AlgEquiv.restrictNormalHom E
-            σ.1) x : E) :
+            σ.val) x : E) :
           rationalCyclotomicZHatField) =
-          σ.1
+          σ.val
             ((x : E) : rationalCyclotomicZHatField) :=
         AlgEquiv.restrictNormal_commutes
-          σ.1 E x
+          σ.val E x
       _ = ((x : E) : rationalCyclotomicZHatField) :=
         hσfix ((x : E) : rationalCyclotomicZHatField) hxF
   have hrestrictRange :
       AlgEquiv.restrictNormalHom E
-          σ.1 ∈
+          σ.val ∈
         ((globalArtinMonoidHom
             (K := ℚ) (L := E)).comp
           (IdeleGroup.norm ℚ K)).range := by
@@ -595,20 +594,20 @@ theorem
         K a⟩
   let δ : F.fixingSubgroup := σ⁻¹ * τ
   have hδ :
-      δ.1 = (σ.1)⁻¹ * τ.1 :=
+      δ.val = (σ.val)⁻¹ * τ.val :=
     rfl
   have hτ :
-      τ.1 =
+      τ.val =
         rationalCyclotomicZHatGlobalArtin
           (IdeleGroup.norm ℚ K a) :=
     rfl
   have ha' :
       globalArtinMonoidHom
           (K := ℚ) (L := E) (IdeleGroup.norm ℚ K a) =
-        AlgEquiv.restrictNormalHom E σ.1 := by
+        AlgEquiv.restrictNormalHom E σ.val := by
     simpa only [MonoidHom.comp_apply] using ha
   have hτProjection :
-      AlgEquiv.restrictNormalHom E τ.1 =
+      AlgEquiv.restrictNormalHom E τ.val =
         globalArtinMonoidHom
           (K := ℚ) (L := E) (IdeleGroup.norm ℚ K a) := by
     rw [hτ]
@@ -623,54 +622,54 @@ theorem
       restrictNormalHom_rationalCyclotomicZHatGlobalArtin_of_structures
         (IdeleGroup.norm ℚ K a) E hENumberField hEAbelian
   have hrestrictEq :
-      AlgEquiv.restrictNormalHom E τ.1 =
-        AlgEquiv.restrictNormalHom E σ.1 :=
+      AlgEquiv.restrictNormalHom E τ.val =
+        AlgEquiv.restrictNormalHom E σ.val :=
     hτProjection.trans ha'
   have hfixE :
-      δ.1 ∈ E.fixingSubgroup := by
+      δ.val ∈ E.fixingSubgroup := by
     apply
       (IntermediateField.mem_fixingSubgroup_iff
-        E.toIntermediateField δ.1).2
+        E.toIntermediateField δ.val).2
     intro x hx
     have hrestrictedValue :=
       congrArg
         (fun f : E ≃ₐ[ℚ] E => f ⟨x, hx⟩)
         hrestrictEq
-    have hτx : τ.1 x = σ.1 x := by
+    have hτx : τ.val x = σ.val x := by
       calc
-        τ.1 x =
-            ((AlgEquiv.restrictNormalHom E τ.1)
+        τ.val x =
+            ((AlgEquiv.restrictNormalHom E τ.val)
               ⟨x, hx⟩ : E) :=
           (AlgEquiv.restrictNormal_commutes
-            τ.1 E ⟨x, hx⟩).symm
+            τ.val E ⟨x, hx⟩).symm
         _ =
-            ((AlgEquiv.restrictNormalHom E σ.1)
+            ((AlgEquiv.restrictNormalHom E σ.val)
               ⟨x, hx⟩ : E) :=
           congrArg Subtype.val hrestrictedValue
-        _ = σ.1 x :=
+        _ = σ.val x :=
           AlgEquiv.restrictNormal_commutes
-            σ.1 E ⟨x, hx⟩
+            σ.val E ⟨x, hx⟩
     calc
-      δ.1 x = ((σ.1)⁻¹ * τ.1) x :=
+      δ.val x = ((σ.val)⁻¹ * τ.val) x :=
         congrArg (fun f => f x) hδ
-      _ = (σ.1)⁻¹ (τ.1 x) := rfl
-      _ = (σ.1)⁻¹ (σ.1 x) :=
+      _ = (σ.val)⁻¹ (τ.val x) := rfl
+      _ = (σ.val)⁻¹ (σ.val x) :=
         congrArg
           (fun y : rationalCyclotomicZHatField =>
-            (σ.1)⁻¹ y)
+            (σ.val)⁻¹ y)
           hτx
-      _ = x := (σ.1).symm_apply_apply x
+      _ = x := (σ.val).symm_apply_apply x
   have hmemV :
-      δ.1 ∈ V :=
+      δ.val ∈ V :=
     hEV hfixE
   have hτU₀ :
-      τ.1 ∈ U₀ := by
-    change σ.1 * δ.1 ∈ U₀ at hmemV
+      τ.val ∈ U₀ := by
+    change σ.val * δ.val ∈ U₀ at hmemV
     have hcancel : σ * δ = τ := by
       dsimp only [δ]
       exact mul_inv_cancel_left σ τ
     have hcancelVal := congrArg Subtype.val hcancel
-    change σ.1 * δ.1 = τ.1 at hcancelVal
+    change σ.val * δ.val = τ.val at hcancelVal
     rw [hcancelVal] at hmemV
     exact hmemV
   have hτU : τ ∈ U := by
@@ -775,12 +774,12 @@ theorem cyclotomicZHatNormCompositeInMulNatRange_denseRange :
         K)
   let g : H → R :=
     fun σ =>
-      ⟨Multiplicative.toAdd (e σ.1), by
+      ⟨Multiplicative.toAdd (e σ.val), by
         have hσ :
-            Multiplicative.toAdd (e σ.1) ∈
+            Multiplicative.toAdd (e σ.val) ∈
               (H.map e.toMonoidHom).toAddSubgroup' := by
           rw [Subgroup.mem_toAddSubgroup']
-          exact ⟨σ.1, σ.2, rfl⟩
+          exact ⟨σ.val, σ.property, rfl⟩
         rw [himage] at hσ
         exact hσ⟩
   have hgContinuous : Continuous g := by
@@ -788,15 +787,15 @@ theorem cyclotomicZHatNormCompositeInMulNatRange_denseRange :
     change
       Continuous
         (fun σ : H =>
-          e σ.1)
-    exact e.continuous.comp continuous_subtype_val
+          e σ.val)
+    exact e.continuous.comp continuous_subtypeVal
   have hgSurjective : Function.Surjective g := by
     intro z
     have hz :
-        z.1 ∈
+        z.val ∈
           (H.map e.toMonoidHom).toAddSubgroup' := by
       rw [himage]
-      exact z.2
+      exact z.property
     rw [Subgroup.mem_toAddSubgroup'] at hz
     obtain ⟨σ, hσ, hσz⟩ := hz
     refine ⟨⟨σ, hσ⟩, ?_⟩

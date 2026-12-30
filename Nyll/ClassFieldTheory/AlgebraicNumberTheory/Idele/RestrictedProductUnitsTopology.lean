@@ -107,9 +107,9 @@ noncomputable def unitsContinuousMulEquiv
   · rw [continuous_iff_continuousAt]
     intro x
     let T : Set ι := {i | e x i ∈ (Submonoid.ofClass (B i)).units}
-    have hT : cofinite ≤ 𝓟 T := le_principal_iff.mpr (e x).2
+    have hT : cofinite ≤ 𝓟 T := le_principal_iff.mpr (e x).property
     let y : Πʳ i, [(R i)ˣ, (Submonoid.ofClass (B i)).units]_[𝓟 T] :=
-      ⟨(e x).1, fun i hi => hi⟩
+      ⟨(e x).val, fun i hi => hi⟩
     let x' : (Πʳ i, [R i, B i]_[𝓟 T])ˣ :=
       (unitsEquivPrincipal (B := B) T).symm y
     have hx : Units.map (inclusionMonoidHom (B := B) hT) x' = x := by

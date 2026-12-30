@@ -104,7 +104,7 @@ theorem equalCharacteristicLubinTateUnitParameterSeries_coeff_zero
     PowerSeries.coeff 0
       (equalCharacteristicLubinTateUnitParameterSeries F n a) =
         a.constantUnit := by
-  simp [equalCharacteristicLubinTateUnitParameterSeries]
+  simp only [equalCharacteristicLubinTateUnitParameterSeries, PowerSeries.coeff_mk, ↓reduceIte]
 
 /-- Positive coefficients of the parameter series recover the stored higher coefficients. -/
 @[simp]
@@ -114,7 +114,8 @@ theorem equalCharacteristicLubinTateUnitParameterSeries_coeff_succ
     PowerSeries.coeff (i + 1)
       (equalCharacteristicLubinTateUnitParameterSeries F n a) =
         a.higherCoeff i := by
-  simp [equalCharacteristicLubinTateUnitParameterSeries, i.isLt]
+  rw [equalCharacteristicLubinTateUnitParameterSeries, PowerSeries.coeff_mk,
+    ite_eq_right (Nat.succ_ne_zero i.val), add_tsub_cancel_right, dite_eq_left i.isLt]
 
 /-- A represented series is a unit because its constant coefficient is the
 nonzero value of a residue-field unit. -/

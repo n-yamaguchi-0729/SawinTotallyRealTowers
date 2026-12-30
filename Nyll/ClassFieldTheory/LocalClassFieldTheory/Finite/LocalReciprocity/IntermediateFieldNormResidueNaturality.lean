@@ -82,10 +82,10 @@ private theorem intermediateFieldRestrict_abstractQuotient_mk
             (QuotientGroup.mk sigma))
           (IntermediateField.inclusion hEF x)) :=
             intermediateFieldRestrictNormalHom_apply_val E F hEF _ x
-    _ = sigma.1 (F.val (IntermediateField.inclusion hEF x)) := by
+    _ = sigma.val (F.val (IntermediateField.inclusion hEF x)) := by
       exact finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding_mk_apply
         K F F.val sigma (IntermediateField.inclusion hEF x)
-    _ = (Subgroup.inclusion le_rfl sigma).1 (E.val x) := rfl
+    _ = (Subgroup.inclusion le_rfl sigma).val (E.val x) := rfl
     _ = E.val
         ((finiteGaloisAbstractQuotientEquivGaloisGroupOfEmbedding K E E.val
           (QuotientGroup.mk (Subgroup.inclusion le_rfl sigma))) x) := by
@@ -247,7 +247,7 @@ theorem concreteNormResidueAutomorphism_restrict
       · intro _
         trivial
       · intro _
-        exact sigma.2
+        exact sigma.property
     rw [htop]
     infer_instance
   let T : FiniteAbstractFieldExtension (intrinsicAbsoluteGalois K) := {

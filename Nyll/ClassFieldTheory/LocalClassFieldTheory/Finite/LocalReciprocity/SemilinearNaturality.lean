@@ -71,8 +71,8 @@ noncomputable def semilinearGaloisGroupCongr
     Gal(L / K) ≃* Gal(L' / K') := by
   let conjugate (σ : Gal(L / K)) :
       Gal(L' / K') :=
-    AlgEquiv.ofRingEquiv
-      (f := eL.symm.trans (σ.toRingEquiv.trans eL))
+    AlgEquiv.ofCommutes
+      (e := eL.symm.trans (σ.toRingEquiv.trans eL))
       (fun x => by
         change
           eL (σ (eL.symm (algebraMap K' L' x))) =
@@ -85,8 +85,8 @@ noncomputable def semilinearGaloisGroupCongr
         rw [hpre, σ.commutes, hcomm, eK.apply_symm_apply])
   let unconjugate (τ : Gal(L' / K')) :
       Gal(L / K) :=
-    AlgEquiv.ofRingEquiv
-      (f := eL.trans (τ.toRingEquiv.trans eL.symm))
+    AlgEquiv.ofCommutes
+      (e := eL.trans (τ.toRingEquiv.trans eL.symm))
       (fun x => by
         change
           eL.symm (τ (eL (algebraMap K L x))) =
@@ -102,15 +102,18 @@ noncomputable def semilinearGaloisGroupCongr
   · intro σ
     apply AlgEquiv.ext
     intro x
-    simp [conjugate, unconjugate]
+    change eL.symm (eL (σ (eL.symm (eL x)))) = σ x
+    rw [eL.symm_apply_apply, eL.symm_apply_apply]
   · intro τ
     apply AlgEquiv.ext
     intro x
-    simp [conjugate, unconjugate]
+    change eL (eL.symm (τ (eL (eL.symm x)))) = τ x
+    rw [eL.apply_symm_apply, eL.apply_symm_apply]
   · intro σ τ
     apply AlgEquiv.ext
     intro x
-    simp [conjugate, AlgEquiv.mul_apply]
+    change eL (σ (τ (eL.symm x))) = eL (σ (eL.symm (eL (τ (eL.symm x)))))
+    rw [eL.symm_apply_apply]
 
 /-- Semilinear conjugation intertwines the two actions through the target
 field equivalence. -/
@@ -185,8 +188,7 @@ theorem abelianLocalArtinMonoidHom_semilinear_conjugation
       intro x
       exact (hcomm x).symm)
   let eKAlg : K ≃ₐ[K] K' :=
-    { eK with
-      commutes' := fun _ => rfl }
+    AlgEquiv.ofCommutes eK fun _ => rfl
   let : FiniteDimensional K K' :=
     FiniteDimensional.of_surjective
       eKAlg.toLinearMap eKAlg.surjective

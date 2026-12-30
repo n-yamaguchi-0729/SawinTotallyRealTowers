@@ -94,7 +94,7 @@ theorem principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_approx_mem_ad
       change (y : 𝒪[K]ˣ) / normIntegerUnits K L (1 : 𝒪[L]ˣ) ∈
         principalUnits K (n + 0)
       rw [(normIntegerUnits K L).map_one, div_one, Nat.add_zero]
-      exact y.2
+      exact y.property
   | succ d ih =>
       obtain ⟨x, hx⟩ := ih
       let r : principalUnits K (n + d) :=
@@ -105,8 +105,8 @@ theorem principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_approx_mem_ad
           K L (n + d) hnd r
       let x' : principalUnits L n :=
         ⟨(x : 𝒪[L]ˣ) * (z : 𝒪[L]ˣ),
-          (principalUnits L n).mul_mem x.2
-            (principalUnits_antitone L (Nat.le_add_right n d) z.2)⟩
+          (principalUnits L n).mul_mem x.property
+            (principalUnits_antitone L (Nat.le_add_right n d) z.property)⟩
       refine ⟨x', ?_⟩
       have hzUnit :
           (((r / principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure K L
@@ -146,7 +146,7 @@ noncomputable def chosenPrincipalUnitsNormOfUnramifiedValuationOfIsIntegralClosu
           principalUnits K (n + d)}) :
     principalUnits L (n + d) :=
   let r : principalUnits K (n + d) :=
-    ⟨(y : 𝒪[K]ˣ) / normIntegerUnits K L (s.1 : 𝒪[L]ˣ), s.2⟩
+    ⟨(y : 𝒪[K]ˣ) / normIntegerUnits K L (s.val : 𝒪[L]ˣ), s.property⟩
   have hnd : 1 ≤ n + d := le_trans hn (Nat.le_add_right n d)
   Classical.choose
     (principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure_div_lift_mem_succ
@@ -171,14 +171,14 @@ noncomputable def principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureAppr
       ((y : 𝒪[K]ˣ) / normIntegerUnits K L (x : 𝒪[L]ˣ)) ∈
         principalUnits K (n + (d + 1))} := by
   let r : principalUnits K (n + d) :=
-    ⟨(y : 𝒪[K]ˣ) / normIntegerUnits K L (s.1 : 𝒪[L]ˣ), s.2⟩
+    ⟨(y : 𝒪[K]ˣ) / normIntegerUnits K L (s.val : 𝒪[L]ˣ), s.property⟩
   let z : principalUnits L (n + d) :=
     chosenPrincipalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxCorrection
       K L n hn y d s
   let x' : principalUnits L n :=
-    ⟨(s.1 : 𝒪[L]ˣ) * (z : 𝒪[L]ˣ),
-      (principalUnits L n).mul_mem s.1.2
-        (principalUnits_antitone L (Nat.le_add_right n d) z.2)⟩
+    ⟨(s.val : 𝒪[L]ˣ) * (z : 𝒪[L]ˣ),
+      (principalUnits L n).mul_mem s.val.property
+        (principalUnits_antitone L (Nat.le_add_right n d) z.property)⟩
   have hz :
       (((r / principalUnitsNormOfUnramifiedValuationOfIsIntegralClosure K L
           (n + d) z : principalUnits K (n + d)) : 𝒪[K]ˣ) ∈
@@ -221,15 +221,15 @@ theorem principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxStep_div
         ((y : 𝒪[K]ˣ) / normIntegerUnits K L (x : 𝒪[L]ˣ)) ∈
           principalUnits K (n + d)}) :
     (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxStep
-          K L n hn y d s).1 : 𝒪[L]ˣ) /
-        (s.1 : 𝒪[L]ˣ)) ∈ principalUnits L (n + d) := by
+          K L n hn y d s).val : 𝒪[L]ˣ) /
+        (s.val : 𝒪[L]ˣ)) ∈ principalUnits L (n + d) := by
   let z : principalUnits L (n + d) :=
     chosenPrincipalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxCorrection
       K L n hn y d s
-  change (((s.1 : 𝒪[L]ˣ) * (z : 𝒪[L]ˣ)) / (s.1 : 𝒪[L]ˣ)) ∈
+  change (((s.val : 𝒪[L]ˣ) * (z : 𝒪[L]ˣ)) / (s.val : 𝒪[L]ˣ)) ∈
     principalUnits L (n + d)
   rw [mul_div_cancel_left]
-  exact z.2
+  exact z.property
 
 /-- Actual integral-closure coherent finite principal-unit norm
 approximations. -/
@@ -252,7 +252,7 @@ noncomputable def principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureAppr
       change (y : 𝒪[K]ˣ) / normIntegerUnits K L (1 : 𝒪[L]ˣ) ∈
         principalUnits K (n + 0)
       rw [(normIntegerUnits K L).map_one, div_one, Nat.add_zero]
-      exact y.2
+      exact y.property
   | d + 1 =>
       principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxStep K L n hn y d
         (principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
@@ -271,16 +271,16 @@ theorem principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState_su
     [LocalFieldTheory.IsNonarchimedeanLocalField.IsUnramifiedValuedExtension K L]
     (n : Nat) (hn : 1 ≤ n) (y : principalUnits K n) (d : Nat) :
     ((((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-          K L n hn y (d + 1)).1 : principalUnits L n) : 𝒪[L]ˣ) /
+          K L n hn y (d + 1)).val : principalUnits L n) : 𝒪[L]ˣ) /
         (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-          K L n hn y d).1 : principalUnits L n) : 𝒪[L]ˣ)) ∈
+          K L n hn y d).val : principalUnits L n) : 𝒪[L]ˣ)) ∈
       principalUnits L (n + d) := by
   change
     (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxStep K L n hn y d
           (principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-            K L n hn y d)).1 : 𝒪[L]ˣ) /
+            K L n hn y d)).val : 𝒪[L]ˣ) /
         ((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-          K L n hn y d).1 : 𝒪[L]ˣ)) ∈ principalUnits L (n + d)
+          K L n hn y d).val : 𝒪[L]ˣ)) ∈ principalUnits L (n + d)
   exact principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxStep_div_mem
     K L n hn y d
     (principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
@@ -302,9 +302,9 @@ noncomputable def
     ∀ d : Nat, principalUnits L (n + d) :=
   fun d =>
     ⟨(((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-          K L n hn y (d + 1)).1 : principalUnits L n) : 𝒪[L]ˣ) /
+          K L n hn y (d + 1)).val : principalUnits L n) : 𝒪[L]ˣ) /
         (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-          K L n hn y d).1 : principalUnits L n) : 𝒪[L]ˣ),
+          K L n hn y d).val : principalUnits L n) : 𝒪[L]ˣ),
       principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState_succ_div_mem
         K L n hn y d⟩
 
@@ -324,7 +324,7 @@ theorem principalUnitsCorrectionProduct_approxCorrectionSeqOfIsIntegralClosure
         (chosenPrincipalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxCorrectionSeq
           K L n hn y) d =
       (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-          K L n hn y d).1 : principalUnits L n) : 𝒪[L]ˣ) := by
+          K L n hn y d).val : principalUnits L n) : 𝒪[L]ˣ) := by
   induction d with
   | zero =>
       rfl
@@ -332,13 +332,13 @@ theorem principalUnitsCorrectionProduct_approxCorrectionSeqOfIsIntegralClosure
       rw [principalUnitsCorrectionProduct_succ, ih]
       change
         (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-            K L n hn y d).1 : principalUnits L n) : 𝒪[L]ˣ) *
+            K L n hn y d).val : principalUnits L n) : 𝒪[L]ˣ) *
             ((((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-              K L n hn y (d + 1)).1 : principalUnits L n) : 𝒪[L]ˣ) /
+              K L n hn y (d + 1)).val : principalUnits L n) : 𝒪[L]ˣ) /
               (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-                K L n hn y d).1 : principalUnits L n) : 𝒪[L]ˣ)) =
+                K L n hn y d).val : principalUnits L n) : 𝒪[L]ˣ)) =
           (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-            K L n hn y (d + 1)).1 : principalUnits L n) : 𝒪[L]ˣ)
+            K L n hn y (d + 1)).val : principalUnits L n) : 𝒪[L]ˣ)
       rw [mul_comm, div_mul_cancel]
 
 /-- The actual integral-closure coherent finite approximation states have a
@@ -358,7 +358,7 @@ theorem exists_tendsto_principalUnitsNormOfUnramifiedValuationOfIsIntegralClosur
     ∃ x : principalUnits L n, Filter.Tendsto
       (fun d : Nat =>
         ((((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-          K L n hn y d).1 : principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L]))
+          K L n hn y d).val : principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L]))
       Filter.atTop (nhds (((x : principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L])) := by
   obtain ⟨x, hx⟩ :=
     exists_tendsto_principalUnitsCorrectionProduct_principalUnit L n hn
@@ -372,7 +372,7 @@ theorem exists_tendsto_principalUnitsNormOfUnramifiedValuationOfIsIntegralClosur
               K L n hn y) d : 𝒪[L]ˣ) : 𝒪[L])) =
         (fun d : Nat =>
           ((((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-            K L n hn y d).1 : principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L])) := by
+            K L n hn y d).val : principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L])) := by
     funext d
     rw [principalUnitsCorrectionProduct_approxCorrectionSeqOfIsIntegralClosure
       K L n hn y d]
@@ -393,10 +393,10 @@ theorem principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState_er
     ((y : 𝒪[K]ˣ) /
         normIntegerUnits K L
           ((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-            K L n hn y d).1 : 𝒪[L]ˣ)) ∈
+            K L n hn y d).val : 𝒪[L]ˣ)) ∈
       principalUnits K (n + d) :=
   (principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-    K L n hn y d).2
+    K L n hn y d).property
 
 /-- Actual integral-closure norm-continuity form used in principal-unit norm lifting.
 It is derived from multiplicativity of the integer-unit norm and
@@ -441,7 +441,7 @@ theorem
     (hx : Tendsto
       (fun d : Nat =>
         ((((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-          K L n hn y d).1 : principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L]))
+          K L n hn y d).val : principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L]))
       atTop (nhds (((x : principalUnits L n) : 𝒪[L]ˣ) : 𝒪[L]))) :
     ∀ d : Nat,
       ((y : 𝒪[K]ˣ) / normIntegerUnits K L (x : 𝒪[L]ˣ)) ∈
@@ -449,7 +449,7 @@ theorem
   intro d
   let f : Nat → 𝒪[L]ˣ := fun i =>
     (((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-      K L n hn y i).1 : principalUnits L n) : 𝒪[L]ˣ)
+      K L n hn y i).val : principalUnits L n) : 𝒪[L]ˣ)
   have hnormEv : ∀ᶠ i in atTop,
       normIntegerUnits K L (f i) / normIntegerUnits K L (x : 𝒪[L]ˣ) ∈
         principalUnits K (n + d) := by
@@ -463,7 +463,7 @@ theorem
       ((y : 𝒪[K]ˣ) /
           normIntegerUnits K L
             ((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-              K L n hn y i).1 : 𝒪[L]ˣ)) ∈
+              K L n hn y i).val : 𝒪[L]ˣ)) ∈
         principalUnits K (n + i) :=
     principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState_error_mem
       K L n hn y i
@@ -471,7 +471,7 @@ theorem
       ((y : 𝒪[K]ˣ) /
           normIntegerUnits K L
             ((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-              K L n hn y i).1 : 𝒪[L]ˣ)) ∈
+              K L n hn y i).val : 𝒪[L]ˣ)) ∈
         principalUnits K (n + d) :=
     principalUnits_antitone K (Nat.add_le_add_left hdi n) herrDeep
   have heq :
@@ -479,10 +479,10 @@ theorem
         ((y : 𝒪[K]ˣ) /
           normIntegerUnits K L
             ((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-              K L n hn y i).1 : 𝒪[L]ˣ)) *
+              K L n hn y i).val : 𝒪[L]ˣ)) *
         (normIntegerUnits K L
             ((principalUnitsNormOfUnramifiedValuationOfIsIntegralClosureApproxState
-              K L n hn y i).1 : 𝒪[L]ˣ) /
+              K L n hn y i).val : 𝒪[L]ˣ) /
           normIntegerUnits K L (x : 𝒪[L]ˣ)) := by
     simp only [div_eq_mul_inv, mul_assoc, inv_mul_cancel_left]
   rw [heq]

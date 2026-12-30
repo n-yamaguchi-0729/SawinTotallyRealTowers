@@ -23,10 +23,9 @@ namespace ClassFieldTower.Sawin
 
 private theorem sq_mod_four_eq_zero_of_even {x : ℤ} (hx : Even x) :
     x ^ 2 % 4 = 0 := by
-  have hpow : (2 : ℤ) ^ 2 ∣ x ^ 2 :=
-    pow_dvd_pow_of_dvd (even_iff_two_dvd.mp hx) 2
-  apply Int.dvd_iff_emod_eq_zero.mp
-  simpa only [show (2 : ℤ) ^ 2 = 4 by decide] using hpow
+  obtain ⟨a, rfl⟩ := hx.two_dvd
+  rw [mul_pow]
+  exact Int.mul_emod_right 4 (a ^ 2)
 
 /-- The parity criterion for half-integer coordinates in a quadratic field. -/
 theorem four_dvd_sq_sub_mul_sq_iff

@@ -109,9 +109,9 @@ theorem compositumBaseChange_finitePlaceUnramifiedness
   have hcompat : algebraMap (𝓞 A) (𝓞 M) (r σ • x) =
       σ • algebraMap (𝓞 A) (𝓞 M) x := by
     apply RingOfIntegers.coe_injective
-    change algebraMap A M (((σ.restrictScalars K).restrictNormal A) x.1) =
-      σ (algebraMap A M x.1)
-    exact AlgEquiv.restrictNormal_commutes (σ.restrictScalars K) A x.1
+    change algebraMap A M (((σ.restrictScalars K).restrictNormal A) x.val) =
+      σ (algebraMap A M x.val)
+    exact AlgEquiv.restrictNormal_commutes (σ.restrictScalars K) A x.val
   rw [hcompat]
   exact (HilbertRamification.Dedekind.mem_inertiaGroup_iff.mp hσ)
     (algebraMap (𝓞 A) (𝓞 M) x)

@@ -156,10 +156,8 @@ theorem standardLubinTateLevelGenerator_coe
     (hπ : F.toCompleteDVF.valuation.IsUniformizer (π : K)) (n : ℕ) :
     ((standardLubinTateLevelGenerator hπ n :
         standardLubinTateLevelField hπ n) : SeparableClosure K) =
-      chosenStandardLubinTatePrimitiveRoot hπ n := by
-  simp [standardLubinTateLevelGenerator,
-    standardLubinTateLevelPowerBasis,
-    IntermediateField.adjoin.powerBasis_gen]
+      chosenStandardLubinTatePrimitiveRoot hπ n :=
+  rfl
 
 /-- The minimal polynomial of the level-field generator is the standard
 primitive division polynomial over the base field. -/
@@ -518,6 +516,18 @@ theorem standardLubinTatePrimitivePointInteger_aeval
   simpa [i] using
     standardLubinTateLevelGenerator_aeval_primitivePolynomial hπ n
 
+private theorem valuation_eq_one_of_degree_mul {d e : ℕ} {v : ℕ∞}
+    (hd : d ≠ 0) (he : e ≤ d) (hv : 1 ≤ v) (hmul : (d : ℕ∞) * v = e) :
+    v = 1 ∧ e = d := by
+  have hd' : (d : ℕ∞) ≠ 0 := by exact_mod_cast hd
+  have h : v ≤ 1 := by
+    apply (ENat.mul_le_mul_left_iff hd' (ENat.natCast_ne_top d)).mp
+    rw [hmul, mul_one]
+    exact_mod_cast he
+  have h1 := le_antisymm h hv
+  rw [h1, mul_one] at hmul
+  exact ⟨h1, by exact_mod_cast hmul.symm⟩
+
 private theorem
     standardLubinTatePrimitivePointInteger_addVal_and_ramificationIndex
     {F : LocalField.{u, v} K} {π : F.valuationSubring}
@@ -699,54 +709,16 @@ private theorem
       (d : ℕ∞) *
           IsDiscreteValuationRing.addVal target.valuationSubring lambda =
         (e : ℕ∞) := by
-    calc
-      (d : ℕ∞) *
-          IsDiscreteValuationRing.addVal target.valuationSubring lambda =
-          d • IsDiscreteValuationRing.addVal
-            target.valuationSubring lambda := by
-              rw [nsmul_eq_mul]
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (lambda ^ d) := by
-            symm
-            exact IsDiscreteValuationRing.addVal_pow lambda d
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (-(R.eval₂ j lambda)) := by rw [hpowEq]
-      _ = IsDiscreteValuationRing.addVal target.valuationSubring
-          (R.eval₂ j lambda) :=
-        (IsDiscreteValuationRing.addVal target.valuationSubring).map_neg _
-      _ = (e : ℕ∞) := hRval
+    rw [← nsmul_eq_mul, ← IsDiscreteValuationRing.addVal_pow, hpowEq,
+      (IsDiscreteValuationRing.addVal target.valuationSubring).map_neg, hRval]
   have honele :
       1 ≤ IsDiscreteValuationRing.addVal target.valuationSubring lambda := by
     simpa using
       (IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_addVal_ge
         lambda 1).1
         (by simpa only [pow_one] using hlambdaMem)
-  have hdcoe : (d : ℕ∞) ≠ 0 := by
-    exact_mod_cast hdne
-  have hmul_le :
-      (d : ℕ∞) *
-          IsDiscreteValuationRing.addVal target.valuationSubring lambda ≤
-        (d : ℕ∞) * 1 := by
-    rw [hmul]
-    have hcast : (e : ℕ∞) ≤ (d : ℕ∞) := by
-      exact_mod_cast hele
-    simpa using hcast
-  have hvle :
-      IsDiscreteValuationRing.addVal target.valuationSubring lambda ≤ 1 :=
-    (ENat.mul_le_mul_left_iff hdcoe (ENat.natCast_ne_top d)).1 hmul_le
-  have hlambdaVal :
-      IsDiscreteValuationRing.addVal target.valuationSubring lambda = 1 :=
-    le_antisymm hvle honele
-  have hed : e = d := by
-    rw [hlambdaVal, mul_one] at hmul
-    exact_mod_cast hmul.symm
-  have heramDegree :
-      ramificationIndex F.toCompleteDVF.toDVF
-          (standardLubinTateLevelCompleteDVF hπ n).toDVF =
-        degree F.toCompleteDVF.toDVF
-          (standardLubinTateLevelCompleteDVF hπ n).toDVF := by
-    simpa [base, target, e] using hed.trans hdegree.symm
-  exact ⟨hlambdaVal, heramDegree⟩
+  obtain ⟨hval, hed⟩ := valuation_eq_one_of_degree_mul hdne hele honele hmul
+  exact ⟨hval, hed.trans hdegree.symm⟩
 
 /-- The chosen primitive division point has normalized additive valuation one
 in the integral-closure valuation ring. -/

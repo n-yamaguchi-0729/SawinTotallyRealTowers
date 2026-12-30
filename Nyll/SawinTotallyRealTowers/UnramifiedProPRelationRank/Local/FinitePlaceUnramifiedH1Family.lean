@@ -56,7 +56,7 @@ noncomputable def finitePlaceUnramifiedH1FamilyInclusion :
 theorem finitePlaceUnramifiedH1FamilyInclusion_apply
     (x : FinitePlaceUnramifiedH1Family F p)
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F)) :
-    finitePlaceUnramifiedH1FamilyInclusion F p x v = (x v).1 :=
+    finitePlaceUnramifiedH1FamilyInclusion F p x v = (x v).val :=
   rfl
 
 /-- Evaluation after family inclusion does not change an unramified character. -/
@@ -66,7 +66,7 @@ theorem finitePlaceUnramifiedH1FamilyInclusion_apply_apply
     (v : HeightOneSpectrum (NumberField.RingOfIntegers F))
     (sigma : finitePlaceAbsoluteDecompositionGroup F v) :
     finitePlaceUnramifiedH1FamilyInclusion F p x v (Additive.ofMul sigma) =
-      (x v).1 (Additive.ofMul sigma) :=
+      (x v).val (Additive.ofMul sigma) :=
   rfl
 
 /-- Coordinatewise inclusion of the unramified family is injective. -/

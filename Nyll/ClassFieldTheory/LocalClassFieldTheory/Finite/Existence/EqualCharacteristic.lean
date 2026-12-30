@@ -89,9 +89,7 @@ theorem exists_equalCharacteristicLubinTateFiniteGaloisExtension_normSubgroup_ma
   have hLT :
       localNormSubgroup K E ≤
         LocalFieldTheory.uniformizerPrincipalSubgroup K ϖ 1 n := by
-    simpa [equalCharacteristicTransportedLubinTateNormSubgroup, F, E] using
-      (equalCharacteristicTransportedLubinTateNormSubgroup_le_of_pos
-        K p ϖ hϖ n hn)
+    exact equalCharacteristicTransportedLubinTateNormSubgroup_le_of_pos K p ϖ hϖ n hn
   exact
     exists_finiteGaloisExtension_normSubgroup_map_le_of_normSubgroup_le
       K E (LocalFieldTheory.uniformizerPrincipalSubgroup K ϖ 1 n) hLT
@@ -189,6 +187,7 @@ theorem
     (T.normSubgroup (intrinsicAbsoluteUnits K)).map
         (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).symm.toAddMonoidHom ≤
       (LocalFieldTheory.uniformizerPrincipalSubgroup K ϖ 1 (m + 1)).toAddSubgroup := by
+  intro T
   let F := equalCharacteristicTargetLocalField K
   let : CharP K F.residueCharacteristic :=
     equalCharacteristicTargetResidueCharacteristicCharP K p
@@ -205,30 +204,17 @@ theorem
   have hLT :
       localNormSubgroup K E ≤
         LocalFieldTheory.uniformizerPrincipalSubgroup K ϖ 1 (m + 1) := by
-    simpa [equalCharacteristicTransportedLubinTateNormSubgroup, F, E] using
-      (equalCharacteristicTransportedLubinTateNormSubgroup_le_uniformizerPrincipalSubgroup
-        K p ϖ hϖ m)
-  let i := AlgebraicNumberTheory.separableEmbeddingIntoSeparableClosure K E
-  let T :=
-    equalCharacteristicTransportedLubinTateFiniteAbelianSubextension
+    exact equalCharacteristicTransportedLubinTateNormSubgroup_le_uniformizerPrincipalSubgroup
       K p ϖ hϖ m
+  let i := AlgebraicNumberTheory.separableEmbeddingIntoSeparableClosure K E
   have hmap :
       (T.normSubgroup (intrinsicAbsoluteUnits K)).map
           (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).symm.toAddMonoidHom =
-        additiveNormSubgroup K E := by
-    simpa [T,
-      equalCharacteristicTransportedLubinTateFiniteAbelianSubextension,
-      i, F, E] using
-      map_finiteAbelianAbstractExtension_normSubgroup_eq K E i
-  change
-    (T.normSubgroup (intrinsicAbsoluteUnits K)).map
-        (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).symm.toAddMonoidHom ≤
-      (LocalFieldTheory.uniformizerPrincipalSubgroup K ϖ 1 (m + 1)).toAddSubgroup
+        additiveNormSubgroup K E :=
+    map_finiteAbelianAbstractExtension_normSubgroup_eq K E i
   rw [hmap]
   intro x hx
-  change Additive.toMul x ∈ LocalFieldTheory.uniformizerPrincipalSubgroup K ϖ 1 (m + 1)
-  apply hLT
-  exact hx
+  exact hLT hx
 
 /-- The transported equal-characteristic Lubin--Tate level, packaged as a
 finite abelian subextension of the fixed separable closure. -/
@@ -245,7 +231,7 @@ theorem exists_equalCharacteristicLubinTateFiniteAbelianExtension_normSubgroup_m
   refine
     ⟨equalCharacteristicTransportedLubinTateFiniteAbelianSubextension
         K p ϖ hϖ (n - 1), ?_⟩
-  simpa [Nat.sub_add_cancel hn] using
+  simpa only [Nat.sub_add_cancel hn] using
     (equalCharacteristicTransportedLubinTateFiniteAbelianSubextension_normSubgroup_map_le
       K p ϖ hϖ (n - 1))
 
@@ -280,11 +266,10 @@ theorem equalCharacteristicStandardFiniteAbelianCompositum_fixedField_eq_sup
         abstractFixedField K (SeparableClosure K)
           (equalCharacteristicTransportedLubinTateFiniteAbelianSubextension
             K p ϖ hϖ (n - 1)).field := by
-  simpa [equalCharacteristicStandardFiniteAbelianCompositum] using
-    (finiteAbelianSubextension_compositum_fixedField K
-      (localFiniteUnramifiedAbelianSubextension K d hd)
-      (equalCharacteristicTransportedLubinTateFiniteAbelianSubextension
-        K p ϖ hϖ (n - 1)))
+  exact finiteAbelianSubextension_compositum_fixedField K
+    (localFiniteUnramifiedAbelianSubextension K d hd)
+    (equalCharacteristicTransportedLubinTateFiniteAbelianSubextension
+      K p ϖ hϖ (n - 1))
 
 /-- The ordinary norm subgroup of the named standard compositum is contained
 in every overgroup of `⟨ϖ^d⟩ U^n`. -/
@@ -309,14 +294,12 @@ theorem
       (U.normSubgroup (intrinsicAbsoluteUnits K)).map
           (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).symm.toAddMonoidHom ≤
         (unramifiedNormSubgroup K d).toAddSubgroup := by
-    simpa [U] using
-      localFiniteUnramifiedAbelianSubextension_normSubgroup_map_le
-        K d hd
+    exact localFiniteUnramifiedAbelianSubextension_normSubgroup_map_le K d hd
   have hTle :
       (T.normSubgroup (intrinsicAbsoluteUnits K)).map
           (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).symm.toAddMonoidHom ≤
         (LocalFieldTheory.uniformizerPrincipalSubgroup K ϖ 1 n).toAddSubgroup := by
-    simpa [T, Nat.sub_add_cancel hn] using
+    simpa only [Nat.sub_add_cancel hn] using
       (equalCharacteristicTransportedLubinTateFiniteAbelianSubextension_normSubgroup_map_le
         K p ϖ hϖ (n - 1))
   have hP :
@@ -325,9 +308,7 @@ theorem
           (baseUnitsEquivGaloisAmbientFixed K (SeparableClosure K)).toAddMonoidHom :=
     finiteAbelianCompositum_normSubgroup_le_of_standard
       K H ϖ d n hϖ hstandard U T hUle hTle
-  simpa [equalCharacteristicStandardFiniteAbelianCompositum, U, T] using
-    (finiteAbelianNormSubgroup_le_of_abstractNormSubgroup_le_map
-      K (U.compositum T) H hP)
+  exact finiteAbelianNormSubgroup_le_of_abstractNormSubgroup_le_map K (U.compositum T) H hP
 
 /-- The two finite abelian factors of the positive-characteristic standard
 construction can be retained explicitly, together with their norm controls
@@ -437,9 +418,8 @@ theorem openFiniteIndexSubgroup_isNormOpen_of_charP
   let P := U.compositum T
   have hP :
       P.normSubgroup A ≤ H.toAddSubgroup.map e.toAddMonoidHom := by
-    simpa [A, B, e, P] using
-      (finiteGaloisCompositum_normSubgroup_le_of_standard
-        K H ϖ d n hϖ hstandard U T hUle hTle)
+    exact finiteGaloisCompositum_normSubgroup_le_of_standard
+      K H ϖ d n hϖ hstandard U T hUle hTle
   exact (ClassFormation.normTopology_addSubgroup_isOpen_iff A B
     (H.toAddSubgroup.map e.toAddMonoidHom)).2 ⟨P, hP⟩
 
@@ -449,10 +429,10 @@ theorem finiteAbelianNormSubgroupMap_surjective_of_charP
     (p : ℕ) [Fact p.Prime] [CharP K p] :
     Function.Surjective (finiteAbelianNormSubgroupMap K) := by
   intro H
-  let : H.1.toSubgroup.FiniteIndex := H.2
+  let : H.val.toSubgroup.FiniteIndex := H.property
   apply exists_finiteAbelianNormSubgroup_eq_of_normOpen K H
   exact openFiniteIndexSubgroup_isNormOpen_of_charP
-    K p H.1.toSubgroup H.1.isOpen
+    K p H.val.toSubgroup H.val.isOpen
 
 /-- Positive-characteristic local existence as an order isomorphism: finite
 abelian subextensions correspond to ordinary open finite-index subgroups of

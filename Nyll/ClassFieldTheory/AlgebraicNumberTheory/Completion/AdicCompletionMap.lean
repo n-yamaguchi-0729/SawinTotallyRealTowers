@@ -40,18 +40,18 @@ noncomputable def finitePlaceAdicCompletionMap
     (w : HeightOneSpectrum (𝓞 K))
     (W : {W : HeightOneSpectrum (𝓞 L) //
       finitePlaceBelow (K := K) W = w}) :
-    w.adicCompletion K →+* W.1.adicCompletion L := by
-  letI : W.1.asIdeal.LiesOver w.asIdeal := by
+    w.adicCompletion K →+* W.val.adicCompletion L := by
+  letI : W.val.asIdeal.LiesOver w.asIdeal := by
     constructor
-    exact congrArg HeightOneSpectrum.asIdeal W.2.symm
+    exact congrArg HeightOneSpectrum.asIdeal W.property.symm
   exact
-    (HeightOneSpectrum.adicCompletion.equiv L W.1).symm.toRingHom.comp
+    (HeightOneSpectrum.adicCompletion.equiv L W.val).symm.toRingHom.comp
       ((UniformSpace.Completion.mapRingHom
         (algebraMap
           (WithVal (w.valuation K))
-          (WithVal (W.1.valuation L)))
+          (WithVal (W.val.valuation L)))
         (HeightOneSpectrum.uniformContinuous_algebraMap_liesOver
-          K L w W.1).continuous).comp
+          K L w W.val).continuous).comp
         (HeightOneSpectrum.adicCompletion.equiv K w).toRingHom)
 
 /-- On the dense copy of the base field, the canonical map of adic
@@ -63,18 +63,18 @@ theorem finitePlaceAdicCompletionMap_coe
     (x : K) :
     finitePlaceAdicCompletionMap K L w W
         (x : w.adicCompletion K) =
-      (algebraMap K L x : W.1.adicCompletion L) := by
-  let : W.1.asIdeal.LiesOver w.asIdeal := by
+      (algebraMap K L x : W.val.adicCompletion L) := by
+  let : W.val.asIdeal.LiesOver w.asIdeal := by
     constructor
-    exact congrArg HeightOneSpectrum.asIdeal W.2.symm
+    exact congrArg HeightOneSpectrum.asIdeal W.property.symm
   change
     HeightOneSpectrum.adicCompletion.ofCompletion
       (UniformSpace.Completion.mapRingHom
         (algebraMap
           (WithVal (w.valuation K))
-          (WithVal (W.1.valuation L)))
+          (WithVal (W.val.valuation L)))
         (HeightOneSpectrum.uniformContinuous_algebraMap_liesOver
-          K L w W.1).continuous
+          K L w W.val).continuous
         (algebraMap K (w.valuation K).Completion x)) =
       _
   congr 1
@@ -82,16 +82,16 @@ theorem finitePlaceAdicCompletionMap_coe
     UniformSpace.Completion.mapRingHom
         (algebraMap
           (WithVal (w.valuation K))
-          (WithVal (W.1.valuation L)))
+          (WithVal (W.val.valuation L)))
         (HeightOneSpectrum.uniformContinuous_algebraMap_liesOver
-          K L w W.1).continuous
+          K L w W.val).continuous
         ((WithVal.equiv (w.valuation K)).symm x :
           (w.valuation K).Completion) =
       ((algebraMap
         (WithVal (w.valuation K))
-        (WithVal (W.1.valuation L)))
+        (WithVal (W.val.valuation L)))
         ((WithVal.equiv (w.valuation K)).symm x) :
-          (W.1.valuation L).Completion)
+          (W.val.valuation L).Completion)
   rw [UniformSpace.Completion.mapRingHom_coe]
 
 /-- The canonical map of adic completions is compatible with the original
@@ -100,18 +100,18 @@ theorem finitePlaceAdicCompletionMap_isScalarTower
     (w : HeightOneSpectrum (𝓞 K))
     (W : {W : HeightOneSpectrum (𝓞 L) //
       finitePlaceBelow (K := K) W = w}) :
-    let _ : Algebra (w.adicCompletion K) (W.1.adicCompletion L) :=
+    let _ : Algebra (w.adicCompletion K) (W.val.adicCompletion L) :=
       (finitePlaceAdicCompletionMap K L w W).toAlgebra
-    IsScalarTower K (w.adicCompletion K) (W.1.adicCompletion L) := by
+    IsScalarTower K (w.adicCompletion K) (W.val.adicCompletion L) := by
   intro completionAlgebra
   apply IsScalarTower.of_algebraMap_eq
   intro x
   change
-    (algebraMap K (W.1.adicCompletion L)) x =
+    (algebraMap K (W.val.adicCompletion L)) x =
       finitePlaceAdicCompletionMap K L w W
         (x : w.adicCompletion K)
   rw [finitePlaceAdicCompletionMap_coe K L w W x]
-  exact IsScalarTower.algebraMap_apply K L (W.1.adicCompletion L) x
+  exact IsScalarTower.algebraMap_apply K L (W.val.adicCompletion L) x
 
 /-- The canonical map between the two adic completions is continuous. -/
 theorem finitePlaceAdicCompletionMap_continuous
@@ -119,12 +119,12 @@ theorem finitePlaceAdicCompletionMap_continuous
     (W : {W : HeightOneSpectrum (𝓞 L) //
       finitePlaceBelow (K := K) W = w}) :
     Continuous (finitePlaceAdicCompletionMap K L w W) := by
-  let : W.1.asIdeal.LiesOver w.asIdeal := by
+  let : W.val.asIdeal.LiesOver w.asIdeal := by
     constructor
-    exact congrArg HeightOneSpectrum.asIdeal W.2.symm
+    exact congrArg HeightOneSpectrum.asIdeal W.property.symm
   unfold finitePlaceAdicCompletionMap
   exact
-    (HeightOneSpectrum.adicCompletion.continuous_ofCompletion L W.1).comp
+    (HeightOneSpectrum.adicCompletion.continuous_ofCompletion L W.val).comp
       (UniformSpace.Completion.continuous_map.comp
         (HeightOneSpectrum.adicCompletion.continuous_toCompletion K w))
 

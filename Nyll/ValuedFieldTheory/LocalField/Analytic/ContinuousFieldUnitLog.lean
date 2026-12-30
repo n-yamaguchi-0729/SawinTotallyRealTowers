@@ -68,8 +68,8 @@ theorem continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
         z.1 * z.2) := by
     apply Continuous.subtype_mk
     exact
-      (continuous_subtype_val.comp continuous_fst).mul
-        (continuous_subtype_val.comp continuous_snd)
+      (continuous_subtypeVal.comp continuous_fst).mul
+        (continuous_subtypeVal.comp continuous_snd)
   let : ContinuousMul F.valuationSubring := ⟨hMulSubring⟩
   have hInv :
       Continuous (fun u : F.valuationSubringˣ => u⁻¹) := by
@@ -78,7 +78,7 @@ theorem continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
     · change Continuous (fun u : F.valuationSubringˣ =>
         ((u⁻¹ : F.valuationSubringˣ) : F.valuationSubring))
       exact Units.continuous_coe_inv
-    · simpa using (Units.continuous_val :
+    · simpa only [inv_inv] using (Units.continuous_val :
         Continuous (fun u : F.valuationSubringˣ =>
           (u : F.valuationSubring)))
   have hMul :
@@ -97,7 +97,7 @@ theorem continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
               ((z.2⁻¹ : F.valuationSubringˣ) : F.valuationSubring)) :=
         (Units.continuous_coe_inv.comp continuous_fst).mul
           (Units.continuous_coe_inv.comp continuous_snd)
-      simpa [Units.val_inv_eq_inv_val, mul_comm] using hc
+      simpa only [mul_inv_rev, mul_comm, Units.val_mul] using hc
   let : ContinuousMul F.valuationSubringˣ := ⟨hMul⟩
   let : ContinuousInv F.valuationSubringˣ := ⟨hInv⟩
   have : IsTopologicalGroup F.valuationSubringˣ := by infer_instance
@@ -160,7 +160,7 @@ theorem continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
       have ha0 : a < 0 := by
         have hlog := (WithZero.log_lt_log (Units.ne_zero g)
           (one_ne_zero : (1 : WithZero (Multiplicative ℤ)) ≠ 0)).2 hg
-        simpa [a] using hlog
+        simpa only [a, gt_iff_lt, WithZero.log_one] using hlog
       omega
     let m := N + 1
     have hm :
@@ -184,7 +184,7 @@ theorem continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
     intro x hx
     change v.restrict x < v.restrict (z ^ m) at hx
     have hx' : v x < v (z ^ m) := v.restrict_lt_iff.mp hx
-    exact hx'.trans (by simpa [v.map_pow, hz] using hm)
+    exact hx'.trans (by simpa only [v.map_pow, hz] using hm)
   have hpre :
       {u : (higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1 |
         v (principalUnitSubOneOfWithZeroValuation v u) <
@@ -193,27 +193,28 @@ theorem continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
         {x : K | v x < WithZero.exp (-(N : ℤ))} ∈
           𝓝 (principalUnitSubOneOfWithZeroValuation v
             (1 : (higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1)) := by
-      simpa using hball
+      simpa only [principalUnitSubOne_one_ofWithZeroValuation] using hball
     have ht := (hsubContinuous.tendsto
       (1 : (higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v)) 1)) hballOne
     exact ht
   refine Filter.mem_of_superset hpre ?_
   intro u hu
   change
-    v.restrict (principalUnitLogSeriesOfWithZeroValuation v u hnK) < γ.1
+    v.restrict (principalUnitLogSeriesOfWithZeroValuation v u hnK) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding]
   let x := principalUnitSubOneOfWithZeroValuation v u
   by_cases hx : x = 0
   · have hlog : principalUnitLogSeriesOfWithZeroValuation v u hnK = 0 := by
-      simp [principalUnitLogSeriesOfWithZeroValuation, x, hx]
+      simp only [principalUnitLogSeriesOfWithZeroValuation, hx,
+        logOnePlusSeriesField_zero_ofWithZeroValuation, x]
     rw [hlog, v.map_zero]
-    exact zero_lt_iff.mpr
+    exact pos_iff_ne_zero.mpr
       (MonoidWithZeroHom.ValueGroup₀.embedding_unit_ne_zero γ)
   · have hxv_ne : v x ≠ 0 := (_root_.Valuation.ne_zero_iff v).2 hx
     have hloglt : WithZero.log (v x) < -(N : ℤ) := by
       exact
         (WithZero.log_lt_log hxv_ne
-          (WithZero.exp_ne_zero (a := -(N : ℤ)))).2 (by simpa [x] using hu)
+          (WithZero.exp_ne_zero (a := -(N : ℤ)))).2 (by simpa only [Set.mem_ofPred_eq, x] using hu)
     have hvalN :
         (N : ℤ) < (ofWithZeroValuation v).val (Units.mk0 x hx) := by
       change (N : ℤ) < -WithZero.log (v x)
@@ -228,7 +229,8 @@ theorem continuous_principalUnitLogSeriesHomOfWithZeroValuationScaled
       valuation_logOnePlusSeriesField_eq_self_of_scaled_inv_sub_one_lt
         (v := v) (p := p) e (x := x) hx hnK hnval hvx hthreshold hcomplete
     rw [principalUnitLogSeriesOfWithZeroValuation, hval]
-    exact lt_trans (by simpa [x] using hu) (by simpa [γ'] using hNγ)
+    exact lt_trans (by simpa only [Set.mem_ofPred_eq, x] using hu) (by simpa only [Units.coe_map,
+      MonoidHom.coe_ofClass, γ'] using hNγ)
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
   uniformizerValueExponent
@@ -262,7 +264,8 @@ theorem uniformizerValueExponent_residueCharacteristic_ne_zero
     congrArg (fun γ : F.toCompleteDVF.ValueGroupˣ =>
       (γ : F.toCompleteDVF.ValueGroup)) hvalue
   have hpone : F.toCompleteDVF.valuation (F.residueCharacteristic : K) = 1 := by
-    simpa [CompleteDVF.fieldUnitValueUnit, pUnit] using hvalue'.symm
+    simpa only [pUnit, CompleteDVF.fieldUnitValueUnit, Units.val_mk0, Units.val_one] using
+      hvalue'.symm
   exact (ne_of_lt F.valuation_natCast_residueCharacteristic_lt_one) hpone
 
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
@@ -274,6 +277,7 @@ open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
 ) in
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup (
   fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
+  uniformizerValueExponent_fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm
   fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF_apply
 ) in
 /-- Uniqueness of the corrected extension: agreement on first principal
@@ -303,11 +307,10 @@ theorem fieldUnitLogHomWithUniformizerValue_unique_of_killing
   let ϖ : Kˣ := Units.mk0 (π : K) hπ.ne_zero
   let z := d.symm a
   let m : ℤ := Multiplicative.toAdd z.2
-  have hm : m ≠ 0 := by
-    simpa [m, z, d] using ha
-  have hLa : L a = 1 := by
-    exact fieldUnitLogHomWithUniformizerValue_uniformizerLogValueKilling
-      F d φ a hm
+  have hm : m ≠ 0 :=
+    (uniformizerValueExponent_fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm F hπ a).trans_ne ha
+  have hLa : L a = 1 :=
+    fieldUnitLogHomWithUniformizerValue_uniformizerLogValueKilling F d φ a hm
   have hψformula :
       Multiplicative.toAdd (ψ a) =
         Multiplicative.toAdd (φ z.1.2) +
@@ -319,7 +322,7 @@ theorem fieldUnitLogHomWithUniformizerValue_unique_of_killing
     rw [toAdd_mul, toAdd_mul, toAdd_zpow]
     rw [monoidHom_toMultiplicative_residueRoot_eq_one (K := K) F ψ z.1.1]
     rw [hψprincipal z.1.2]
-    simp [ϖ, m]
+    simp only [toAdd_one, zero_add, zsmul_eq_mul, m, ϖ]
   have hLformula :
       Multiplicative.toAdd (L a) =
         Multiplicative.toAdd (φ z.1.2) +
@@ -331,13 +334,12 @@ theorem fieldUnitLogHomWithUniformizerValue_unique_of_killing
     rw [toAdd_mul, toAdd_mul, toAdd_zpow]
     have hLprincipal :
         L (higherPrincipalUnitGroup.valuationSubringUnitFieldUnitHom F
-            (z.1.2 : F.valuationSubringˣ)) = φ z.1.2 := by
-      simpa [L, d] using
-        fieldUnitLogHomWithUniformizerValue_eq_of_completeDVF_principal
-          F hπ φ (uniformizerLogValueKilling F d φ a) z.1.2
+            (z.1.2 : F.valuationSubringˣ)) = φ z.1.2 :=
+      fieldUnitLogHomWithUniformizerValue_eq_of_completeDVF_principal
+        F hπ φ (uniformizerLogValueKilling F d φ a) z.1.2
     rw [monoidHom_toMultiplicative_residueRoot_eq_one (K := K) F L z.1.1]
     rw [hLprincipal]
-    simp [ϖ, m]
+    simp only [toAdd_one, zero_add, zsmul_eq_mul, m, ϖ]
   have hpow :
       m • Multiplicative.toAdd (ψ ϖ) =
         m • Multiplicative.toAdd (L ϖ) := by
@@ -359,7 +361,7 @@ theorem fieldUnitLogHomWithUniformizerValue_unique_of_killing
   · exact (multiplicativeIntegerValuationOfUniformizer_isUniformizer F) hπ
   · intro u
     rw [hψprincipal u]
-    simpa [L, d] using
+    exact
       (fieldUnitLogHomWithUniformizerValue_eq_of_completeDVF_principal
         F hπ φ (uniformizerLogValueKilling F d φ a) u).symm
   · exact hϖ
@@ -443,6 +445,7 @@ open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF (
 ) in
 open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup (
   fieldUnitsEquivRootsPrincipalUnitsUniformizer_of_completeDVF
+  uniformizerValueExponent_fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm
 ) in
 /-- The local-field structure theory, the field-unit logarithm theorem.  For a
 mixed-characteristic local
@@ -480,7 +483,7 @@ theorem existsUnique_continuous_log
       v (((n + 1 : ℕ) : K)) =
         WithZero.exp (-((e : ℤ) * (padicValNat p (n + 1) : ℤ))) := by
     intro n
-    simpa [F, p, e] using
+    simpa only [Nat.cast_add, Nat.cast_one, e, p, F] using
       LocalField.valuation_natCast_succ_eq_exp_neg_ramificationIndex_mul_padicValNat
         v n
   have hcomplete :
@@ -509,12 +512,13 @@ theorem existsUnique_continuous_log
     fieldUnitLogHomWithUniformizerValue F.toCompleteDVF d φ c
   have hpExponent :
       (uniformizerValueExponent F.toCompleteDVF) hπ pUnit ≠ 0 := by
-    simpa [F, pUnit] using
+    simpa only [F, pUnit, ne_eq] using
       uniformizerValueExponent_residueCharacteristic_ne_zero v hπ
-  have hLp : L pUnit = 1 := by
-    simpa [L, c] using
-      fieldUnitLogHomWithUniformizerValue_uniformizerLogValueKilling
-        F.toCompleteDVF d φ pUnit (by simpa [d] using hpExponent)
+  have hpLog : Multiplicative.toAdd (d.symm pUnit).2 ≠ 0 :=
+    (uniformizerValueExponent_fieldUnitsEquivRootsPrincipalUnitsUniformizer_symm
+      F.toCompleteDVF hπ pUnit).trans_ne hpExponent
+  have hLp : L pUnit = 1 :=
+    fieldUnitLogHomWithUniformizerValue_uniformizerLogValueKilling F.toCompleteDVF d φ pUnit hpLog
   let : Valued K (WithZero (Multiplicative ℤ)) := Valued.mk' v
   have hd : Continuous d.symm := by
     convert

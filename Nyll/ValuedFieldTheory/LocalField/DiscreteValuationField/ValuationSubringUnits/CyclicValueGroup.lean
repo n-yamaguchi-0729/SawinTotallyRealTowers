@@ -78,10 +78,10 @@ theorem isCyclic_mulArchimedean
     have ha : a < 1 := by
       simpa [a] using
       LinearOrderedCommGroup.Subgroup.genLTOne_lt_one (⊤ : Subgroup G)
-    simpa [b] using (one_lt_inv'.2 ha)
+    simpa [b] using (one_lt_inv.2 ha)
   have hbtop : Subgroup.zpowers b = (⊤ : Subgroup G) := by
     have hatop : Subgroup.zpowers a = (⊤ : Subgroup G) := by
-      simp [a]
+      simp only [LinearOrderedCommGroup.Subgroup.genLTOne_zpowers_eq_top, a]
     simpa [b, Subgroup.zpowers_inv] using hatop
   refine ⟨fun x y hy => ?_⟩
   have hxmem : x ∈ Subgroup.zpowers b := by

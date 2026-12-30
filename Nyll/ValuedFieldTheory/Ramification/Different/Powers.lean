@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.DedekindDomain.Factorization
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 public import Mathlib.RingTheory.FractionalIdeal.Extended
 public import Mathlib.RingTheory.RamificationInertia.Ramification
+import StacksFrontier.RingTheory.DiscreteValuationRing.RamificationIndex
 
 /-!
 # Integer powers of the maximal ideal of a DVR
@@ -129,17 +130,9 @@ theorem map_maximalIdeal_eq_pow_ramificationIdx :
       maximalIdeal B ^ (maximalIdeal B).ramificationIdx R := by
   let : (maximalIdeal B).LiesOver (maximalIdeal R) :=
     ⟨(IsLocalRing.eq_maximalIdeal (Ideal.IsMaximal.under R (maximalIdeal B))).symm⟩
-  have hmap : Ideal.map (algebraMap R B) (maximalIdeal R) ≠ ⊥ :=
-    Ideal.map_ne_bot_of_ne_bot (IsDiscreteValuationRing.not_a_field R)
-  obtain ⟨n, hn⟩ := ideal_eq_maximalIdeal_pow B hmap
-  have he : (maximalIdeal R).ramificationIdx' (maximalIdeal B) = n := by
-    apply Ideal.ramificationIdx'_spec hn.le
-    intro h
-    rw [hn, maximalIdeal_pow_le_iff B (FractionRing B)] at h
-    omega
-  rw [← Ideal.ramificationIdx'_eq_ramificationIdx (maximalIdeal R) (maximalIdeal B)
-    (IsDiscreteValuationRing.not_a_field R), he]
-  exact hn
+  exact
+    Stacks.DiscreteValuationRing.Ramification.map_maximalIdeal_eq_maximalIdeal_pow_ramificationIdx
+      R B
 
 /-- Base extension multiplies every integer exponent by the actual ramification index. -/
 theorem extended_maximalIdeal_zpow (r : ℤ) :

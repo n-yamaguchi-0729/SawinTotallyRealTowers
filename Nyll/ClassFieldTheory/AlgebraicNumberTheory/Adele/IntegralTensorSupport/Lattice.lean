@@ -151,11 +151,11 @@ theorem scaledRelativeExtensionBasis_absoluteValue_le_one
     (hvK : IsNonarchimedean (vK : K → ℝ))
     (wL : AbsoluteValueExtension vK L)
     (i : RelativeAdeleBasisIndex (K := K) (L := L)) :
-    wL.1
+    wL.val
       (scaledRelativeExtensionBasis
         (K := K) (L := L) i) ≤ 1 :=
   absoluteValue_le_one_of_isIntegral
-    wL.1
+    wL.val
     (absoluteValueExtension_isNonarchimedean
       vK hvK wL)
     (scaledRelativeExtensionBasis_isIntegral
@@ -342,7 +342,7 @@ theorem scaledRelativeIntegerLatticeAnnihilator_mem :
         (ScaledRelativeIntegerLatticeQuotient
           (K := K) (L := L))).annihilator :=
   (chosenScaledRelativeIntegerLatticeAnnihilatorData
-    (K := K) (L := L)).2.1
+    (K := K) (L := L)).property.1
 
 /-- The selected annihilator element is nonzero. -/
 theorem scaledRelativeIntegerLatticeAnnihilator_ne_zero :
@@ -350,7 +350,7 @@ theorem scaledRelativeIntegerLatticeAnnihilator_ne_zero :
       (K := K) (L := L) ≠ 0 :=
   nonZeroDivisors.ne_zero
     (chosenScaledRelativeIntegerLatticeAnnihilatorData
-      (K := K) (L := L)).2.2
+      (K := K) (L := L)).property.2
 
 /-- The chosen annihilator uniformly carries all of `𝓞 L` into the
 scaled basis lattice. -/
@@ -505,7 +505,7 @@ theorem relativeExtensionBasis_absoluteValue_le_one_of_notMem
     (wL : AbsoluteValueExtension
       (NumberField.HeightOneSpectrum.adicAbv K w) L)
     (i : RelativeAdeleBasisIndex (K := K) (L := L)) :
-    wL.1
+    wL.val
       (relativeExtensionBasis
         (K := K) (L := L) i) ≤ 1 := by
   let vK :=
@@ -536,8 +536,8 @@ theorem relativeExtensionBasis_absoluteValue_le_one_of_notMem
         algebraMap (𝓞 K) K
           (relativeBasisIntegralScaleInRingOfIntegers
             (K := K) (L := L)) := by
-    simp [relativeBasisIntegralScaleInK,
-      relativeBasisIntegralScaleInRingOfIntegers]
+    simp only [relativeBasisIntegralScaleInK, algebraMap_int_eq, eq_intCast,
+      relativeBasisIntegralScaleInRingOfIntegers, map_intCast]
   have hvscale :
       vK
         (relativeBasisIntegralScaleInK
@@ -545,11 +545,11 @@ theorem relativeExtensionBasis_absoluteValue_le_one_of_notMem
     rw [hscaleField]
     exact hvscaleInteger
   have hwscale :
-      wL.1
+      wL.val
         (algebraMap K L
           (relativeBasisIntegralScaleInK
             (K := K) (L := L))) = 1 := by
-    rw [wL.2]
+    rw [wL.property]
     exact hvscale
   have hscaled :=
     scaledRelativeExtensionBasis_absoluteValue_le_one
@@ -579,7 +579,7 @@ theorem relativeBasisIntegralAt_repr_mem
   simp only [map_sum, Algebra.TensorProduct.basis_repr_tmul,
     Module.Basis.repr_self, Finsupp.mapRange_single, map_one,
     Finsupp.smul_single, smul_eq_mul, mul_one,
-    Finsupp.coe_finsetSum, Finset.sum_apply]
+    FunLike.coe_sum, Finset.sum_apply]
   rw [Finset.sum_eq_single i]
   · simpa only [Finsupp.single_eq_same] using (c i).property
   · intro j _ hji

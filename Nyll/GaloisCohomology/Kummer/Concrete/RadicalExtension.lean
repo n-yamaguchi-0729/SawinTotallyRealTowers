@@ -56,7 +56,7 @@ def KummerSubgroup (K : Type*) [Field K] (n : ℕ+) :=
 /-- All roots in `Omega` of the Kummer equations belonging to `Delta`. -/
 def kummerRootSet (n : ℕ+) (Delta : Subgroup Kˣ) : Set Omega :=
   {beta | ∃ a : Delta,
-    beta ^ (n : ℕ) = algebraMap K Omega (a.1 : K)}
+    beta ^ (n : ℕ) = algebraMap K Omega (a.val : K)}
 
 /-- The field `K(√[n]{Delta})` inside the chosen separable closure. -/
 def kummerRadicalExtension (n : ℕ+) (Delta : Subgroup Kˣ) :
@@ -70,10 +70,10 @@ theorem exists_kummerRootSet
     (n : ℕ+) (hn : ((n : ℕ) : K) ≠ 0) (Delta : Subgroup Kˣ) (a : Delta) :
     ∃ beta : Omega,
       beta ∈ kummerRootSet (K := K) (Omega := Omega) n Delta ∧
-        beta ^ (n : ℕ) = algebraMap K Omega (a.1 : K) := by
-  let aOmega : Omega := algebraMap K Omega (a.1 : K)
+        beta ^ (n : ℕ) = algebraMap K Omega (a.val : K) := by
+  let aOmega : Omega := algebraMap K Omega (a.val : K)
   have haOmega : aOmega ≠ 0 :=
-    (_root_.map_ne_zero (algebraMap K Omega)).2 a.1.ne_zero
+    (_root_.map_ne_zero (algebraMap K Omega)).2 a.val.ne_zero
   have hnOmega : ((n : ℕ) : Omega) ≠ 0 := by
     rw [← map_natCast (algebraMap K Omega)]
     exact (_root_.map_ne_zero (algebraMap K Omega)).2 hn
@@ -121,9 +121,9 @@ theorem unitNthPowersSubgroup_le_constructedRadical
     (n : ℕ+) (hn : ((n : ℕ) : K) ≠ 0) (Delta : KummerSubgroup K n) :
     unitNthPowersSubgroup K n ≤ finiteKummerRadicalSubgroup
       (K := K)
-      (L := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.1) n :=
-  Delta.2.trans
-    (le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.1)
+      (L := kummerRadicalExtension (K := K) (Omega := Omega) n Delta.val) n :=
+  Delta.property.trans
+    (le_finiteKummerRadicalSubgroup_kummerRadicalExtension n hn Delta.val)
 
 /-- A Kummer root is nonzero because its prescribed power is a unit. -/
 theorem kummerRootSet_ne_zero
@@ -132,9 +132,9 @@ theorem kummerRootSet_ne_zero
     beta ≠ 0 := by
   obtain ⟨a, ha⟩ := hbeta
   intro hzero
-  have : algebraMap K Omega (a.1 : K) = 0 := by
+  have : algebraMap K Omega (a.val : K) = 0 := by
     rw [← ha, hzero, zero_pow n.ne_zero]
-  exact ((_root_.map_ne_zero (algebraMap K Omega)).2 a.1.ne_zero) this
+  exact ((_root_.map_ne_zero (algebraMap K Omega)).2 a.val.ne_zero) this
 
 /-- Every `K`-automorphism of the separable closure preserves the full root
 set. -/
@@ -148,8 +148,8 @@ theorem kummerRootSet_mapsTo
   calc
     sigma beta ^ (n : ℕ) = sigma (beta ^ (n : ℕ)) :=
       (map_pow sigma beta (n : ℕ)).symm
-    _ = sigma (algebraMap K Omega (a.1 : K)) := congrArg sigma hbeta
-    _ = algebraMap K Omega (a.1 : K) := sigma.commutes (a.1 : K)
+    _ = sigma (algebraMap K Omega (a.val : K)) := congrArg sigma hbeta
+    _ = algebraMap K Omega (a.val : K) := sigma.commutes (a.val : K)
 
 /-- Because inverse automorphisms preserve the same equations, the root set
 is carried onto itself, not merely into itself. -/
@@ -218,7 +218,7 @@ theorem kummerRadicalExtension_generator_commute
     exact congrArg Subtype.val hzero)
   obtain ⟨a, ha⟩ := hbeta
   have hpow : betaUnit ^ (n : ℕ) =
-      Units.map (algebraMap K E).toMonoidHom a.1 := by
+      Units.map (algebraMap K E).toMonoidHom a.val := by
     apply Units.ext
     apply Subtype.ext
     exact ha
@@ -226,7 +226,7 @@ theorem kummerRadicalExtension_generator_commute
       rho • (betaUnit ^ (n : ℕ)) = betaUnit ^ (n : ℕ) := by
     intro rho
     rw [hpow]
-    exact RadicalDatum.smul_algebraMap_unit (K := K) (L := E) rho a.1
+    exact RadicalDatum.smul_algebraMap_unit (K := K) (L := E) rho a.val
   let hbase : NthRootsOfUnityInBase (K := K) (L := E) n :=
     nthRootsOfUnityInBase_of_primitiveRoots (K := K) (L := E) n hmu
   have hquot_pow (rho : Gal(E/K)) :
@@ -284,7 +284,7 @@ theorem kummerRadicalExtension_generator_pow_eq_one
     exact congrArg Subtype.val hzero)
   obtain ⟨a, ha⟩ := hbeta
   have hpow : betaUnit ^ (n : ℕ) =
-      Units.map (algebraMap K E).toMonoidHom a.1 := by
+      Units.map (algebraMap K E).toMonoidHom a.val := by
     apply Units.ext
     apply Subtype.ext
     exact ha
@@ -292,7 +292,7 @@ theorem kummerRadicalExtension_generator_pow_eq_one
       rho • (betaUnit ^ (n : ℕ)) = betaUnit ^ (n : ℕ) := by
     intro rho
     rw [hpow]
-    exact RadicalDatum.smul_algebraMap_unit (K := K) (L := E) rho a.1
+    exact RadicalDatum.smul_algebraMap_unit (K := K) (L := E) rho a.val
   let hbase : NthRootsOfUnityInBase (K := K) (L := E) n :=
     nthRootsOfUnityInBase_of_primitiveRoots (K := K) (L := E) n hmu
   let q : Eˣ := rootQuotient (K := K) (L := E) betaUnit sigma
@@ -304,7 +304,7 @@ theorem kummerRadicalExtension_generator_pow_eq_one
       rootQuotient (K := K) (L := E) betaUnit (sigma ^ m) = q ^ m := by
     intro m
     induction m with
-    | zero => simp [q]
+    | zero => simp only [pow_zero, rootQuotient_one, q]
     | succ m ih =>
         rw [pow_succ, rootQuotient_mul, hq_fixed, ih]
         exact (pow_succ' q m).symm

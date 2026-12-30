@@ -58,7 +58,7 @@ noncomputable def
   by
     letI : MulDistribMulAction
         (absoluteValueDecompositionGroup K
-          (chosenFinitePlaceExtension (L := L) w₀).1)
+          (chosenFinitePlaceExtension (L := L) w₀).val)
         𝒪[ChosenFinitePlaceLocalizedCompletion
           (K := K) (L := L) w₀]ˣ :=
       chosenFinitePlaceDecompositionGroupIntegerUnitsAction

@@ -52,8 +52,8 @@ attribute [local instance]
   KummerTheory.rationalCyclotomicPrimePowerIsGalois
   KummerTheory.rationalCyclotomicPrimePowerIsAbelianGalois
 
-local instance (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+private local instance (p : Nat.Primes) : Fact p.val.Prime :=
+  ⟨p.property⟩
 
 attribute [local instance] KummerTheory.rationalCyclotomicLevelIsAbelianGalois
 
@@ -96,15 +96,7 @@ theorem finiteSubfieldOfRationalCyclotomicField_le_level
       exact Set.mem_univ x
     rcases Set.mem_iUnion.mp hx with ⟨n, hn⟩
     exact ⟨n, hn⟩
-  let levelIndex :
-      KummerTheory.rationalCyclotomicField → ℕ+ :=
-    fun x => Classical.choose (helement x)
-  have hlevelIndex
-      (x : KummerTheory.rationalCyclotomicField) :
-      x ∈
-        KummerTheory.rationalCyclotomicLevel
-          (levelIndex x) :=
-    Classical.choose_spec (helement x)
+  obtain ⟨levelIndex, hlevelIndex⟩ := Classical.axiomOfChoice helement
   have hmoduleFinite : E.toSubmodule.FG :=
     Submodule.FG.of_finite
   have hfg : E.FG :=
@@ -206,7 +198,7 @@ private theorem rationalCyclotomicFullRestrictionToZHat_commutes
     (IntermediateField.inclusion hTZ) (φ.autCongr rσ x) =
       σ ((IntermediateField.inclusion hTZ) x)
   have hlift (y : T) :
-      (IntermediateField.inclusion hTZ) (φ y) = y.1 := by
+      (IntermediateField.inclusion hTZ) (φ y) = y.val := by
     apply Subtype.ext
     rfl
   have hinv :
@@ -612,19 +604,19 @@ private theorem rationalCyclotomicGlobalArtin_restrict_primePowerLevel
     (a : IdeleGroup ℚ) (p : Nat.Primes) (k : ℕ) :
     AlgEquiv.restrictNormalHom
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (infiniteGlobalArtinMonoidHom
           ℚ KummerTheory.rationalCyclotomicField a) =
       globalArtinMonoidHom
         (K := ℚ)
         (L := KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         a := by
   exact
     restrictNormalHom_infiniteGlobalArtinMonoidHom_intermediateField
       ℚ KummerTheory.rationalCyclotomicField a
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
 
 /-- Applying the prime-power cyclotomic character to a finite projection of
 the infinite Artin symbol gives the finite global Artin symbol.  This is kept
@@ -633,37 +625,37 @@ within the default heartbeat budget. -/
 private theorem rationalCyclotomicGlobalArtin_projection_toZModPow
     (a : IdeleGroup ℚ) (p : Nat.Primes) (k : ℕ) :
     IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         ((infiniteGlobalArtinMonoidHom
             ℚ KummerTheory.rationalCyclotomicField a).restrictNormal
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)) =
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)) =
       IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (globalArtinMonoidHom
           (K := ℚ)
           (L := KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           a) := by
   exact
     congrArg
       (IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩))
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩))
       (rationalCyclotomicGlobalArtin_restrict_primePowerLevel a p k)
 
 /-- Evaluating the actual infinite global Artin symbol in the full
@@ -678,17 +670,17 @@ theorem rationalCyclotomicGlobalArtin_character_toZModPow
           (infiniteGlobalArtinMonoidHom
             ℚ KummerTheory.rationalCyclotomicField a) p) =
       IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (globalArtinMonoidHom
           (K := ℚ)
           (L :=
             KummerTheory.rationalCyclotomicLevel
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           a) := by
   exact
     (KummerTheory.rationalCyclotomicCharacterPrimeProduct_toZModPow
@@ -707,18 +699,18 @@ theorem rationalCyclotomicGlobalArtin_character_toZModPow_finitePart
             ℚ KummerTheory.rationalCyclotomicField
             (rationalIdeleFinitePart a)) p) =
       IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
           chosenFinitePlaceArtinMonoidHom
             (K := ℚ)
             (L :=
               KummerTheory.rationalCyclotomicLevel
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v a)) := by
   rw [
@@ -739,34 +731,34 @@ theorem
             (rationalIdeleFinitePart a)) p) =
       ∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (chosenFinitePlaceArtinMonoidHom
             (K := ℚ)
             (L :=
               KummerTheory.rationalCyclotomicLevel
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v a)) := by
   rw [rationalCyclotomicGlobalArtin_character_toZModPow_finitePart]
   exact
     MonoidHom.map_finprod
       (IsCyclotomicExtension.Rat.galEquivZMod
-        (p.1 ^ k)
+        (p.val ^ k)
         (KummerTheory.rationalCyclotomicLevel
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         (hK :=
           KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)).toMonoidHom
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)).toMonoidHom
       (finitePlaceArtinFactors_hasFiniteMulSupport
         (K := ℚ)
         (L :=
           KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
         a)
 
 /-- Principal-idele evaluation reduced to its genuine finite local
@@ -856,7 +848,7 @@ theorem
     rw [hzero, smul_zero,
       cyclotomicZHatNormComposite_principalIdele_eq_finitePart]
         at hnormalize
-    simpa using hnormalize.symm
+    exact Multiplicative.toAdd.injective hnormalize.symm
   · intro hfinite
     apply
       zHatMulNat_injective

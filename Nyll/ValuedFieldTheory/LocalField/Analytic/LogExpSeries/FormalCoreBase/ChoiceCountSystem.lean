@@ -75,18 +75,14 @@ theorem formalLogOnePlusProductArgumentBasicFactor_left_coord
               Finsupp.single (1 : Fin 2) 1
           then 1 else 0) := by
   rcases hm with hleft | hright | hmixed
-  · simp [hleft]
-  · have hrightLeft :
-        Finsupp.single (1 : Fin 2) 1 ≠
-          Finsupp.single (0 : Fin 2) 1 :=
-      finsupp_fin_two_single_left_ne_single_right.symm
-    simp [hright, hrightLeft]
-  · have hmixedLeft :
-        Finsupp.single (0 : Fin 2) 1 +
-            Finsupp.single (1 : Fin 2) 1 ≠
-          Finsupp.single (0 : Fin 2) 1 :=
-      finsupp_fin_two_single_left_ne_mixed.symm
-    simp [hmixed, hmixedLeft]
+  · rw [hleft, ite_eq_left rfl, ite_eq_right finsupp_fin_two_single_left_ne_mixed,
+      Finsupp.single_eq_same, add_zero]
+  · rw [hright, ite_eq_right finsupp_fin_two_single_left_ne_single_right.symm,
+      ite_eq_right finsupp_fin_two_single_right_ne_mixed, Finsupp.single_eq_of_ne zero_ne_one,
+      add_zero]
+  · rw [hmixed, ite_eq_right finsupp_fin_two_single_left_ne_mixed.symm, ite_eq_left rfl,
+      add_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne zero_ne_one,
+      add_zero, zero_add]
 
 /--
 Establishes the identity `m (1 : Fin 2) = (if m = Finsupp.single (1 : Fin 2) 1 then 1 else 0) +
@@ -102,14 +98,13 @@ theorem formalLogOnePlusProductArgumentBasicFactor_right_coord
               Finsupp.single (1 : Fin 2) 1
           then 1 else 0) := by
   rcases hm with hleft | hright | hmixed
-  · simp [hleft, finsupp_fin_two_single_left_ne_single_right]
-  · simp [hright]
-  · have hmixedRight :
-        Finsupp.single (0 : Fin 2) 1 +
-            Finsupp.single (1 : Fin 2) 1 ≠
-          Finsupp.single (1 : Fin 2) 1 :=
-      finsupp_fin_two_single_right_ne_mixed.symm
-    simp [hmixed, hmixedRight]
+  · rw [hleft, ite_eq_right finsupp_fin_two_single_left_ne_single_right,
+      ite_eq_right finsupp_fin_two_single_left_ne_mixed, Finsupp.single_eq_of_ne one_ne_zero,
+      add_zero]
+  · rw [hright, ite_eq_left rfl, ite_eq_right finsupp_fin_two_single_right_ne_mixed,
+      Finsupp.single_eq_same, add_zero]
+  · rw [hmixed, ite_eq_right finsupp_fin_two_single_right_ne_mixed.symm, ite_eq_left rfl,
+      add_apply, Finsupp.single_eq_of_ne one_ne_zero, Finsupp.single_eq_same]
 
 /--
 Establishes the identity `(if m = Finsupp.single (0 : Fin 2) 1 then 1 else 0) + (if m =
@@ -127,23 +122,13 @@ theorem formalLogOnePlusProductArgumentBasicFactor_total_indicator
           then 1 else 0) =
       1 := by
   rcases hm with hleft | hright | hmixed
-  · simp [hleft, finsupp_fin_two_single_left_ne_single_right]
-  · have hrightLeft :
-        Finsupp.single (1 : Fin 2) 1 ≠
-          Finsupp.single (0 : Fin 2) 1 :=
-      finsupp_fin_two_single_left_ne_single_right.symm
-    simp [hright, hrightLeft]
-  · have hmixedLeft :
-        Finsupp.single (0 : Fin 2) 1 +
-            Finsupp.single (1 : Fin 2) 1 ≠
-          Finsupp.single (0 : Fin 2) 1 :=
-      finsupp_fin_two_single_left_ne_mixed.symm
-    have hmixedRight :
-        Finsupp.single (0 : Fin 2) 1 +
-            Finsupp.single (1 : Fin 2) 1 ≠
-          Finsupp.single (1 : Fin 2) 1 :=
-      finsupp_fin_two_single_right_ne_mixed.symm
-    simp [hmixed, hmixedLeft, hmixedRight]
+  · rw [hleft, ite_eq_left rfl, ite_eq_right finsupp_fin_two_single_left_ne_single_right,
+      ite_eq_right finsupp_fin_two_single_left_ne_mixed, add_zero, add_zero]
+  · rw [hright, ite_eq_right finsupp_fin_two_single_left_ne_single_right.symm, ite_eq_left rfl,
+      ite_eq_right finsupp_fin_two_single_right_ne_mixed, zero_add, add_zero]
+  · rw [hmixed, ite_eq_right finsupp_fin_two_single_left_ne_mixed.symm,
+      ite_eq_right finsupp_fin_two_single_right_ne_mixed.symm, ite_eq_left rfl,
+      add_zero, zero_add]
 
 /--
 Establishes the identity `(∑ i ∈ Finset.range q, l i (0 : Fin 2)) =
@@ -228,7 +213,7 @@ theorem formalLogOnePlusProductArgument_choiceCounts_left_add_mixed_eq
         e (0 : Fin 2) := by
   rw [← formalLogOnePlusProductArgument_leftCoord_sum_eq_choiceCounts hbasic]
   have hsum := (Finset.mem_finsuppAntidiag.mp hl).1
-  simpa [Finsupp.finsetSum_apply] using
+  simpa [sum_apply] using
     congrArg (fun m : Fin 2 →₀ ℕ => m (0 : Fin 2)) hsum
 
 /--
@@ -245,7 +230,7 @@ theorem formalLogOnePlusProductArgument_choiceCounts_right_add_mixed_eq
         e (1 : Fin 2) := by
   rw [← formalLogOnePlusProductArgument_rightCoord_sum_eq_choiceCounts hbasic]
   have hsum := (Finset.mem_finsuppAntidiag.mp hl).1
-  simpa [Finsupp.finsetSum_apply] using
+  simpa [sum_apply] using
     congrArg (fun m : Fin 2 →₀ ℕ => m (1 : Fin 2)) hsum
 
 /--

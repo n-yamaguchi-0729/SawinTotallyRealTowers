@@ -78,7 +78,7 @@ theorem absoluteCharacterWithRealValue_infinite
   by_cases h : γ (absoluteInfinitePlaceArtinNegOne ℚ Rat.infinitePlace) = ε
   · rw [absoluteCharacterWithRealValue, ite_eq_left h]
     exact h
-  · rw [absoluteCharacterWithRealValue, ite_eq_right h, ContinuousMonoidHom.mul_apply]
+  · rw [absoluteCharacterWithRealValue, ite_eq_right h, _root_.mul_apply]
     exact quadratic_mul_eq_of_ne
       (γ (absoluteInfinitePlaceArtinNegOne ℚ Rat.infinitePlace)) ε
       (negativeThreeCharacter (absoluteInfinitePlaceArtinNegOne ℚ Rat.infinitePlace)) h
@@ -99,7 +99,7 @@ theorem absoluteCharacterWithRealValue_inertia
         (finitePlaceAbsoluteInertiaInclusion ℚ v σ)) := by
   by_cases h : γ (absoluteInfinitePlaceArtinNegOne ℚ Rat.infinitePlace) = ε
   · rw [absoluteCharacterWithRealValue, ite_eq_left h]
-  · rw [absoluteCharacterWithRealValue, ite_eq_right h, ContinuousMonoidHom.mul_apply,
+  · rw [absoluteCharacterWithRealValue, ite_eq_right h, _root_.mul_apply,
       negativeThreeCharacter_inertia v hv σ, mul_one]
 
 end ClassFieldTower.Sawin

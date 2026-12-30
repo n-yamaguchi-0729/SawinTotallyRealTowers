@@ -207,12 +207,12 @@ theorem separableAbsoluteLocalArtinMap_preimage_cofinal
     ⟨H.toOpenNormalSubgroup.toOpenSubgroup, H.finiteIndex'⟩
   obtain ⟨E, hE⟩ := (shrinkFiniteAbelianFieldNormSubgroupOrderIso K).surjective
     (OrderDual.toDual Hnative)
-  refine ⟨absoluteAbelianRestrictionKernel K E.1, ?_⟩
+  refine ⟨absoluteAbelianRestrictionKernel K E.val, ?_⟩
   change
     (topologicalProfiniteCompletionPreimageIndex
       (localAbsoluteAbelianProfinite K)
       (separableAbsoluteLocalArtinMap K)
-      (absoluteAbelianRestrictionKernel K E.1)).toOpenNormalSubgroup.toSubgroup ≤
+      (absoluteAbelianRestrictionKernel K E.val)).toOpenNormalSubgroup.toSubgroup ≤
         H.toOpenNormalSubgroup.toSubgroup
   rw [separableAbsoluteLocalArtinMap_preimage_restrictionKernel]
   have hsubgroup :
@@ -220,7 +220,7 @@ theorem separableAbsoluteLocalArtinMap_preimage_cofinal
     (shrinkFiniteAbelianFieldNormSubgroupOrderIso_apply K E).symm.trans
       (congrArg
         (fun J : (ClassFieldTheory.OpenFiniteIndexSubgroup K)ᵒᵈ =>
-          (OrderDual.ofDual J).1.toSubgroup) hE)
+          (OrderDual.ofDual J).val.toSubgroup) hE)
   change E.normSubgroup ≤ H.toOpenNormalSubgroup.toSubgroup
   rw [hsubgroup]
 

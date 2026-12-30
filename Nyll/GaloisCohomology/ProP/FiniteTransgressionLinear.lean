@@ -77,21 +77,21 @@ abbrev InvariantFiniteCharacter (N : Subgroup P) [N.Normal] :=
 def InvariantFiniteCharacter.toMonoidHom (N : Subgroup P) [N.Normal]
     (χ : InvariantFiniteCharacter (p := p) N) :
     MonoidHom N (Multiplicative (ZMod p)) :=
-  χ.1.toMul
+  χ.val.toMul
 
 theorem InvariantFiniteCharacter.isInvariant (N : Subgroup P) [N.Normal]
     (χ : InvariantFiniteCharacter (p := p) N) :
     ∀ (g : P) (n : N),
       InvariantFiniteCharacter.toMonoidHom N χ (MulAut.conjNormal g n) =
         InvariantFiniteCharacter.toMonoidHom N χ n :=
-  χ.2
+  χ.property
 
 @[simp]
 theorem transgressionFactor_zero (N : Subgroup P) [N.Normal]
     (q r : P ⧸ N) :
     transgressionFactor N
       ((0 : FiniteCharacter p N).toMul) q r = 0 := by
-  simp [transgressionFactor]
+  simp only [transgressionFactor, toMul_zero, MonoidHom.one_apply, toAdd_one]
 
 @[simp]
 theorem transgressionFactor_add (N : Subgroup P) [N.Normal]
@@ -99,7 +99,7 @@ theorem transgressionFactor_add (N : Subgroup P) [N.Normal]
     transgressionFactor N ((χ + ψ).toMul) q r =
       transgressionFactor N χ.toMul q r +
         transgressionFactor N ψ.toMul q r := by
-  simp [transgressionFactor]
+  simp only [transgressionFactor, toMul_add, MonoidHom.mul_apply, toAdd_mul]
 
 @[simp]
 theorem transgressionHomogeneousCochain_zero (N : Subgroup P) [N.Normal] :
@@ -107,7 +107,7 @@ theorem transgressionHomogeneousCochain_zero (N : Subgroup P) [N.Normal] :
       ((0 : FiniteCharacter p N).toMul) = 0 := by
   apply Subtype.ext
   change (transgressionHomogeneousCochain N
-      ((0 : FiniteCharacter p N).toMul)).1 =
+      ((0 : FiniteCharacter p N).toMul)).val =
     (0 : C(P ⧸ N, C(P ⧸ N, C(P ⧸ N, ULift.{u} (ZMod p)))))
   ext a b c
   change ULift.up (transgressionFactor N
@@ -122,9 +122,9 @@ theorem transgressionHomogeneousCochain_add (N : Subgroup P) [N.Normal]
       transgressionHomogeneousCochain N χ.toMul +
         transgressionHomogeneousCochain N ψ.toMul := by
   apply Subtype.ext
-  change (transgressionHomogeneousCochain N ((χ + ψ).toMul)).1 =
-    (transgressionHomogeneousCochain N χ.toMul).1 +
-      (transgressionHomogeneousCochain N ψ.toMul).1
+  change (transgressionHomogeneousCochain N ((χ + ψ).toMul)).val =
+    (transgressionHomogeneousCochain N χ.toMul).val +
+      (transgressionHomogeneousCochain N ψ.toMul).val
   ext a b c
   change ULift.up (transgressionFactor N ((χ + ψ).toMul)
       (a⁻¹ * b) (b⁻¹ * c)) =
@@ -167,7 +167,7 @@ theorem transgressionHomogeneousCocycle_add (N : Subgroup P) [N.Normal]
   rw [iCycles_transgressionHomogeneousCocycle, map_add,
     iCycles_transgressionHomogeneousCocycle,
     iCycles_transgressionHomogeneousCocycle]
-  exact transgressionHomogeneousCochain_add N χ.1 ψ.1
+  exact transgressionHomogeneousCochain_add N χ.val ψ.val
 
 @[simp]
 theorem finiteTransgressionClass_zero (N : Subgroup P) [N.Normal] :

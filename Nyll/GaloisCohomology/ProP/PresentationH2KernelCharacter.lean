@@ -51,14 +51,14 @@ def presentationNormalizedPrimitiveValue
     (P : FiniteProPPresentation p d r sourceData G)
     (x : Cohomology.continuousCohomologyZModPLifted p G 2)
     (f : sourceData.carrier) : ZMod p :=
-  ((presentationPrimitive P x).1 1 f - (presentationPrimitive P x).1 1 1).down
+  ((presentationPrimitive P x).val 1 f - (presentationPrimitive P x).val 1 1).down
 
 theorem presentationPrimitive_base
     (P : FiniteProPPresentation p d r sourceData G)
     (x : Cohomology.continuousCohomologyZModPLifted p G 2) :
-    (presentationPrimitive P x).1 1 1 =
+    (presentationPrimitive P x).val 1 1 =
       (((Cohomology.trivialZModPCochainsLifted p G).iCycles 2).hom
-        (targetCocycleSection x)).1 1 1 1 := by
+        (targetCocycleSection x)).val 1 1 1 := by
   simpa using presentationPrimitive_boundary_apply P x 1 1 1
 
 theorem presentationNormalizedPrimitive_mul_of_left_kernel
@@ -70,8 +70,8 @@ theorem presentationNormalizedPrimitive_mul_of_left_kernel
         presentationNormalizedPrimitiveValue P x b := by
   have hboundary := presentationPrimitive_boundary_apply P x 1 a (a * b)
   have hinv := presentationPrimitive_leftInvariant P x a a (a * b)
-  have hinv' : (presentationPrimitive P x).1 a (a * b) =
-      (presentationPrimitive P x).1 1 b := by
+  have hinv' : (presentationPrimitive P x).val a (a * b) =
+      (presentationPrimitive P x).val 1 b := by
     rw [← hinv]
     congr 2
     all_goals group
@@ -83,42 +83,42 @@ theorem presentationNormalizedPrimitive_mul_of_left_kernel
   rw [← hbase] at hboundary
   unfold presentationNormalizedPrimitiveValue
   have hu :
-      (presentationPrimitive P x).1 1 (a * b) -
-          (presentationPrimitive P x).1 1 1 =
-        ((presentationPrimitive P x).1 1 a -
-            (presentationPrimitive P x).1 1 1) +
-          ((presentationPrimitive P x).1 1 b -
-            (presentationPrimitive P x).1 1 1) := by
+      (presentationPrimitive P x).val 1 (a * b) -
+          (presentationPrimitive P x).val 1 1 =
+        ((presentationPrimitive P x).val 1 a -
+            (presentationPrimitive P x).val 1 1) +
+          ((presentationPrimitive P x).val 1 b -
+            (presentationPrimitive P x).val 1 1) := by
     have hdiff :
-        (presentationPrimitive P x).1 1 b -
-            (presentationPrimitive P x).1 1 1 =
-          (presentationPrimitive P x).1 1 (a * b) -
-            (presentationPrimitive P x).1 1 a := by
+        (presentationPrimitive P x).val 1 b -
+            (presentationPrimitive P x).val 1 1 =
+          (presentationPrimitive P x).val 1 (a * b) -
+            (presentationPrimitive P x).val 1 a := by
       apply (sub_eq_iff_eq_add).2
       calc
-        _ = (presentationPrimitive P x).1 1 1 +
-              ((presentationPrimitive P x).1 1 (a * b) -
-                (presentationPrimitive P x).1 1 a) :=
+        _ = (presentationPrimitive P x).val 1 1 +
+              ((presentationPrimitive P x).val 1 (a * b) -
+                (presentationPrimitive P x).val 1 a) :=
           (sub_eq_iff_eq_add.mp hboundary)
         _ = _ := add_comm _ _
     calc
-      _ = ((presentationPrimitive P x).1 1 (a * b) -
-            (presentationPrimitive P x).1 1 a) +
-          ((presentationPrimitive P x).1 1 a -
-            (presentationPrimitive P x).1 1 1) := by abel
-      _ = ((presentationPrimitive P x).1 1 b -
-            (presentationPrimitive P x).1 1 1) +
-          ((presentationPrimitive P x).1 1 a -
-            (presentationPrimitive P x).1 1 1) := by rw [← hdiff]
+      _ = ((presentationPrimitive P x).val 1 (a * b) -
+            (presentationPrimitive P x).val 1 a) +
+          ((presentationPrimitive P x).val 1 a -
+            (presentationPrimitive P x).val 1 1) := by abel
+      _ = ((presentationPrimitive P x).val 1 b -
+            (presentationPrimitive P x).val 1 1) +
+          ((presentationPrimitive P x).val 1 a -
+            (presentationPrimitive P x).val 1 1) := by rw [← hdiff]
       _ = _ := add_comm _ _
   have hd := congrArg ULift.down hu
   change
-    ((presentationPrimitive P x).1 1 (a * b) -
-        (presentationPrimitive P x).1 1 1).down =
-      ((presentationPrimitive P x).1 1 a -
-          (presentationPrimitive P x).1 1 1).down +
-        ((presentationPrimitive P x).1 1 b -
-          (presentationPrimitive P x).1 1 1).down at hd
+    ((presentationPrimitive P x).val 1 (a * b) -
+        (presentationPrimitive P x).val 1 1).down =
+      ((presentationPrimitive P x).val 1 a -
+          (presentationPrimitive P x).val 1 1).down +
+        ((presentationPrimitive P x).val 1 b -
+          (presentationPrimitive P x).val 1 1).down at hd
   exact hd
 
 theorem presentationNormalizedPrimitive_mul_of_right_kernel
@@ -130,8 +130,8 @@ theorem presentationNormalizedPrimitive_mul_of_right_kernel
         presentationNormalizedPrimitiveValue P x b := by
   have hboundary := presentationPrimitive_boundary_apply P x 1 a (a * b)
   have hinv := presentationPrimitive_leftInvariant P x a a (a * b)
-  have hinv' : (presentationPrimitive P x).1 a (a * b) =
-      (presentationPrimitive P x).1 1 b := by
+  have hinv' : (presentationPrimitive P x).val a (a * b) =
+      (presentationPrimitive P x).val 1 b := by
     rw [← hinv]
     congr 2
     all_goals group
@@ -143,42 +143,42 @@ theorem presentationNormalizedPrimitive_mul_of_right_kernel
   rw [← hbase] at hboundary
   unfold presentationNormalizedPrimitiveValue
   have hu :
-      (presentationPrimitive P x).1 1 (a * b) -
-          (presentationPrimitive P x).1 1 1 =
-        ((presentationPrimitive P x).1 1 a -
-            (presentationPrimitive P x).1 1 1) +
-          ((presentationPrimitive P x).1 1 b -
-            (presentationPrimitive P x).1 1 1) := by
+      (presentationPrimitive P x).val 1 (a * b) -
+          (presentationPrimitive P x).val 1 1 =
+        ((presentationPrimitive P x).val 1 a -
+            (presentationPrimitive P x).val 1 1) +
+          ((presentationPrimitive P x).val 1 b -
+            (presentationPrimitive P x).val 1 1) := by
     have hdiff :
-        (presentationPrimitive P x).1 1 b -
-            (presentationPrimitive P x).1 1 1 =
-          (presentationPrimitive P x).1 1 (a * b) -
-            (presentationPrimitive P x).1 1 a := by
+        (presentationPrimitive P x).val 1 b -
+            (presentationPrimitive P x).val 1 1 =
+          (presentationPrimitive P x).val 1 (a * b) -
+            (presentationPrimitive P x).val 1 a := by
       apply (sub_eq_iff_eq_add).2
       calc
-        _ = (presentationPrimitive P x).1 1 1 +
-              ((presentationPrimitive P x).1 1 (a * b) -
-                (presentationPrimitive P x).1 1 a) :=
+        _ = (presentationPrimitive P x).val 1 1 +
+              ((presentationPrimitive P x).val 1 (a * b) -
+                (presentationPrimitive P x).val 1 a) :=
           (sub_eq_iff_eq_add.mp hboundary)
         _ = _ := add_comm _ _
     calc
-      _ = ((presentationPrimitive P x).1 1 (a * b) -
-            (presentationPrimitive P x).1 1 a) +
-          ((presentationPrimitive P x).1 1 a -
-            (presentationPrimitive P x).1 1 1) := by abel
-      _ = ((presentationPrimitive P x).1 1 b -
-            (presentationPrimitive P x).1 1 1) +
-          ((presentationPrimitive P x).1 1 a -
-            (presentationPrimitive P x).1 1 1) := by rw [← hdiff]
+      _ = ((presentationPrimitive P x).val 1 (a * b) -
+            (presentationPrimitive P x).val 1 a) +
+          ((presentationPrimitive P x).val 1 a -
+            (presentationPrimitive P x).val 1 1) := by abel
+      _ = ((presentationPrimitive P x).val 1 b -
+            (presentationPrimitive P x).val 1 1) +
+          ((presentationPrimitive P x).val 1 a -
+            (presentationPrimitive P x).val 1 1) := by rw [← hdiff]
       _ = _ := add_comm _ _
   have hd := congrArg ULift.down hu
   change
-    ((presentationPrimitive P x).1 1 (a * b) -
-        (presentationPrimitive P x).1 1 1).down =
-      ((presentationPrimitive P x).1 1 a -
-          (presentationPrimitive P x).1 1 1).down +
-        ((presentationPrimitive P x).1 1 b -
-          (presentationPrimitive P x).1 1 1).down at hd
+    ((presentationPrimitive P x).val 1 (a * b) -
+        (presentationPrimitive P x).val 1 1).down =
+      ((presentationPrimitive P x).val 1 a -
+          (presentationPrimitive P x).val 1 1).down +
+        ((presentationPrimitive P x).val 1 b -
+          (presentationPrimitive P x).val 1 1).down at hd
   exact hd
 
 /-- The continuous kernel character extracted from a degree-two target class. -/
@@ -198,14 +198,14 @@ noncomputable def presentationKernelH1OfClass
       presentationNormalizedPrimitiveValue P x n.toMul +
         presentationNormalizedPrimitiveValue P x m.toMul
     apply presentationNormalizedPrimitive_mul_of_left_kernel P x
-    exact n.toMul.2
+    exact n.toMul.property
   continuous_toFun := by
     change Continuous fun n : P.quotient.toMonoidHom.ker ↦
-      (((presentationPrimitive P x).1 1 (n : sourceData.carrier)) -
-        (presentationPrimitive P x).1 1 1).down
+      (((presentationPrimitive P x).val 1 (n : sourceData.carrier)) -
+        (presentationPrimitive P x).val 1 1).down
     exact ((ContinuousLinearEquiv.ulift :
       ULift.{u} (ZMod p) ≃L[ZMod p] ZMod p).continuous).comp <|
-        (((presentationPrimitive P x).1 1).continuous.comp continuous_subtype_val).sub
+        (((presentationPrimitive P x).val 1).continuous.comp continuous_subtypeVal).sub
           continuous_const
 
 theorem presentationKernelH1OfClass_invariant
@@ -215,10 +215,10 @@ theorem presentationKernelH1OfClass_invariant
     presentationKernelH1OfClass P x
         (Additive.ofMul (MulAut.conjNormal f n)) =
       presentationKernelH1OfClass P x (Additive.ofMul n) := by
-  have hn : P.quotient (n : sourceData.carrier) = 1 := n.2
+  have hn : P.quotient (n : sourceData.carrier) = 1 := n.property
   have hconj :
       P.quotient ((MulAut.conjNormal f n : P.quotient.toMonoidHom.ker) :
-        sourceData.carrier) = 1 := (MulAut.conjNormal f n).2
+        sourceData.carrier) = 1 := (MulAut.conjNormal f n).property
   have hleft := presentationNormalizedPrimitive_mul_of_left_kernel P x
     (n : sourceData.carrier) f⁻¹ hn
   have hright := presentationNormalizedPrimitive_mul_of_right_kernel P x
@@ -266,25 +266,25 @@ noncomputable def presentationH2ToInvariantKernelH1
     unfold presentationNormalizedPrimitiveValue
     rw [map_add]
     change
-      (((presentationPrimitive P x).1 1 n.toMul +
-          (presentationPrimitive P y).1 1 n.toMul) -
-        ((presentationPrimitive P x).1 1 1 +
-          (presentationPrimitive P y).1 1 1)).down = _
+      (((presentationPrimitive P x).val 1 n.toMul +
+          (presentationPrimitive P y).val 1 n.toMul) -
+        ((presentationPrimitive P x).val 1 1 +
+          (presentationPrimitive P y).val 1 1)).down = _
     have hu :
-        ((presentationPrimitive P x).1 1 n.toMul +
-            (presentationPrimitive P y).1 1 n.toMul) -
-          ((presentationPrimitive P x).1 1 1 +
-            (presentationPrimitive P y).1 1 1) =
-        ((presentationPrimitive P x).1 1 n.toMul -
-            (presentationPrimitive P x).1 1 1) +
-          ((presentationPrimitive P y).1 1 n.toMul -
-            (presentationPrimitive P y).1 1 1) := by abel
+        ((presentationPrimitive P x).val 1 n.toMul +
+            (presentationPrimitive P y).val 1 n.toMul) -
+          ((presentationPrimitive P x).val 1 1 +
+            (presentationPrimitive P y).val 1 1) =
+        ((presentationPrimitive P x).val 1 n.toMul -
+            (presentationPrimitive P x).val 1 1) +
+          ((presentationPrimitive P y).val 1 n.toMul -
+            (presentationPrimitive P y).val 1 1) := by abel
     have hd := congrArg ULift.down hu
     change _ =
-      ((presentationPrimitive P x).1 1 n.toMul -
-          (presentationPrimitive P x).1 1 1).down +
-        ((presentationPrimitive P y).1 1 n.toMul -
-          (presentationPrimitive P y).1 1 1).down at hd
+      ((presentationPrimitive P x).val 1 n.toMul -
+          (presentationPrimitive P x).val 1 1).down +
+        ((presentationPrimitive P y).val 1 n.toMul -
+          (presentationPrimitive P y).val 1 1).down at hd
     exact hd
   map_smul' a x := by
     apply Subtype.ext
@@ -294,17 +294,17 @@ noncomputable def presentationH2ToInvariantKernelH1
         map_zero' := rfl
         map_add' := fun _ _ ↦ rfl }
     change presentationNormalizedPrimitiveValue P (a • x) n.toMul =
-      ev (a • (presentationH2KernelClass P x).1)
+      ev (a • (presentationH2KernelClass P x).val)
     rw [ZMod.map_smul ev]
     change presentationNormalizedPrimitiveValue P (a • x) n.toMul =
       a • presentationNormalizedPrimitiveValue P x n.toMul
     unfold presentationNormalizedPrimitiveValue
     rw [map_smul]
     change
-      (a • (presentationPrimitive P x).1 1 n.toMul -
-        a • (presentationPrimitive P x).1 1 1).down =
-      a • ((presentationPrimitive P x).1 1 n.toMul -
-        (presentationPrimitive P x).1 1 1).down
+      (a • (presentationPrimitive P x).val 1 n.toMul -
+        a • (presentationPrimitive P x).val 1 1).down =
+      a • ((presentationPrimitive P x).val 1 n.toMul -
+        (presentationPrimitive P x).val 1 1).down
     rw [← smul_sub]
     rfl
 

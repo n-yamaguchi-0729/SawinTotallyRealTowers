@@ -374,11 +374,9 @@ noncomputable def
     (u : (padicLocalField p).valuationSubringˣ) (n : ℕ) :
     padicCompletedStandardChangedCompositum p u n
       ≃ₐ[padicCompletedChangedUniformizerFixedField p u n]
-        padicCompletedStandardChangedCompositum p u n where
-  __ := (padicCompletedChangedUniformizerArtinCandidate p u n).toRingEquiv
-  commutes' x :=
-    padicCompletedChangedUniformizerArtinCandidate_fixedField
-      p u n x
+        padicCompletedStandardChangedCompositum p u n :=
+  AlgEquiv.ofCommutes (padicCompletedChangedUniformizerArtinCandidate p u n).toRingEquiv
+    (padicCompletedChangedUniformizerArtinCandidate_fixedField p u n)
 
 /-- Forgetting the changed-field scalar structure recovers the original
 finite candidate. -/

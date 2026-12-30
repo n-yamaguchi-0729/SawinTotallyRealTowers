@@ -57,7 +57,7 @@ def presentationNormalizedPrimitiveContinuousMap
   continuous_toFun :=
     ((ContinuousLinearEquiv.ulift :
       ULift.{u} (ZMod p) ≃L[ZMod p] ZMod p).continuous).comp <|
-      (((presentationPrimitive P x).1 1).continuous).sub continuous_const
+      (((presentationPrimitive P x).val 1).continuous).sub continuous_const
 
 theorem presentationNormalizedPrimitive_factors
     (P : FiniteProPPresentation p d r sourceData G)
@@ -68,7 +68,7 @@ theorem presentationNormalizedPrimitive_factors
       presentationNormalizedPrimitiveValue P x n = 0 := by
     intro n
     have h := congrArg
-      (fun η : InvariantKernelH1 P ↦ η.1 (Additive.ofMul n)) hx
+      (fun η : InvariantKernelH1 P ↦ η.val (Additive.ofMul n)) hx
     change presentationNormalizedPrimitiveValue P x n = 0 at h
     exact h
   intro a b hab
@@ -76,7 +76,7 @@ theorem presentationNormalizedPrimitive_factors
   let n : P.quotient.toMonoidHom.ker := ⟨a⁻¹ * b, by
     change P.quotient.toMonoidHom (a⁻¹ * b) = 1
     rw [map_mul, map_inv, hab, inv_mul_cancel]⟩
-  have hn : P.quotient (n : sourceData.carrier) = 1 := n.2
+  have hn : P.quotient (n : sourceData.carrier) = 1 := n.property
   have hmul := presentationNormalizedPrimitive_mul_of_right_kernel P x a n hn
   have habn : a * (n : sourceData.carrier) = b := by
     change a * (a⁻¹ * b) = b
@@ -125,7 +125,7 @@ noncomputable def presentationDescendedPrimitive
     (Cohomology.trivialZModPCochainsLifted p G).X 1 := by
   let b := presentationDescendedNormalizedPrimitive P x hx
   let t : ULift.{u} (ZMod p) :=
-    ULift.up ((presentationPrimitive P x).1 1 1).down
+    ULift.up ((presentationPrimitive P x).val 1 1).down
   let σ : C(G, C(G, ULift.{u} (ZMod p))) := ContinuousMap.curry
     ⟨fun gh : G × G ↦ t + ULift.up (b (gh.1⁻¹ * gh.2)),
       continuous_const.add <|
@@ -149,8 +149,8 @@ theorem presentationDescendedPrimitive_apply
     (x : Cohomology.continuousCohomologyZModPLifted p G 2)
     (hx : presentationH2ToInvariantKernelH1 P x = 0)
     (g h : G) :
-    (presentationDescendedPrimitive P x hx).1 g h =
-      ULift.up ((presentationPrimitive P x).1 1 1).down +
+    (presentationDescendedPrimitive P x hx).val g h =
+      ULift.up ((presentationPrimitive P x).val 1 1).down +
         ULift.up (presentationDescendedNormalizedPrimitive P x hx (g⁻¹ * h)) :=
   rfl
 
@@ -159,8 +159,8 @@ theorem presentationDescendedPrimitive_pullback_apply
     (x : Cohomology.continuousCohomologyZModPLifted p G 2)
     (hx : presentationH2ToInvariantKernelH1 P x = 0)
     (f g : sourceData.carrier) :
-    (presentationDescendedPrimitive P x hx).1 (P.quotient f) (P.quotient g) =
-      (presentationPrimitive P x).1 f g := by
+    (presentationDescendedPrimitive P x hx).val (P.quotient f) (P.quotient g) =
+      (presentationPrimitive P x).val f g := by
   rw [presentationDescendedPrimitive_apply]
   have hq : (P.quotient f)⁻¹ * P.quotient g = P.quotient (f⁻¹ * g) := by
     change (P.quotient.toMonoidHom f)⁻¹ * P.quotient.toMonoidHom g =
@@ -169,7 +169,7 @@ theorem presentationDescendedPrimitive_pullback_apply
     exact (map_mul P.quotient.toMonoidHom f⁻¹ g).symm
   let cVal : sourceData.carrier → sourceData.carrier →
       ULift.{u} (ZMod p) :=
-    fun a b ↦ (presentationPrimitive P x).1 a b
+    fun a b ↦ (presentationPrimitive P x).val a b
   rw [hq, presentationDescendedNormalizedPrimitive_comp]
   unfold presentationNormalizedPrimitiveValue
   change
@@ -209,10 +209,11 @@ theorem presentationDescendedPrimitive_boundary
   have hdpoint := congrArg (fun τ ↦ τ (P.quotient f₀) (P.quotient f₁) (P.quotient f₂)) hd
   rw [hdpoint]
   simp only [Nat.reduceAdd, TopRep.hom_d_succ, TopRep.d_zero,
-    TopRep.hom_ofHom, ContIntertwiningMap.sub_apply,
+    TopRep.hom_ofHom, sub_apply,
     ContRepresentation.coind₁ι_toFun, ContRepresentation.coind₁Map_toFun,
-    ContinuousMap.sub_apply, ContinuousMap.const_apply,
-    ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+    sub_apply, ContinuousMap.const_apply,
+    ContinuousMap.comp_apply, ContinuousLinearMap.coe_toContinuousMap,
+    ContIntertwiningMap.coe_toContinuousLinearMap]
   rw [presentationDescendedPrimitive_pullback_apply P x hx,
     presentationDescendedPrimitive_pullback_apply P x hx,
     presentationDescendedPrimitive_pullback_apply P x hx]
