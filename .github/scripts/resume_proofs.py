@@ -195,13 +195,88 @@ def extend_swap():
     print('Active swap bytes:', swap_bytes(), 'remaining disk bytes:', shutil.disk_usage(TEMP).free, flush=True)
 
 
+ORDERED_RUN = 52809724899
+ORDERED_HEAD = 'dc48b5798f45406f6ed7c7a6d760e07322fd179e'
+ORDERED_JOBS = {'check-01': 163468069088, 'check-02': 163468068505, 'check-03': 163468068978, 'check-04': 163468069297}
+ORIGINAL_FAILURES = {'check-01': 163195115352, 'check-02': 163195115451, 'check-03': 163195115417, 'check-04': 163195115432}
+
+
+def require_first_dispatch():
+    sha = os.environ['GITHUB_SHA']
+    require(os.environ['GITHUB_RUN_ATTEMPT'] == '1'
+            and os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch'
+            and re.fullmatch(r'[a-f0-9]{40}', sha), 'Manual first attempt on main required')
+    rows = get(f'workflows/resume-proofs.yml/runs?head_sha={sha}&per_page=100')
+    runs = rows['workflow_runs']
+    require(len(runs) == rows['total_count'] and runs
+            and all(r['head_sha'] == sha and r['head_branch'] == 'main' and
+                    r['path'] == '.github/workflows/resume-proofs.yml' and
+                    r['head_repository']['full_name'] == REPO for r in runs)
+            and min(r['id'] for r in runs) == int(os.environ['GITHUB_RUN_ID']),
+            'Missing or duplicate dispatch for this recovery commit')
+
+
+def ordered_checks():
+    """Only the reviewed interrupted checks of the superseded run can be replaced."""
+    record = get(f'runs/{ORDERED_RUN}')
+    require(record['id'] == ORDERED_RUN and record['run_attempt'] == 1
+            and record['status'] == 'completed' and record['head_branch'] == 'main'
+            and record['head_sha'] == ORDERED_HEAD and record['event'] == 'workflow_dispatch'
+            and record['path'] == '.github/workflows/resume-proofs.yml'
+            and record['name'] == 'Resume interrupted proofs'
+            and record['repository']['full_name'] == record['head_repository']['full_name'] == REPO
+            and record['conclusion'] in ('cancelled', 'timed_out', 'failure'),
+            'Previous ordered verification is active, successful or changed')
+    rows = get(f'runs/{ORDERED_RUN}/jobs?per_page=100')
+    jobs = {j['name']: j for j in rows['jobs']}
+    # Cancelling a matrix can leave the never-started scopes absent.
+    require(len(jobs) == len(rows['jobs']) == rows['total_count']
+            and {'Recover ' + k for k in ORDERED_JOBS} <= set(jobs)
+            and set(jobs) <= {'Recover ' + k for k in SHARDS} | {'Require complete recovery'}
+            and all(j['status'] == 'completed' and j['run_id'] == ORDERED_RUN
+                    and j['head_sha'] == ORDERED_HEAD and j['run_attempt'] == 1
+                    for j in jobs.values()), 'Active, missing or foreign ordered jobs')
+    scopes = {k: jobs['Recover ' + k] for k in SHARDS if 'Recover ' + k in jobs}
+    for label, job_id in ORDERED_JOBS.items():
+        j = scopes[label]
+        require(j['id'] == job_id, 'Unexpected ordered job ID')
+        if j['conclusion'] == 'success':
+            continue
+        require(j['conclusion'] in ('cancelled', 'timed_out', 'failure')
+                and any(s['name'] == 'Restore the pinned objects and set up independent checkers'
+                        and s['conclusion'] == 'success' for s in j['steps'])
+                and any(s['name'] == 'Verify the failed scope without recompiling'
+                        and s.get('started_at') and s['status'] == 'completed'
+                        and s['conclusion'] in ('cancelled', 'timed_out', 'failure')
+                        for s in j['steps']), 'No interrupted ordered verification')
+    return scopes
+
+
+def select_scope(label, original, previous, ordered):
+    require(original['status'] == 'completed' and previous['status'] == 'completed'
+            and previous['id'] == PRIOR_IDS[label], 'Unfinished previous check')
+    if label not in ORIGINAL_FAILURES:
+        require(original['conclusion'] == 'success', 'Original successful check changed')
+        return RUN, BUILD, True
+    require(original['id'] == ORIGINAL_FAILURES[label] and original['conclusion'] == 'failure',
+            'Original failure changed')
+    if previous['conclusion'] == 'success':
+        return PRIOR, PRIOR_SHA, True
+    if label in ordered and ordered[label]['conclusion'] == 'success':
+        return ORDERED_RUN, ORDERED_HEAD, True
+    require(label in ORDERED_JOBS or label == 'check-05', 'Unreviewed scope')
+    return choose_source(label, original, previous)
+
+
 def select():
     require(os.environ['GITHUB_REPOSITORY'] == REPO and os.environ['GITHUB_REF'] == 'refs/heads/main'
             and SHARD in SHARDS, 'Invalid recovery target')
     require(sp.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == BUILD,
             'Wrong checkout for the saved build')
+    require_first_dispatch()
+    ordered = ordered_checks()
     job = original_jobs()[SHARD]
-    source_run, source_sha, reuse = choose_source(SHARD, job, prior_checks()[SHARD])
+    source_run, source_sha, reuse = select_scope(SHARD, job, prior_checks()[SHARD], ordered)
     label = SHARD if reuse else 'lean-objects'
     rows = get(f'runs/{source_run}/artifacts?name={label}&per_page=100')
     matches = [a for a in rows['artifacts'] if a['name'] == label and not a['expired']]
@@ -271,19 +346,34 @@ def no_build(command):
 
 
 SOURCE_REPLAY = 'd3f583e9297dd099c8950123d35a29757ff1b28e804504ec1777453690e482c2'
-ORDERED_SHA = 'aec78eb760176670f291464c20cc8ecc1fb49eb141f1a5b32d4075626af83594'
-ORDERED_REPLAY = r'''      -- Use the same complete declaration map and thread a single, initially
-      -- empty kernel environment through the official replay. Close each
-      -- input under dependencies, including duplicate private declarations
-      -- whose recorded origin can be later than the module using them.
-      let names := env.header.moduleNames
+ORDERED_SHA = '71c743805b3648517cee1ec0a157b0100e64099b451756fbe09f49e6b8fc53d4'
+ORDERED_REPLAY = r'''      -- Certify the entire private dependency closure before projecting the
+      -- exported interface. Recheck all five original bodies in that interface.
+      -- Then use only the exact verified constants as the seed for the rest.
+      let focus := "Nyll.ClassFieldTheory.LubinTate.FiniteLevel.ParameterCongruence".toName
+      let divisor := "Nyll.ClassFieldTheory.LubinTate.FiniteLevel.DivisionPolynomial".toName
+      let active := env.header.moduleNames.contains focus
+      let seed ← if active then importModules #[{module := focus}] {} (trustLevel := 0)
+                 else pure replayEnv
+      let seedNames := seed.header.moduleNames
+      let names := seedNames ++ env.header.moduleNames
       let mut groups : Array (Array Name) := Array.replicate names.size #[]
       for (n, _) in env.constants.map₁ do
         let some origin := env.getModuleIdxFor? n
           | throw <| IO.userError s!"No origin for imported declaration {n}"
-        unless origin.toNat < names.size do
-          throw <| IO.userError s!"Invalid origin for {n}"
-        groups := groups.modify origin.toNat (fun xs => xs.push n)
+        let slot := match seed.getModuleIdxFor? n with
+          | some idx => idx.toNat
+          | none => seedNames.size + origin.toNat
+        unless slot < names.size do throw <| IO.userError s!"Invalid origin for {n}"
+        groups := groups.modify slot (fun xs => xs.push n)
+      if active then
+        unless seedNames.back? == some focus do throw <| IO.userError "Unexpected module order"
+        for (n, sub) in seed.constants.map₁ do
+          let some info := env.constants.map₁[n]?
+            | throw <| IO.userError s!"Unexpected seedNames constant {n}"
+          unless info == sub && info.value? true == sub.value? true do
+            throw <| IO.userError s!"Mismatched seedNames constant {n}"
+      let mut didProject := false
       let mut checked := replayEnv.toKernelEnv
       let mut count := 0
       let mut seen : Std.HashSet Name := {}
@@ -311,14 +401,82 @@ ORDERED_REPLAY = r'''      -- Use the same complete declaration map and thread a
           if !pending.isEmpty then
             IO.println s!"REPLAY_BATCH {start}-{i} last={names[i]!} checked={count}/{env.constants.map₁.size} next={pending.size}"
             (← IO.getStdout).flush
-            checked ← Lean.Kernel.Environment.replay pending checked
+            if active && i + 1 == seedNames.size then
+              unless count + pending.size == seed.constants.map₁.size do
+                throw <| IO.userError "Incomplete private dependency seedNames"
+              for (n, info) in seed.constants.map₁ do
+                unless seen.contains n do throw <| IO.userError s!"Unchecked seedNames constant {n}"
+                unless info.isUnsafe || info.isPartial || pending.contains n || (checked.find? n).isSome do
+                  throw <| IO.userError s!"No kernel evidence for {n}"
+              let api ← importModules #[{module := divisor}] {} (trustLevel := 0) (level := .exported)
+              let mut required := #["String.ofList".toName, "Char.ofNat".toName, "Eq".toName]
+              for (_, info) in pending do
+                for dep in info.getUsedConstantsAsSet do required := required.push dep
+              let mut audited : Std.HashSet Name := {}
+              while !required.isEmpty do
+                let n := required.back!
+                required := required.pop
+                if audited.contains n || pending.contains n then continue
+                audited := audited.insert n
+                let some shown := api.constants.map₁[n]?
+                  | throw <| IO.userError s!"Missing interface constant {n}"
+                let some actual := seed.constants.map₁[n]?
+                  | throw <| IO.userError s!"Unverified interface constant {n}"
+                unless shown.name == actual.name && shown.type == actual.type &&
+                    shown.levelParams == actual.levelParams && !pending.contains n do
+                  throw <| IO.userError s!"Interface signature changed for {n}"
+                unless (checked.find? n).isSome && !actual.isUnsafe && !actual.isPartial &&
+                    !shown.isUnsafe && !shown.isPartial do
+                  throw <| IO.userError s!"Unverified public dependency {n}"
+                unless (shown == actual && shown.value? true == actual.value? true) ||
+                    (shown matches .axiomInfo _) do
+                  throw <| IO.userError s!"Interface body changed for {n}"
+                for dep in shown.getUsedConstantsAsSet do
+                  if !audited.contains dep then required := required.push dep
+              let mut localEnv := api.toKernelEnv
+              let order := #[
+                "LubinTate.standardLubinTatePolynomial_map_eq_of_parameter_eq",
+                "LubinTate.standardLubinTatePolynomialIterate_map_eq_of_parameter_eq",
+                "LubinTate.standardLubinTatePrimitivePolynomial_map_eq_of_parameter_eq",
+                "LubinTate.standardLubinTatePrimitivePolynomial_eval₂_eq_of_parameter_eq",
+                "LubinTate.standardLubinTatePrimitivePolynomial_eval₂_sub_mem_of_parameter_sub_mem"]
+              unless pending.size == order.size do
+                throw <| IO.userError "Unexpected ParameterCongruence batch"
+              for label in order do
+                let n := label.toName
+                let some info := pending[n]?
+                  | throw <| IO.userError s!"Missing focus theorem {n}"
+                unless info.isTheorem && !info.isUnsafe && !info.isPartial && (localEnv.find? n).isNone do
+                  throw <| IO.userError s!"Unexpected focus entry {n}"
+                for dep in info.getUsedConstantsAsSet do
+                  if pending.contains dep && (localEnv.find? dep).isNone then
+                    throw <| IO.userError s!"Out-of-order dependency {dep} of {n}"
+                let single : Std.HashMap Name ConstantInfo := ({} : Std.HashMap Name ConstantInfo).insert n info
+                IO.println s!"REPLAY_FOCUS BEGIN {n}"
+                (← IO.getStdout).flush
+                localEnv ← Lean.Kernel.Environment.replay single localEnv
+                if (localEnv.find? n).isNone then
+                  throw <| IO.userError s!"Missing replayed focus theorem {n}"
+                IO.println s!"REPLAY_FOCUS END {n}"
+                (← IO.getStdout).flush
+              for (n, original) in pending do
+                let some (.thmInfo t) := localEnv.find? n
+                  | throw <| IO.userError s!"Missing checked theorem {n}"
+                unless original == ConstantInfo.thmInfo t && original.value? true == some t.value do
+                  throw <| IO.userError s!"Replayed proof changed for {n}"
+              checked := seed.toKernelEnv
+              didProject := true
+              IO.println s!"REPLAY_SCOPED certified={seed.constants.map₁.size} focus={pending.size}"
+              (← IO.getStdout).flush
+            else
+              checked ← Lean.Kernel.Environment.replay pending checked
             for (n, info) in pending do
               if !info.isUnsafe && !info.isPartial && (checked.find? n).isNone then
                 throw <| IO.userError s!"Missing replayed declaration {n}"
             count := count + pending.size
             pending := {}
           start := i + 1
-      unless pending.isEmpty && seen.size == count && count == env.constants.map₁.size && count > 0 do
+      unless didProject == active && pending.isEmpty && seen.size == count && count == env.constants.map₁.size && count > 0 do
         throw <| IO.userError s!"Incomplete kernel replay {count}/{env.constants.map₁.size}"
       IO.println s!"REPLAY_COMPLETE {count}/{env.constants.map₁.size}"
 '''
@@ -330,7 +488,7 @@ def replay_driver(base, target):
     b = text.index('      IO.println <| Json.compress', text.index('      discard <| Lean.Kernel.Environment.replay', a))
     with target.open('xb') as stream:
         stream.write((text[:a] + ORDERED_REPLAY + text[b:]).encode('utf-8'))
-    require(digest(target) == ORDERED_SHA, 'Ordered replay driver mismatch')
+    require(digest(target) == ORDERED_SHA, 'Scoped replay driver mismatch')
     return target
 
 
@@ -355,7 +513,7 @@ def audit_batches(path):
 
 
 def verify():
-    """Use all seven upstream stages. Require cached objects and ordered official kernel replay."""
+    """Use all seven upstream stages. Require cached objects and scoped official kernel replay."""
     sys.path.insert(0, str(V.resolve()))
     from verify import Pipeline
 
@@ -363,12 +521,13 @@ def verify():
 
         def inputs(self):
             super().inputs()
-            self.driver = replay_driver(V / 'ReplayKernel.lean', TEMP / 'ReplayInOrder.lean')
+            self.driver = replay_driver(V / 'ReplayKernel.lean', TEMP / 'ReplayScoped.lean')
             self.sealed[str(self.driver)] = ORDERED_SHA
             self.sealed[__file__] = digest(Path(__file__))
 
         def check_replay(self):
             detail = super().check_replay()
+            detail['replayDriver'] = 'ReplayScoped.lean'
             detail['replayDriverSha256'] = ORDERED_SHA
             detail['recoveryScriptSha256'] = self.sealed[__file__]
             detail['submittedConstants'] = audit_batches(self.out / 'replay.log')

@@ -38,6 +38,10 @@ jobs:
       - name: Use the exact sources of the original artifact
         run: |
           set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "74d4cfe336ec5b654a3cf1cfca3c36b3d1fac4af"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/scripts/resume_proofs.py .github/workflows/resume-proofs.yml)"
           git merge-base --is-ancestor "$BUILD_COMMIT" HEAD
           git diff --exit-code "$BUILD_COMMIT" HEAD -- '*.lean' lean-toolchain lakefile.toml lake-manifest.json "$V" .github/scripts/proof-manifest-config.json
           cp .github/scripts/resume_proofs.py "$RUNNER_TEMP/"
