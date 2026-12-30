@@ -108,7 +108,9 @@ jobs:
           ulimit -s 65536
           timeout --kill-after=2m 255m lake --no-ansi --rehash --wfail build +Nyll 2>&1 | tee tmp/build.log
           lake --no-ansi --rehash --no-build --wfail build +Nyll 2>&1 | tee tmp/rehash.log
-          git diff --exit-code -- Nyll Nyll.lean lean-toolchain lakefile.toml lake-manifest.json
+          lake env lean -DwarningAsError=true tests/Statement.lean
+          lake env lean -DwarningAsError=true tests/MartinetStatement.lean
+          git diff --exit-code -- Nyll Nyll.lean lean-toolchain lakefile.toml lake-manifest.json tests
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         name: Keep progress after a timeout or failure
         if: failure() && steps.compile.outcome == 'failure'

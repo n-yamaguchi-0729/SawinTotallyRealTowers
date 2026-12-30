@@ -7,13 +7,37 @@ https://github.com/leanprover/lean-eval/blob/6b4b87b672f5301f24983a12fda65dac608
 Lean Eval repository: Copyright 2026 Lean FRO, LLC; Apache 2.0.
 -/
 
-import Nyll.SawinTotallyRealTowers.MartinetCorollary
+import Nyll.SawinTotallyRealTowers.SawinTotallyRealTower
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 open NumberField
 
-/-- Exact Lean Eval `martinet_totally_real_towers` target, via the public corollary. -/
+/-- Exact Lean Eval `martinet_totally_real_towers` target, derived from the public tower theorem. -/
 example :
     ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, ∃ d : ℕ, N ≤ d ∧
       ∃ (K : Type) (_ : Field K) (_ : NumberField K) (_ : NumberField.IsTotallyReal K),
-        Module.finrank ℚ K = d ∧ |(NumberField.discr K : ℝ)| ≤ C ^ d :=
-  ClassFieldTower.Sawin.exists_totallyReal_discr_le
+        Module.finrank ℚ K = d ∧ |(NumberField.discr K : ℝ)| ≤ C ^ d := by
+  obtain ⟨rdBound, Q, _hQ, _hprimes, hfields⟩ :=
+    ClassFieldTower.Sawin.sawin_totally_real_tower
+  have hC : (0 : ℝ) < max 1 rdBound :=
+    lt_of_lt_of_le zero_lt_one (le_max_left 1 rdBound)
+  refine ⟨max 1 rdBound, hC, ?_⟩
+  intro N
+  obtain ⟨K, fieldK, _charZeroK, numberFieldK, totallyRealK,
+    hN, hroot, _hsplit⟩ := hfields N
+  have hdegree : (0 : ℝ) < (Module.finrank ℚ K : ℝ) :=
+    Nat.cast_pos.mpr
+      (Module.finrank_pos : 0 < Module.finrank ℚ K)
+  have hrootC :
+      |(NumberField.discr K : ℝ)| ^
+          (Module.finrank ℚ K : ℝ)⁻¹ ≤ max 1 rdBound := by
+    simpa only [one_div] using
+      hroot.trans (le_max_right (1 : ℝ) rdBound)
+  have hdiscr :
+      |(NumberField.discr K : ℝ)| ≤
+        (max 1 rdBound) ^ (Module.finrank ℚ K : ℝ) :=
+    (Real.rpow_inv_le_iff_of_pos
+      (abs_nonneg (NumberField.discr K : ℝ)) hC.le hdegree).mp hrootC
+  refine ⟨Module.finrank ℚ K, hN, K, fieldK,
+    numberFieldK, totallyRealK, rfl, ?_⟩
+  simpa only [Real.rpow_natCast] using hdiscr

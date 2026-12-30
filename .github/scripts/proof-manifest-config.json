@@ -50,7 +50,9 @@
   "excludedPaths": [
     ".github",
     "tools",
-    "site"
+    "site",
+    "tests/Statement.lean",
+    "tests/MartinetStatement.lean"
   ],
   "enforceSourcePolicy": true,
   "depths": {
