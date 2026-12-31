@@ -1,6 +1,6 @@
 # Sawin’s totally real towers
 
-[![Lean verification](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/lean.yml)
+[![Resumed Lean proof checks](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/resume-proofs.yml/badge.svg?branch=main)](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/runs/52884877575)
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0-235E77)](lean-toolchain)
 [![Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-4B6A54)](LICENSE)
 
@@ -70,9 +70,13 @@ entry point and its imports with warnings treated as failures. This edition
 contains **1,894 Lean source files** and depends on **577 Stacks modules**
 through direct and transitive imports. These are source counts.
 
-For verification, check the Lean build, the declaration audit, NanoDa and
-Lean kernel replay in the [workflow](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/workflows/lean.yml).
-Inspect the run for the exact commit and the outcome of each stage.
+All seven groups passed the declaration and axiom checks, NanoDa and Lean
+kernel replay for [`68b7bd8340`](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/tree/68b7bd83409343645c1030d9ef8137618770311a).
+The [original run](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/runs/52715741998) built the library successfully
+but failed during proof verification. The [final verification](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions/runs/52884877575)
+reused the compiled files and confirmed the results for all seven groups.
+See [all workflow runs](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers/actions) for subsequent changes.
+
 The Lean declarations specify the statements and assumptions.
 Their mathematical interpretation requires separate review.
 
