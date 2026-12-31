@@ -4,6 +4,7 @@ on:
 
 permissions:
   actions: read
+  checks: read
   contents: read
 
 concurrency:
@@ -40,8 +41,8 @@ jobs:
           set -euo pipefail
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA 22ddd3c9e258bd0e157172ac4a53d6ea5e630794"
-          printf '%s  %s\n' 930aa55cdbbbd06ca4f36fa699a8ba48824fa1b7624f3b10b069803f949b32d9 .github/scripts/resume_proofs.py | sha256sum -c -
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA 13937c2df661cf52b44fe91ce0b186f648ad978b"
+          printf '%s  %s\n' 4737a8921bcf77973f26c92f798f5b85945ead8e9be850acd48aab673dd05671 .github/scripts/resume_proofs.py | sha256sum -c -
           test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/scripts/resume_proofs.py .github/workflows/resume-proofs.yml)"
           git merge-base --is-ancestor "$BUILD_COMMIT" HEAD
           git diff --exit-code "$BUILD_COMMIT" HEAD -- '*.lean' lean-toolchain lakefile.toml lake-manifest.json "$V" .github/scripts/proof-manifest-config.json
@@ -61,13 +62,6 @@ jobs:
           if (( $(sysctl -n vm.max_map_count) < 1048576 )); then sudo sysctl -w vm.max_map_count=1048576; fi
           sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
           echo "MATHLIB_CACHE_DIR=$RUNNER_TEMP/mathlib-downloads" >> "$GITHUB_ENV"
-          if (( $(awk '/^SwapTotal:/ {print $2}' /proc/meminfo) < 16777216 )); then
-            swapfile="$RUNNER_TEMP/proof.swap"
-            sudo install -m 600 /dev/null "$swapfile"
-            sudo fallocate -l 16G "$swapfile"
-            sudo mkswap "$swapfile"
-            sudo swapon "$swapfile"
-          fi
           free -h
           df -h .
       - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
@@ -92,7 +86,14 @@ jobs:
         if: steps.source.outputs.verify == 'true'
         run: |
           set -euo pipefail
+          test "$GROUP_NAME" = check-02
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test -n "$RUNNER_TEMP"
+          test ! -L "$RUNNER_TEMP/objects.tar.zst"
           tar --zstd -xf "$RUNNER_TEMP/objects.tar.zst"
+          rm -- "$RUNNER_TEMP/objects.tar.zst"
+          df -h . "$RUNNER_TEMP"
+          df -i . "$RUNNER_TEMP"
           python3 "$V/setup_tools.py" --checkouts "$RUNNER_TEMP/tools" --output tmp/setup
       - name: Verify the failed scope without recompiling
         if: steps.source.outputs.verify == 'true'

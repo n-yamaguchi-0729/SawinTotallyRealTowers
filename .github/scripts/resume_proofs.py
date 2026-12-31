@@ -37,7 +37,7 @@ def digest(path):
 
 
 def get(path, file=None):
-    url = 'https://api.github.com/repos/' + REPO + '/actions/' + path
+    url = 'https://api.github.com/repos/' + REPO + ('/' if path == LOSS_ANNOTATIONS else '/actions/') + path
     for i in range(4):
         request = urllib.request.Request(url, headers={'User-Agent': 'Sawin-proof-recovery'})
         request.add_unredirected_header('Authorization', 'Bearer ' + os.environ['GH_TOKEN'])
@@ -172,11 +172,11 @@ def last_batch(path):
 def extra_swap_gib(free_bytes, swap_bytes):
     # The compiler objects and checker tools are already unpacked. Keep room for export and logs.
     unit = 1024**3
-    return max(0, min(40 - (swap_bytes + unit - 1) // unit, free_bytes // unit - 12))
+    return max(0, min(40 - (swap_bytes + unit - 1) // unit, free_bytes // unit - 18))
 
 
 def extend_swap():
-    require(os.getenv('RUNNER_ENVIRONMENT') == 'github-hosted' and SHARD in INTERRUPTED,
+    require(os.getenv('RUNNER_ENVIRONMENT') == 'github-hosted' and SHARD == LOST,
             'Unexpected verifier')
     def swap_bytes():
         return next(int(line.split()[1]) * 1024 for line in Path('/proc/meminfo').read_text().splitlines()
@@ -208,7 +208,7 @@ def require_first_dispatch():
             and re.fullmatch(r'[a-f0-9]{40}', sha), 'Manual first attempt on main required')
     rows = get(f'workflows/resume-proofs.yml/runs?head_sha={sha}&per_page=100')
     runs = rows['workflow_runs']
-    require(len(runs) == rows['total_count'] and runs
+    require(len(runs) == rows['total_count'] == 1
             and all(r['head_sha'] == sha and r['head_branch'] == 'main' and
                     r['path'] == '.github/workflows/resume-proofs.yml' and
                     r['head_repository']['full_name'] == REPO for r in runs)
@@ -333,6 +333,80 @@ def select_scope(label, original, previous, ordered, scoped):
     return source
 
 
+EXACT_RUN = 52874776692
+EXACT_HEAD = '13937c2df661cf52b44fe91ce0b186f648ad978b'
+EXACT_JOBS = {'check-01': 163688787066, 'check-02': 163688787260, 'check-03': 163688787432, 'check-04': 163688787365, 'check-05': 163688787409, 'check-06': 163688787404, 'check-07': 163688787410}
+EXACT_RECEIPTS = {'check-01': (18295035936, 'b77b6bffaec2059d6b5b4b12cc7c74f2fdfd64610ae456e0c3f63cec9f9665db'), 'check-03': (18296355193, 'ba48206f1204890d335947de20c23512fbb798c4b8df334d71f3bfd81f25bcb8')}
+
+LOST = 'check-02'
+LOSS_ANNOTATIONS = 'check-runs/163688787260/annotations?per_page=100'
+
+
+def exact_checks():
+    record = get(f'runs/{EXACT_RUN}')
+    require(record['id'] == EXACT_RUN and record['run_attempt'] == 1 and record['head_sha'] == EXACT_HEAD
+            and record['status'] == 'completed' and record['conclusion'] == 'failure'
+            and record['head_branch'] == 'main' and record['event'] == 'workflow_dispatch'
+            and record['name'] == 'Resume interrupted proofs'
+            and record['path'] == '.github/workflows/resume-proofs.yml'
+            and record['repository']['full_name'] == record['head_repository']['full_name'] == REPO
+            and not record['repository']['private'], 'Unexpected or active exact verification')
+    data = get(f'runs/{EXACT_RUN}/jobs?per_page=100')
+    rows = {j['name']: j for j in data['jobs']}
+    require(len(rows) == data['total_count'] == len(data['jobs'])
+            and set(rows) == {'Recover ' + k for k in SHARDS} | {'Require complete recovery'}
+            and all(j['run_id'] == EXACT_RUN and j['run_attempt'] == 1 and j['head_sha'] == EXACT_HEAD
+                    and j['status'] == 'completed' for j in rows.values()), 'Incomplete or active exact matrix')
+    final = rows['Require complete recovery']
+    require(final['id'] == 163720086934 and final['conclusion'] == 'skipped', 'Unexpected final gate')
+    require(set(EXACT_JOBS) == SHARDS and set(EXACT_RECEIPTS) == set(SCOPED_FAILED) - {LOST}
+            and set(PASSED_RECEIPTS) == SHARDS - set(SCOPED_FAILED), 'Changed receipt plan')
+    exact = {}
+    for label, jid in EXACT_JOBS.items():
+        j = rows['Recover ' + label]
+        require(j['id'] == jid and j['conclusion'] == ('failure' if label == LOST else 'success'),
+                'Unexpected outcome for ' + label)
+        steps = {s['name']: s for s in j['steps']}
+        require(steps['Reuse successful receipts or restore the original build']['conclusion'] == 'success',
+                'Missing prior selection')
+        verify = steps.get('Verify the failed scope without recompiling')
+        if label in SCOPED_FAILED:
+            require(steps['Restore the pinned objects and set up independent checkers']['conclusion'] == 'success'
+                    and verify and verify.get('started_at'), 'Prior verification did not start')
+            if label == LOST:
+                require(verify['status'] == 'in_progress' and verify['conclusion'] is None
+                        and not verify.get('completed_at')
+                        and steps['Preserve resource measurements']['status'] == 'pending'
+                        and not any(s['conclusion'] == 'failure' for s in j['steps']),
+                        'Prior verification was not interrupted on the runner')
+            else:
+                require(verify['status'] == 'completed' and verify['conclusion'] == 'success',
+                        'Missing successful verification')
+        else:
+            require(not verify or verify['conclusion'] == 'skipped', 'Unexpected repeated scope')
+        exact[label] = j
+    notes = get(LOSS_ANNOTATIONS)
+    require(any(a['annotation_level'] == 'failure' and a['message'].startswith(
+            'The hosted runner lost communication with the server.') for a in notes),
+            'Missing runner-loss annotation')
+    return exact
+
+
+def loss_source(label, original, previous, ordered, scoped, exact):
+    prior = select_scope(label, original, previous, ordered, scoped)
+    job = exact[label]
+    require(job['id'] == EXACT_JOBS[label] and job['status'] == 'completed'
+            and job['conclusion'] == ('failure' if label == LOST else 'success'), 'Exact job changed')
+    if label in PASSED_RECEIPTS:
+        require(prior[2] and label not in EXACT_RECEIPTS, 'Original receipt changed')
+        return prior
+    require(prior == (RUN, BUILD, False), 'Cannot repeat a successful verification')
+    if label in EXACT_RECEIPTS:
+        return EXACT_RUN, EXACT_HEAD, True
+    require(label == LOST and job['id'] == 163688787260, 'Expected only the lost check')
+    return prior
+
+
 def select():
     require(os.environ['GITHUB_REPOSITORY'] == REPO and os.environ['GITHUB_REF'] == 'refs/heads/main'
             and SHARD in SHARDS, 'Invalid recovery target')
@@ -341,8 +415,10 @@ def select():
     require_first_dispatch()
     ordered = ordered_checks()
     scoped = scoped_checks()
+    exact = exact_checks()
     job = original_jobs()[SHARD]
-    source_run, source_sha, reuse = select_scope(SHARD, job, prior_checks()[SHARD], ordered, scoped)
+    source_run, source_sha, reuse = loss_source(SHARD, job, prior_checks()[SHARD], ordered, scoped, exact)
+    require(reuse == (SHARD != LOST), 'Only the lost job may verify')
     label = SHARD if reuse else 'lean-objects'
     rows = get(f'runs/{source_run}/artifacts?name={label}&per_page=100')
     matches = [a for a in rows['artifacts'] if a['name'] == label and not a['expired']]
@@ -351,7 +427,7 @@ def select():
     require(item['workflow_run']['head_sha'] == source_sha and item['workflow_run']['id'] == source_run,
             'Artifact not from the pinned build')
     if reuse:
-        artifact_id, checksum = PASSED_RECEIPTS[SHARD]
+        artifact_id, checksum = (PASSED_RECEIPTS | EXACT_RECEIPTS)[SHARD]
         require(item['id'] == artifact_id and item['digest'] == 'sha256:' + checksum,
                 'Receipt differs from the pinned successful artifact')
     else:
@@ -400,6 +476,8 @@ def snapshot():
             values[key] = path.read_text().strip().replace('\n', ' ')
     values['replayBatch'] = last_batch(OUTPUT / 'replay.log')
     values['lean'] = verifier_processes()
+    values['diskFreeBytes'] = shutil.disk_usage(TEMP).free
+    values['diskFreeInodes'] = os.statvfs(TEMP).f_favail
     values['utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     values['stage'] = next((k for k in ['replay', 'nanoda', 'coverage', 'export', 'selection',
                                          'inventory', 'build'] if (OUTPUT / (k + '.json')).exists()), 'init')
