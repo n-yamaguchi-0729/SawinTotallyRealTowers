@@ -40,7 +40,8 @@ jobs:
           set -euo pipefail
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "74d4cfe336ec5b654a3cf1cfca3c36b3d1fac4af"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA 22ddd3c9e258bd0e157172ac4a53d6ea5e630794"
+          printf '%s  %s\n' 930aa55cdbbbd06ca4f36fa699a8ba48824fa1b7624f3b10b069803f949b32d9 .github/scripts/resume_proofs.py | sha256sum -c -
           test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/scripts/resume_proofs.py .github/workflows/resume-proofs.yml)"
           git merge-base --is-ancestor "$BUILD_COMMIT" HEAD
           git diff --exit-code "$BUILD_COMMIT" HEAD -- '*.lean' lean-toolchain lakefile.toml lake-manifest.json "$V" .github/scripts/proof-manifest-config.json
