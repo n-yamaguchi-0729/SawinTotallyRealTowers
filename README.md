@@ -21,7 +21,7 @@ The existence statement is unconditional. Both B and Q are chosen before the low
 
 ### [A uniform discriminant bound in a single Galois tower](Nyll/SawinTotallyRealTowers/MartinetCorollary.lean#L28)
 
-One totally real Galois extension L of ℚ contains finite Galois subextensions of unbounded degree. Every finite Galois subextension E satisfies $|\operatorname{disc}(E)| \le 255255^{[E : \mathbf Q]}$.
+One totally real Galois extension L of ℚ contains finite Galois subextensions of unbounded degree. Every finite Galois subextension E satisfies $|\mathrm{disc}(E)| \le 255255^{[E : \mathbf Q]}$.
 
 The theorem constructs L inside an algebraic closure of ℚ. The bound applies to every finite Galois layer inside this L. The numerical constant is a witness from the construction.
 
